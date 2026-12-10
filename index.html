@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111827" />
+  <title>雞舍每日填報系統 V2.3</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0b1120;
+      --border-color: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --accent-yellow: #facc15;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 110px 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 18px;
+      line-height: 1.4;
+    }
+
+    /* 頂部狀態列 */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #020617;
+      border-bottom: 2px solid var(--border-color);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .app-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-yellow);
+    }
+
+    .net-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .net-online { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .net-offline { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
+
+    /* 非彈窗提示橫幅 */
+    .banner {
+      margin: 12px 16px 0 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner-info { background: #1e3a8a; color: #dbeafe; border: 1px solid #3b82f6; }
+    .banner-warn { background: #713f12; color: #fef08a; border: 1px solid #eab308; }
+    .banner-ok { background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; }
+    .banner-err { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
+
+    /* 卡片區塊 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      margin: 14px 16px;
+      padding: 16px;
+    }
+
+    .card-header {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-yellow);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="date"],
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      height: 52px;
+      background: var(--bg-input);
+      border: 2px solid #475569;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 0 12px;
+      text-align: center;
+    }
+
+    input[type="date"], input[type="text"] {
+      text-align: left;
+      font-size: 19px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent-yellow);
+      background: #172554;
+    }
+
+    /* 雞舍單棟列 */
+    .house-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .house-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .house-name {
+      font-size: 21px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .status-tag {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .st-good { background: #14532d; color: #86efac; }
+    .st-warn { background: #78350f; color: #fde047; }
+    .st-alert { background: #7f1d1d; color: #fca5a5; }
+
+    .house-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mini-label {
+      font-size: 14px;
+      color: #94a3b8;
+      text-align: center;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    /* 底部固定操作列 */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #020617;
+      border-top: 2px solid var(--border-color);
+      padding: 12px 16px;
+      display: flex;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .btn {
+      height: 56px;
+      border: none;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-sync {
+      flex: 1;
+      background: #334155;
+      color: #f8fafc;
+      font-size: 17px;
+    }
+
+    .btn-submit {
+      flex: 2;
+      background: var(--accent-yellow);
+      color: #020617;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 待同步佇列清單 */
+    .queue-item {
+      background: #0f172a;
+      border-left: 4px solid var(--accent-yellow);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+    }
+    .queue-item.synced {
+      border-left-color: var(--accent-green);
+      opacity: 0.75;
+    }
+
+    .summary-box {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .sum-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent-blue);
+    }
+    .sum-lbl {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部狀態列 -->
+  <div class="top-bar">
+    <div class="app-title">🐔 雞舍每日填報 V2.3</div>
+    <div id="netBadge" class="net-badge net-online">連線正常</div>
+  </div>
+
+  <!-- 狀態提示區（取代彈窗） -->
+  <div id="statusBanner" class="banner"></div>
+
+  <!-- 基本資訊卡 -->
+  <div class="card">
+    <div class="card-header">
+      <span>① 填報基本資訊</span>
+      <button type="button" onclick="toggleConfig()" style="background:none;border:1px solid #475569;color:#94a3b8;border-radius:6px;padding:4px 8px;font-size:14px;">設定網址</button>
+    </div>
+
+    <div id="configPanel" style="display:none; margin-bottom:14px; padding:10px; background:#020617; border-radius:8px;">
+      <label>Google Apps Script Web App 網址：</label>
+      <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/..." style="font-size:14px; height:42px; margin-bottom:8px;" />
+      <button type="button" onclick="saveGasUrl()" style="width:100%; height:40px; background:#22c55e; color:#020617; border:none; border-radius:8px; font-weight:800;">儲存連線設定</button>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="reportDate">填報日期</label>
+        <input type="date" id="reportDate" />
+      </div>
+      <div class="form-group">
+        <label for="reporterName">填報人員 / 手機</label>
+        <input type="text" id="reporterName" placeholder="例如：現場A機" />
+      </div>
+    </div>
+    <div id="dateWarning" style="color:#fde047; font-size:15px; font-weight:700; display:none;">
+      ⚠️ 注意：目前選擇的不是今天日期（補登模式）
+    </div>
+  </div>
+
+  <!-- 各棟產蛋與損耗明細 -->
+  <div class="card">
+    <div class="card-header">
+      <span>② 各棟產蛋與損耗（空白＝0）</span>
+    </div>
+    <div id="housesContainer"></div>
+
+    <!-- 全場洗蛋與破蛋 -->
+    <div class="house-item" style="border-color:#475569; background:#172033;">
+      <div class="house-top">
+        <span class="house-name" style="color:#38bdf8;">🥚 全場洗蛋 / 破蛋</span>
+        <span style="font-size:14px; color:#94a3b8;">全場共用統計</span>
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <div class="form-group">
+          <div class="mini-label">洗蛋 (箱)</div>
+          <input type="number" inputmode="decimal" step="0.5" min="0" id="washedEggs" placeholder="0" oninput="recalcTotals()" />
+        </div>
+        <div class="form-group">
+          <div class="mini-label">破蛋 (箱)</div>
+          <input type="number" inputmode="decimal" step="0.5" min="0" id="brokenEggs" placeholder="0" oninput="recalcTotals()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 即時加總確認區 -->
+    <div class="summary-box">
+      <div>
+        <div class="sum-val" id="totalNormalEggs">0</div>
+        <div class="sum-lbl">各棟正常蛋(箱)</div>
+      </div>
+      <div>
+        <div class="sum-val" id="totalAllEggs" style="color:#facc15;">0</div>
+        <div class="sum-lbl">全場總產蛋(箱)</div>
+      </div>
+      <div>
+        <div class="sum-val" id="totalLossBirds" style="color:#f87171;">0</div>
+        <div class="sum-lbl">全場總損耗(隻)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 備註欄 -->
+  <div class="card">
+    <div class="form-group">
+      <label for="reportNote">異常或交接備註（選填）</label>
+      <input type="text" id="reportNote" placeholder="例如：第4棟今日抓淘汰雞、水線維修..." />
+    </div>
+  </div>
+
+  <!-- 本機離線暫存與同步紀錄 -->
+  <div class="card">
+    <div class="card-header">
+      <span>③ 本機暫存與同步紀錄</span>
+      <span id="pendingCountBadge" style="font-size:15px; color:#facc15;">待同步: 0</span>
+    </div>
+    <div id="queueList" style="font-size:15px; color:#94a3b8;">尚無本機紀錄</div>
+  </div>
+
+  <!-- 底部操作按鈕 -->
+  <div class="bottom-bar">
+    <button type="button" class="btn btn-sync" onclick="syncPendingQueue(true)">
+      🔄 同步 (<span id="btnPendingCount">0</span>)
+    </button>
+    <button type="button" class="btn btn-submit" onclick="handleSaveSubmit()">
+      💾 儲存並送出日報
+    </button>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 雞舍預設主檔（可由 GAS 同步更新快取）
+    // ==========================================
+    const DEFAULT_HOUSES = [
+      { id: 1, name: '第1棟', status: '正常', tagClass: 'st-good', breed: '海藍白' },
+      { id: 2, name: '第2棟', status: '良好', tagClass: 'st-good', breed: '海藍白' },
+      { id: 3, name: '第3棟', status: '良好', tagClass: 'st-good', breed: '海藍白' },
+      { id: 4, name: '第4棟', status: '已過淘汰日', tagClass: 'st-alert', breed: '海藍白' },
+      { id: 5, name: '第5棟', status: '產蛋偏低', tagClass: 'st-warn', breed: '海藍白' },
+      { id: 6, name: '第6棟', status: '產蛋偏低', tagClass: 'st-warn', breed: '海藍白' },
+      { id: 7, name: '第7棟', status: '即將淘汰', tagClass: 'st-warn', breed: '海藍白' }
+    ];
+
+    const DB_NAME = 'PoultryFarmV23DB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'daily_reports_queue';
+    let db = null;
+
+    // ==========================================
+    // 2. 初始化頁面與 IndexedDB
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      initDateAndReporter();
+      renderHouses();
+      await initIndexedDB();
+      await renderQueueList();
+      updateNetworkStatus();
+
+      // 載入已儲存的 GAS URL
+      const savedUrl = localStorage.getItem('GAS_WEBAPP_URL') || '';
+      document.getElementById('gasUrlInput').value = savedUrl;
+
+      // 註冊離線 Service Worker
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+
+      // 監聽網路恢復事件自動同步
+      window.addEventListener('online', () => {
+        updateNetworkStatus();
+        syncPendingQueue(false);
+      });
+      window.addEventListener('offline', updateNetworkStatus);
+    });
+
+    function initDateAndReporter() {
+      const today = getLocalDateString();
+      const dateInput = document.getElementById('reportDate');
+      dateInput.value = today;
+
+      dateInput.addEventListener('change', () => {
+        const warnEl = document.getElementById('dateWarning');
+        warnEl.style.display = (dateInput.value !== getLocalDateString()) ? 'block' : 'none';
+      });
+
+      const savedReporter = localStorage.getItem('FARM_REPORTER_NAME') || '';
+      document.getElementById('reporterName').value = savedReporter;
+    }
+
+    function getLocalDateString() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().split('T')[0];
+    }
+
+    function renderHouses() {
+      const container = document.getElementById('housesContainer');
+      const houses = JSON.parse(localStorage.getItem('CACHED_HOUSES')) || DEFAULT_HOUSES;
+
+      container.innerHTML = houses.map(h => `
+        <div class="house-item">
+          <div class="house-top">
+            <span class="house-name">${h.name} <small style="font-size:14px;color:#94a3b8;">(${h.breed})</small></span>
+            <span class="status-tag ${h.tagClass}">${h.status}</span>
+          </div>
+          <div class="house-inputs">
+            <div>
+              <div class="mini-label">正常蛋(箱)</div>
+              <input type="number" inputmode="decimal" step="0.5" min="0" id="egg_${h.id}" placeholder="0" oninput="recalcTotals()" />
+            </div>
+            <div>
+              <div class="mini-label">損耗(隻)</div>
+              <input type="number" inputmode="numeric" min="0" id="loss_${h.id}" placeholder="0" oninput="recalcTotals()" />
+            </div>
+            <div>
+              <div class="mini-label">棟間移入(隻)</div>
+              <input type="number" inputmode="numeric" min="0" id="moveIn_${h.id}" placeholder="0" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function recalcTotals() {
+      let normalSum = 0;
+      let lossSum = 0;
+      for (let i = 1; i <= 7; i++) {
+        normalSum += parseFloat(document.getElementById(`egg_${i}`).value) || 0;
+        lossSum += parseInt(document.getElementById(`loss_${i}`).value, 10) || 0;
+      }
+      const broken = parseFloat(document.getElementById('brokenEggs').value) || 0;
+      // 勾稽規範：總產蛋 = 各棟正常蛋 + 破蛋（洗蛋已含於正常蛋中）
+      const allEggs = normalSum + broken;
+
+      document.getElementById('totalNormalEggs').textContent = normalSum;
+      document.getElementById('totalAllEggs').textContent = allEggs;
+      document.getElementById('totalLossBirds').textContent = lossSum;
+    }
+
+    // ==========================================
+    // 3. IndexedDB 離線資料庫操作
+    // ==========================================
+    function initIndexedDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            const store = database.createObjectStore(STORE_NAME, { keyPath: 'txId' });
+            store.createIndex('syncStatus', 'syncStatus', { unique: false });
+          }
+        };
+        request.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function saveRecordToLocalDB(record) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_NAME], 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.put(record);
+        req.onsuccess = () => resolve();
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getAllLocalRecords() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_NAME], 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    // ==========================================
+    // 4. 儲存表單並觸發同步（離線絕對安全）
+    // ==========================================
+    async function handleSaveSubmit() {
+      const reportDate = document.getElementById('reportDate').value;
+      if (!reportDate) {
+        showBanner('請先選擇填報日期！', 'banner-err');
+        return;
+      }
+
+      const reporter = document.getElementById('reporterName').value.trim() || '未具名手機';
+      localStorage.setItem('FARM_REPORTER_NAME', reporter);
+
+      // 產生獨立交易編號 (防網路重試重複入帳)
+      const randomHex = Math.random().toString(16).substring(2, 6).toUpperCase();
+      const txId = `${reportDate.replace(/-/g, '')}-${Date.now().toString().slice(-4)}-${randomHex}`;
+
+      const housesData = {};
+      for (let i = 1; i <= 7; i++) {
+        housesData[`house_${i}`] = {
+          normalEgg: parseFloat(document.getElementById(`egg_${i}`).value) || 0,
+          loss: parseInt(document.getElementById(`loss_${i}`).value, 10) || 0,
+          moveIn: parseInt(document.getElementById(`moveIn_${i}`).value, 10) || 0
+        };
+      }
+
+      const payload = {
+        txId: txId,
+        action: 'SUBMIT_DAILY_REPORT',
+        reportDate: reportDate,
+        reporter: reporter,
+        clientTimestamp: new Date().toISOString(),
+        houses: housesData,
+        washedEggs: parseFloat(document.getElementById('washedEggs').value) || 0,
+        brokenEggs: parseFloat(document.getElementById('brokenEggs').value) || 0,
+        note: document.getElementById('reportNote').value.trim(),
+        syncStatus: 'PENDING' // PENDING | SYNCED
+      };
+
+      try {
+        // 第一步：無條件先寫入手機 IndexedDB
+        await saveRecordToLocalDB(payload);
+        clearInputForm();
+        await renderQueueList();
+        showBanner(`✅ 已安全存入手機（單號 ${txId}），正在嘗試同步雲端...`, 'banner-info');
+
+        // 第二步：若在線則立即推送至 GAS
+        if (navigator.onLine) {
+          await syncPendingQueue(false);
+        } else {
+          showBanner(`📴 目前無網路：資料已安全保留於手機，有訊號時自動上傳。`, 'banner-warn');
+        }
+      } catch (err) {
+        showBanner(`❌ 手機本地儲存失敗：${err.message}`, 'banner-err');
+      }
+    }
+
+    function clearInputForm() {
+      for (let i = 1; i <= 7; i++) {
+        document.getElementById(`egg_${i}`).value = '';
+        document.getElementById(`loss_${i}`).value = '';
+        document.getElementById(`moveIn_${i}`).value = '';
+      }
+      document.getElementById('washedEggs').value = '';
+      document.getElementById('brokenEggs').value = '';
+      document.getElementById('reportNote').value = '';
+      recalcTotals();
+    }
+
+    // ==========================================
+    // 5. 佇列同步至 Google Apps Script
+    // ==========================================
+    async function syncPendingQueue(isManual) {
+      const gasUrl = localStorage.getItem('GAS_WEBAPP_URL');
+      if (!gasUrl) {
+        if (isManual) {
+          showBanner('⚠️ 尚未設定 Google Apps Script 網址，請點上方「設定網址」。', 'banner-warn');
+        }
+        return;
+      }
+
+      if (!navigator.onLine) {
+        if (isManual) showBanner('📴 目前無網路連線，資料仍安全保留在手機中。', 'banner-warn');
+        return;
+      }
+
+      const allRecords = await getAllLocalRecords();
+      const pendingList = allRecords.filter(r => r.syncStatus === 'PENDING');
+
+      if (pendingList.length === 0) {
+        if (isManual) showBanner('✅ 所有資料皆已同步至 Google 試算表。', 'banner-ok');
+        return;
+      }
+
+      showBanner(`🔄 正在同步 ${pendingList.length} 筆資料至雲端...`, 'banner-info');
+
+      let successCount = 0;
+      for (const item of pendingList) {
+        try {
+          // 使用 text/plain 避開 CORS 預檢請求，GAS doPost 可直接解析 JSON
+          const response = await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(item)
+          });
+
+          const result = await response.json();
+
+          // 只有明確收到後端確認才標記為 SYNCED，絕不擅自刪除失敗資料
+          if (result && (result.status === 'OK' || result.status === 'DUPLICATE_IGNORED')) {
+            item.syncStatus = 'SYNCED';
+            item.serverMsg = result.message || '已寫入待審核區';
+            await saveRecordToLocalDB(item);
+            successCount++;
+          } else if (result && result.status === 'LOCKED_REJECTED') {
+            showBanner(`🔒 ${item.reportDate} 報表已核准鎖定，請聯繫管理者解鎖！`, 'banner-err');
+          }
+        } catch (err) {
+          // 網路中斷或逾時：保留 PENDING 狀態，等待下次重試
+          console.error('同步失敗保留本地:', err);
+        }
+      }
+
+      await renderQueueList();
+      if (successCount > 0) {
+        showBanner(`🎉 成功同步 ${successCount} 筆日報表至雲端待審核區！`, 'banner-ok');
+      } else {
+        showBanner('⚠️ 雲端暫無回應，資料已完整保留於手機，稍後會自動重試。', 'banner-warn');
+      }
+    }
+
+    async function renderQueueList() {
+      const records = await getAllLocalRecords();
+      records.sort((a, b) => b.clientTimestamp.localeCompare(a.clientTimestamp));
+
+      const pendingCount = records.filter(r => r.syncStatus === 'PENDING').length;
+      document.getElementById('pendingCountBadge').textContent = `待同步: ${pendingCount}`;
+      document.getElementById('btnPendingCount').textContent = pendingCount;
+
+      const listEl = document.getElementById('queueList');
+      if (records.length === 0) {
+        listEl.innerHTML = '尚無本機紀錄';
+        return;
+      }
+
+      // 僅顯示最近 10 筆紀錄
+      listEl.innerHTML = records.slice(0, 10).map(r => {
+        const isSynced = r.syncStatus === 'SYNCED';
+        return `
+          <div class="queue-item ${isSynced ? 'synced' : ''}">
+            <div>
+              <strong>${r.reportDate}</strong> (${r.reporter})<br/>
+              <small style="color:#94a3b8;">單號: ${r.txId}</small>
+            </div>
+            <div style="font-weight:800; color:${isSynced ? '#4ade80' : '#facc15'};">
+              ${isSynced ? '☁️ 已上傳' : '⏳ 待同步'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 6. 輔助 UI 控制
+    // ==========================================
+    function updateNetworkStatus() {
+      const badge = document.getElementById('netBadge');
+      if (navigator.onLine) {
+        badge.textContent = '🟢 連線正常';
+        badge.className = 'net-badge net-online';
+      } else {
+        badge.textContent = '🔴 離線模式';
+        badge.className = 'net-badge net-offline';
+      }
+    }
+
+    function showBanner(msg, className) {
+      const el = document.getElementById('statusBanner');
+      el.textContent = msg;
+      el.className = `banner show ${className}`;
+    }
+
+    function toggleConfig() {
+      const panel = document.getElementById('configPanel');
+      panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
+    }
+
+    function saveGasUrl() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      localStorage.setItem('GAS_WEBAPP_URL', url);
+      toggleConfig();
+      showBanner('✅ 已儲存 Google Apps Script 連線網址。', 'banner-ok');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "雞舍每日填報系統 V2.3",
+  "short_name": "雞舍填報",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#020617",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2632/2632839.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
