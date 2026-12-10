@@ -43,18 +43,8 @@
       margin-bottom: 16px;
     }
 
-    .header h1 {
-      margin: 0;
-      font-size: 24px;
-      color: var(--yellow);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .header h1 { margin: 0; font-size: 24px; color: var(--yellow); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     .btn {
       height: 44px;
@@ -66,6 +56,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
     }
     .btn-primary { background: var(--yellow); color: #020617; }
@@ -87,37 +78,28 @@
     .b-warn { background: #713f12; color: #fef08a; border: 1px solid #eab308; }
     .b-err { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
 
-    .config-bar {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    input[type="text"] {
-      height: 42px;
+    input[type="text"], input[type="password"] {
+      height: 46px;
       background: #020617;
       border: 2px solid #475569;
       border-radius: 8px;
       color: #ffffff;
-      font-size: 16px;
+      font-size: 17px;
       padding: 0 12px;
+      width: 100%;
     }
-    input[type="text"]:focus {
-      outline: none;
-      border-color: var(--yellow);
+    input:focus { outline: none; border-color: var(--yellow); }
+
+    .login-card {
+      max-width: 420px;
+      margin: 60px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
     }
 
-    .filter-tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .filter-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
     .tab-btn {
       padding: 8px 16px;
       border-radius: 8px;
@@ -128,11 +110,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--blue);
-      color: #020617;
-      border-color: var(--blue);
-    }
+    .tab-btn.active { background: var(--blue); color: #020617; border-color: var(--blue); }
 
     .record-card {
       background: var(--bg-card);
@@ -141,12 +119,8 @@
       padding: 16px 20px;
       margin-bottom: 14px;
     }
-    .record-card.locked {
-      border-left: 6px solid var(--green);
-    }
-    .record-card.pending {
-      border-left: 6px solid var(--yellow);
-    }
+    .record-card.locked { border-left: 6px solid var(--green); }
+    .record-card.pending { border-left: 6px solid var(--yellow); }
 
     .rec-top {
       display: flex;
@@ -159,45 +133,20 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .badge {
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 15px;
-      font-weight: 800;
-    }
+    .badge { padding: 4px 12px; border-radius: 999px; font-size: 15px; font-weight: 800; }
     .badge-pending { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid #facc15; }
     .badge-locked { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
     .badge-dup { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
 
-    .grid-7 {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 900px) {
-      .grid-7 { grid-template-columns: repeat(2, 1fr); }
-    }
+    .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 900px) { .grid-7 { grid-template-columns: repeat(2, 1fr); } }
 
-    .shed-box {
-      background: var(--bg-row);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
+    .shed-box { background: var(--bg-row); border: 1px solid #334155; border-radius: 10px; padding: 10px; text-align: center; }
     .shed-title { font-weight: 800; color: var(--blue); font-size: 16px; }
     .shed-egg { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 4px; }
     .shed-loss { font-size: 15px; color: #fca5a5; font-weight: 700; margin-top: 2px; }
 
-    .rec-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 16px;
-      color: var(--text-sub);
-      margin-bottom: 12px;
-    }
+    .rec-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 16px; color: var(--text-sub); margin-bottom: 12px; }
 
     .unlock-box {
       display: none;
@@ -218,36 +167,48 @@
   <div class="header">
     <div>
       <h1>🖥️ 雞舍管理後台（審核與解鎖）</h1>
-      <div style="color:#94a3b8; font-size:15px;">先審核再鎖定、解鎖必留原因、一鍵備份</div>
+      <div id="adminWelcome" style="color:#94a3b8; font-size:15px;">限管理者帳號登入</div>
     </div>
-    <div class="toolbar">
+    <div id="adminToolbar" class="toolbar" style="display:none;">
       <button class="btn btn-primary" onclick="loadRecords()">🔄 重新整理</button>
       <button class="btn btn-ghost" onclick="triggerBackup()">💾 匯出 .xlsx 備份</button>
       <a id="sheetLinkBtn" href="#" target="_blank" class="btn btn-ghost" style="text-decoration:none; display:none;">📊 開啟試算表</a>
+      <button class="btn btn-ghost" onclick="handleAdminLogout()">登出</button>
     </div>
   </div>
 
   <div id="banner" class="banner"></div>
 
-  <div class="config-bar">
-    <label for="adminName" style="font-weight:700;">目前審核人：</label>
-    <input type="text" id="adminName" style="width:180px;" placeholder="例如：洪廠長" />
-    <button class="btn btn-green" onclick="saveAdminName()">儲存審核人名稱</button>
+  <!-- 管理者登入卡片 -->
+  <div id="adminLoginSection" class="login-card" style="display:none;">
+    <h2 style="margin-top:0; color:#facc15; font-size:21px;">🔐 管理者後台登入</h2>
+    <div style="margin-bottom:14px;">
+      <label style="display:block; margin-bottom:6px; font-weight:700;">管理者帳號</label>
+      <input type="text" id="adminUser" placeholder="請輸入管理者帳號" />
+    </div>
+    <div style="margin-bottom:18px;">
+      <label style="display:block; margin-bottom:6px; font-weight:700;">密碼</label>
+      <input type="password" id="adminPass" placeholder="請輸入密碼" />
+    </div>
+    <button id="adminLoginBtn" class="btn btn-primary" style="width:100%;" onclick="handleAdminLogin()">登入管理後台</button>
   </div>
 
-  <div class="filter-tabs">
-    <button class="tab-btn active" id="tabAll" onclick="setFilter('ALL')">全部紀錄</button>
-    <button class="tab-btn" id="tabPending" onclick="setFilter('待審核')">⏳ 待審核</button>
-    <button class="tab-btn" id="tabLocked" onclick="setFilter('已核准鎖定')">🔒 已核准鎖定</button>
-  </div>
+  <!-- 後台主內容 -->
+  <div id="adminMainSection" style="display:none;">
+    <div class="filter-tabs">
+      <button class="tab-btn active" id="tabAll" onclick="setFilter('ALL')">全部紀錄</button>
+      <button class="tab-btn" id="tabPending" onclick="setFilter('待審核')">⏳ 待審核</button>
+      <button class="tab-btn" id="tabLocked" onclick="setFilter('已核准鎖定')">🔒 已核准鎖定</button>
+    </div>
 
-  <div id="recordsContainer">
-    <div class="record-card" style="color:#94a3b8;">正在載入資料...</div>
+    <div id="recordsContainer">
+      <div class="record-card" style="color:#94a3b8;">正在載入資料...</div>
+    </div>
   </div>
 
   <script>
     // ==========================================
-    // 0. 內建 Google Apps Script Web App 網址（開啟即自動連線）
+    // 0. 內建 Google Apps Script Web App 網址
     // ==========================================
     const DEFAULT_GAS_URL = '請在這裡貼上你的_GAS_EXEC_網址';
 
@@ -255,15 +216,82 @@
     let currentFilter = 'ALL';
 
     window.addEventListener('DOMContentLoaded', () => {
-      const savedAdmin = localStorage.getItem('FARM_ADMIN_NAME') || '管理者';
-      document.getElementById('adminName').value = savedAdmin;
-      loadRecords();
+      checkAdminAuth();
     });
 
-    function saveAdminName() {
-      const admin = document.getElementById('adminName').value.trim() || '管理者';
-      localStorage.setItem('FARM_ADMIN_NAME', admin);
-      showBanner(`✅ 已將審核人名稱設為「${admin}」。`, 'b-ok');
+    function getAdminSession() {
+      try {
+        return JSON.parse(localStorage.getItem('FARM_ADMIN_SESSION') || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function checkAdminAuth() {
+      const session = getAdminSession();
+      if (session && session.token && session.role === '管理者') {
+        document.getElementById('adminLoginSection').style.display = 'none';
+        document.getElementById('adminMainSection').style.display = 'block';
+        document.getElementById('adminToolbar').style.display = 'flex';
+        document.getElementById('adminWelcome').textContent = `目前登入管理者：${session.name}（${session.username}）`;
+        loadRecords();
+      } else {
+        document.getElementById('adminLoginSection').style.display = 'block';
+        document.getElementById('adminMainSection').style.display = 'none';
+        document.getElementById('adminToolbar').style.display = 'none';
+        document.getElementById('adminWelcome').textContent = '限管理者帳號登入';
+      }
+    }
+
+    async function handleAdminLogin() {
+      const username = document.getElementById('adminUser').value.trim();
+      const password = document.getElementById('adminPass').value.trim();
+      if (!username || !password) {
+        showBanner('⚠️ 請輸入管理者帳號與密碼。', 'b-warn');
+        return;
+      }
+
+      const btn = document.getElementById('adminLoginBtn');
+      btn.disabled = true;
+      btn.textContent = '驗證中...';
+
+      try {
+        const res = await fetch(DEFAULT_GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'LOGIN',
+            username: username,
+            password: password,
+            requiredRole: '管理者'
+          })
+        });
+        const result = await res.json();
+        if (result && result.status === 'OK') {
+          localStorage.setItem('FARM_ADMIN_SESSION', JSON.stringify({
+            token: result.token,
+            username: result.username,
+            name: result.name,
+            role: result.role
+          }));
+          document.getElementById('adminPass').value = '';
+          showBanner(`✅ 歡迎回來，${result.name}！`, 'b-ok');
+          checkAdminAuth();
+        } else {
+          showBanner(`❌ 登入失敗：${result ? result.message : '未知錯誤'}`, 'b-err');
+        }
+      } catch (err) {
+        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '登入管理後台';
+      }
+    }
+
+    function handleAdminLogout() {
+      localStorage.removeItem('FARM_ADMIN_SESSION');
+      showBanner('已登出管理後台。', 'b-info');
+      checkAdminAuth();
     }
 
     function setFilter(mode) {
@@ -275,15 +303,18 @@
     }
 
     async function loadRecords() {
-      if (!DEFAULT_GAS_URL || !DEFAULT_GAS_URL.startsWith('https://')) {
-        showBanner('⚠️ 系統尚未填入預設 GAS 連線網址，請先在程式碼中設定 DEFAULT_GAS_URL。', 'b-warn');
-        return;
-      }
+      const session = getAdminSession();
+      if (!session || !session.token) return;
 
       showBanner('🔄 正在從 Google 試算表載入最新報表...', 'b-info');
       try {
-        const res = await fetch(`${DEFAULT_GAS_URL}?t=${Date.now()}`);
+        const res = await fetch(`${DEFAULT_GAS_URL}?token=${encodeURIComponent(session.token)}&t=${Date.now()}`);
         const data = await res.json();
+        if (data.status === 'UNAUTHORIZED') {
+          showBanner('🔒 登入已失效或權限不足，請重新登入。', 'b-err');
+          handleAdminLogout();
+          return;
+        }
         if (data.status !== 'OK') {
           showBanner(`❌ 載入失敗：${data.message}`, 'b-err');
           return;
@@ -303,10 +334,7 @@
 
     function renderRecords() {
       const container = document.getElementById('recordsContainer');
-      const filtered = allRecords.filter(r => {
-        if (currentFilter === 'ALL') return true;
-        return r.reviewStatus === currentFilter;
-      });
+      const filtered = allRecords.filter(r => currentFilter === 'ALL' ? true : r.reviewStatus === currentFilter);
 
       if (filtered.length === 0) {
         container.innerHTML = `<div class="record-card" style="color:#94a3b8;">目前沒有符合「${currentFilter}」條件的報表。</div>`;
@@ -378,12 +406,10 @@
     }
 
     async function approveRow(rowIndex, txId) {
-      const operator = document.getElementById('adminName').value.trim() || '管理者';
       const res = await postAdminAction({
         action: 'ADMIN_APPROVE',
         rowIndex: rowIndex,
-        txId: txId,
-        operator: operator
+        txId: txId
       });
       if (res && res.status === 'OK') {
         showBanner(`✅ ${res.message}`, 'b-ok');
@@ -401,13 +427,11 @@
         return;
       }
 
-      const operator = document.getElementById('adminName').value.trim() || '管理者';
       const res = await postAdminAction({
         action: 'ADMIN_UNLOCK',
         rowIndex: rowIndex,
         txId: txId,
-        reason: reason,
-        operator: operator
+        reason: reason
       });
       if (res && res.status === 'OK') {
         showBanner(`🔓 ${res.message}`, 'b-ok');
@@ -428,17 +452,26 @@
     }
 
     async function postAdminAction(payload) {
-      if (!DEFAULT_GAS_URL || !DEFAULT_GAS_URL.startsWith('https://')) {
-        showBanner('⚠️ 系統尚未設定 GAS 連線網址。', 'b-warn');
+      const session = getAdminSession();
+      if (!session || !session.token) {
+        handleAdminLogout();
         return null;
       }
+      payload.token = session.token;
+
       try {
         const response = await fetch(DEFAULT_GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        return await response.json();
+        const result = await response.json();
+        if (result && result.status === 'UNAUTHORIZED') {
+          showBanner('🔒 登入已失效或權限不足，請重新登入。', 'b-err');
+          handleAdminLogout();
+          return null;
+        }
+        return result;
       } catch (err) {
         return { status: 'ERROR', message: err.message };
       }
