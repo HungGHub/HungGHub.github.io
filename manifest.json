@@ -1,6 +1,6 @@
 {
-  "name": "雞舍每日填報系統 V2.3",
-  "short_name": "雞舍填報",
+  "name": "雞舍每日填報",
+  "short_name": "雞舍每日填報",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
