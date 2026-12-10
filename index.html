@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#111827" />
-  <title>雞舍每日填報系統 V2.3</title>
+  <title>雞舍每日填報</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -49,7 +49,7 @@
     }
 
     .app-title {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
       color: var(--accent-yellow);
     }
@@ -276,7 +276,7 @@
 
   <!-- 頂部狀態列 -->
   <div class="top-bar">
-    <div class="app-title">🐔 雞舍每日填報 V2.3</div>
+    <div class="app-title">🐔 雞舍每日填報</div>
     <div id="netBadge" class="net-badge net-online">連線正常</div>
   </div>
 
@@ -287,13 +287,6 @@
   <div class="card">
     <div class="card-header">
       <span>① 填報基本資訊</span>
-      <button type="button" onclick="toggleConfig()" style="background:none;border:1px solid #475569;color:#94a3b8;border-radius:6px;padding:4px 8px;font-size:14px;">設定網址</button>
-    </div>
-
-    <div id="configPanel" style="display:none; margin-bottom:14px; padding:10px; background:#020617; border-radius:8px;">
-      <label>Google Apps Script Web App 網址：</label>
-      <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/..." style="font-size:14px; height:42px; margin-bottom:8px;" />
-      <button type="button" onclick="saveGasUrl()" style="width:100%; height:40px; background:#22c55e; color:#020617; border:none; border-radius:8px; font-weight:800;">儲存連線設定</button>
     </div>
 
     <div class="form-row">
@@ -382,7 +375,12 @@
 
   <script>
     // ==========================================
-    // 1. 雞舍預設主檔（可由 GAS 同步更新快取）
+    // 0. 內建 Google Apps Script Web App 網址（開啟即自動連線）
+    // ==========================================
+    const DEFAULT_GAS_URL = '請在這裡貼上你的_GAS_EXEC_網址';
+
+    // ==========================================
+    // 1. 雞舍預設主檔
     // ==========================================
     const DEFAULT_HOUSES = [
       { id: 1, name: '第1棟', status: '正常', tagClass: 'st-good', breed: '海藍白' },
@@ -394,7 +392,7 @@
       { id: 7, name: '第7棟', status: '即將淘汰', tagClass: 'st-warn', breed: '海藍白' }
     ];
 
-    const DB_NAME = 'PoultryFarmV23DB';
+    const DB_NAME = 'PoultryFarmDB';
     const DB_VERSION = 1;
     const STORE_NAME = 'daily_reports_queue';
     let db = null;
@@ -409,16 +407,10 @@
       await renderQueueList();
       updateNetworkStatus();
 
-      // 載入已儲存的 GAS URL
-      const savedUrl = localStorage.getItem('GAS_WEBAPP_URL') || '';
-      document.getElementById('gasUrlInput').value = savedUrl;
-
-      // 註冊離線 Service Worker
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
 
-      // 監聽網路恢復事件自動同步
       window.addEventListener('online', () => {
         updateNetworkStatus();
         syncPendingQueue(false);
@@ -482,7 +474,6 @@
         lossSum += parseInt(document.getElementById(`loss_${i}`).value, 10) || 0;
       }
       const broken = parseFloat(document.getElementById('brokenEggs').value) || 0;
-      // 勾稽規範：總產蛋 = 各棟正常蛋 + 破蛋（洗蛋已含於正常蛋中）
       const allEggs = normalSum + broken;
 
       document.getElementById('totalNormalEggs').textContent = normalSum;
@@ -532,7 +523,7 @@
     }
 
     // ==========================================
-    // 4. 儲存表單並觸發同步（離線絕對安全）
+    // 4. 儲存表單並觸發同步
     // ==========================================
     async function handleSaveSubmit() {
       const reportDate = document.getElementById('reportDate').value;
@@ -544,7 +535,6 @@
       const reporter = document.getElementById('reporterName').value.trim() || '未具名手機';
       localStorage.setItem('FARM_REPORTER_NAME', reporter);
 
-      // 產生獨立交易編號 (防網路重試重複入帳)
       const randomHex = Math.random().toString(16).substring(2, 6).toUpperCase();
       const txId = `${reportDate.replace(/-/g, '')}-${Date.now().toString().slice(-4)}-${randomHex}`;
 
@@ -567,17 +557,15 @@
         washedEggs: parseFloat(document.getElementById('washedEggs').value) || 0,
         brokenEggs: parseFloat(document.getElementById('brokenEggs').value) || 0,
         note: document.getElementById('reportNote').value.trim(),
-        syncStatus: 'PENDING' // PENDING | SYNCED
+        syncStatus: 'PENDING'
       };
 
       try {
-        // 第一步：無條件先寫入手機 IndexedDB
         await saveRecordToLocalDB(payload);
         clearInputForm();
         await renderQueueList();
         showBanner(`✅ 已安全存入手機（單號 ${txId}），正在嘗試同步雲端...`, 'banner-info');
 
-        // 第二步：若在線則立即推送至 GAS
         if (navigator.onLine) {
           await syncPendingQueue(false);
         } else {
@@ -604,10 +592,9 @@
     // 5. 佇列同步至 Google Apps Script
     // ==========================================
     async function syncPendingQueue(isManual) {
-      const gasUrl = localStorage.getItem('GAS_WEBAPP_URL');
-      if (!gasUrl) {
+      if (!DEFAULT_GAS_URL || !DEFAULT_GAS_URL.startsWith('https://')) {
         if (isManual) {
-          showBanner('⚠️ 尚未設定 Google Apps Script 網址，請點上方「設定網址」。', 'banner-warn');
+          showBanner('⚠️ 系統尚未填入預設 GAS 連線網址，請聯繫管理員。', 'banner-warn');
         }
         return;
       }
@@ -630,8 +617,7 @@
       let successCount = 0;
       for (const item of pendingList) {
         try {
-          // 使用 text/plain 避開 CORS 預檢請求，GAS doPost 可直接解析 JSON
-          const response = await fetch(gasUrl, {
+          const response = await fetch(DEFAULT_GAS_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(item)
@@ -639,7 +625,6 @@
 
           const result = await response.json();
 
-          // 只有明確收到後端確認才標記為 SYNCED，絕不擅自刪除失敗資料
           if (result && (result.status === 'OK' || result.status === 'DUPLICATE_IGNORED')) {
             item.syncStatus = 'SYNCED';
             item.serverMsg = result.message || '已寫入待審核區';
@@ -649,7 +634,6 @@
             showBanner(`🔒 ${item.reportDate} 報表已核准鎖定，請聯繫管理者解鎖！`, 'banner-err');
           }
         } catch (err) {
-          // 網路中斷或逾時：保留 PENDING 狀態，等待下次重試
           console.error('同步失敗保留本地:', err);
         }
       }
@@ -676,7 +660,6 @@
         return;
       }
 
-      // 僅顯示最近 10 筆紀錄
       listEl.innerHTML = records.slice(0, 10).map(r => {
         const isSynced = r.syncStatus === 'SYNCED';
         return `
@@ -711,18 +694,6 @@
       const el = document.getElementById('statusBanner');
       el.textContent = msg;
       el.className = `banner show ${className}`;
-    }
-
-    function toggleConfig() {
-      const panel = document.getElementById('configPanel');
-      panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
-    }
-
-    function saveGasUrl() {
-      const url = document.getElementById('gasUrlInput').value.trim();
-      localStorage.setItem('GAS_WEBAPP_URL', url);
-      toggleConfig();
-      showBanner('✅ 已儲存 Google Apps Script 連線網址。', 'banner-ok');
     }
   </script>
 </body>
