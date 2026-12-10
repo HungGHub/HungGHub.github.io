@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雞舍管理後台 V2.3 — 審核與解鎖</title>
+  <title>雞舍管理後台 — 審核與解鎖</title>
   <style>
     :root {
       --bg-main: #0f172a;
@@ -217,8 +217,8 @@
 
   <div class="header">
     <div>
-      <h1>🖥️ 雞舍管理後台 V2.3（審核與解鎖）</h1>
-      <div style="color:#94a3b8; font-size:15px;">免費架構中央控管｜先審核再鎖定、解鎖必留原因、一鍵備份</div>
+      <h1>🖥️ 雞舍管理後台（審核與解鎖）</h1>
+      <div style="color:#94a3b8; font-size:15px;">先審核再鎖定、解鎖必留原因、一鍵備份</div>
     </div>
     <div class="toolbar">
       <button class="btn btn-primary" onclick="loadRecords()">🔄 重新整理</button>
@@ -230,11 +230,9 @@
   <div id="banner" class="banner"></div>
 
   <div class="config-bar">
-    <label for="gasUrl" style="font-weight:700;">GAS 網址：</label>
-    <input type="text" id="gasUrl" style="flex:1; min-width:260px;" placeholder="https://script.google.com/macros/s/.../exec" />
-    <label for="adminName" style="font-weight:700;">審核人：</label>
-    <input type="text" id="adminName" style="width:150px;" placeholder="例如：洪廠長" />
-    <button class="btn btn-green" onclick="saveSettings()">儲存設定並載入</button>
+    <label for="adminName" style="font-weight:700;">目前審核人：</label>
+    <input type="text" id="adminName" style="width:180px;" placeholder="例如：洪廠長" />
+    <button class="btn btn-green" onclick="saveAdminName()">儲存審核人名稱</button>
   </div>
 
   <div class="filter-tabs">
@@ -244,30 +242,28 @@
   </div>
 
   <div id="recordsContainer">
-    <div class="record-card" style="color:#94a3b8;">請輸入 GAS 網址並點擊「儲存設定並載入」。</div>
+    <div class="record-card" style="color:#94a3b8;">正在載入資料...</div>
   </div>
 
   <script>
+    // ==========================================
+    // 0. 內建 Google Apps Script Web App 網址（開啟即自動連線）
+    // ==========================================
+    const DEFAULT_GAS_URL = '請在這裡貼上你的_GAS_EXEC_網址';
+
     let allRecords = [];
     let currentFilter = 'ALL';
 
     window.addEventListener('DOMContentLoaded', () => {
-      const savedUrl = localStorage.getItem('GAS_WEBAPP_URL') || '';
       const savedAdmin = localStorage.getItem('FARM_ADMIN_NAME') || '管理者';
-      document.getElementById('gasUrl').value = savedUrl;
       document.getElementById('adminName').value = savedAdmin;
-      if (savedUrl) {
-        loadRecords();
-      }
+      loadRecords();
     });
 
-    function saveSettings() {
-      const url = document.getElementById('gasUrl').value.trim();
+    function saveAdminName() {
       const admin = document.getElementById('adminName').value.trim() || '管理者';
-      localStorage.setItem('GAS_WEBAPP_URL', url);
       localStorage.setItem('FARM_ADMIN_NAME', admin);
-      showBanner('✅ 已儲存後台連線設定，正在讀取資料...', 'b-ok');
-      loadRecords();
+      showBanner(`✅ 已將審核人名稱設為「${admin}」。`, 'b-ok');
     }
 
     function setFilter(mode) {
@@ -279,15 +275,14 @@
     }
 
     async function loadRecords() {
-      const url = document.getElementById('gasUrl').value.trim();
-      if (!url) {
-        showBanner('⚠️ 請先填入 Google Apps Script 網址。', 'b-warn');
+      if (!DEFAULT_GAS_URL || !DEFAULT_GAS_URL.startsWith('https://')) {
+        showBanner('⚠️ 系統尚未填入預設 GAS 連線網址，請先在程式碼中設定 DEFAULT_GAS_URL。', 'b-warn');
         return;
       }
 
       showBanner('🔄 正在從 Google 試算表載入最新報表...', 'b-info');
       try {
-        const res = await fetch(`${url}?t=${Date.now()}`);
+        const res = await fetch(`${DEFAULT_GAS_URL}?t=${Date.now()}`);
         const data = await res.json();
         if (data.status !== 'OK') {
           showBanner(`❌ 載入失敗：${data.message}`, 'b-err');
@@ -433,13 +428,12 @@
     }
 
     async function postAdminAction(payload) {
-      const url = document.getElementById('gasUrl').value.trim();
-      if (!url) {
-        showBanner('⚠️ 請先設定 GAS 網址。', 'b-warn');
+      if (!DEFAULT_GAS_URL || !DEFAULT_GAS_URL.startsWith('https://')) {
+        showBanner('⚠️ 系統尚未設定 GAS 連線網址。', 'b-warn');
         return null;
       }
       try {
-        const response = await fetch(url, {
+        const response = await fetch(DEFAULT_GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
