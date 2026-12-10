@@ -231,7 +231,7 @@
 
   <div class="header">
     <div>
-      <h1>🖥️ 雞舍管理後台 — 第一階段（批次存欄、警示與審核）</h1>
+      <h1>🖥️ 雞舍管理後台 — 批次存欄、警示與審核</h1>
       <div id="adminWelcome" style="color:#94a3b8; font-size:15px;">限管理者帳號登入</div>
     </div>
     <div id="adminToolbar" class="toolbar" style="display:none;">
@@ -400,6 +400,11 @@
       renderRecords();
     }
 
+    function safeCount(val) {
+      const n = Number(val);
+      return (isFinite(n) && n >= 0 && n <= 10000000) ? Math.round(n) : 0;
+    }
+
     async function loadRecords() {
       const session = getAdminSession();
       if (!session || !session.token) return;
@@ -417,8 +422,8 @@
           showBanner(`❌ 載入失敗：${data.message}`, 'b-err');
           return;
         }
-        allBatches = data.batches || [];
-        allRecords = data.records || [];
+        allBatches = Array.isArray(data.batches) ? data.batches : [];
+        allRecords = Array.isArray(data.records) ? data.records : [];
         if (data.spreadsheetUrl) {
           const linkBtn = document.getElementById('sheetLinkBtn');
           linkBtn.href = data.spreadsheetUrl;
@@ -433,11 +438,16 @@
     }
 
     function getCullStatus(cullDateStr) {
-      if (!cullDateStr) return { text: '未設淘汰日', cls: 'pill-ok', cardCls: '' };
+      if (!cullDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(cullDateStr).trim())) {
+        return { text: '未設淘汰日', cls: 'pill-ok', cardCls: '' };
+      }
       const today = new Date();
       const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      const parts = cullDateStr.split('-');
-      const cullMid = parts.length === 3 ? new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])) : new Date(cullDateStr);
+      const parts = String(cullDateStr).trim().split('-');
+      const cullMid = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (isNaN(cullMid.getTime())) {
+        return { text: '未設淘汰日', cls: 'pill-ok', cardCls: '' };
+      }
       const diffDays = Math.ceil((cullMid - todayMid) / 86400000);
 
       if (diffDays < 0) return { text: `已過淘汰 ${Math.abs(diffDays)} 天`, cls: 'pill-over', cardCls: 'cull-overdue' };
@@ -446,7 +456,7 @@
     }
 
     function renderBatches() {
-      const totalHead = allBatches.reduce((sum, b) => sum + (Number(b.headcount) || 0), 0);
+      const totalHead = allBatches.reduce((sum, b) => sum + safeCount(b.headcount), 0);
       document.getElementById('totalHeadcountBadge').textContent = `全場在養：${totalHead.toLocaleString()} 隻`;
 
       const selectEl = document.getElementById('editHouseSelect');
@@ -460,6 +470,8 @@
       const container = document.getElementById('batchCardsContainer');
       container.innerHTML = allBatches.map(b => {
         const st = getCullStatus(b.cullDate);
+        const hc = safeCount(b.headcount);
+        const rate = (Number(b.minLayRate) > 0 && Number(b.minLayRate) <= 100) ? Number(b.minLayRate) : 80;
         return `
           <div class="batch-card ${st.cardCls}">
             <div class="batch-top">
@@ -467,9 +479,9 @@
               <span class="cull-pill ${st.cls}">${st.text}</span>
             </div>
             <div style="font-size:14px; color:#cbd5e1;">批次：<strong>${escapeHtml(b.batchCode || '-')}</strong></div>
-            <div style="font-size:16px; font-weight:800; color:#ffffff; margin-top:2px;">在養 ${Number(b.headcount).toLocaleString()} 隻</div>
+            <div style="font-size:16px; font-weight:800; color:#ffffff; margin-top:2px;">在養 ${hc.toLocaleString()} 隻</div>
             <div style="font-size:13px; color:#94a3b8; margin-top:2px;">淘汰日：${escapeHtml(b.cullDate || '-')}</div>
-            <div style="font-size:13px; color:#fde047; margin-top:2px;">低產蛋門檻：${b.minLayRate}%</div>
+            <div style="font-size:13px; color:#fde047; margin-top:2px;">低產蛋門檻：${rate}%</div>
           </div>
         `;
       }).join('');
@@ -480,8 +492,8 @@
       const found = allBatches.find(b => b.houseName === houseName);
       if (!found) return;
       document.getElementById('editBatchCode').value = found.batchCode || '';
-      document.getElementById('editHeadcount').value = found.headcount || 0;
-      document.getElementById('editCullDate').value = found.cullDate || '';
+      document.getElementById('editHeadcount').value = safeCount(found.headcount);
+      document.getElementById('editCullDate').value = /^\d{4}-\d{2}-\d{2}$/.test(String(found.cullDate || '')) ? found.cullDate : '';
       document.getElementById('editMinLayRate').value = found.minLayRate || 80;
     }
 
@@ -490,7 +502,7 @@
         action: 'ADMIN_UPDATE_BATCH',
         houseName: document.getElementById('editHouseSelect').value,
         batchCode: document.getElementById('editBatchCode').value.trim(),
-        headcount: Number(document.getElementById('editHeadcount').value) || 0,
+        headcount: safeCount(document.getElementById('editHeadcount').value),
         cullDate: document.getElementById('editCullDate').value,
         minLayRate: Number(document.getElementById('editMinLayRate').value) || 80
       };
@@ -523,8 +535,8 @@
         const isLocked = r.reviewStatus === '已核准鎖定';
         const isVoid = r.reviewStatus === '已作廢';
         const cardCls = isVoid ? 'voided' : (isLocked ? 'locked' : 'pending');
-        const eggTotal = r.eggs.reduce((a, b) => a + b, 0);
-        const lossTotal = r.losses.reduce((a, b) => a + b, 0);
+        const eggTotal = r.eggs.reduce((a, b) => a + (Number(b) || 0), 0);
+        const lossTotal = r.losses.reduce((a, b) => a + (Number(b) || 0), 0);
         const isDup = !isVoid && (r.statusAlert.includes('重複') || r.note.includes('同日已有'));
 
         let lowEggCount = 0;
@@ -532,21 +544,23 @@
 
         const shedHtml = r.eggs.map((eggVal, idx) => {
           const bInfo = getBatchForHouseIndex(idx);
-          const lossVal = r.losses[idx] || 0;
-          const layRate = bInfo.headcount > 0 ? ((eggVal * EGGS_PER_CASE) / bInfo.headcount) * 100 : null;
-          const isLowEgg = !isVoid && bInfo.headcount > 0 && layRate !== null && layRate < bInfo.minLayRate;
+          const hc = safeCount(bInfo.headcount);
+          const minRate = (Number(bInfo.minLayRate) > 0 && Number(bInfo.minLayRate) <= 100) ? Number(bInfo.minLayRate) : 80;
+          const lossVal = Number(r.losses[idx]) || 0;
+          const layRate = hc > 0 ? (((Number(eggVal) || 0) * EGGS_PER_CASE) / hc) * 100 : null;
+          const isLowEgg = !isVoid && hc > 0 && layRate !== null && layRate < minRate;
           const isHighLoss = !isVoid && lossVal >= HIGH_LOSS_THRESHOLD;
 
           if (isLowEgg) lowEggCount++;
           if (isHighLoss) highLossCount++;
 
           const boxAlertCls = isHighLoss ? 'alert-loss' : (isLowEgg ? 'alert-egg' : '');
-          const rateText = layRate !== null ? `產蛋率 ${layRate.toFixed(1)}%（門檻${bInfo.minLayRate}%）` : '無在養數';
+          const rateText = layRate !== null ? `產蛋率 ${layRate.toFixed(1)}%（門檻${minRate}%）` : '無在養數';
 
           return `
             <div class="shed-box ${boxAlertCls}">
               <div class="shed-title">第${idx + 1}棟</div>
-              <div class="shed-egg">蛋 ${eggVal} 箱</div>
+              <div class="shed-egg">蛋 ${Number(eggVal) || 0} 箱</div>
               <div class="shed-rate">${rateText}</div>
               <div class="shed-loss">損耗 ${lossVal} 隻${isHighLoss ? ' ⚠️' : ''}</div>
             </div>
