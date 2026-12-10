@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>雞舍管理後台｜振馨畜牧場 PWA</title>
+  <title>雞舍管理後台｜畜牧場 PWA</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -227,30 +227,12 @@
               <option value="第7棟">第7棟</option>
             </select>
           </div>
-          <div>
-            <label for="batchCode">批次代碼</label>
-            <input id="batchCode" type="text" placeholder="留空自動產生" />
-          </div>
-          <div>
-            <label for="batchBreed">品種</label>
-            <input id="batchBreed" type="text" placeholder="例：海蘭褐" />
-          </div>
-          <div>
-            <label for="batchChickIn">入雛雞日</label>
-            <input id="batchChickIn" type="date" />
-          </div>
-          <div>
-            <label for="batchMidIn">入中雞日</label>
-            <input id="batchMidIn" type="date" />
-          </div>
-          <div>
-            <label for="batchBirds">入雞隻數</label>
-            <input id="batchBirds" type="number" min="1" step="1" placeholder="3500" />
-          </div>
-          <div>
-            <label for="batchFirstLay">初產日</label>
-            <input id="batchFirstLay" type="date" />
-          </div>
+          <div><label for="batchCode">批次代碼</label><input id="batchCode" type="text" placeholder="留空自動產生" /></div>
+          <div><label for="batchBreed">品種</label><input id="batchBreed" type="text" placeholder="例：海蘭褐" /></div>
+          <div><label for="batchChickIn">入雛雞日</label><input id="batchChickIn" type="date" /></div>
+          <div><label for="batchMidIn">入中雞日</label><input id="batchMidIn" type="date" /></div>
+          <div><label for="batchBirds">入雞隻數</label><input id="batchBirds" type="number" min="1" step="1" /></div>
+          <div><label for="batchFirstLay">初產日</label><input id="batchFirstLay" type="date" /></div>
           <div>
             <label for="batchStatus">在養狀態</label>
             <select id="batchStatus">
@@ -498,6 +480,7 @@
   </main>
 
   <script>
+    // 請替換為您部署的 Google Apps Script Web App 網址
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
     const SESSION_KEY = 'farm_pwa_admin_session_v1';
     let adminState = { session: null, overview: null };
