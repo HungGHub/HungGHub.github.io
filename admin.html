@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雞舍管理後台 — 審核、入帳與解鎖</title>
+  <title>雞舍管理後台 — 審核、入帳、解鎖與作廢</title>
   <style>
     :root {
       --bg-main: #0f172a;
@@ -63,6 +63,7 @@
     .btn-green { background: var(--green); color: #020617; }
     .btn-blue { background: var(--blue); color: #020617; }
     .btn-warn { background: #f59e0b; color: #020617; }
+    .btn-danger { background: var(--red); color: #ffffff; }
     .btn-ghost { background: #334155; color: #f8fafc; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -122,6 +123,7 @@
     }
     .record-card.locked { border-left: 6px solid var(--green); }
     .record-card.pending { border-left: 6px solid var(--yellow); }
+    .record-card.voided { border-left: 6px solid var(--red); opacity: 0.72; }
 
     .rec-top {
       display: flex;
@@ -137,6 +139,7 @@
     .badge { padding: 4px 12px; border-radius: 999px; font-size: 15px; font-weight: 800; }
     .badge-pending { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid #facc15; }
     .badge-locked { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
+    .badge-void { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
     .badge-dup { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
 
     .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -149,25 +152,25 @@
 
     .rec-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 16px; color: var(--text-sub); margin-bottom: 12px; }
 
-    .unlock-box {
+    .action-box {
       display: none;
       margin-top: 12px;
       padding: 12px;
       background: #020617;
-      border: 1px solid #f59e0b;
       border-radius: 10px;
       gap: 10px;
       align-items: center;
       flex-wrap: wrap;
     }
-    .unlock-box.open { display: flex; }
+    .action-box.unlock-open { display: flex; border: 1px solid #f59e0b; }
+    .action-box.delete-open { display: flex; border: 1px solid #ef4444; }
   </style>
 </head>
 <body>
 
   <div class="header">
     <div>
-      <h1>🖥️ 雞舍管理後台（審核、入帳與解鎖）</h1>
+      <h1>🖥️ 雞舍管理後台（審核、入帳、解鎖與作廢）</h1>
       <div id="adminWelcome" style="color:#94a3b8; font-size:15px;">限管理者帳號登入</div>
     </div>
     <div id="adminToolbar" class="toolbar" style="display:none;">
@@ -198,6 +201,7 @@
       <button class="tab-btn active" id="tabAll" onclick="setFilter('ALL')">全部紀錄</button>
       <button class="tab-btn" id="tabPending" onclick="setFilter('待審核')">⏳ 待審核</button>
       <button class="tab-btn" id="tabLocked" onclick="setFilter('已核准鎖定')">🔒 已核准鎖定</button>
+      <button class="tab-btn" id="tabVoid" onclick="setFilter('已作廢')">🗑️ 已作廢</button>
     </div>
 
     <div id="recordsContainer">
@@ -295,6 +299,7 @@
       document.getElementById('tabAll').classList.toggle('active', mode === 'ALL');
       document.getElementById('tabPending').classList.toggle('active', mode === '待審核');
       document.getElementById('tabLocked').classList.toggle('active', mode === '已核准鎖定');
+      document.getElementById('tabVoid').classList.toggle('active', mode === '已作廢');
       renderRecords();
     }
 
@@ -339,9 +344,15 @@
 
       container.innerHTML = filtered.map(r => {
         const isLocked = r.reviewStatus === '已核准鎖定';
+        const isVoid = r.reviewStatus === '已作廢';
+        const cardCls = isVoid ? 'voided' : (isLocked ? 'locked' : 'pending');
         const eggTotal = r.eggs.reduce((a, b) => a + b, 0);
         const lossTotal = r.losses.reduce((a, b) => a + b, 0);
-        const isDup = r.statusAlert.includes('重複') || r.note.includes('同日已有');
+        const isDup = !isVoid && (r.statusAlert.includes('重複') || r.note.includes('同日已有'));
+
+        let statusBadge = `<span class="badge badge-pending">⏳ 待審核</span>`;
+        if (isLocked) statusBadge = `<span class="badge badge-locked">🔒 已核准鎖定</span>`;
+        if (isVoid) statusBadge = `<span class="badge badge-void">🗑️ 已作廢</span>`;
 
         const shedHtml = r.eggs.map((eggVal, idx) => `
           <div class="shed-box">
@@ -351,8 +362,24 @@
           </div>
         `).join('');
 
+        let buttonsHtml = '';
+        if (!isVoid) {
+          if (!isLocked) {
+            buttonsHtml = `
+              <button class="btn btn-green" onclick="approveRow(${r.rowIndex}, '${escapeJs(r.txId)}')">✅ 僅核准鎖定</button>
+              <button class="btn btn-blue" onclick="approveAndPostRow(${r.rowIndex}, '${escapeJs(r.txId)}')">📥 核准鎖定並入帳</button>
+              <button class="btn btn-danger" onclick="toggleActionBox(${r.rowIndex}, 'delete')">🗑️ 作廢刪除</button>
+            `;
+          } else {
+            buttonsHtml = `
+              <button class="btn btn-blue" onclick="approveAndPostRow(${r.rowIndex}, '${escapeJs(r.txId)}')">📥 寫入產蛋/損耗帳表</button>
+              <button class="btn btn-warn" onclick="toggleActionBox(${r.rowIndex}, 'unlock')">🔓 解鎖修改（需填原因）</button>
+            `;
+          }
+        }
+
         return `
-          <div class="record-card ${isLocked ? 'locked' : 'pending'}">
+          <div class="record-card ${cardCls}">
             <div class="rec-top">
               <div>
                 <strong style="font-size:20px; color:#facc15;">📅 ${r.reportDate}</strong>
@@ -361,9 +388,7 @@
               </div>
               <div style="display:flex; gap:8px; align-items:center;">
                 ${isDup ? `<span class="badge badge-dup">⚠️ 同日多筆提醒</span>` : ''}
-                <span class="badge ${isLocked ? 'badge-locked' : 'badge-pending'}">
-                  ${isLocked ? '🔒 已核准鎖定' : '⏳ 待審核'}
-                </span>
+                ${statusBadge}
               </div>
             </div>
 
@@ -379,32 +404,41 @@
 
             ${r.auditNote ? `<div style="font-size:14px; color:#94a3b8; margin-bottom:10px;">稽核紀錄：${escapeHtml(r.auditNote)}</div>` : ''}
 
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              ${!isLocked
-                ? `
-                  <button class="btn btn-green" onclick="approveRow(${r.rowIndex}, '${escapeJs(r.txId)}')">✅ 僅核准鎖定</button>
-                  <button class="btn btn-blue" onclick="approveAndPostRow(${r.rowIndex}, '${escapeJs(r.txId)}')">📥 核准鎖定並入帳</button>
-                `
-                : `
-                  <button class="btn btn-blue" onclick="approveAndPostRow(${r.rowIndex}, '${escapeJs(r.txId)}')">📥 寫入產蛋/損耗帳表</button>
-                  <button class="btn btn-warn" onclick="toggleUnlockBox(${r.rowIndex})">🔓 解鎖修改（需填原因）</button>
-                `
-              }
-            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">${buttonsHtml}</div>
 
-            <div id="unlockBox_${r.rowIndex}" class="unlock-box">
+            <div id="unlockBox_${r.rowIndex}" class="action-box">
               <input type="text" id="unlockReason_${r.rowIndex}" style="flex:1; min-width:240px;" placeholder="請輸入解鎖原因（例如：第3棟產蛋少算2箱，需修正）" />
               <button class="btn btn-warn" onclick="submitUnlock(${r.rowIndex}, '${escapeJs(r.txId)}')">確認解鎖並留存</button>
-              <button class="btn btn-ghost" onclick="toggleUnlockBox(${r.rowIndex})">取消</button>
+              <button class="btn btn-ghost" onclick="closeActionBoxes(${r.rowIndex})">取消</button>
+            </div>
+
+            <div id="deleteBox_${r.rowIndex}" class="action-box">
+              <input type="text" id="deleteReason_${r.rowIndex}" style="flex:1; min-width:240px;" placeholder="請輸入作廢／刪除原因（例如：同日重複填報／按錯重送）" />
+              <button class="btn btn-danger" onclick="submitDelete(${r.rowIndex}, '${escapeJs(r.txId)}')">確認作廢刪除</button>
+              <button class="btn btn-ghost" onclick="closeActionBoxes(${r.rowIndex})">取消</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function toggleUnlockBox(rowIndex) {
-      const box = document.getElementById(`unlockBox_${rowIndex}`);
-      if (box) box.classList.toggle('open');
+    function toggleActionBox(rowIndex, mode) {
+      const unlockEl = document.getElementById(`unlockBox_${rowIndex}`);
+      const deleteEl = document.getElementById(`deleteBox_${rowIndex}`);
+      if (mode === 'unlock') {
+        if (deleteEl) deleteEl.classList.remove('delete-open');
+        if (unlockEl) unlockEl.classList.toggle('unlock-open');
+      } else if (mode === 'delete') {
+        if (unlockEl) unlockEl.classList.remove('unlock-open');
+        if (deleteEl) deleteEl.classList.toggle('delete-open');
+      }
+    }
+
+    function closeActionBoxes(rowIndex) {
+      const unlockEl = document.getElementById(`unlockBox_${rowIndex}`);
+      const deleteEl = document.getElementById(`deleteBox_${rowIndex}`);
+      if (unlockEl) unlockEl.classList.remove('unlock-open');
+      if (deleteEl) deleteEl.classList.remove('delete-open');
     }
 
     async function approveRow(rowIndex, txId) {
@@ -455,6 +489,28 @@
         await loadRecords();
       } else {
         showBanner(`❌ 解鎖失敗：${res ? res.message : '未知錯誤'}`, 'b-err');
+      }
+    }
+
+    async function submitDelete(rowIndex, txId) {
+      const inputEl = document.getElementById(`deleteReason_${rowIndex}`);
+      const reason = (inputEl ? inputEl.value : '').trim();
+      if (!reason) {
+        showBanner('⚠️ 作廢刪除必須填寫原因，請先輸入原因再按確認作廢刪除。', 'b-warn');
+        return;
+      }
+
+      const res = await postAdminAction({
+        action: 'ADMIN_DELETE',
+        rowIndex: rowIndex,
+        txId: txId,
+        reason: reason
+      });
+      if (res && res.status === 'OK') {
+        showBanner(`🗑️ ${res.message}`, 'b-ok');
+        await loadRecords();
+      } else {
+        showBanner(`❌ 作廢刪除失敗：${res ? res.message : '未知錯誤'}`, 'b-err');
       }
     }
 
