@@ -1,235 +1,470 @@
-/**
- * 電腦管理後台 GET 查詢：回傳「填報回覆」近 60 筆紀錄與各棟最新狀態
- */
-function doGet(e) {
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const queueSheet = ss.getSheetByName(CONFIG.SHEET_QUEUE);
-    if (!queueSheet) {
-      return jsonResponse({ status: 'ERROR', message: '找不到「填報回覆」工作表' });
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雞舍管理後台 V2.3 — 審核與解鎖</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-row: #0b1120;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --yellow: #facc15;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
     }
 
-    const lastRow = queueSheet.getLastRow();
-    const rows = [];
-    if (lastRow >= 2) {
-      const startRow = Math.max(2, lastRow - 59);
-      const numRows = lastRow - startRow + 1;
-      const values = queueSheet.getRange(startRow, 1, numRows, 25).getValues();
+    * { box-sizing: border-box; }
 
-      for (let i = values.length - 1; i >= 0; i--) {
-        const r = values[i];
-        const rowIndex = startRow + i;
-        const dateVal = r[2]; // C 欄：日期
-        if (!dateVal && !r[20]) continue;
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+    }
 
-        const eggs = [];
-        const losses = [];
-        for (let b = 0; b < 7; b++) {
-          eggs.push(Number(r[3 + b]) || 0);  // D~J 欄：第1~7棟產蛋
-          losses.push(Number(r[12 + b]) || 0); // M~S 欄：第1~7棟損耗
-        }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
 
-        rows.push({
-          rowIndex: rowIndex,
-          statusAlert: String(r[0] || ''),
-          timestamp: r[1] ? Utilities.formatDate(new Date(r[1]), Session.getScriptTimeZone(), 'MM/dd HH:mm') : '',
-          reportDate: formatDateKey(dateVal),
-          eggs: eggs,
-          washedEggs: Number(r[10]) || 0, // K 欄
-          brokenEggs: Number(r[11]) || 0, // L 欄
-          losses: losses,
-          txId: String(r[20] || ('ROW-' + rowIndex)), // U 欄
-          reporter: String(r[21] || '未具名'),         // V 欄
-          reviewStatus: String(r[22] || '待審核'),     // W 欄
-          auditNote: String(r[23] || ''),              // X 欄
-          note: String(r[24] || '')                    // Y 欄
-        });
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--yellow);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      height: 44px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--yellow); color: #020617; }
+    .btn-green { background: var(--green); color: #020617; }
+    .btn-warn { background: #f59e0b; color: #020617; }
+    .btn-ghost { background: #334155; color: #f8fafc; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .banner.show { display: block; }
+    .b-info { background: #1e3a8a; color: #dbeafe; border: 1px solid #3b82f6; }
+    .b-ok { background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; }
+    .b-warn { background: #713f12; color: #fef08a; border: 1px solid #eab308; }
+    .b-err { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
+
+    .config-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      height: 42px;
+      background: #020617;
+      border: 2px solid #475569;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 16px;
+      padding: 0 12px;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #020617;
+      border-color: var(--blue);
+    }
+
+    .record-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+    }
+    .record-card.locked {
+      border-left: 6px solid var(--green);
+    }
+    .record-card.pending {
+      border-left: 6px solid var(--yellow);
+    }
+
+    .rec-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .badge-pending { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid #facc15; }
+    .badge-locked { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
+    .badge-dup { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
+
+    .grid-7 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 900px) {
+      .grid-7 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .shed-box {
+      background: var(--bg-row);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .shed-title { font-weight: 800; color: var(--blue); font-size: 16px; }
+    .shed-egg { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 4px; }
+    .shed-loss { font-size: 15px; color: #fca5a5; font-weight: 700; margin-top: 2px; }
+
+    .rec-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 16px;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+
+    .unlock-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      background: #020617;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .unlock-box.open { display: flex; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>🖥️ 雞舍管理後台 V2.3（審核與解鎖）</h1>
+      <div style="color:#94a3b8; font-size:15px;">免費架構中央控管｜先審核再鎖定、解鎖必留原因、一鍵備份</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="loadRecords()">🔄 重新整理</button>
+      <button class="btn btn-ghost" onclick="triggerBackup()">💾 匯出 .xlsx 備份</button>
+      <a id="sheetLinkBtn" href="#" target="_blank" class="btn btn-ghost" style="text-decoration:none; display:none;">📊 開啟試算表</a>
+    </div>
+  </div>
+
+  <div id="banner" class="banner"></div>
+
+  <div class="config-bar">
+    <label for="gasUrl" style="font-weight:700;">GAS 網址：</label>
+    <input type="text" id="gasUrl" style="flex:1; min-width:260px;" placeholder="https://script.google.com/macros/s/.../exec" />
+    <label for="adminName" style="font-weight:700;">審核人：</label>
+    <input type="text" id="adminName" style="width:150px;" placeholder="例如：洪廠長" />
+    <button class="btn btn-green" onclick="saveSettings()">儲存設定並載入</button>
+  </div>
+
+  <div class="filter-tabs">
+    <button class="tab-btn active" id="tabAll" onclick="setFilter('ALL')">全部紀錄</button>
+    <button class="tab-btn" id="tabPending" onclick="setFilter('待審核')">⏳ 待審核</button>
+    <button class="tab-btn" id="tabLocked" onclick="setFilter('已核准鎖定')">🔒 已核准鎖定</button>
+  </div>
+
+  <div id="recordsContainer">
+    <div class="record-card" style="color:#94a3b8;">請輸入 GAS 網址並點擊「儲存設定並載入」。</div>
+  </div>
+
+  <script>
+    let allRecords = [];
+    let currentFilter = 'ALL';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedUrl = localStorage.getItem('GAS_WEBAPP_URL') || '';
+      const savedAdmin = localStorage.getItem('FARM_ADMIN_NAME') || '管理者';
+      document.getElementById('gasUrl').value = savedUrl;
+      document.getElementById('adminName').value = savedAdmin;
+      if (savedUrl) {
+        loadRecords();
       }
-    }
-
-    return jsonResponse({
-      status: 'OK',
-      spreadsheetUrl: ss.getUrl(),
-      records: rows
     });
-  } catch (err) {
-    return jsonResponse({ status: 'ERROR', message: '讀取後台資料失敗：' + err.message });
-  }
-}
 
-/**
- * 替換原本的 doPost(e)：支援手機端 SUBMIT_DAILY_REPORT 與電腦後台 APPROVE / UNLOCK / BACKUP
- */
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(15000);
-    if (!e || !e.postData || !e.postData.contents) {
-      return jsonResponse({ status: 'ERROR', message: '未收到有效資料內容' });
+    function saveSettings() {
+      const url = document.getElementById('gasUrl').value.trim();
+      const admin = document.getElementById('adminName').value.trim() || '管理者';
+      localStorage.setItem('GAS_WEBAPP_URL', url);
+      localStorage.setItem('FARM_ADMIN_NAME', admin);
+      showBanner('✅ 已儲存後台連線設定，正在讀取資料...', 'b-ok');
+      loadRecords();
     }
 
-    const data = JSON.parse(e.postData.contents);
-    if (data.action === 'SUBMIT_DAILY_REPORT') {
-      return handleSubmitDailyReport_(data);
-    }
-    if (data.action === 'ADMIN_APPROVE') {
-      return handleAdminApprove_(data);
-    }
-    if (data.action === 'ADMIN_UNLOCK') {
-      return handleAdminUnlock_(data);
-    }
-    if (data.action === 'ADMIN_BACKUP_XLSX') {
-      backupSpreadsheetToExcel();
-      return jsonResponse({ status: 'OK', message: '已完成 .xlsx 備份至 Google Drive' });
+    function setFilter(mode) {
+      currentFilter = mode;
+      document.getElementById('tabAll').classList.toggle('active', mode === 'ALL');
+      document.getElementById('tabPending').classList.toggle('active', mode === '待審核');
+      document.getElementById('tabLocked').classList.toggle('active', mode === '已核准鎖定');
+      renderRecords();
     }
 
-    return jsonResponse({ status: 'ERROR', message: '不支援的操作類型' });
-  } catch (err) {
-    return jsonResponse({ status: 'ERROR', message: '伺服器處理失敗：' + err.message });
-  } finally {
-    lock.releaseLock();
-  }
-}
+    async function loadRecords() {
+      const url = document.getElementById('gasUrl').value.trim();
+      if (!url) {
+        showBanner('⚠️ 請先填入 Google Apps Script 網址。', 'b-warn');
+        return;
+      }
 
-function handleSubmitDailyReport_(data) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const queueSheet = ss.getSheetByName(CONFIG.SHEET_QUEUE);
-  const lastRow = queueSheet.getLastRow();
-  const existingData = lastRow >= 2 ? queueSheet.getRange(2, 1, lastRow - 1, 25).getValues() : [];
-
-  for (let i = 0; i < existingData.length; i++) {
-    const existingTxId = String(existingData[i][20] || '').trim();
-    if (existingTxId && existingTxId === String(data.txId).trim()) {
-      return jsonResponse({
-        status: 'DUPLICATE_IGNORED',
-        txId: data.txId,
-        message: '此交易編號已存在，已自動略過重複寫入'
-      });
-    }
-  }
-
-  const targetDateStr = formatDateKey(data.reportDate);
-  let sameDayCount = 0;
-  for (let i = 0; i < existingData.length; i++) {
-    const rowDateStr = formatDateKey(existingData[i][2]);
-    const rowStatus = String(existingData[i][22] || '').trim();
-    if (rowDateStr === targetDateStr) {
-      sameDayCount++;
-      if (rowStatus === '已核准鎖定') {
-        writeAuditLog(ss, {
-          action: '鎖定拒收',
-          targetDate: targetDateStr,
-          txId: data.txId,
-          operator: data.reporter || 'PWA',
-          reason: '該日期報表已核准鎖定，拒絕未經解鎖之覆寫',
-          summary: JSON.stringify(data.houses)
-        });
-        return jsonResponse({
-          status: 'LOCKED_REJECTED',
-          txId: data.txId,
-          message: '該日期報表已核准鎖定，請先由管理者解鎖'
-        });
+      showBanner('🔄 正在從 Google 試算表載入最新報表...', 'b-info');
+      try {
+        const res = await fetch(`${url}?t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status !== 'OK') {
+          showBanner(`❌ 載入失敗：${data.message}`, 'b-err');
+          return;
+        }
+        allRecords = data.records || [];
+        if (data.spreadsheetUrl) {
+          const linkBtn = document.getElementById('sheetLinkBtn');
+          linkBtn.href = data.spreadsheetUrl;
+          linkBtn.style.display = 'inline-flex';
+        }
+        renderRecords();
+        showBanner(`✅ 已載入 ${allRecords.length} 筆填報紀錄。`, 'b-ok');
+      } catch (err) {
+        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
       }
     }
-  }
 
-  const h = data.houses || {};
-  const getEgg = (idx) => (h[`house_${idx}`] && h[`house_${idx}`].normalEgg) ? Number(h[`house_${idx}`].normalEgg) : '';
-  const getLoss = (idx) => (h[`house_${idx}`] && h[`house_${idx}`].loss) ? Number(h[`house_${idx}`].loss) : '';
-  const statusFormula = buildQueueStatusFormula(lastRow + 1);
-  const conflictNote = sameDayCount > 0 ? `【注意：同日已有 ${sameDayCount} 筆填報】` : '';
-  const finalNote = [conflictNote, data.note || ''].filter(Boolean).join(' ');
+    function renderRecords() {
+      const container = document.getElementById('recordsContainer');
+      const filtered = allRecords.filter(r => {
+        if (currentFilter === 'ALL') return true;
+        return r.reviewStatus === currentFilter;
+      });
 
-  queueSheet.appendRow([
-    statusFormula,
-    new Date(),
-    parseDateOnly(data.reportDate),
-    getEgg(1), getEgg(2), getEgg(3), getEgg(4), getEgg(5), getEgg(6), getEgg(7),
-    data.washedEggs || '',
-    data.brokenEggs || '',
-    getLoss(1), getLoss(2), getLoss(3), getLoss(4), getLoss(5), getLoss(6), getLoss(7),
-    '',
-    data.txId,
-    data.reporter || 'PWA',
-    '待審核',
-    '',
-    finalNote
-  ]);
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="record-card" style="color:#94a3b8;">目前沒有符合「${currentFilter}」條件的報表。</div>`;
+        return;
+      }
 
-  writeAuditLog(ss, {
-    action: '新增填報',
-    targetDate: targetDateStr,
-    txId: data.txId,
-    operator: data.reporter || 'PWA',
-    reason: sameDayCount > 0 ? '同日多筆填報待審核' : '正常每日填報',
-    summary: `洗蛋:${data.washedEggs || 0}, 破蛋:${data.brokenEggs || 0}, 備註:${finalNote}`
-  });
+      container.innerHTML = filtered.map(r => {
+        const isLocked = r.reviewStatus === '已核准鎖定';
+        const eggTotal = r.eggs.reduce((a, b) => a + b, 0);
+        const lossTotal = r.losses.reduce((a, b) => a + b, 0);
+        const isDup = r.statusAlert.includes('重複') || r.note.includes('同日已有');
 
-  return jsonResponse({
-    status: 'OK',
-    txId: data.txId,
-    sameDayCount: sameDayCount,
-    message: '已寫入雲端「填報回覆」（待審核）'
-  });
-}
+        const shedHtml = r.eggs.map((eggVal, idx) => `
+          <div class="shed-box">
+            <div class="shed-title">第${idx + 1}棟</div>
+            <div class="shed-egg">蛋 ${eggVal} 箱</div>
+            <div class="shed-loss">損耗 ${r.losses[idx]} 隻</div>
+          </div>
+        `).join('');
 
-function handleAdminApprove_(data) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(CONFIG.SHEET_QUEUE);
-  const row = Number(data.rowIndex);
-  if (!row || row < 2) {
-    return jsonResponse({ status: 'ERROR', message: '無效的資料列編號' });
-  }
+        return `
+          <div class="record-card ${isLocked ? 'locked' : 'pending'}">
+            <div class="rec-top">
+              <div>
+                <strong style="font-size:20px; color:#facc15;">📅 ${r.reportDate}</strong>
+                <span style="margin-left:10px; color:#cbd5e1;">填報人：${escapeHtml(r.reporter)}（${r.timestamp}）</span>
+                <span style="margin-left:10px; color:#94a3b8; font-size:14px;">單號：${escapeHtml(r.txId)}</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                ${isDup ? `<span class="badge badge-dup">⚠️ 同日多筆提醒</span>` : ''}
+                <span class="badge ${isLocked ? 'badge-locked' : 'badge-pending'}">
+                  ${isLocked ? '🔒 已核准鎖定' : '⏳ 待審核'}
+                </span>
+              </div>
+            </div>
 
-  const dateVal = sheet.getRange(row, 3).getValue();
-  const txId = String(sheet.getRange(row, 21).getValue() || data.txId || ('ROW-' + row));
-  const operator = data.operator || Session.getActiveUser().getEmail() || '電腦後台管理者';
-  const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy/MM/dd HH:mm');
+            <div class="grid-7">${shedHtml}</div>
 
-  sheet.getRange(row, 23).setValue('已核准鎖定').setBackground('#dcfce7').setFontColor('#166534');
-  sheet.getRange(row, 24).setValue(`已於 ${nowStr} 由 ${operator} 核准鎖定`);
+            <div class="rec-meta">
+              <span>洗蛋：<strong>${r.washedEggs}</strong> 箱</span>
+              <span>破蛋：<strong>${r.brokenEggs}</strong> 箱</span>
+              <span>各棟正常蛋合計：<strong style="color:#38bdf8;">${eggTotal}</strong> 箱</span>
+              <span>全場總損耗：<strong style="color:#f87171;">${lossTotal}</strong> 隻</span>
+              ${r.note ? `<span>備註：<strong style="color:#fde047;">${escapeHtml(r.note)}</strong></span>` : ''}
+            </div>
 
-  writeAuditLog(ss, {
-    action: '核准鎖定',
-    targetDate: formatDateKey(dateVal),
-    txId: txId,
-    operator: operator,
-    reason: '電腦管理後台審核通過並鎖定',
-    summary: `第 ${row} 列已鎖定`
-  });
+            ${r.auditNote ? `<div style="font-size:14px; color:#94a3b8; margin-bottom:10px;">稽核紀錄：${escapeHtml(r.auditNote)}</div>` : ''}
 
-  return jsonResponse({ status: 'OK', message: `單號 ${txId} 已核准並鎖定` });
-}
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              ${!isLocked
+                ? `<button class="btn btn-green" onclick="approveRow(${r.rowIndex}, '${escapeJs(r.txId)}')">✅ 核准並鎖定</button>`
+                : `<button class="btn btn-warn" onclick="toggleUnlockBox(${r.rowIndex})">🔓 解鎖修改（需填原因）</button>`
+              }
+            </div>
 
-function handleAdminUnlock_(data) {
-  const reason = String(data.reason || '').trim();
-  if (!reason) {
-    return jsonResponse({ status: 'ERROR', message: '解鎖必須填寫原因' });
-  }
+            <div id="unlockBox_${r.rowIndex}" class="unlock-box">
+              <input type="text" id="unlockReason_${r.rowIndex}" style="flex:1; min-width:240px;" placeholder="請輸入解鎖原因（例如：第3棟產蛋少算2箱，需修正）" />
+              <button class="btn btn-warn" onclick="submitUnlock(${r.rowIndex}, '${escapeJs(r.txId)}')">確認解鎖並留存</button>
+              <button class="btn btn-ghost" onclick="toggleUnlockBox(${r.rowIndex})">取消</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(CONFIG.SHEET_QUEUE);
-  const row = Number(data.rowIndex);
-  if (!row || row < 2) {
-    return jsonResponse({ status: 'ERROR', message: '無效的資料列編號' });
-  }
+    function toggleUnlockBox(rowIndex) {
+      const box = document.getElementById(`unlockBox_${rowIndex}`);
+      if (box) box.classList.toggle('open');
+    }
 
-  const dateVal = sheet.getRange(row, 3).getValue();
-  const txId = String(sheet.getRange(row, 21).getValue() || data.txId || ('ROW-' + row));
-  const operator = data.operator || Session.getActiveUser().getEmail() || '電腦後台管理者';
-  const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy/MM/dd HH:mm');
+    async function approveRow(rowIndex, txId) {
+      const operator = document.getElementById('adminName').value.trim() || '管理者';
+      const res = await postAdminAction({
+        action: 'ADMIN_APPROVE',
+        rowIndex: rowIndex,
+        txId: txId,
+        operator: operator
+      });
+      if (res && res.status === 'OK') {
+        showBanner(`✅ ${res.message}`, 'b-ok');
+        await loadRecords();
+      } else {
+        showBanner(`❌ 核准失敗：${res ? res.message : '未知錯誤'}`, 'b-err');
+      }
+    }
 
-  sheet.getRange(row, 23).setValue('待審核').setBackground('#fef9c3').setFontColor('#854d0e');
-  sheet.getRange(row, 24).setValue(`解鎖於 ${nowStr}（${operator}）：${reason}`);
+    async function submitUnlock(rowIndex, txId) {
+      const inputEl = document.getElementById(`unlockReason_${rowIndex}`);
+      const reason = (inputEl ? inputEl.value : '').trim();
+      if (!reason) {
+        showBanner('⚠️ 解鎖必須填寫原因，請先輸入原因再按確認解鎖。', 'b-warn');
+        return;
+      }
 
-  writeAuditLog(ss, {
-    action: '解鎖修改',
-    targetDate: formatDateKey(dateVal),
-    txId: txId,
-    operator: operator,
-    reason: reason,
-    summary: `第 ${row} 列已解鎖並改回「待審核」`
-  });
+      const operator = document.getElementById('adminName').value.trim() || '管理者';
+      const res = await postAdminAction({
+        action: 'ADMIN_UNLOCK',
+        rowIndex: rowIndex,
+        txId: txId,
+        reason: reason,
+        operator: operator
+      });
+      if (res && res.status === 'OK') {
+        showBanner(`🔓 ${res.message}`, 'b-ok');
+        await loadRecords();
+      } else {
+        showBanner(`❌ 解鎖失敗：${res ? res.message : '未知錯誤'}`, 'b-err');
+      }
+    }
 
-  return jsonResponse({ status: 'OK', message: `單號 ${txId} 已解鎖並留存原因` });
-}
+    async function triggerBackup() {
+      showBanner('💾 正在匯出整份《畜牧場紀錄》為 .xlsx 備份至 Google Drive...', 'b-info');
+      const res = await postAdminAction({ action: 'ADMIN_BACKUP_XLSX' });
+      if (res && res.status === 'OK') {
+        showBanner(`✅ ${res.message}`, 'b-ok');
+      } else {
+        showBanner(`❌ 備份失敗：${res ? res.message : '未知錯誤'}`, 'b-err');
+      }
+    }
+
+    async function postAdminAction(payload) {
+      const url = document.getElementById('gasUrl').value.trim();
+      if (!url) {
+        showBanner('⚠️ 請先設定 GAS 網址。', 'b-warn');
+        return null;
+      }
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return await response.json();
+      } catch (err) {
+        return { status: 'ERROR', message: err.message };
+      }
+    }
+
+    function showBanner(msg, cls) {
+      const el = document.getElementById('banner');
+      el.textContent = msg;
+      el.className = `banner show ${cls}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
