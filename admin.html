@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>雞舍管理後台｜畜牧場 PWA</title>
+  <title>雞舍管理後台｜振馨畜牧場 PWA</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -65,7 +65,12 @@
     }
     .kpi-label { font-size: 14px; color: var(--muted); }
     .kpi-value { font-size: 26px; font-weight: 800; margin-top: 4px; color: var(--accent); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
     .tab-btn {
       background: #1e293b;
       color: #e2e8f0;
@@ -76,7 +81,11 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active { background: var(--accent); color: #061224; border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #061224;
+      border-color: var(--accent);
+    }
     label { display: block; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
     input, select {
       width: 100%;
@@ -93,7 +102,14 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-    .btn { border: none; border-radius: 8px; padding: 10px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .btn-primary { background: var(--accent); color: #061224; }
     .btn-approve { background: var(--green); color: #052e16; padding: 6px 12px; font-size: 13px; }
     .btn-reject { background: var(--red); color: #ffffff; padding: 6px 12px; font-size: 13px; }
@@ -128,6 +144,7 @@
   </header>
 
   <main class="container">
+    <!-- 後台登入區塊 -->
     <section id="adminLoginCard" class="card" style="max-width: 460px; margin: 40px auto;">
       <h1 style="margin-top: 0;">管理後台登入</h1>
       <p style="color: var(--muted);">僅限具備管理員（admin）權限之帳號登入。</p>
@@ -143,6 +160,7 @@
       <button id="adminLoginBtn" class="btn btn-primary" style="width: 100%;" type="button">登入後台</button>
     </section>
 
+    <!-- 後台主內容 -->
     <section id="adminMain" class="hidden">
       <div id="adminBanner" class="banner"></div>
 
@@ -179,6 +197,7 @@
         <button class="tab-btn" data-tab="auditTab" type="button">系統稽核日誌</button>
       </div>
 
+      <!-- 1. 填報審核 -->
       <div id="reviewTab" class="card tab-panel">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
           <h2 style="margin: 0;">每日填報審核與入帳</h2>
@@ -212,6 +231,7 @@
         </div>
       </div>
 
+      <!-- 2. 批次管理 -->
       <div id="batchTab" class="card tab-panel hidden">
         <h2 style="margin-top: 0;">新增批次（全場批次）</h2>
         <div class="form-grid">
@@ -227,12 +247,30 @@
               <option value="第7棟">第7棟</option>
             </select>
           </div>
-          <div><label for="batchCode">批次代碼</label><input id="batchCode" type="text" placeholder="留空自動產生" /></div>
-          <div><label for="batchBreed">品種</label><input id="batchBreed" type="text" placeholder="例：海蘭褐" /></div>
-          <div><label for="batchChickIn">入雛雞日</label><input id="batchChickIn" type="date" /></div>
-          <div><label for="batchMidIn">入中雞日</label><input id="batchMidIn" type="date" /></div>
-          <div><label for="batchBirds">入雞隻數</label><input id="batchBirds" type="number" min="1" step="1" /></div>
-          <div><label for="batchFirstLay">初產日</label><input id="batchFirstLay" type="date" /></div>
+          <div>
+            <label for="batchCode">批次代碼</label>
+            <input id="batchCode" type="text" placeholder="留空自動產生" />
+          </div>
+          <div>
+            <label for="batchBreed">品種</label>
+            <input id="batchBreed" type="text" placeholder="例：海蘭褐" />
+          </div>
+          <div>
+            <label for="batchChickIn">入雛雞日</label>
+            <input id="batchChickIn" type="date" />
+          </div>
+          <div>
+            <label for="batchMidIn">入中雞日</label>
+            <input id="batchMidIn" type="date" />
+          </div>
+          <div>
+            <label for="batchBirds">入雞隻數</label>
+            <input id="batchBirds" type="number" min="1" step="1" placeholder="3500" />
+          </div>
+          <div>
+            <label for="batchFirstLay">初產日</label>
+            <input id="batchFirstLay" type="date" />
+          </div>
           <div>
             <label for="batchStatus">在養狀態</label>
             <select id="batchStatus">
@@ -256,10 +294,14 @@
         </div>
       </div>
 
+      <!-- 3. 飼料紀錄 -->
       <div id="feedTab" class="card tab-panel hidden">
         <h2 style="margin-top: 0;">飼料進貨與特配登記</h2>
         <div class="form-grid">
-          <div><label for="feedDate">進貨日期</label><input id="feedDate" type="date" /></div>
+          <div>
+            <label for="feedDate">進貨日期</label>
+            <input id="feedDate" type="date" />
+          </div>
           <div>
             <label for="feedStatus">對帳狀態</label>
             <select id="feedStatus">
@@ -267,16 +309,46 @@
               <option value="已結清">已結清</option>
             </select>
           </div>
-          <div><label for="feedTicket">提貨單號</label><input id="feedTicket" type="text" /></div>
-          <div><label for="feedSpecialNo">特配單號</label><input id="feedSpecialNo" type="text" /></div>
-          <div><label for="feedVendor">飼料廠商</label><input id="feedVendor" type="text" /></div>
-          <div><label for="feedProduct">產品名稱</label><input id="feedProduct" type="text" /></div>
-          <div><label for="feedPrice">單價（元/公斤）</label><input id="feedPrice" type="number" step="0.01" min="0" /></div>
-          <div><label for="feedWeight">過磅淨重（KG）</label><input id="feedWeight" type="number" step="0.01" min="0" /></div>
-          <div><label for="feedExtra">運費／其他（元）</label><input id="feedExtra" type="number" step="1" value="0" /></div>
-          <div><label for="feedSpecialAmt">特配金額（元）</label><input id="feedSpecialAmt" type="number" step="1" value="0" /></div>
-          <div><label for="feedDeductDrug">扣藥重（元）</label><input id="feedDeductDrug" type="number" step="1" value="0" /></div>
-          <div><label for="feedRemark">備註</label><input id="feedRemark" type="text" /></div>
+          <div>
+            <label for="feedTicket">提貨單號</label>
+            <input id="feedTicket" type="text" />
+          </div>
+          <div>
+            <label for="feedSpecialNo">特配單號</label>
+            <input id="feedSpecialNo" type="text" />
+          </div>
+          <div>
+            <label for="feedVendor">飼料廠商</label>
+            <input id="feedVendor" type="text" placeholder="請輸入廠商名稱" />
+          </div>
+          <div>
+            <label for="feedProduct">產品名稱</label>
+            <input id="feedProduct" type="text" placeholder="產蛋料 / 中雞料" />
+          </div>
+          <div>
+            <label for="feedPrice">單價（元/公斤）</label>
+            <input id="feedPrice" type="number" step="0.01" min="0" />
+          </div>
+          <div>
+            <label for="feedWeight">過磅淨重（KG）</label>
+            <input id="feedWeight" type="number" step="0.01" min="0" />
+          </div>
+          <div>
+            <label for="feedExtra">運費／其他（元）</label>
+            <input id="feedExtra" type="number" step="1" value="0" />
+          </div>
+          <div>
+            <label for="feedSpecialAmt">特配金額（元）</label>
+            <input id="feedSpecialAmt" type="number" step="1" value="0" />
+          </div>
+          <div>
+            <label for="feedDeductDrug">扣藥重（元）</label>
+            <input id="feedDeductDrug" type="number" step="1" value="0" />
+          </div>
+          <div>
+            <label for="feedRemark">備註</label>
+            <input id="feedRemark" type="text" />
+          </div>
         </div>
         <button id="saveFeedBtn" class="btn btn-primary" type="button">儲存飼料紀錄</button>
 
@@ -300,10 +372,14 @@
         </div>
       </div>
 
+      <!-- 4. 雜項開支 -->
       <div id="expenseTab" class="card tab-panel hidden">
         <h2 style="margin-top: 0;">雜項開支登記</h2>
         <div class="form-grid">
-          <div><label for="expDate">支出日期</label><input id="expDate" type="date" /></div>
+          <div>
+            <label for="expDate">支出日期</label>
+            <input id="expDate" type="date" />
+          </div>
           <div>
             <label for="expStatus">報帳／結清狀態</label>
             <select id="expStatus">
@@ -322,7 +398,10 @@
               <option value="其他">其他</option>
             </select>
           </div>
-          <div><label for="expItem">支出項目明細</label><input id="expItem" type="text" /></div>
+          <div>
+            <label for="expItem">支出項目明細</label>
+            <input id="expItem" type="text" placeholder="例：台電電費 / 蛋盤耗材" />
+          </div>
           <div>
             <label for="expHouse">歸屬棟別</label>
             <select id="expHouse">
@@ -336,7 +415,10 @@
               <option value="第7棟">第7棟</option>
             </select>
           </div>
-          <div><label for="expPayee">廠商／對象</label><input id="expPayee" type="text" /></div>
+          <div>
+            <label for="expPayee">廠商／對象</label>
+            <input id="expPayee" type="text" />
+          </div>
           <div>
             <label for="expMethod">付款方式</label>
             <select id="expMethod">
@@ -346,8 +428,14 @@
               <option value="信用卡">信用卡</option>
             </select>
           </div>
-          <div><label for="expAmount">金額（元）</label><input id="expAmount" type="number" step="1" min="0" /></div>
-          <div><label for="expNote">單據／備註</label><input id="expNote" type="text" /></div>
+          <div>
+            <label for="expAmount">金額（元）</label>
+            <input id="expAmount" type="number" step="1" min="0" />
+          </div>
+          <div>
+            <label for="expNote">單據／備註</label>
+            <input id="expNote" type="text" />
+          </div>
         </div>
         <button id="saveExpenseBtn" class="btn btn-primary" type="button">儲存雜項開支</button>
 
@@ -370,10 +458,14 @@
         </div>
       </div>
 
+      <!-- 5. 收款對帳 -->
       <div id="salesTab" class="card tab-panel hidden">
         <h2 style="margin-top: 0;">新增銷售出貨單</h2>
         <div class="form-grid">
-          <div><label for="slsDate">出貨日期</label><input id="slsDate" type="date" /></div>
+          <div>
+            <label for="slsDate">出貨日期</label>
+            <input id="slsDate" type="date" />
+          </div>
           <div>
             <label for="slsStatus">對帳狀態</label>
             <select id="slsStatus">
@@ -381,10 +473,22 @@
               <option value="已結清">已結清</option>
             </select>
           </div>
-          <div><label for="slsBuyer">出貨對象</label><input id="slsBuyer" type="text" /></div>
-          <div><label for="slsNormal">正常蛋（箱）</label><input id="slsNormal" type="number" min="0" step="any" value="0" /></div>
-          <div><label for="slsBroken">破蛋（箱）</label><input id="slsBroken" type="number" min="0" step="any" value="0" /></div>
-          <div><label for="slsPrice">當日產地價（元/斤）</label><input id="slsPrice" type="number" step="0.5" min="0" /></div>
+          <div>
+            <label for="slsBuyer">出貨對象</label>
+            <input id="slsBuyer" type="text" placeholder="大盤／合作社／客戶名稱" />
+          </div>
+          <div>
+            <label for="slsNormal">正常蛋（箱）</label>
+            <input id="slsNormal" type="number" min="0" step="any" value="0" />
+          </div>
+          <div>
+            <label for="slsBroken">破蛋（箱）</label>
+            <input id="slsBroken" type="number" min="0" step="any" value="0" />
+          </div>
+          <div>
+            <label for="slsPrice">當日產地價（元/斤）</label>
+            <input id="slsPrice" type="number" step="0.5" min="0" />
+          </div>
         </div>
         <button id="saveSalesBtn" class="btn btn-primary" type="button">新增銷售紀錄</button>
 
@@ -408,6 +512,7 @@
         </div>
       </div>
 
+      <!-- 6. 人員帳號管理 -->
       <div id="usersTab" class="card tab-panel hidden">
         <h2 style="margin-top: 0;">新增／更新網頁人員帳號</h2>
         <div class="form-grid">
@@ -418,9 +523,18 @@
               <option value="update">更新既有帳號</option>
             </select>
           </div>
-          <div><label for="usrAccount">帳號</label><input id="usrAccount" type="text" /></div>
-          <div><label for="usrName">姓名</label><input id="usrName" type="text" /></div>
-          <div><label for="usrPassword">密碼（更新時留空表示不變更）</label><input id="usrPassword" type="password" /></div>
+          <div>
+            <label for="usrAccount">帳號</label>
+            <input id="usrAccount" type="text" placeholder="例：worker01" />
+          </div>
+          <div>
+            <label for="usrName">姓名</label>
+            <input id="usrName" type="text" placeholder="人員姓名" />
+          </div>
+          <div>
+            <label for="usrPassword">密碼（更新時留空表示不變更）</label>
+            <input id="usrPassword" type="password" placeholder="請設定密碼" />
+          </div>
           <div>
             <label for="usrRole">角色</label>
             <select id="usrRole">
@@ -455,6 +569,7 @@
         </div>
       </div>
 
+      <!-- 7. 系統稽核日誌 -->
       <div id="auditTab" class="card tab-panel hidden">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
           <h2 style="margin: 0;">系統稽核日誌</h2>
@@ -481,21 +596,39 @@
 
   <script>
     // 請替換為您部署的 Google Apps Script Web App 網址
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyx4U1nbUoskiIg07Ab3JtJgWu3EqIjTVb-pSni144Ye9zQXQB9a9pwqv3sJfpv6B9c/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
     const SESSION_KEY = 'farm_pwa_admin_session_v1';
-    let adminState = { session: null, overview: null };
+
+    let adminState = {
+      session: null,
+      overview: null
+    };
 
     function todayYmd() {
       const now = new Date();
       const tzOffset = now.getTimezoneOffset() * 60000;
       return new Date(now.getTime() - tzOffset).toISOString().slice(0, 10);
     }
-    function toSlash(ymd) { return (ymd || '').replace(/-/g, '/'); }
-    function fmtMoney(n) { return '$' + Number(n || 0).toLocaleString('zh-Hant-TW'); }
-    function showBanner(el, type, msg) { el.className = 'banner ' + type; el.textContent = msg; }
+
+    function toSlash(ymd) {
+      return (ymd || '').replace(/-/g, '/');
+    }
+
+    function fmtMoney(n) {
+      return '$' + Number(n || 0).toLocaleString('zh-Hant-TW');
+    }
+
+    function showBanner(el, type, msg) {
+      el.className = 'banner ' + type;
+      el.textContent = msg;
+    }
 
     async function callAdminApi(action, payload = {}) {
-      const body = Object.assign({ action: action, token: adminState.session ? adminState.session.token : '' }, payload);
+      const body = Object.assign({
+        action: action,
+        token: adminState.session ? adminState.session.token : ''
+      }, payload);
+
       const res = await fetch(GAS_WEB_APP_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -590,7 +723,11 @@
 
     window.reviewReport = async function(rowNumber, decision) {
       const reason = decision === '駁回' ? (prompt('請輸入駁回原因（選填）：') || '資料待確認') : '後台核准入帳';
-      const res = await callAdminApi('reviewDailyReport', { rowNumber: rowNumber, decision: decision, reason: reason });
+      const res = await callAdminApi('reviewDailyReport', {
+        rowNumber: rowNumber,
+        decision: decision,
+        reason: reason
+      });
       if (res.ok) {
         showBanner(document.getElementById('adminBanner'), 'ok', `已完成審核：${decision}（TxID: ${res.txId}）`);
         await refreshAll();
@@ -616,7 +753,10 @@
 
     function renderFeedTable(list) {
       const tbody = document.getElementById('feedTableBody');
-      if (!list.length) { tbody.innerHTML = '<tr><td colspan="8">尚無飼料紀錄</td></tr>'; return; }
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8">尚無飼料紀錄</td></tr>';
+        return;
+      }
       tbody.innerHTML = list.map(item => `
         <tr>
           <td>${item.date}</td>
@@ -633,7 +773,10 @@
 
     function renderExpenseTable(list) {
       const tbody = document.getElementById('expenseTableBody');
-      if (!list.length) { tbody.innerHTML = '<tr><td colspan="7">尚無雜項開支紀錄</td></tr>'; return; }
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7">尚無雜項開支紀錄</td></tr>';
+        return;
+      }
       tbody.innerHTML = list.map(item => `
         <tr>
           <td>${item.date}</td>
@@ -649,7 +792,10 @@
 
     function renderSalesTable(list) {
       const tbody = document.getElementById('salesTableBody');
-      if (!list.length) { tbody.innerHTML = '<tr><td colspan="8">尚無銷售紀錄</td></tr>'; return; }
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8">尚無銷售紀錄</td></tr>';
+        return;
+      }
       tbody.innerHTML = list.map(item => {
         const isSettled = item.status === '已結清';
         const nextSt = isSettled ? '待對帳' : '已結清';
@@ -684,7 +830,10 @@
 
     function renderUsersTable(users) {
       const tbody = document.getElementById('usersTableBody');
-      if (!users.length) { tbody.innerHTML = '<tr><td colspan="5">尚無人員帳號</td></tr>'; return; }
+      if (!users.length) {
+        tbody.innerHTML = '<tr><td colspan="5">尚無人員帳號</td></tr>';
+        return;
+      }
       tbody.innerHTML = users.map(u => `
         <tr>
           <td>${u.account}</td>
@@ -699,7 +848,10 @@
     async function loadAuditTable() {
       const res = await callAdminApi('getAuditLogs');
       const tbody = document.getElementById('auditTableBody');
-      if (!res.ok || !res.logs || !res.logs.length) { tbody.innerHTML = '<tr><td colspan="6">尚無稽核紀錄</td></tr>'; return; }
+      if (!res.ok || !res.logs || !res.logs.length) {
+        tbody.innerHTML = '<tr><td colspan="6">尚無稽核紀錄</td></tr>';
+        return;
+      }
       tbody.innerHTML = res.logs.map(l => `
         <tr>
           <td>${l.time}</td>
@@ -712,6 +864,7 @@
       `).join('');
     }
 
+    // 分頁切換
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -725,7 +878,10 @@
       const account = document.getElementById('admAccount').value.trim();
       const password = document.getElementById('admPassword').value;
       const banner = document.getElementById('adminLoginBanner');
-      if (!account || !password) { showBanner(banner, 'err', '請輸入管理員帳號與密碼'); return; }
+      if (!account || !password) {
+        showBanner(banner, 'err', '請輸入管理員帳號與密碼');
+        return;
+      }
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
@@ -733,7 +889,10 @@
           body: JSON.stringify({ action: 'login', account: account, password: password })
         });
         const data = await res.json();
-        if (!data.ok) { showBanner(banner, 'err', data.error || '登入失敗'); return; }
+        if (!data.ok) {
+          showBanner(banner, 'err', data.error || '登入失敗');
+          return;
+        }
         if (!isAdminRole(data.user.role)) {
           showBanner(banner, 'err', '此帳號非管理員角色，請改至每日填報頁（index.html）登入');
           return;
@@ -742,7 +901,9 @@
         localStorage.setItem(SESSION_KEY, JSON.stringify(adminState.session));
         showMain();
         await refreshAll();
-      } catch (e) { showBanner(banner, 'err', '無法連線至後端 API'); }
+      } catch (e) {
+        showBanner(banner, 'err', '無法連線至後端 API');
+      }
     });
 
     document.getElementById('adminLogoutBtn').addEventListener('click', () => {
@@ -767,8 +928,12 @@
         status: document.getElementById('batchStatus').value,
         note: document.getElementById('batchNote').value.trim()
       });
-      if (res.ok) { showBanner(document.getElementById('adminBanner'), 'ok', `批次已儲存（TxID: ${res.txId}）`); await refreshAll(); }
-      else { showBanner(document.getElementById('adminBanner'), 'err', res.error || '儲存批次失敗'); }
+      if (res.ok) {
+        showBanner(document.getElementById('adminBanner'), 'ok', `批次已儲存（TxID: ${res.txId}）`);
+        await refreshAll();
+      } else {
+        showBanner(document.getElementById('adminBanner'), 'err', res.error || '儲存批次失敗');
+      }
     });
 
     document.getElementById('saveFeedBtn').addEventListener('click', async () => {
@@ -786,8 +951,12 @@
         deductDrugWeight: Number(document.getElementById('feedDeductDrug').value || 0),
         remark: document.getElementById('feedRemark').value.trim()
       });
-      if (res.ok) { showBanner(document.getElementById('adminBanner'), 'ok', `飼料紀錄已儲存（TxID: ${res.txId}）`); await refreshAll(); }
-      else { showBanner(document.getElementById('adminBanner'), 'err', res.error || '儲存飼料紀錄失敗'); }
+      if (res.ok) {
+        showBanner(document.getElementById('adminBanner'), 'ok', `飼料紀錄已儲存（TxID: ${res.txId}）`);
+        await refreshAll();
+      } else {
+        showBanner(document.getElementById('adminBanner'), 'err', res.error || '儲存飼料紀錄失敗');
+      }
     });
 
     document.getElementById('saveExpenseBtn').addEventListener('click', async () => {
@@ -802,8 +971,12 @@
         amount: Number(document.getElementById('expAmount').value || 0),
         note: document.getElementById('expNote').value.trim()
       });
-      if (res.ok) { showBanner(document.getElementById('adminBanner'), 'ok', `雜項開支已儲存（TxID: ${res.txId}）`); await refreshAll(); }
-      else { showBanner(document.getElementById('adminBanner'), 'err', res.error || '儲存雜項開支失敗'); }
+      if (res.ok) {
+        showBanner(document.getElementById('adminBanner'), 'ok', `雜項開支已儲存（TxID: ${res.txId}）`);
+        await refreshAll();
+      } else {
+        showBanner(document.getElementById('adminBanner'), 'err', res.error || '儲存雜項開支失敗');
+      }
     });
 
     document.getElementById('saveSalesBtn').addEventListener('click', async () => {
@@ -815,8 +988,12 @@
         brokenBoxes: Number(document.getElementById('slsBroken').value || 0),
         pricePerJin: Number(document.getElementById('slsPrice').value || 0)
       });
-      if (res.ok) { showBanner(document.getElementById('adminBanner'), 'ok', `銷售紀錄已新增（金額 ${fmtMoney(res.amount)}，TxID: ${res.txId}）`); await refreshAll(); }
-      else { showBanner(document.getElementById('adminBanner'), 'err', res.error || '新增銷售紀錄失敗'); }
+      if (res.ok) {
+        showBanner(document.getElementById('adminBanner'), 'ok', `銷售紀錄已新增（金額 ${fmtMoney(res.amount)}，TxID: ${res.txId}）`);
+        await refreshAll();
+      } else {
+        showBanner(document.getElementById('adminBanner'), 'err', res.error || '新增銷售紀錄失敗');
+      }
     });
 
     document.getElementById('saveUserBtn').addEventListener('click', async () => {
@@ -832,9 +1009,12 @@
         document.getElementById('usrPassword').value = '';
         showBanner(document.getElementById('adminBanner'), 'ok', `人員帳號設定已更新（TxID: ${res.txId}）`);
         await refreshAll();
-      } else { showBanner(document.getElementById('adminBanner'), 'err', res.error || '更新帳號失敗'); }
+      } else {
+        showBanner(document.getElementById('adminBanner'), 'err', res.error || '更新帳號失敗');
+      }
     });
 
+    // 預設日期欄位為今日
     const today = todayYmd();
     ['batchChickIn', 'batchMidIn', 'batchFirstLay', 'feedDate', 'expDate', 'slsDate'].forEach(id => {
       document.getElementById(id).value = today;
