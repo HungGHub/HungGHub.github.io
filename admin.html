@@ -1,1814 +1,869 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雞舍管理後台 — 整合營運卡片與日報審核</title>
+  <meta name="theme-color" content="#0f172a" />
+  <title>雞舍管理後台｜振馨畜牧場 PWA</title>
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg-main: #0f172a;
-      --bg-card: #1e293b;
-      --bg-row: #0b1120;
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #172033;
       --border: #334155;
-      --text-main: #f8fafc;
-      --text-sub: #cbd5e1;
-      --yellow: #facc15;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
       --green: #22c55e;
+      --amber: #facc15;
       --red: #ef4444;
-      --blue: #38bdf8;
     }
-
     * { box-sizing: border-box; }
-
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-
     body {
       margin: 0;
-      padding: 14px;
-      background: var(--bg-main);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      font-size: 17px;
-      line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
     }
-
-    .header {
+    .topbar {
+      background: #0f172a;
+      border-bottom: 2px solid var(--border);
+      padding: 12px 20px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
-      background: #020617;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { font-size: 20px; font-weight: 800; }
+    .nav-group { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .nav-group a { color: #93c5fd; text-decoration: none; font-weight: 700; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 20px; }
+    .card {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      width: 100%;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
     }
-
-    .header h1 {
-      margin: 0;
-      font-size: 22px;
-      color: var(--yellow);
-      line-height: 1.3;
-    }
-
-    .toolbar {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      width: 100%;
-    }
-
-    @media (min-width: 768px) {
-      .toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        width: auto;
-      }
-    }
-
-    .btn {
-      min-height: 46px;
-      padding: 6px 12px;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      min-width: 0;
-      text-align: center;
-      line-height: 1.2;
-    }
-    .btn-primary { background: var(--yellow); color: #020617; }
-    .btn-green { background: var(--green); color: #020617; }
-    .btn-blue { background: var(--blue); color: #020617; }
-    .btn-warn { background: #f59e0b; color: #020617; }
-    .btn-danger { background: var(--red); color: #ffffff; }
-    .btn-ghost { background: #334155; color: #f8fafc; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .banner {
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      display: none;
-      word-break: break-word;
-    }
-    .banner.show { display: block; }
-    .b-info { background: #1e3a8a; color: #dbeafe; border: 1px solid #3b82f6; }
-    .b-ok { background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; }
-    .b-warn { background: #713f12; color: #fef08a; border: 1px solid #eab308; }
-    .b-err { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
-
-    input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
-      height: 46px;
-      background: #020617;
-      border: 2px solid #475569;
-      border-radius: 8px;
-      color: #ffffff;
-      font-size: 16px;
-      padding: 0 10px;
-      width: 100%;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--yellow); }
-
-    .login-card {
-      max-width: 420px;
-      margin: 24px auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-    }
-
-    .section-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      width: 100%;
-    }
-
-    .section-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--yellow);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .unified-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .unified-tab {
-      min-height: 46px;
-      padding: 8px 15px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: var(--bg-row);
-      color: var(--text-sub);
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .unified-tab.active {
-      background: var(--yellow);
-      color: #020617;
-      border-color: var(--yellow);
-    }
-
-    .unified-pane {
-      display: none;
-    }
-
-    .unified-pane.active {
-      display: block;
-    }
-
-    .status-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .summary-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      white-space: nowrap;
-      background: #0b1120;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-    }
-
-    .alert-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      align-items: center;
-    }
-
-    .alert-chip {
-      font-size: 13px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-    .chip-warn { background: rgba(245, 158, 11, 0.2); color: #fde047; border: 1px solid #f59e0b; }
-    .chip-over { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid #ef4444; }
-    .chip-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid #22c55e; }
-
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(1, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
-    @media (min-width: 600px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (min-width: 1100px) {
-      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-
     .kpi-box {
-      background: var(--bg-row);
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 13px;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .kpi-label {
-      font-size: 14px;
-      color: #94a3b8;
-      font-weight: 700;
-    }
-    .kpi-value {
-      font-size: 22px;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1.25;
-      padding-bottom: 4px;
-      margin-bottom: 2px;
-      border-bottom: 1px solid #1e293b;
-      overflow-wrap: anywhere;
-    }
-    .kpi-line {
-      font-size: 15px;
-      color: #e2e8f0;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-    }
-    .kpi-yellow { color: var(--yellow); }
-    .kpi-green { color: var(--green); }
-    .kpi-blue { color: var(--blue); }
-    .kpi-red { color: #fca5a5; }
-
-    .form-panel {
-      background: var(--bg-row);
-      border: 1px solid #334155;
-      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 14px;
     }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(1, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    @media (min-width: 640px) {
-      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (min-width: 1024px) {
-      .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-
-    .special-box {
-      display: none;
-      background: #020617;
-      border: 1px dashed #38bdf8;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .special-box.open { display: block; }
-
-    .calc-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-
-    .calc-preview {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--yellow);
-    }
-
-    .batch-grid-7 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    @media (min-width: 1050px) {
-      .batch-grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-    }
-
-    .batch-card {
-      background: var(--bg-row);
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 11px;
-      min-width: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .batch-card.cull-overdue {
-      border-color: #ef4444;
-      background: rgba(127, 29, 29, 0.25);
-    }
-    .batch-card.cull-soon {
-      border-color: #f59e0b;
-      background: rgba(120, 53, 15, 0.25);
-    }
-
-    .batch-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .batch-house {
-      font-weight: 900;
-      font-size: 19px;
-      color: var(--blue);
-      white-space: nowrap;
-      line-height: 1.2;
-    }
-
-    .status-tag {
-      font-size: 13px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-    .st-good { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
-    .st-low { background: rgba(245, 158, 11, 0.22); color: #fde047; border: 1px solid #f59e0b; }
-    .st-over { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
-    .st-normal { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid #38bdf8; }
-
-    .cull-pill {
-      font-size: 12px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
-      display: inline-block;
-    }
-    .pill-ok { background: #14532d; color: #86efac; }
-    .pill-soon { background: #78350f; color: #fde047; }
-    .pill-over { background: #7f1d1d; color: #fca5a5; }
-
-    .batch-line {
-      font-size: 14px;
-      color: #cbd5e1;
-      line-height: 1.35;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .batch-headcount {
-      font-size: 18px;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1.3;
-    }
-
-    .batch-edit-bar {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      align-items: end;
-      background: var(--bg-row);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-    }
-    @media (min-width: 900px) {
-      .batch-edit-bar { grid-template-columns: repeat(5, minmax(0, 1fr)) auto; }
-    }
-
-    .mini-lbl { font-size: 14px; color: #cbd5e1; margin-bottom: 4px; font-weight: 700; display: block; }
-
-    .filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .kpi-label { font-size: 14px; color: var(--muted); }
+    .kpi-value { font-size: 26px; font-weight: 800; margin-top: 4px; color: var(--accent); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .tab-btn {
-      padding: 10px 14px;
-      border-radius: 8px;
+      background: #1e293b;
+      color: #e2e8f0;
       border: 1px solid #475569;
-      background: var(--bg-card);
-      color: var(--text-sub);
-      font-size: 16px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active { background: var(--blue); color: #020617; border-color: var(--blue); }
-
-    .record-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+    .tab-btn.active { background: var(--accent); color: #061224; border-color: var(--accent); }
+    label { display: block; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      background: #1e293b;
+      color: #ffffff;
+      border: 1.5px solid #475569;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
       margin-bottom: 14px;
     }
-    .record-card.locked { border-left: 6px solid var(--green); }
-    .record-card.pending { border-left: 6px solid var(--yellow); }
-    .record-card.voided { border-left: 6px solid var(--red); opacity: 0.72; }
-
-    .rec-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .badge { padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 800; }
-    .badge-pending { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid #facc15; }
-    .badge-locked { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
-    .badge-void { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
-    .badge-warn { background: rgba(245, 158, 11, 0.25); color: #fde047; border: 1px solid #f59e0b; }
-
-    .grid-7 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-    @media (min-width: 900px) { .grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
-
-    .shed-box { background: var(--bg-row); border: 1px solid #334155; border-radius: 10px; padding: 10px; text-align: center; }
-    .shed-box.alert-egg { border-color: #f59e0b; background: rgba(120, 53, 15, 0.25); }
-    .shed-box.alert-loss { border-color: #ef4444; background: rgba(127, 29, 29, 0.28); }
-    .shed-title { font-weight: 800; color: var(--blue); font-size: 16px; }
-    .shed-egg { font-size: 17px; font-weight: 800; color: #ffffff; margin-top: 4px; }
-    .shed-rate { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
-    .shed-loss { font-size: 14px; color: #fca5a5; font-weight: 700; margin-top: 2px; }
-
-    .rec-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 16px; color: var(--text-sub); margin-bottom: 12px; }
-
-    .action-box {
+    .btn { border: none; border-radius: 8px; padding: 10px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #061224; }
+    .btn-approve { background: var(--green); color: #052e16; padding: 6px 12px; font-size: 13px; }
+    .btn-reject { background: var(--red); color: #ffffff; padding: 6px 12px; font-size: 13px; }
+    .btn-secondary { background: #334155; color: #ffffff; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #334155; padding: 10px 8px; text-align: left; }
+    th { color: var(--accent); background: #172033; }
+    .banner {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-weight: 700;
       display: none;
-      margin-top: 12px;
-      padding: 12px;
-      background: #020617;
-      border-radius: 10px;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
     }
-    .action-box.unlock-open { display: flex; border: 1px solid #f59e0b; }
-    .action-box.delete-open { display: flex; border: 1px solid #ef4444; }
+    .banner.ok { display: block; background: rgba(34, 197, 94, 0.18); border: 1px solid var(--green); color: #86efac; }
+    .banner.err { display: block; background: rgba(239, 68, 68, 0.2); border: 1px solid var(--red); color: #fca5a5; }
+    .hidden { display: none !important; }
+    .pill-status { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+    .st-ok { background: #14532d; color: #86efac; }
+    .st-warn { background: #713f12; color: #fde047; }
+    .st-bad { background: #7f1d1d; color: #fca5a5; }
   </style>
 </head>
 <body>
-
-  <div class="header">
-    <div>
-      <h1>🖥️ 雞舍管理後台</h1>
-      <div id="adminWelcome" style="color:#cbd5e1; font-size:15px; margin-top:4px;">限管理者帳號登入</div>
+  <header class="topbar">
+    <div class="brand">🛠️ 雞舍管理後台（Admin Console）</div>
+    <div class="nav-group">
+      <a href="index.html">前往每日填報頁</a>
+      <span id="adminUserLabel" style="color: var(--accent); font-weight: 700;"></span>
+      <button id="adminLogoutBtn" class="btn btn-secondary hidden" type="button">登出</button>
     </div>
-    <div id="adminToolbar" class="toolbar" style="display:none;">
-      <button class="btn btn-primary" onclick="loadRecords()">🔄 重新整理</button>
-      <button class="btn btn-ghost" onclick="triggerBackup()">💾 匯出 .xlsx</button>
-      <a id="sheetLinkBtn" href="#" target="_blank" class="btn btn-ghost" style="text-decoration:none; display:none;">📊 開啟試算表</a>
-      <button class="btn btn-ghost" onclick="handleAdminLogout()">登出</button>
-    </div>
-  </div>
+  </header>
 
-  <div id="banner" class="banner"></div>
-
-  <div id="adminLoginSection" class="login-card" style="display:none;">
-    <h2 style="margin-top:0; color:#facc15; font-size:21px;">🔐 管理者後台登入</h2>
-    <div style="margin-bottom:14px;">
-      <label class="mini-lbl" for="adminUser">管理者帳號</label>
-      <input type="text" id="adminUser" placeholder="請輸入管理者帳號" autocomplete="username" />
-    </div>
-    <div style="margin-bottom:18px;">
-      <label class="mini-lbl" for="adminPass">密碼</label>
-      <input type="password" id="adminPass" placeholder="請輸入密碼" autocomplete="current-password" />
-    </div>
-    <button id="adminLoginBtn" class="btn btn-primary" style="width:100%;" onclick="handleAdminLogin()">登入管理後台</button>
-  </div>
-
-  <div id="adminMainSection" style="display:none;">
-    <!-- 單一整合工作卡片：全場核心、各棟狀態、蛋品銷售、飼料進貨、雜項開支 -->
-    <div id="unifiedWorkspaceCard" class="section-card">
-      <div class="section-title">
-        <span id="unifiedCardTitle">📊 全場核心指標總覽</span>
-        <span id="unifiedCardRightInfo" style="font-size:15px; color:#38bdf8;">點選頁籤切換功能</span>
+  <main class="container">
+    <section id="adminLoginCard" class="card" style="max-width: 460px; margin: 40px auto;">
+      <h1 style="margin-top: 0;">管理後台登入</h1>
+      <p style="color: var(--muted);">僅限具備管理員（admin）權限之帳號登入。</p>
+      <div id="adminLoginBanner" class="banner"></div>
+      <div style="margin-bottom: 12px;">
+        <label for="admAccount">管理員帳號</label>
+        <input id="admAccount" type="text" autocomplete="username" />
       </div>
-
-      <div class="unified-tabs" role="tablist">
-        <button type="button" class="unified-tab active" id="uTabOverview" onclick="switchUnifiedTab('overview')">📊 全場核心</button>
-        <button type="button" class="unified-tab" id="uTabBatches" onclick="switchUnifiedTab('batches')">🐔 各棟狀態</button>
-        <button type="button" class="unified-tab" id="uTabSale" onclick="switchUnifiedTab('sale')">🥚 蛋品銷售</button>
-        <button type="button" class="unified-tab" id="uTabFeed" onclick="switchUnifiedTab('feed')">🌾 飼料進貨</button>
-        <button type="button" class="unified-tab" id="uTabMisc" onclick="switchUnifiedTab('misc')">💸 雜項開支</button>
+      <div style="margin-bottom: 16px;">
+        <label for="admPassword">密碼</label>
+        <input id="admPassword" type="password" autocomplete="current-password" />
       </div>
+      <button id="adminLoginBtn" class="btn btn-primary" style="width: 100%;" type="button">登入後台</button>
+    </section>
 
-      <!-- 1. 全場核心 -->
-      <div id="uPaneOverview" class="unified-pane active">
-        <div id="overviewStatusSummary" class="status-pills"></div>
-        <div id="overviewKpiGrid" class="kpi-grid"></div>
-      </div>
+    <section id="adminMain" class="hidden">
+      <div id="adminBanner" class="banner"></div>
 
-      <!-- 2. 各棟狀態 -->
-      <div id="uPaneBatches" class="unified-pane">
-        <div id="houseAlertStrip" class="alert-strip"></div>
-
-        <div id="batchCardsContainer" class="batch-grid-7"></div>
-
-        <div class="batch-edit-bar">
-          <div>
-            <label class="mini-lbl" for="editHouseSelect">選擇棟別</label>
-            <select id="editHouseSelect" onchange="onSelectHouseForEdit()"></select>
-          </div>
-          <div>
-            <label class="mini-lbl" for="editBatchCode">批次資訊</label>
-            <input type="text" id="editBatchCode" placeholder="批次資訊" readonly />
-          </div>
-          <div>
-            <label class="mini-lbl" for="editHeadcount">剩餘隻數</label>
-            <input type="number" min="0" id="editHeadcount" placeholder="3000" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="editCullDate">預計淘汰日</label>
-            <input type="date" id="editCullDate" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="editMinLayRate">低產蛋門檻(%)</label>
-            <input type="number" min="1" max="100" id="editMinLayRate" placeholder="80" />
-          </div>
-          <button class="btn btn-green" onclick="saveBatchUpdate()">💾 更新批次</button>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">待審核填報單</div>
+          <div id="kpiPending" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">待對帳未收蛋款</div>
+          <div id="kpiUnsettled" class="kpi-value">$0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">已結清蛋款累計</div>
+          <div id="kpiSettled" class="kpi-value">$0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">飼料進貨累計（KG / 金額）</div>
+          <div id="kpiFeed" class="kpi-value" style="font-size: 20px;">0 KG / $0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">雜項開支累計</div>
+          <div id="kpiExpense" class="kpi-value">$0</div>
         </div>
       </div>
 
-      <!-- 3. 蛋品銷售 -->
-      <div id="uPaneSale" class="unified-pane">
-        <div class="form-panel">
-          <div class="form-grid">
-            <div>
-              <label class="mini-lbl" for="saleDate">出貨日期</label>
-              <input type="date" id="saleDate" onchange="onSaleDateOrCasesChange()" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="saleStatus">對帳狀態</label>
-              <select id="saleStatus">
-                <option value="待對帳">待對帳</option>
-                <option value="已支票結清">已支票結清</option>
-                <option value="已收款">已收款</option>
-              </select>
-            </div>
-            <div>
-              <label class="mini-lbl" for="saleCustomer">出貨對象（代碼表）</label>
-              <select id="saleCustomer">
-                <option value="">載入出貨對象中...</option>
-              </select>
-            </div>
-            <div>
-              <label class="mini-lbl" for="salePricePerJin">當日產地價格（元/台斤）</label>
-              <input type="number" step="0.1" min="0" id="salePricePerJin" value="0" oninput="updateSalePreview()" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="saleNormalCases">正常蛋箱數</label>
-              <input type="number" min="0" id="saleNormalCases" value="0" oninput="updateSalePreview()" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="saleWashedCases">洗蛋箱數（同正常蛋單價）</label>
-              <input type="number" min="0" id="saleWashedCases" value="0" oninput="updateSalePreview()" />
-            </div>
-            <div>
-              <label class="mini-lbl" id="saleBrokenLabel" for="saleBrokenCases">破蛋箱數（每箱扣 300 元）</label>
-              <input type="number" min="0" id="saleBrokenCases" value="0" oninput="updateSalePreview()" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="saleNote">備註</label>
-              <input type="text" id="saleNote" placeholder="車號、出貨單號或備註" />
-            </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="reviewTab" type="button">填報審核</button>
+        <button class="tab-btn" data-tab="batchTab" type="button">批次管理</button>
+        <button class="tab-btn" data-tab="feedTab" type="button">飼料紀錄</button>
+        <button class="tab-btn" data-tab="expenseTab" type="button">雜項開支</button>
+        <button class="tab-btn" data-tab="salesTab" type="button">收款對帳</button>
+        <button class="tab-btn" data-tab="usersTab" type="button">人員帳號管理</button>
+        <button class="tab-btn" data-tab="auditTab" type="button">系統稽核日誌</button>
+      </div>
+
+      <div id="reviewTab" class="card tab-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
+          <h2 style="margin: 0;">每日填報審核與入帳</h2>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <select id="reviewFilterStatus" style="width: auto;">
+              <option value="待審核">僅顯示待審核</option>
+              <option value="ALL">全部狀態</option>
+              <option value="已核准">已核准</option>
+              <option value="駁回">駁回</option>
+            </select>
+            <button id="reloadReviewBtn" class="btn btn-secondary" type="button">重新載入</button>
           </div>
-          <div class="calc-bar">
-            <div id="salePreviewText" class="calc-preview">預估銷售金額：0 元</div>
-            <button id="btnSubmitSale" class="btn btn-green" onclick="submitSaleRecord()">✅ 儲存蛋品銷售</button>
-          </div>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>交易編號</th>
+                <th>填報人員</th>
+                <th>各棟產蛋箱</th>
+                <th>洗/破</th>
+                <th>總損耗</th>
+                <th>狀態提醒</th>
+                <th>審核狀態</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="reviewTableBody"></tbody>
+          </table>
         </div>
       </div>
 
-      <!-- 4. 飼料進貨 -->
-      <div id="uPaneFeed" class="unified-pane">
-        <div class="form-panel">
-          <div class="form-grid">
-            <div>
-              <label class="mini-lbl" for="feedDate">進貨日期</label>
-              <input type="date" id="feedDate" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="feedStatus">對帳狀態</label>
-              <select id="feedStatus">
-                <option value="待對帳">待對帳</option>
-                <option value="已支票結清">已支票結清</option>
-                <option value="已付款">已付款</option>
-              </select>
-            </div>
-            <div>
-              <label class="mini-lbl" for="feedSupplier">飼料廠／供應商</label>
-              <input type="text" id="feedSupplier" placeholder="例如：大成／福壽／洽富" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="feedItemName">飼料品項</label>
-              <input type="text" id="feedItemName" value="產蛋料" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="feedWeightKg">進貨重量（KG）</label>
-              <input type="number" min="0" id="feedWeightKg" value="0" oninput="updateFeedPreview()" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="feedUnitPrice">每公斤單價（元/KG）</label>
-              <input type="number" step="0.01" min="0" id="feedUnitPrice" value="15.5" oninput="updateFeedPreview()" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="feedExtraFee">運費／其他加項（元）</label>
-              <input type="number" min="0" id="feedExtraFee" value="0" oninput="updateFeedPreview()" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="feedHasSpecial">是否含特配</label>
-              <select id="feedHasSpecial" onchange="toggleSpecialBox()">
-                <option value="no">否（一般進貨）</option>
-                <option value="yes">是（含特配單號／扣藥重／特配金額）</option>
-              </select>
-            </div>
+      <div id="batchTab" class="card tab-panel hidden">
+        <h2 style="margin-top: 0;">新增批次（全場批次）</h2>
+        <div class="form-grid">
+          <div>
+            <label for="batchHouse">棟別</label>
+            <select id="batchHouse">
+              <option value="第1棟">第1棟</option>
+              <option value="第2棟">第2棟</option>
+              <option value="第3棟">第3棟</option>
+              <option value="第4棟">第4棟</option>
+              <option value="第5棟">第5棟</option>
+              <option value="第6棟">第6棟</option>
+              <option value="第7棟">第7棟</option>
+            </select>
           </div>
+          <div>
+            <label for="batchCode">批次代碼</label>
+            <input id="batchCode" type="text" placeholder="留空自動產生" />
+          </div>
+          <div>
+            <label for="batchBreed">品種</label>
+            <input id="batchBreed" type="text" placeholder="例：海蘭褐" />
+          </div>
+          <div>
+            <label for="batchChickIn">入雛雞日</label>
+            <input id="batchChickIn" type="date" />
+          </div>
+          <div>
+            <label for="batchMidIn">入中雞日</label>
+            <input id="batchMidIn" type="date" />
+          </div>
+          <div>
+            <label for="batchBirds">入雞隻數</label>
+            <input id="batchBirds" type="number" min="1" step="1" placeholder="3500" />
+          </div>
+          <div>
+            <label for="batchFirstLay">初產日</label>
+            <input id="batchFirstLay" type="date" />
+          </div>
+          <div>
+            <label for="batchStatus">在養狀態</label>
+            <select id="batchStatus">
+              <option value="在養中">在養中</option>
+              <option value="已淘汰">已淘汰</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label for="batchNote">批次備註</label>
+          <input id="batchNote" type="text" placeholder="選填" />
+        </div>
+        <button id="saveBatchBtn" class="btn btn-primary" type="button">儲存新批次</button>
 
-          <div id="specialFeedBox" class="special-box">
-            <div class="form-grid" style="margin-bottom:0;">
-              <div>
-                <label class="mini-lbl" for="feedSpecialNo">特配單號</label>
-                <input type="text" id="feedSpecialNo" placeholder="例如：SP-20261210" />
-              </div>
-              <div>
-                <label class="mini-lbl" for="feedDeductDrugKg">扣藥重（KG）</label>
-                <input type="number" step="0.1" min="0" id="feedDeductDrugKg" value="0" />
-              </div>
-              <div>
-                <label class="mini-lbl" for="feedSpecialAmount">特配金額（元）</label>
-                <input type="number" min="0" id="feedSpecialAmount" value="0" oninput="updateFeedPreview()" />
-              </div>
-              <div>
-                <label class="mini-lbl" for="feedNote">備註</label>
-                <input type="text" id="feedNote" placeholder="磅單號或批號" />
-              </div>
-            </div>
-          </div>
-
-          <div id="feedGeneralNoteRow" style="margin-bottom:12px;">
-            <label class="mini-lbl" for="feedNoteGeneral">備註</label>
-            <input type="text" id="feedNoteGeneral" placeholder="磅單號或批號（選填）" />
-          </div>
-
-          <div class="calc-bar">
-            <div id="feedPreviewText" class="calc-preview">預估進貨總金額：0 元</div>
-            <button id="btnSubmitFeed" class="btn btn-green" onclick="submitFeedRecord()">✅ 儲存飼料進貨</button>
-          </div>
+        <h3 style="margin-top: 24px;">目前批次資料一覽</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead id="batchesHead"></thead>
+            <tbody id="batchesBody"></tbody>
+          </table>
         </div>
       </div>
 
-      <!-- 5. 雜項開支 -->
-      <div id="uPaneMisc" class="unified-pane">
-        <div class="form-panel">
-          <div class="form-grid">
-            <div>
-              <label class="mini-lbl" for="miscDate">支出日期</label>
-              <input type="date" id="miscDate" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="miscCategory">開支類別</label>
-              <select id="miscCategory">
-                <option value="水電瓦斯">水電瓦斯</option>
-                <option value="藥品耗材">藥品耗材</option>
-                <option value="機具維修">機具維修</option>
-                <option value="運輸清潔">運輸清潔</option>
-                <option value="其他雜支">其他雜支</option>
-              </select>
-            </div>
-            <div>
-              <label class="mini-lbl" for="miscTitle">摘要／品名</label>
-              <input type="text" id="miscTitle" placeholder="例如：第3棟馬達維修" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="miscAmount">金額（元）</label>
-              <input type="number" min="0" id="miscAmount" value="0" oninput="updateMiscPreview()" />
-            </div>
-            <div>
-              <label class="mini-lbl" for="miscStatus">付款／對帳狀態</label>
-              <select id="miscStatus">
-                <option value="已付款">已付款</option>
-                <option value="待對帳">待對帳</option>
-                <option value="已支票結清">已支票結清</option>
-              </select>
-            </div>
-            <div style="grid-column: span 1;">
-              <label class="mini-lbl" for="miscNote">備註</label>
-              <input type="text" id="miscNote" placeholder="單據號碼或補充說明（選填）" />
-            </div>
+      <div id="feedTab" class="card tab-panel hidden">
+        <h2 style="margin-top: 0;">飼料進貨與特配登記</h2>
+        <div class="form-grid">
+          <div><label for="feedDate">進貨日期</label><input id="feedDate" type="date" /></div>
+          <div>
+            <label for="feedStatus">對帳狀態</label>
+            <select id="feedStatus">
+              <option value="待對帳">待對帳</option>
+              <option value="已結清">已結清</option>
+            </select>
           </div>
-          <div class="calc-bar">
-            <div id="miscPreviewText" class="calc-preview">本次雜項開支：0 元</div>
-            <button id="btnSubmitMisc" class="btn btn-green" onclick="submitMiscRecord()">✅ 儲存雜項開支</button>
-          </div>
+          <div><label for="feedTicket">提貨單號</label><input id="feedTicket" type="text" /></div>
+          <div><label for="feedSpecialNo">特配單號</label><input id="feedSpecialNo" type="text" /></div>
+          <div><label for="feedVendor">飼料廠商</label><input id="feedVendor" type="text" /></div>
+          <div><label for="feedProduct">產品名稱</label><input id="feedProduct" type="text" /></div>
+          <div><label for="feedPrice">單價（元/公斤）</label><input id="feedPrice" type="number" step="0.01" min="0" /></div>
+          <div><label for="feedWeight">過磅淨重（KG）</label><input id="feedWeight" type="number" step="0.01" min="0" /></div>
+          <div><label for="feedExtra">運費／其他（元）</label><input id="feedExtra" type="number" step="1" value="0" /></div>
+          <div><label for="feedSpecialAmt">特配金額（元）</label><input id="feedSpecialAmt" type="number" step="1" value="0" /></div>
+          <div><label for="feedDeductDrug">扣藥重（元）</label><input id="feedDeductDrug" type="number" step="1" value="0" /></div>
+          <div><label for="feedRemark">備註</label><input id="feedRemark" type="text" /></div>
+        </div>
+        <button id="saveFeedBtn" class="btn btn-primary" type="button">儲存飼料紀錄</button>
+
+        <h3 style="margin-top: 24px;">近期飼料進貨明細</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>狀態</th>
+                <th>廠商</th>
+                <th>品名</th>
+                <th>重量(KG)</th>
+                <th>單價</th>
+                <th>特配單號</th>
+                <th>小計</th>
+              </tr>
+            </thead>
+            <tbody id="feedTableBody"></tbody>
+          </table>
         </div>
       </div>
-    </div>
 
-    <div class="filter-tabs">
-      <button class="tab-btn active" id="tabAll" onclick="setFilter('ALL')">全部紀錄</button>
-      <button class="tab-btn" id="tabPending" onclick="setFilter('待審核')">⏳ 待審核</button>
-      <button class="tab-btn" id="tabLocked" onclick="setFilter('已核准鎖定')">🔒 已核准鎖定</button>
-      <button class="tab-btn" id="tabVoid" onclick="setFilter('已作廢')">🗑️ 已作廢</button>
-    </div>
+      <div id="expenseTab" class="card tab-panel hidden">
+        <h2 style="margin-top: 0;">雜項開支登記</h2>
+        <div class="form-grid">
+          <div><label for="expDate">支出日期</label><input id="expDate" type="date" /></div>
+          <div>
+            <label for="expStatus">報帳／結清狀態</label>
+            <select id="expStatus">
+              <option value="已結清">已結清</option>
+              <option value="待報帳">待報帳</option>
+            </select>
+          </div>
+          <div>
+            <label for="expCategory">費用大類</label>
+            <select id="expCategory">
+              <option value="水電瓦斯">水電瓦斯</option>
+              <option value="防疫疫苗">防疫疫苗</option>
+              <option value="設備修繕">設備修繕</option>
+              <option value="包裝耗材">包裝耗材</option>
+              <option value="工資">工資</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div><label for="expItem">支出項目明細</label><input id="expItem" type="text" /></div>
+          <div>
+            <label for="expHouse">歸屬棟別</label>
+            <select id="expHouse">
+              <option value="全場">全場</option>
+              <option value="第1棟">第1棟</option>
+              <option value="第2棟">第2棟</option>
+              <option value="第3棟">第3棟</option>
+              <option value="第4棟">第4棟</option>
+              <option value="第5棟">第5棟</option>
+              <option value="第6棟">第6棟</option>
+              <option value="第7棟">第7棟</option>
+            </select>
+          </div>
+          <div><label for="expPayee">廠商／對象</label><input id="expPayee" type="text" /></div>
+          <div>
+            <label for="expMethod">付款方式</label>
+            <select id="expMethod">
+              <option value="匯款">匯款</option>
+              <option value="現金">現金</option>
+              <option value="支票">支票</option>
+              <option value="信用卡">信用卡</option>
+            </select>
+          </div>
+          <div><label for="expAmount">金額（元）</label><input id="expAmount" type="number" step="1" min="0" /></div>
+          <div><label for="expNote">單據／備註</label><input id="expNote" type="text" /></div>
+        </div>
+        <button id="saveExpenseBtn" class="btn btn-primary" type="button">儲存雜項開支</button>
 
-    <div id="recordsContainer">
-      <div class="record-card" style="color:#94a3b8;">正在載入資料...</div>
-    </div>
-  </div>
+        <h3 style="margin-top: 24px;">近期雜項開支明細</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>狀態</th>
+                <th>大類</th>
+                <th>項目明細</th>
+                <th>棟別</th>
+                <th>付款方式</th>
+                <th>金額</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="salesTab" class="card tab-panel hidden">
+        <h2 style="margin-top: 0;">新增銷售出貨單</h2>
+        <div class="form-grid">
+          <div><label for="slsDate">出貨日期</label><input id="slsDate" type="date" /></div>
+          <div>
+            <label for="slsStatus">對帳狀態</label>
+            <select id="slsStatus">
+              <option value="待對帳">待對帳</option>
+              <option value="已結清">已結清</option>
+            </select>
+          </div>
+          <div><label for="slsBuyer">出貨對象</label><input id="slsBuyer" type="text" /></div>
+          <div><label for="slsNormal">正常蛋（箱）</label><input id="slsNormal" type="number" min="0" step="any" value="0" /></div>
+          <div><label for="slsBroken">破蛋（箱）</label><input id="slsBroken" type="number" min="0" step="any" value="0" /></div>
+          <div><label for="slsPrice">當日產地價（元/斤）</label><input id="slsPrice" type="number" step="0.5" min="0" /></div>
+        </div>
+        <button id="saveSalesBtn" class="btn btn-primary" type="button">新增銷售紀錄</button>
+
+        <h3 style="margin-top: 24px;">銷售與收款對帳清單</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>出貨對象</th>
+                <th>正常蛋(箱)</th>
+                <th>破蛋(箱)</th>
+                <th>產地價</th>
+                <th>銷售金額</th>
+                <th>對帳狀態</th>
+                <th>核銷操作</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="usersTab" class="card tab-panel hidden">
+        <h2 style="margin-top: 0;">新增／更新網頁人員帳號</h2>
+        <div class="form-grid">
+          <div>
+            <label for="usrMode">操作模式</label>
+            <select id="usrMode">
+              <option value="create">新增帳號</option>
+              <option value="update">更新既有帳號</option>
+            </select>
+          </div>
+          <div><label for="usrAccount">帳號</label><input id="usrAccount" type="text" /></div>
+          <div><label for="usrName">姓名</label><input id="usrName" type="text" /></div>
+          <div><label for="usrPassword">密碼（更新時留空表示不變更）</label><input id="usrPassword" type="password" /></div>
+          <div>
+            <label for="usrRole">角色</label>
+            <select id="usrRole">
+              <option value="worker">worker（現場填報）</option>
+              <option value="admin">admin（管理後台＋填報）</option>
+            </select>
+          </div>
+          <div>
+            <label for="usrStatus">帳號狀態</label>
+            <select id="usrStatus">
+              <option value="啟用">啟用</option>
+              <option value="停用">停用</option>
+            </select>
+          </div>
+        </div>
+        <button id="saveUserBtn" class="btn btn-primary" type="button">儲存帳號設定</button>
+
+        <h3 style="margin-top: 24px;">現有人員帳號清單</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>帳號</th>
+                <th>姓名</th>
+                <th>角色</th>
+                <th>狀態</th>
+                <th>通行證狀態</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="auditTab" class="card tab-panel hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h2 style="margin: 0;">系統稽核日誌</h2>
+          <button id="reloadAuditBtn" class="btn btn-secondary" type="button">重新整理</button>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>稽核時間</th>
+                <th>動作類型</th>
+                <th>目標日期</th>
+                <th>交易編號(TxID)</th>
+                <th>操作人員</th>
+                <th>異動明細摘要</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyx4U1nbUoskiIg07Ab3JtJgWu3EqIjTVb-pSni144Ye9zQXQB9a9pwqv3sJfpv6B9c/exec';
-    const EGGS_PER_CASE = 180;
-    const HIGH_LOSS_THRESHOLD = 15;
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
+    const SESSION_KEY = 'farm_pwa_admin_session_v1';
+    let adminState = { session: null, overview: null };
 
-    function createDefaultBatches() {
-      const defaults = [
-        { houseName: '第1棟', status: '正常', headcount: 3413, latestEggs: 12, layRate: 70.3, cullDate: '2027-04-19', batchCode: '250222批' },
-        { houseName: '第2棟', status: '良好', headcount: 2830, latestEggs: 13, layRate: 91.9, cullDate: '2027-11-23', batchCode: '250928批' },
-        { houseName: '第3棟', status: '良好', headcount: 4038, latestEggs: 20, layRate: 99.1, cullDate: '2028-03-20', batchCode: '260124批' },
-        { houseName: '第4棟', status: '已過淘汰日', headcount: 3581, latestEggs: 13, layRate: 72.6, cullDate: '2026-01-08', batchCode: '231114批' },
-        { houseName: '第5棟', status: '產蛋偏低', headcount: 4085, latestEggs: 12, layRate: 58.8, cullDate: '2026-09-17', batchCode: '240723批' },
-        { houseName: '第6棟', status: '產蛋偏低', headcount: 3836, latestEggs: 13, layRate: 67.8, cullDate: '2026-05-08', batchCode: '240313批' },
-        { houseName: '第7棟', status: '即將淘汰', headcount: 4212, latestEggs: 18, layRate: 85.5, cullDate: '2027-01-04', batchCode: '241109批' }
-      ];
-      return defaults.map(d => Object.assign({ rowIndex: -1, breed: '海藍白', startDate: '', minLayRate: 80 }, d));
+    function todayYmd() {
+      const now = new Date();
+      const tzOffset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - tzOffset).toISOString().slice(0, 10);
     }
+    function toSlash(ymd) { return (ymd || '').replace(/-/g, '/'); }
+    function fmtMoney(n) { return '$' + Number(n || 0).toLocaleString('zh-Hant-TW'); }
+    function showBanner(el, type, msg) { el.className = 'banner ' + type; el.textContent = msg; }
 
-    function createDefaultOverview() {
-      return {
-        totalHeadcount: 25995,
-        todayEggs: 101,
-        avgLayRate: 77.7,
-        avgLossRate: 0.38,
-        statusSummary: '良好 2 ｜ 正常 1 ｜ 偏低 2 ｜ 即將淘汰 1 ｜ 已過淘汰 1',
-        latestFeedDate: '2026-12-05',
-        latestFeedKg: 10230,
-        fcr: 2.03,
-        feedCostPerJin: 18.15,
-        stockTotal: 186,
-        stockNormal: 177,
-        stockBroken: 9,
-        monthIncome: 454680,
-        monthFeedCost: 273697,
-        monthMiscCost: 750,
-        monthNetCashflow: 180233,
-        pendingReviewCount: 0,
-        pendingFeedCount: 2,
-        pendingFeedAmount: 304287,
-        pendingSalesCount: 2,
-        pendingSalesAmount: 191910
-      };
-    }
-
-    let allRecords = [];
-    let allBatches = createDefaultBatches();
-    let currentOverview = createDefaultOverview();
-    let currentFilter = 'ALL';
-    let currentUnifiedTab = 'overview';
-    let saleMasterOptions = {
-      customers: [],
-      priceEntries: [],
-      brokenDeductionPerCase: 300,
-      jinPerCase: 20
-    };
-
-    const UNIFIED_TAB_META = {
-      overview: {
-        tabId: 'uTabOverview',
-        paneId: 'uPaneOverview',
-        title: '📊 全場核心指標總覽',
-        right: '即時彙總與待對帳'
-      },
-      batches: {
-        tabId: 'uTabBatches',
-        paneId: 'uPaneBatches',
-        title: '🐔 各棟狀態與剩餘存欄',
-        right: '第 1～7 棟動態與批次調整'
-      },
-      sale: {
-        tabId: 'uTabSale',
-        paneId: 'uPaneSale',
-        title: '🥚 蛋品銷售登錄',
-        right: '產地價格＋代碼表＋破蛋扣款'
-      },
-      feed: {
-        tabId: 'uTabFeed',
-        paneId: 'uPaneFeed',
-        title: '🌾 飼料進貨登錄',
-        right: '支援一般進貨與特配明細'
-      },
-      misc: {
-        tabId: 'uTabMisc',
-        paneId: 'uPaneMisc',
-        title: '💸 雜項開支登錄',
-        right: '同步更新當月淨現金流'
-      }
-    };
-
-    function switchUnifiedTab(tabKey) {
-      if (!UNIFIED_TAB_META[tabKey]) return;
-      currentUnifiedTab = tabKey;
-
-      Object.keys(UNIFIED_TAB_META).forEach(k => {
-        const meta = UNIFIED_TAB_META[k];
-        const tEl = document.getElementById(meta.tabId);
-        const pEl = document.getElementById(meta.paneId);
-        if (tEl) tEl.classList.toggle('active', k === tabKey);
-        if (pEl) pEl.classList.toggle('active', k === tabKey);
+    async function callAdminApi(action, payload = {}) {
+      const body = Object.assign({ action: action, token: adminState.session ? adminState.session.token : '' }, payload);
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
       });
-
-      const activeMeta = UNIFIED_TAB_META[tabKey];
-      const titleEl = document.getElementById('unifiedCardTitle');
-      const rightEl = document.getElementById('unifiedCardRightInfo');
-      if (titleEl) titleEl.textContent = activeMeta.title;
-      if (rightEl) {
-        if (tabKey === 'batches') {
-          const totalHead = allBatches.reduce((sum, b) => sum + safeCount(b.headcount), 0);
-          const totalEggs = allBatches.reduce((sum, b) => sum + Number(b.latestEggs || 0), 0);
-          rightEl.textContent = `剩餘 ${totalHead.toLocaleString()} 隻｜最新產蛋 ${totalEggs} 箱`;
-        } else {
-          rightEl.textContent = activeMeta.right;
-        }
+      const data = await res.json();
+      if (!data.ok && (data.code === 401 || data.code === 403)) {
+        localStorage.removeItem(SESSION_KEY);
+        adminState.session = null;
+        showLogin(data.error || '請以管理員帳號登入');
+        throw new Error(data.error);
       }
+      return data;
     }
 
-    function escapeHtml(str) {
-      return String(str === null || str === undefined ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function showLogin(errMsg) {
+      document.getElementById('adminLoginCard').classList.remove('hidden');
+      document.getElementById('adminMain').classList.add('hidden');
+      document.getElementById('adminLogoutBtn').classList.add('hidden');
+      document.getElementById('adminUserLabel').textContent = '';
+      if (errMsg) showBanner(document.getElementById('adminLoginBanner'), 'err', errMsg);
     }
 
-    function showBanner(msg, type) {
-      const el = document.getElementById('banner');
-      if (!el) return;
-      el.className = `banner show ${type || 'b-info'}`;
-      el.textContent = msg;
+    function showMain() {
+      document.getElementById('adminLoginCard').classList.add('hidden');
+      document.getElementById('adminMain').classList.remove('hidden');
+      document.getElementById('adminLogoutBtn').classList.remove('hidden');
+      document.getElementById('adminUserLabel').textContent =
+        `${adminState.session.user.name} (${adminState.session.user.role})`;
     }
 
-    function getTodayLocalYmd() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = ('0' + (d.getMonth() + 1)).slice(-2);
-      const day = ('0' + d.getDate()).slice(-2);
-      return `${y}-${m}-${day}`;
+    function isAdminRole(role) {
+      const r = String(role || '').toLowerCase();
+      return r === 'admin' || r === '管理員' || r === 'administrator';
     }
 
-    function initEntryForms() {
-      const today = getTodayLocalYmd();
-      ['saleDate', 'feedDate', 'miscDate'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && !el.value) el.value = today;
-      });
-      applySaleMasterData(saleMasterOptions);
-      updateFeedPreview();
-      updateMiscPreview();
-    }
-
-    function toggleSpecialBox() {
-      const sel = document.getElementById('feedHasSpecial');
-      const box = document.getElementById('specialFeedBox');
-      const genNote = document.getElementById('feedGeneralNoteRow');
-      const isYes = sel && sel.value === 'yes';
-      if (box) box.classList.toggle('open', isYes);
-      if (genNote) genNote.style.display = isYes ? 'none' : 'block';
-      updateFeedPreview();
-    }
-
-    function applySaleMasterData(opts) {
-      if (!opts) return;
-      saleMasterOptions = Object.assign({}, saleMasterOptions, opts);
-
-      const deduction = Number(saleMasterOptions.brokenDeductionPerCase) || 300;
-      const brokenLbl = document.getElementById('saleBrokenLabel');
-      if (brokenLbl) {
-        brokenLbl.textContent = `破蛋箱數（每箱扣 ${deduction} 元）`;
-      }
-
-      const sel = document.getElementById('saleCustomer');
-      if (sel) {
-        const prevVal = sel.value;
-        const list = Array.isArray(saleMasterOptions.customers)
-          ? saleMasterOptions.customers.map(c => String(c || '').trim()).filter(Boolean)
-          : [];
-        if (list.length > 0) {
-          sel.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-          if (prevVal && list.includes(prevVal)) {
-            sel.value = prevVal;
-          } else {
-            sel.selectedIndex = 0;
-          }
-        } else {
-          sel.innerHTML = `<option value="一般出貨對象">一般出貨對象（代碼表無資料）</option>`;
-        }
-      }
-      onSaleDateOrCasesChange();
-    }
-
-    function resolveClientFarmPrice(dateStr) {
-      const entries = saleMasterOptions.priceEntries || [];
-      if (!entries.length) return 0;
-      const exact = entries.find(e => e.date === dateStr);
-      if (exact) return Number(exact.pricePerJin) || 0;
-      let latestBefore = null;
-      for (let i = 0; i < entries.length; i++) {
-        if (entries[i].date <= dateStr) latestBefore = entries[i];
-      }
-      return latestBefore ? (Number(latestBefore.pricePerJin) || 0) : (Number(entries[entries.length - 1].pricePerJin) || 0);
-    }
-
-    function onSaleDateOrCasesChange() {
-      const dateStr = document.getElementById('saleDate').value || getTodayLocalYmd();
-      const p = resolveClientFarmPrice(dateStr);
-      const priceInput = document.getElementById('salePricePerJin');
-      if (priceInput) priceInput.value = p > 0 ? p : 0;
-      updateSalePreview();
-    }
-
-    function updateSalePreview() {
-      const normalCases = Math.max(0, Number(document.getElementById('saleNormalCases').value) || 0);
-      const washedCases = Math.max(0, Number(document.getElementById('saleWashedCases').value) || 0);
-      const brokenCases = Math.max(0, Number(document.getElementById('saleBrokenCases').value) || 0);
-      const pricePerJin = Math.max(0, Number(document.getElementById('salePricePerJin').value) || 0);
-      const jinPerCase = Number(saleMasterOptions.jinPerCase) || 20;
-      const deductionPerCase = Number(saleMasterOptions.brokenDeductionPerCase) || 300;
-
-      const casePrice = pricePerJin * jinPerCase;
-      const normalAndWashedTotalCases = normalCases + washedCases;
-      const normalAmt = normalAndWashedTotalCases * casePrice;
-      const brokenAmt = brokenCases * Math.max(0, casePrice - deductionPerCase);
-      const net = Math.round(normalAmt + brokenAmt);
-
-      const el = document.getElementById('salePreviewText');
-      if (el) {
-        el.textContent = `預估銷售金額：${net.toLocaleString()} 元（正常＋洗蛋 ${normalAndWashedTotalCases} 箱，破蛋 ${brokenCases} 箱扣 ${brokenCases * deductionPerCase} 元）`;
-      }
-    }
-
-    function updateFeedPreview() {
-      const weightKg = Math.max(0, Number(document.getElementById('feedWeightKg').value) || 0);
-      const unitPrice = Math.max(0, Number(document.getElementById('feedUnitPrice').value) || 0);
-      const extraFee = Math.max(0, Number(document.getElementById('feedExtraFee').value) || 0);
-      const isYes = document.getElementById('feedHasSpecial').value === 'yes';
-      const specialAmt = isYes ? Math.max(0, Number(document.getElementById('feedSpecialAmount').value) || 0) : 0;
-      const total = Math.round(weightKg * unitPrice + extraFee + specialAmt);
-      const el = document.getElementById('feedPreviewText');
-      if (el) el.textContent = `預估進貨總金額：${total.toLocaleString()} 元（${weightKg.toLocaleString()} KG）`;
-    }
-
-    function updateMiscPreview() {
-      const amt = Math.max(0, Math.round(Number(document.getElementById('miscAmount').value) || 0));
-      const el = document.getElementById('miscPreviewText');
-      if (el) el.textContent = `本次雜項開支：${amt.toLocaleString()} 元`;
-    }
-
-    async function submitSaleRecord() {
-      const session = getAdminSession();
-      if (!session || !session.token) return;
-      const normalCases = Math.max(0, Number(document.getElementById('saleNormalCases').value) || 0);
-      const washedCases = Math.max(0, Number(document.getElementById('saleWashedCases').value) || 0);
-      const brokenCases = Math.max(0, Number(document.getElementById('saleBrokenCases').value) || 0);
-      const pricePerJin = Math.max(0, Number(document.getElementById('salePricePerJin').value) || 0);
-
-      if (normalCases + washedCases <= 0 && brokenCases <= 0) {
-        showBanner('⚠️ 請至少填寫正常蛋、洗蛋或破蛋箱數。', 'b-warn');
+    async function refreshAll() {
+      const ov = await callAdminApi('getAdminOverview');
+      if (!ov.ok) {
+        showBanner(document.getElementById('adminBanner'), 'err', ov.error || '載入總覽失敗');
         return;
       }
-      if (pricePerJin <= 0) {
-        showBanner('⚠️ 查無當日產地價格，請先於試算表「產地價格」維護。', 'b-warn');
-        return;
-      }
+      adminState.overview = ov;
+      document.getElementById('kpiPending').textContent = ov.pendingCount;
+      document.getElementById('kpiUnsettled').textContent = fmtMoney(ov.sales.unsettledAmount);
+      document.getElementById('kpiSettled').textContent = fmtMoney(ov.sales.settledAmount);
+      document.getElementById('kpiFeed').textContent =
+        `${Number(ov.feed.totalWeightKg || 0).toLocaleString()} KG / ${fmtMoney(ov.feed.totalAmount)}`;
+      document.getElementById('kpiExpense').textContent = fmtMoney(ov.expense.totalAmount);
 
-      const btn = document.getElementById('btnSubmitSale');
-      btn.disabled = true;
-      showBanner('💾 正在儲存蛋品銷售紀錄...', 'b-info');
-
-      try {
-        const res = await fetch(DEFAULT_GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'ADMIN_ADD_SALE',
-            token: session.token,
-            saleDate: document.getElementById('saleDate').value,
-            reconcileStatus: document.getElementById('saleStatus').value,
-            customer: document.getElementById('saleCustomer').value.trim(),
-            pricePerJin: pricePerJin,
-            normalCases: normalCases,
-            washedCases: washedCases,
-            brokenCases: brokenCases,
-            note: document.getElementById('saleNote').value.trim()
-          })
-        });
-        const result = await res.json();
-        if (result.status === 'OK') {
-          document.getElementById('saleNormalCases').value = '0';
-          document.getElementById('saleWashedCases').value = '0';
-          document.getElementById('saleBrokenCases').value = '0';
-          document.getElementById('saleNote').value = '';
-          updateSalePreview();
-          showBanner(`✅ ${result.message}`, 'b-ok');
-          await loadRecords();
-        } else {
-          showBanner(`❌ 儲存失敗：${result.message}`, 'b-err');
-        }
-      } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
-      } finally {
-        btn.disabled = false;
-      }
+      renderBatches(ov.batches || []);
+      renderFeedTable((ov.feed && ov.feed.recent) || []);
+      renderExpenseTable((ov.expense && ov.expense.recent) || []);
+      renderSalesTable((ov.sales && ov.sales.records) || []);
+      renderUsersTable(ov.users || []);
+      await loadReviewTable();
+      await loadAuditTable();
     }
 
-    async function submitFeedRecord() {
-      const session = getAdminSession();
-      if (!session || !session.token) return;
-      const weightKg = Math.max(0, Number(document.getElementById('feedWeightKg').value) || 0);
-      const unitPrice = Math.max(0, Number(document.getElementById('feedUnitPrice').value) || 0);
-      const isYes = document.getElementById('feedHasSpecial').value === 'yes';
-
-      if (weightKg <= 0 || unitPrice <= 0) {
-        showBanner('⚠️ 請填寫大於 0 的進貨重量（KG）與每公斤單價。', 'b-warn');
+    async function loadReviewTable() {
+      const status = document.getElementById('reviewFilterStatus').value;
+      const res = await callAdminApi('getPendingReports', { status: status });
+      const tbody = document.getElementById('reviewTableBody');
+      if (!res.ok || !res.reports || res.reports.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9">目前沒有符合條件的填報紀錄</td></tr>';
         return;
       }
-
-      const noteVal = isYes
-        ? document.getElementById('feedNote').value.trim()
-        : document.getElementById('feedNoteGeneral').value.trim();
-
-      const btn = document.getElementById('btnSubmitFeed');
-      btn.disabled = true;
-      showBanner('💾 正在儲存飼料進貨紀錄...', 'b-info');
-
-      try {
-        const res = await fetch(DEFAULT_GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'ADMIN_ADD_FEED',
-            token: session.token,
-            feedDate: document.getElementById('feedDate').value,
-            reconcileStatus: document.getElementById('feedStatus').value,
-            supplier: document.getElementById('feedSupplier').value.trim(),
-            itemName: document.getElementById('feedItemName').value.trim(),
-            weightKg: weightKg,
-            unitPrice: unitPrice,
-            extraFee: Math.max(0, Number(document.getElementById('feedExtraFee').value) || 0),
-            hasSpecial: isYes,
-            specialNo: document.getElementById('feedSpecialNo').value.trim(),
-            deductDrugKg: Math.max(0, Number(document.getElementById('feedDeductDrugKg').value) || 0),
-            specialAmount: Math.max(0, Number(document.getElementById('feedSpecialAmount').value) || 0),
-            note: noteVal
-          })
-        });
-        const result = await res.json();
-        if (result.status === 'OK') {
-          document.getElementById('feedWeightKg').value = '0';
-          document.getElementById('feedExtraFee').value = '0';
-          document.getElementById('feedSpecialNo').value = '';
-          document.getElementById('feedDeductDrugKg').value = '0';
-          document.getElementById('feedSpecialAmount').value = '0';
-          document.getElementById('feedNote').value = '';
-          document.getElementById('feedNoteGeneral').value = '';
-          updateFeedPreview();
-          showBanner(`✅ ${result.message}`, 'b-ok');
-          await loadRecords();
-        } else {
-          showBanner(`❌ 儲存失敗：${result.message}`, 'b-err');
-        }
-      } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
-      } finally {
-        btn.disabled = false;
-      }
+      tbody.innerHTML = res.reports.map(r => {
+        const stBadge = r.reviewStatus === '已核准'
+          ? '<span class="pill-status st-ok">已核准</span>'
+          : (r.reviewStatus === '駁回'
+            ? '<span class="pill-status st-bad">駁回</span>'
+            : '<span class="pill-status st-warn">待審核</span>');
+        return `
+          <tr>
+            <td>${r.date}</td>
+            <td>${r.txId}</td>
+            <td>${r.operator}</td>
+            <td>${r.totalEggs} 箱 (${r.eggs.join('/')})</td>
+            <td>${r.wash} / ${r.broken}</td>
+            <td>${r.totalLoss} 隻</td>
+            <td>${r.statusAlert || '-'}</td>
+            <td>${stBadge}</td>
+            <td style="white-space: nowrap;">
+              <button class="btn btn-approve" onclick="reviewReport(${r.rowNumber}, '已核准')" type="button">核准入帳</button>
+              <button class="btn btn-reject" onclick="reviewReport(${r.rowNumber}, '駁回')" type="button">駁回</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
-    async function submitMiscRecord() {
-      const session = getAdminSession();
-      if (!session || !session.token) return;
-      const title = document.getElementById('miscTitle').value.trim();
-      const amount = Math.max(0, Number(document.getElementById('miscAmount').value) || 0);
-
-      if (!title) {
-        showBanner('⚠️ 請填寫雜項開支摘要或品名。', 'b-warn');
-        return;
-      }
-      if (amount <= 0) {
-        showBanner('⚠️ 請填寫大於 0 的支出金額。', 'b-warn');
-        return;
-      }
-
-      const btn = document.getElementById('btnSubmitMisc');
-      btn.disabled = true;
-      showBanner('💾 正在儲存雜項開支...', 'b-info');
-
-      try {
-        const res = await fetch(DEFAULT_GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'ADMIN_ADD_MISC',
-            token: session.token,
-            miscDate: document.getElementById('miscDate').value,
-            category: document.getElementById('miscCategory').value,
-            title: title,
-            amount: amount,
-            reconcileStatus: document.getElementById('miscStatus').value,
-            note: document.getElementById('miscNote').value.trim()
-          })
-        });
-        const result = await res.json();
-        if (result.status === 'OK') {
-          document.getElementById('miscTitle').value = '';
-          document.getElementById('miscAmount').value = '0';
-          document.getElementById('miscNote').value = '';
-          updateMiscPreview();
-          showBanner(`✅ ${result.message}`, 'b-ok');
-          await loadRecords();
-        } else {
-          showBanner(`❌ 儲存失敗：${result.message}`, 'b-err');
-        }
-      } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    window.addEventListener('error', function (ev) {
-      showBanner(`⚠️ 前端腳本錯誤：${ev.message || '未知錯誤'}`, 'b-err');
-    });
-
-    function getAdminSession() {
-      try {
-        return JSON.parse(localStorage.getItem('FARM_ADMIN_SESSION') || 'null');
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function checkAdminAuth() {
-      const loginSec = document.getElementById('adminLoginSection');
-      const mainSec = document.getElementById('adminMainSection');
-      const toolbar = document.getElementById('adminToolbar');
-      const welcome = document.getElementById('adminWelcome');
-
-      const session = getAdminSession();
-      if (session && session.token && session.role === '管理者') {
-        if (loginSec) loginSec.style.display = 'none';
-        if (mainSec) mainSec.style.display = 'block';
-        if (toolbar) toolbar.style.display = 'grid';
-        if (welcome) welcome.textContent = `目前登入管理者：${session.name}（${session.username}）`;
-        loadRecords();
+    window.reviewReport = async function(rowNumber, decision) {
+      const reason = decision === '駁回' ? (prompt('請輸入駁回原因（選填）：') || '資料待確認') : '後台核准入帳';
+      const res = await callAdminApi('reviewDailyReport', { rowNumber: rowNumber, decision: decision, reason: reason });
+      if (res.ok) {
+        showBanner(document.getElementById('adminBanner'), 'ok', `已完成審核：${decision}（TxID: ${res.txId}）`);
+        await refreshAll();
       } else {
-        if (loginSec) loginSec.style.display = 'block';
-        if (mainSec) mainSec.style.display = 'none';
-        if (toolbar) toolbar.style.display = 'none';
-        if (welcome) welcome.textContent = '限管理者帳號登入';
+        showBanner(document.getElementById('adminBanner'), 'err', res.error || '審核失敗');
       }
+    };
+
+    function renderBatches(batches) {
+      const thead = document.getElementById('batchesHead');
+      const tbody = document.getElementById('batchesBody');
+      if (!batches || batches.length === 0) {
+        thead.innerHTML = '';
+        tbody.innerHTML = '<tr><td>尚無批次資料</td></tr>';
+        return;
+      }
+      const cols = Object.keys(batches[0]).filter(k => k !== '_rowNumber').slice(0, 8);
+      thead.innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+      tbody.innerHTML = batches.slice(-25).reverse().map(b =>
+        '<tr>' + cols.map(c => `<td>${b[c] ?? ''}</td>`).join('') + '</tr>'
+      ).join('');
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      try {
-        initEntryForms();
-        renderOverview();
-        renderBatches();
-        switchUnifiedTab(currentUnifiedTab);
-        checkAdminAuth();
-      } catch (e) {
-        showBanner(`⚠️ 初始化錯誤：${e.message}`, 'b-err');
-        const loginSec = document.getElementById('adminLoginSection');
-        if (loginSec) loginSec.style.display = 'block';
+    function renderFeedTable(list) {
+      const tbody = document.getElementById('feedTableBody');
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="8">尚無飼料紀錄</td></tr>'; return; }
+      tbody.innerHTML = list.map(item => `
+        <tr>
+          <td>${item.date}</td>
+          <td>${item.status}</td>
+          <td>${item.vendor}</td>
+          <td>${item.product}</td>
+          <td>${item.weightKg}</td>
+          <td>${item.unitPrice}</td>
+          <td>${item.specialNo || '-'}</td>
+          <td>${fmtMoney(item.amount)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderExpenseTable(list) {
+      const tbody = document.getElementById('expenseTableBody');
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="7">尚無雜項開支紀錄</td></tr>'; return; }
+      tbody.innerHTML = list.map(item => `
+        <tr>
+          <td>${item.date}</td>
+          <td>${item.status}</td>
+          <td>${item.category}</td>
+          <td>${item.item}</td>
+          <td>${item.house}</td>
+          <td>${item.method}</td>
+          <td>${fmtMoney(item.amount)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSalesTable(list) {
+      const tbody = document.getElementById('salesTableBody');
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="8">尚無銷售紀錄</td></tr>'; return; }
+      tbody.innerHTML = list.map(item => {
+        const isSettled = item.status === '已結清';
+        const nextSt = isSettled ? '待對帳' : '已結清';
+        const btnLabel = isSettled ? '改為待對帳' : '確認已收款';
+        return `
+          <tr>
+            <td>${item.date}</td>
+            <td>${item.buyer}</td>
+            <td>${item.normalBoxes}</td>
+            <td>${item.brokenBoxes}</td>
+            <td>${item.pricePerJin}</td>
+            <td>${fmtMoney(item.amount)}</td>
+            <td><span class="pill-status ${isSettled ? 'st-ok' : 'st-warn'}">${item.status}</span></td>
+            <td>
+              <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 13px;"
+                onclick="toggleSalesStatus(${item.rowNumber}, '${nextSt}')" type="button">${btnLabel}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.toggleSalesStatus = async function(rowNumber, nextStatus) {
+      const res = await callAdminApi('settleSalesStatus', { rowNumber: rowNumber, status: nextStatus });
+      if (res.ok) {
+        showBanner(document.getElementById('adminBanner'), 'ok', `對帳狀態已更新為「${nextStatus}」`);
+        await refreshAll();
+      } else {
+        showBanner(document.getElementById('adminBanner'), 'err', res.error || '更新失敗');
       }
+    };
+
+    function renderUsersTable(users) {
+      const tbody = document.getElementById('usersTableBody');
+      if (!users.length) { tbody.innerHTML = '<tr><td colspan="5">尚無人員帳號</td></tr>'; return; }
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td>${u.account}</td>
+          <td>${u.name}</td>
+          <td>${u.role}</td>
+          <td>${u.status}</td>
+          <td>${u.hasToken ? '已簽發' : '無'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadAuditTable() {
+      const res = await callAdminApi('getAuditLogs');
+      const tbody = document.getElementById('auditTableBody');
+      if (!res.ok || !res.logs || !res.logs.length) { tbody.innerHTML = '<tr><td colspan="6">尚無稽核紀錄</td></tr>'; return; }
+      tbody.innerHTML = res.logs.map(l => `
+        <tr>
+          <td>${l.time}</td>
+          <td>${l.actionType}</td>
+          <td>${l.targetDate}</td>
+          <td>${l.txId}</td>
+          <td>${l.operator}</td>
+          <td>${l.summary}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.remove('hidden');
+      });
     });
 
-    async function handleAdminLogin() {
-      const username = document.getElementById('adminUser').value.trim();
-      const password = document.getElementById('adminPass').value.trim();
-      if (!username || !password) {
-        showBanner('⚠️ 請輸入管理者帳號與密碼。', 'b-warn');
-        return;
-      }
-
-      const btn = document.getElementById('adminLoginBtn');
-      btn.disabled = true;
-      btn.textContent = '驗證中...';
-
+    document.getElementById('adminLoginBtn').addEventListener('click', async () => {
+      const account = document.getElementById('admAccount').value.trim();
+      const password = document.getElementById('admPassword').value;
+      const banner = document.getElementById('adminLoginBanner');
+      if (!account || !password) { showBanner(banner, 'err', '請輸入管理員帳號與密碼'); return; }
       try {
-        const res = await fetch(DEFAULT_GAS_URL, {
+        const res = await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'LOGIN',
-            username: username,
-            password: password,
-            requiredRole: '管理者'
-          })
+          body: JSON.stringify({ action: 'login', account: account, password: password })
         });
-        const result = await res.json();
-        if (result && result.status === 'OK') {
-          localStorage.setItem('FARM_ADMIN_SESSION', JSON.stringify({
-            token: result.token,
-            username: result.username,
-            name: result.name,
-            role: result.role
-          }));
-          document.getElementById('adminPass').value = '';
-          showBanner(`✅ 歡迎回來，${result.name}！`, 'b-ok');
-          checkAdminAuth();
-        } else {
-          showBanner(`❌ 登入失敗：${result ? result.message : '未知錯誤'}`, 'b-err');
+        const data = await res.json();
+        if (!data.ok) { showBanner(banner, 'err', data.error || '登入失敗'); return; }
+        if (!isAdminRole(data.user.role)) {
+          showBanner(banner, 'err', '此帳號非管理員角色，請改至每日填報頁（index.html）登入');
+          return;
         }
-      } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '登入管理後台';
-      }
-    }
+        adminState.session = { token: data.token, user: data.user };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(adminState.session));
+        showMain();
+        await refreshAll();
+      } catch (e) { showBanner(banner, 'err', '無法連線至後端 API'); }
+    });
 
-    function handleAdminLogout() {
-      localStorage.removeItem('FARM_ADMIN_SESSION');
-      showBanner('已登出管理後台。', 'b-info');
-      checkAdminAuth();
-    }
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(SESSION_KEY);
+      adminState.session = null;
+      showLogin('已登出管理後台');
+    });
 
-    function setFilter(mode) {
-      currentFilter = mode;
-      document.getElementById('tabAll').classList.toggle('active', mode === 'ALL');
-      document.getElementById('tabPending').classList.toggle('active', mode === '待審核');
-      document.getElementById('tabLocked').classList.toggle('active', mode === '已核准鎖定');
-      document.getElementById('tabVoid').classList.toggle('active', mode === '已作廢');
-      renderRecords();
-    }
+    document.getElementById('reloadReviewBtn').addEventListener('click', loadReviewTable);
+    document.getElementById('reviewFilterStatus').addEventListener('change', loadReviewTable);
+    document.getElementById('reloadAuditBtn').addEventListener('click', loadAuditTable);
 
-    function safeCount(val) {
-      const n = Number(val);
-      return (isFinite(n) && n >= 0 && n <= 10000000) ? Math.round(n) : 0;
-    }
-
-    function safeRate(val, cases, headcount) {
-      const n = Number(val);
-      if (isFinite(n) && n > 0 && n <= 100) {
-        return Number(n.toFixed(1));
-      }
-      if (headcount > 0 && cases > 0) {
-        return Number(((cases * EGGS_PER_CASE / headcount) * 100).toFixed(1));
-      }
-      return 0;
-    }
-
-    function normalizeBatchesArray(rawBatches) {
-      const base = createDefaultBatches();
-      if (!Array.isArray(rawBatches)) return base;
-      rawBatches.forEach(item => {
-        if (!item) return;
-        const idx = base.findIndex(b => b.houseName === String(item.houseName || '').trim());
-        if (idx >= 0) {
-          base[idx] = Object.assign({}, base[idx], item);
-        }
+    document.getElementById('saveBatchBtn').addEventListener('click', async () => {
+      const res = await callAdminApi('saveBatch', {
+        batchCode: document.getElementById('batchCode').value.trim(),
+        house: document.getElementById('batchHouse').value,
+        breed: document.getElementById('batchBreed').value.trim(),
+        chickInDate: toSlash(document.getElementById('batchChickIn').value),
+        midInDate: toSlash(document.getElementById('batchMidIn').value),
+        birdCount: Number(document.getElementById('batchBirds').value || 0),
+        firstLayDate: toSlash(document.getElementById('batchFirstLay').value),
+        status: document.getElementById('batchStatus').value,
+        note: document.getElementById('batchNote').value.trim()
       });
-      return base;
-    }
+      if (res.ok) { showBanner(document.getElementById('adminBanner'), 'ok', `批次已儲存（TxID: ${res.txId}）`); await refreshAll(); }
+      else { showBanner(document.getElementById('adminBanner'), 'err', res.error || '儲存批次失敗'); }
+    });
 
-    async function loadRecords() {
-      const session = getAdminSession();
-      if (!session || !session.token) return;
-
-      showBanner('🔄 正在載入全場指標、各棟狀態與最新日報...', 'b-info');
-      try {
-        const res = await fetch(`${DEFAULT_GAS_URL}?token=${encodeURIComponent(session.token)}&t=${Date.now()}`, {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (parseErr) {
-          showBanner('❌ GAS 回傳非 JSON 格式，請確認 GAS 程式碼無語法錯誤並已建立「新版本」部署。', 'b-err');
-          return;
-        }
-
-        if (data.status === 'UNAUTHORIZED') {
-          showBanner('🔒 登入已失效或權限不足，請重新登入。', 'b-err');
-          handleAdminLogout();
-          return;
-        }
-        if (data.status !== 'OK') {
-          showBanner(`❌ 載入失敗：${data.message}`, 'b-err');
-          return;
-        }
-        currentOverview = Object.assign({}, createDefaultOverview(), data.overview || {});
-        allBatches = normalizeBatchesArray(data.batches);
-        allRecords = Array.isArray(data.records) ? data.records : [];
-        if (data.saleOptions) {
-          applySaleMasterData(data.saleOptions);
-        } else {
-          applySaleMasterData(saleMasterOptions);
-        }
-        if (data.spreadsheetUrl) {
-          const linkBtn = document.getElementById('sheetLinkBtn');
-          linkBtn.href = data.spreadsheetUrl;
-          linkBtn.style.display = 'inline-flex';
-        }
-        renderOverview();
-        renderBatches();
-        renderRecords();
-        switchUnifiedTab(currentUnifiedTab);
-
-        const custCount = (data.saleOptions && Array.isArray(data.saleOptions.customers)) ? data.saleOptions.customers.length : 0;
-        const custHint = custCount > 0 ? `、出貨對象 ${custCount} 筆` : '（⚠️ 代碼表未讀到出貨對象，請檢查工作表名稱或欄位）';
-        showBanner(`✅ 已載入全場核心指標、${allBatches.length} 棟狀態與 ${allRecords.length} 筆填報紀錄${custHint}。`, custCount > 0 ? 'b-ok' : 'b-warn');
-      } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
-      }
-    }
-
-    function renderStatusSummaryPills(summaryStr) {
-      const el = document.getElementById('overviewStatusSummary');
-      if (!el) return;
-      const parts = String(summaryStr || '')
-        .split(/[｜|]/)
-        .map(s => s.trim())
-        .filter(Boolean);
-
-      if (parts.length === 0) {
-        el.innerHTML = '';
-        return;
-      }
-
-      el.innerHTML = parts.map(p => {
-        let extraStyle = '';
-        if (p.indexOf('良好') !== -1) {
-          extraStyle = 'background:rgba(34,197,94,0.16); color:#86efac; border-color:#22c55e;';
-        } else if (p.indexOf('正常') !== -1) {
-          extraStyle = 'background:rgba(56,189,248,0.16); color:#bae6fd; border-color:#38bdf8;';
-        } else if (p.indexOf('偏低') !== -1 || p.indexOf('即將淘汰') !== -1) {
-          extraStyle = 'background:rgba(245,158,11,0.18); color:#fde047; border-color:#f59e0b;';
-        } else if (p.indexOf('已過淘汰') !== -1) {
-          extraStyle = 'background:rgba(239,68,68,0.2); color:#fca5a5; border-color:#ef4444;';
-        }
-        return `<span class="summary-pill" style="${extraStyle}">${escapeHtml(p)}</span>`;
-      }).join('');
-    }
-
-    function renderOverview() {
-      const ov = Object.assign({}, createDefaultOverview(), currentOverview || {});
-      const totalHead = allBatches.reduce((sum, b) => sum + safeCount(b.headcount), 0);
-      const headcountVal = totalHead > 0 ? totalHead : safeCount(ov.totalHeadcount);
-      const eggsVal = safeCount(ov.todayEggs);
-      const layRateVal = Number(ov.avgLayRate || 77.7).toFixed(1);
-      const lossRateVal = Number(ov.avgLossRate || 0.38).toFixed(2);
-      const stockTotal = safeCount(ov.stockTotal);
-      const stockNormal = safeCount(ov.stockNormal);
-      const stockBroken = safeCount(ov.stockBroken);
-      const netFlow = Math.round(Number(ov.monthNetCashflow || 0));
-      const monthIncome = Math.round(Number(ov.monthIncome || 0));
-      const monthFeed = Math.round(Number(ov.monthFeedCost || 0));
-      const monthMisc = Math.round(Number(ov.monthMiscCost || 0));
-      const pendingFeedCount = safeCount(ov.pendingFeedCount);
-      const pendingFeedAmount = Math.round(Number(ov.pendingFeedAmount || 0));
-      const pendingSalesCount = safeCount(ov.pendingSalesCount);
-      const pendingSalesAmount = Math.round(Number(ov.pendingSalesAmount || 0));
-      const pendingReviewCount = safeCount(ov.pendingReviewCount);
-
-      renderStatusSummaryPills(ov.statusSummary);
-
-      const gridEl = document.getElementById('overviewKpiGrid');
-      if (!gridEl) return;
-
-      const netCls = netFlow >= 0 ? 'kpi-green' : 'kpi-red';
-
-      gridEl.innerHTML = `
-        <div class="kpi-box">
-          <div class="kpi-label">全場剩餘總隻數</div>
-          <div class="kpi-value kpi-blue">${headcountVal.toLocaleString()} 隻</div>
-          <div class="kpi-line">平均損耗率：<strong>${lossRateVal}%</strong></div>
-          <div class="kpi-line">在養雞舍：<strong>7 棟</strong></div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">最新／當日產蛋</div>
-          <div class="kpi-value kpi-yellow">${eggsVal} 箱</div>
-          <div class="kpi-line">全場平均產蛋率：<strong>${layRateVal}%</strong></div>
-          <div class="kpi-line">產蛋總庫存：<strong>${stockTotal} 箱</strong></div>
-          <div class="kpi-line">正常蛋：<strong>${stockNormal} 箱</strong></div>
-          <div class="kpi-line">破蛋：<strong>${stockBroken} 箱</strong></div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">最新飼料進貨日期</div>
-          <div class="kpi-value">${escapeHtml(ov.latestFeedDate || '-')}</div>
-          <div class="kpi-line">最近進貨重量：<strong>${safeCount(ov.latestFeedKg).toLocaleString()} KG</strong></div>
-          <div class="kpi-line">飼料換蛋率：<strong>${Number(ov.fcr || 2.03).toFixed(2)}</strong></div>
-          <div class="kpi-line">每台斤蛋飼料成本：<strong>${Number(ov.feedCostPerJin || 18.15).toFixed(2)} 元/斤</strong></div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">本月場內淨現金流與對帳</div>
-          <div class="kpi-value ${netCls}">NT$ ${netFlow.toLocaleString()}</div>
-          <div class="kpi-line">本月蛋款收入：<strong>${monthIncome.toLocaleString()} 元</strong></div>
-          <div class="kpi-line">本月飼料支出：<strong>${monthFeed.toLocaleString()} 元</strong></div>
-          <div class="kpi-line">本月雜項開支：<strong>${monthMisc.toLocaleString()} 元</strong></div>
-          <div class="kpi-line">飼料待對帳：<strong>${pendingFeedCount} 筆（${pendingFeedAmount.toLocaleString()} 元）</strong></div>
-          <div class="kpi-line">蛋品待對帳：<strong>${pendingSalesCount} 筆（${pendingSalesAmount.toLocaleString()} 元）</strong></div>
-          <div class="kpi-line">待審核日報：<strong>${pendingReviewCount} 筆</strong></div>
-        </div>
-      `;
-    }
-
-    function renderHouseAlertStrip(batchesToRender) {
-      const strip = document.getElementById('houseAlertStrip');
-      if (!strip) return;
-
-      const overHouses = [];
-      const lowOrSoonHouses = [];
-
-      batchesToRender.forEach(b => {
-        const stText = String(b.status || '').trim();
-        const cullInfo = getCullStatus(b.cullDate);
-        if (stText.indexOf('已過淘汰') !== -1 || cullInfo.cls === 'pill-over') {
-          overHouses.push(b.houseName);
-        } else if (stText.indexOf('偏低') !== -1 || stText.indexOf('即將淘汰') !== -1 || cullInfo.cls === 'pill-soon') {
-          lowOrSoonHouses.push(`${b.houseName}（${stText || '留意'}）`);
-        }
+    document.getElementById('saveFeedBtn').addEventListener('click', async () => {
+      const res = await callAdminApi('saveFeedRecord', {
+        date: toSlash(document.getElementById('feedDate').value),
+        status: document.getElementById('feedStatus').value,
+        ticketNo: document.getElementById('feedTicket').value.trim(),
+        specialNo: document.getElementById('feedSpecialNo').value.trim(),
+        vendor: document.getElementById('feedVendor').value.trim(),
+        product: document.getElementById('feedProduct').value.trim(),
+        unitPrice: Number(document.getElementById('feedPrice').value || 0),
+        weightKg: Number(document.getElementById('feedWeight').value || 0),
+        extraFee: Number(document.getElementById('feedExtra').value || 0),
+        specialAmount: Number(document.getElementById('feedSpecialAmt').value || 0),
+        deductDrugWeight: Number(document.getElementById('feedDeductDrug').value || 0),
+        remark: document.getElementById('feedRemark').value.trim()
       });
+      if (res.ok) { showBanner(document.getElementById('adminBanner'), 'ok', `飼料紀錄已儲存（TxID: ${res.txId}）`); await refreshAll(); }
+      else { showBanner(document.getElementById('adminBanner'), 'err', res.error || '儲存飼料紀錄失敗'); }
+    });
 
-      if (overHouses.length === 0 && lowOrSoonHouses.length === 0) {
-        strip.innerHTML = `<span class="alert-chip chip-ok">✅ 目前各棟產蛋與淘汰時程皆在正常範圍</span>`;
-        return;
-      }
+    document.getElementById('saveExpenseBtn').addEventListener('click', async () => {
+      const res = await callAdminApi('saveExpenseRecord', {
+        date: toSlash(document.getElementById('expDate').value),
+        status: document.getElementById('expStatus').value,
+        category: document.getElementById('expCategory').value,
+        item: document.getElementById('expItem').value.trim(),
+        house: document.getElementById('expHouse').value,
+        payee: document.getElementById('expPayee').value.trim(),
+        method: document.getElementById('expMethod').value,
+        amount: Number(document.getElementById('expAmount').value || 0),
+        note: document.getElementById('expNote').value.trim()
+      });
+      if (res.ok) { showBanner(document.getElementById('adminBanner'), 'ok', `雜項開支已儲存（TxID: ${res.txId}）`); await refreshAll(); }
+      else { showBanner(document.getElementById('adminBanner'), 'err', res.error || '儲存雜項開支失敗'); }
+    });
 
-      const items = [];
-      if (overHouses.length > 0) {
-        items.push(`<span class="alert-chip chip-over">⛔ 已過淘汰日：${escapeHtml(overHouses.join('、'))}</span>`);
-      }
-      if (lowOrSoonHouses.length > 0) {
-        items.push(`<span class="alert-chip chip-warn">⚠️ 留意棟別：${escapeHtml(lowOrSoonHouses.join('、'))}</span>`);
-      }
-      strip.innerHTML = items.join('');
-    }
+    document.getElementById('saveSalesBtn').addEventListener('click', async () => {
+      const res = await callAdminApi('saveSalesRecord', {
+        date: toSlash(document.getElementById('slsDate').value),
+        status: document.getElementById('slsStatus').value,
+        buyer: document.getElementById('slsBuyer').value.trim(),
+        normalBoxes: Number(document.getElementById('slsNormal').value || 0),
+        brokenBoxes: Number(document.getElementById('slsBroken').value || 0),
+        pricePerJin: Number(document.getElementById('slsPrice').value || 0)
+      });
+      if (res.ok) { showBanner(document.getElementById('adminBanner'), 'ok', `銷售紀錄已新增（金額 ${fmtMoney(res.amount)}，TxID: ${res.txId}）`); await refreshAll(); }
+      else { showBanner(document.getElementById('adminBanner'), 'err', res.error || '新增銷售紀錄失敗'); }
+    });
 
-    function getCullStatus(cullDateStr) {
-      if (!cullDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(cullDateStr).trim())) {
-        return { text: '未設淘汰日', cls: 'pill-ok', cardCls: '' };
-      }
-      const today = new Date();
-      const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      const parts = String(cullDateStr).trim().split('-');
-      const cullMid = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      if (isNaN(cullMid.getTime())) {
-        return { text: '未設淘汰日', cls: 'pill-ok', cardCls: '' };
-      }
-      const diffDays = Math.ceil((cullMid - todayMid) / 86400000);
+    document.getElementById('saveUserBtn').addEventListener('click', async () => {
+      const res = await callAdminApi('manageUserAccount', {
+        mode: document.getElementById('usrMode').value,
+        account: document.getElementById('usrAccount').value.trim(),
+        name: document.getElementById('usrName').value.trim(),
+        password: document.getElementById('usrPassword').value,
+        role: document.getElementById('usrRole').value,
+        status: document.getElementById('usrStatus').value
+      });
+      if (res.ok) {
+        document.getElementById('usrPassword').value = '';
+        showBanner(document.getElementById('adminBanner'), 'ok', `人員帳號設定已更新（TxID: ${res.txId}）`);
+        await refreshAll();
+      } else { showBanner(document.getElementById('adminBanner'), 'err', res.error || '更新帳號失敗'); }
+    });
 
-      if (diffDays < 0) return { text: `已過淘汰 ${Math.abs(diffDays)} 天`, cls: 'pill-over', cardCls: 'cull-overdue' };
-      if (diffDays <= 7) return { text: `${diffDays} 天後淘汰`, cls: 'pill-soon', cardCls: 'cull-soon' };
-      return { text: `${diffDays} 天後淘汰`, cls: 'pill-ok', cardCls: '' };
-    }
+    const today = todayYmd();
+    ['batchChickIn', 'batchMidIn', 'batchFirstLay', 'feedDate', 'expDate', 'slsDate'].forEach(id => {
+      document.getElementById(id).value = today;
+    });
 
-    function getStatusBadgeClass(statusText) {
-      const s = String(statusText || '').trim();
-      if (s === '良好') return 'st-good';
-      if (s === '產蛋偏低' || s === '即將淘汰') return 'st-low';
-      if (s === '已過淘汰日') return 'st-over';
-      return 'st-normal';
-    }
-
-    function renderBatches() {
-      const batchesToRender = (Array.isArray(allBatches) && allBatches.length > 0) ? allBatches : createDefaultBatches();
-      const totalHead = batchesToRender.reduce((sum, b) => sum + safeCount(b.headcount), 0);
-      const totalEggs = batchesToRender.reduce((sum, b) => sum + Number(b.latestEggs || 0), 0);
-
-      if (currentUnifiedTab === 'batches') {
-        const rightEl = document.getElementById('unifiedCardRightInfo');
-        if (rightEl) rightEl.textContent = `剩餘 ${totalHead.toLocaleString()} 隻｜最新產蛋 ${totalEggs} 箱`;
-      }
-
-      renderHouseAlertStrip(batchesToRender);
-
-      const selectEl = document.getElementById('editHouseSelect');
-      if (selectEl) {
-        const prevSelected = selectEl.value;
-        selectEl.innerHTML = batchesToRender.map(b => `<option value="${escapeHtml(b.houseName)}">${escapeHtml(b.houseName)}</option>`).join('');
-        if (prevSelected && batchesToRender.some(b => b.houseName === prevSelected)) {
-          selectEl.value = prevSelected;
-        }
-        onSelectHouseForEdit();
-      }
-
-      const container = document.getElementById('batchCardsContainer');
-      if (!container) return;
-      container.innerHTML = batchesToRender.map(b => {
-        const st = getCullStatus(b.cullDate);
-        const hc = safeCount(b.headcount);
-        const eggs = Number(b.latestEggs || 0);
-        const rate = safeRate(b.layRate, eggs, hc);
-        const houseStatus = String(b.status || '正常').trim();
-        const stCls = getStatusBadgeClass(houseStatus);
-
-        return `
-          <div class="batch-card ${st.cardCls}">
-            <div class="batch-top">
-              <span class="batch-house">${escapeHtml(b.houseName)}</span>
-              <span class="status-tag ${stCls}">${escapeHtml(houseStatus)}</span>
-            </div>
-            <div class="batch-headcount">剩餘 ${hc.toLocaleString()} 隻</div>
-            <div class="batch-line" style="color:#fde047;">最新產蛋：<strong>${eggs} 箱</strong></div>
-            <div class="batch-line" style="color:#fde047;">產蛋率：<strong>${rate.toFixed(1)}%</strong></div>
-            <div class="batch-line"><span class="cull-pill ${st.cls}">${st.text}</span></div>
-            <div class="batch-line" style="color:#94a3b8;">淘汰：${escapeHtml(b.cullDate || '-')}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function onSelectHouseForEdit() {
-      const sel = document.getElementById('editHouseSelect');
-      if (!sel) return;
-      const found = allBatches.find(b => b.houseName === sel.value);
-      if (!found) return;
-      document.getElementById('editBatchCode').value = found.batchCode || found.status || '';
-      document.getElementById('editHeadcount').value = safeCount(found.headcount);
-      document.getElementById('editCullDate').value = /^\d{4}-\d{2}-\d{2}$/.test(found.cullDate || '') ? found.cullDate : '';
-      document.getElementById('editMinLayRate').value = (Number(found.minLayRate) > 0 && Number(found.minLayRate) <= 100) ? Number(found.minLayRate) : 80;
-    }
-
-    async function saveBatchUpdate() {
-      const session = getAdminSession();
-      if (!session || !session.token) return;
-
-      const payload = {
-        action: 'ADMIN_UPDATE_BATCH',
-        token: session.token,
-        houseName: document.getElementById('editHouseSelect').value,
-        batchCode: document.getElementById('editBatchCode').value.trim(),
-        headcount: safeCount(document.getElementById('editHeadcount').value),
-        cullDate: document.getElementById('editCullDate').value.trim(),
-        minLayRate: Number(document.getElementById('editMinLayRate').value) || 80
-      };
-
-      showBanner('💾 正在更新批次資料...', 'b-info');
-      try {
-        const res = await fetch(DEFAULT_GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-        if (result.status === 'OK') {
-          showBanner(`✅ ${result.message}`, 'b-ok');
-          await loadRecords();
-        } else {
-          showBanner(`❌ 更新失敗：${result.message}`, 'b-err');
-        }
-      } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
-      }
-    }
-
-    function renderRecords() {
-      const container = document.getElementById('recordsContainer');
-      if (!container) return;
-      const filtered = allRecords.filter(r => currentFilter === 'ALL' || r.reviewStatus === currentFilter);
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="record-card" style="color:#94a3b8;">目前沒有符合「${escapeHtml(currentFilter)}」的紀錄。</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map((rec, idx) => {
-        const status = rec.reviewStatus || '待審核';
-        const cardCls = status === '已核准鎖定' ? 'locked' : (status === '已作廢' ? 'voided' : 'pending');
-        const badgeCls = status === '已核准鎖定' ? 'badge-locked' : (status === '已作廢' ? 'badge-void' : 'badge-pending');
-
-        const shedsHtml = [0, 1, 2, 3, 4, 5, 6].map(h => {
-          const batch = allBatches[h] || {};
-          const hc = safeCount(batch.headcount);
-          const minRate = (Number(batch.minLayRate) > 0 && Number(batch.minLayRate) <= 100) ? Number(batch.minLayRate) : 80;
-          const cases = Number(rec.eggs[h] || 0);
-          const loss = Math.round(Number(rec.losses[h] || 0));
-          const layRate = hc > 0 ? ((cases * EGGS_PER_CASE / hc) * 100) : 0;
-
-          let boxCls = '';
-          let rateText = hc > 0 ? `產蛋率 ${layRate.toFixed(1)}%` : '未設剩餘隻數';
-          if (hc > 0 && layRate < minRate) {
-            boxCls = 'alert-egg';
-            rateText += ` (<${minRate}%)`;
-          }
-          if (loss >= HIGH_LOSS_THRESHOLD) {
-            boxCls = 'alert-loss';
-          }
-
-          return `
-            <div class="shed-box ${boxCls}">
-              <div class="shed-title">第${h + 1}棟</div>
-              <div class="shed-egg">${cases} 箱</div>
-              <div class="shed-rate">${escapeHtml(rateText)}</div>
-              <div class="shed-loss">損耗 ${loss} 隻</div>
-            </div>
-          `;
-        }).join('');
-
-        const totalCases = [0,1,2,3,4,5,6].reduce((s, h) => s + Number(rec.eggs[h] || 0), 0);
-        const totalLoss = [0,1,2,3,4,5,6].reduce((s, h) => s + Math.round(Number(rec.losses[h] || 0)), 0);
-
-        return `
-          <div class="record-card ${cardCls}">
-            <div class="rec-top">
-              <div>
-                <strong style="font-size:18px; color:#f8fafc;">📅 ${escapeHtml(rec.reportDate || '-')}</strong>
-                <span style="color:#94a3b8; font-size:14px; margin-left:8px;">單號：${escapeHtml(rec.txId)}</span>
-              </div>
-              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                ${rec.statusAlert ? `<span class="badge badge-warn">⚠️ ${escapeHtml(rec.statusAlert)}</span>` : ''}
-                <span class="badge ${badgeCls}">${escapeHtml(status)}</span>
-              </div>
-            </div>
-
-            <div class="grid-7">${shedsHtml}</div>
-
-            <div class="rec-meta">
-              <span>📦 各棟蛋合計：<strong>${totalCases} 箱</strong></span>
-              <span>🚿 洗蛋：<strong>${rec.washedEggs || 0} 箱</strong></span>
-              <span>🥚 破蛋：<strong>${rec.brokenEggs || 0} 箱</strong></span>
-              <span>💀 損耗合計：<strong style="color:#fca5a5;">${totalLoss} 隻</strong></span>
-              <span>👤 填報：<strong>${escapeHtml(rec.reporter || '-')}</strong></span>
-            </div>
-
-            ${rec.note ? `<div style="font-size:15px; color:#fde047; margin-bottom:10px;">📝 備註：${escapeHtml(rec.note)}</div>` : ''}
-            ${rec.auditNote ? `<div style="font-size:14px; color:#94a3b8; margin-bottom:10px;">🕘 稽核：${escapeHtml(rec.auditNote)}</div>` : ''}
-
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              ${status === '待審核' ? `<button class="btn btn-green" onclick="approveRecord(${rec.rowIndex}, '${escapeHtml(rec.txId)}')">✅ 核准鎖定</button>` : ''}
-              ${status === '已核准鎖定' ? `<button class="btn btn-warn" onclick="toggleActionBox('unlock-${idx}', 'unlock-open')">🔓 解鎖重審</button>` : ''}
-              ${status !== '已作廢' ? `<button class="btn btn-danger" onclick="toggleActionBox('del-${idx}', 'delete-open')">🗑️ 作廢</button>` : ''}
-            </div>
-
-            <div id="unlock-${idx}" class="action-box">
-              <input type="text" id="unlock-reason-${idx}" placeholder="請輸入解鎖原因（必填）" style="flex:1; min-width:200px;" />
-              <button class="btn btn-warn" onclick="submitUnlock(${rec.rowIndex}, '${escapeHtml(rec.txId)}', 'unlock-reason-${idx}')">確認解鎖</button>
-            </div>
-
-            <div id="del-${idx}" class="action-box">
-              <input type="text" id="del-reason-${idx}" placeholder="請輸入作廢原因（必填）" style="flex:1; min-width:200px;" />
-              <button class="btn btn-danger" onclick="submitDelete(${rec.rowIndex}, '${escapeHtml(rec.txId)}', 'del-reason-${idx}')">確認作廢</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function toggleActionBox(id, openClass) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.toggle(openClass);
-    }
-
-    async function approveRecord(rowIndex, txId) {
-      const session = getAdminSession();
-      if (!session || !session.token) return;
-      showBanner('⏳ 正在核准鎖定...', 'b-info');
-      try {
-        const res = await fetch(DEFAULT_GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'ADMIN_APPROVE', token: session.token, rowIndex, txId })
-        });
-        const result = await res.json();
-        if (result.status === 'OK') {
-          showBanner(`✅ ${result.message}`, 'b-ok');
-          await loadRecords();
-        } else {
-          showBanner(`❌ ${result.message}`, 'b-err');
-        }
-      } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
-      }
-    }
-
-    async function submitUnlock(rowIndex, txId, inputId) {
-      const session = getAdminSession();
-      if (!session || !session.token) return;
-      const reason = document.getElementById(inputId).value.trim();
-      if (!reason) {
-        showBanner('⚠️ 請先填寫解鎖原因。', 'b-warn');
-        return;
-      }
-      try {
-        const res = await fetch(DEFAULT_GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'ADMIN_UNLOCK', token: session.token, rowIndex, txId, reason })
-        });
-        const result = await res.json();
-        if (result.status === 'OK') {
-          showBanner(`✅ ${result.message}`, 'b-ok');
-          await loadRecords();
-        } else {
-          showBanner(`❌ ${result.message}`, 'b-err');
-        }
-      } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
-      }
-    }
-
-    async function submitDelete(rowIndex, txId, inputId) {
-      const session = getAdminSession();
-      if (!session || !session.token) return;
-      const reason = document.getElementById(inputId).value.trim();
-      if (!reason) {
-        showBanner('⚠️ 請先填寫作廢原因。', 'b-warn');
-        return;
-      }
-      try {
-        const res = await fetch(DEFAULT_GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'ADMIN_DELETE', token: session.token, rowIndex, txId, reason })
-        });
-        const result = await res.json();
-        if (result.status === 'OK') {
-          showBanner(`✅ ${result.message}`, 'b-ok');
-          await loadRecords();
-        } else {
-          showBanner(`❌ ${result.message}`, 'b-err');
-        }
-      } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
-      }
-    }
-
-    async function triggerBackup() {
-      const session = getAdminSession();
-      if (!session || !session.token) return;
-      showBanner('💾 正在匯出 .xlsx 備份至雲端硬碟...', 'b-info');
-      try {
-        const res = await fetch(DEFAULT_GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'ADMIN_BACKUP_XLSX', token: session.token })
-        });
-        const result = await res.json();
-        if (result.status === 'OK') {
-          showBanner(`✅ ${result.message}`, 'b-ok');
-        } else {
-          showBanner(`❌ ${result.message}`, 'b-err');
-        }
-      } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
-      }
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    if (saved && saved.token && saved.user && isAdminRole(saved.user.role)) {
+      adminState.session = saved;
+      showMain();
+      refreshAll();
+    } else {
+      showLogin();
     }
   </script>
 </body>
