@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雞舍管理後台 — 批次存欄、預警、審核與入帳</title>
+  <title>雞舍管理後台 — 全場核心指標、各棟狀態與日報審核</title>
   <style>
     :root {
       --bg-main: #0f172a;
@@ -150,6 +150,48 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .kpi-box {
+      background: var(--bg-row);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label {
+      font-size: 14px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .kpi-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .kpi-yellow { color: var(--yellow); }
+    .kpi-green { color: var(--green); }
+    .kpi-blue { color: var(--blue); }
+    .kpi-red { color: #fca5a5; }
 
     .batch-grid-7 {
       display: grid;
@@ -351,6 +393,16 @@
   </div>
 
   <div id="adminMainSection" style="display:none;">
+    <!-- 全場核心指標總覽 -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>📊 全場核心指標總覽</span>
+        <span id="overviewStatusSummary" style="font-size:14px; color:#cbd5e1;">良好 2 ｜ 正常 1 ｜ 偏低 2 ｜ 即將淘汰 1 ｜ 已過淘汰 1</span>
+      </div>
+      <div id="overviewKpiGrid" class="kpi-grid"></div>
+    </div>
+
+    <!-- 各棟狀態與剩餘存欄 -->
     <div class="section-card">
       <div class="section-title">
         <span>🐔 各棟狀態與剩餘存欄</span>
@@ -414,8 +466,30 @@
       return defaults.map(d => Object.assign({ rowIndex: -1, breed: '海藍白', startDate: '', minLayRate: 80 }, d));
     }
 
+    function createDefaultOverview() {
+      return {
+        totalHeadcount: 25995,
+        todayEggs: 101,
+        avgLayRate: 77.7,
+        avgLossRate: 0.38,
+        statusSummary: '良好 2 ｜ 正常 1 ｜ 偏低 2 ｜ 即將淘汰 1 ｜ 已過淘汰 1',
+        latestFeedDate: '2026-12-05',
+        latestFeedKg: 10230,
+        fcr: 2.03,
+        feedCostPerJin: 18.15,
+        stockTotal: 186,
+        stockNormal: 177,
+        stockBroken: 9,
+        monthIncome: 454680,
+        monthFeedCost: 273697,
+        monthMiscCost: 750,
+        monthNetCashflow: 180233
+      };
+    }
+
     let allRecords = [];
     let allBatches = createDefaultBatches();
+    let currentOverview = createDefaultOverview();
     let currentFilter = 'ALL';
 
     function escapeHtml(str) {
@@ -469,6 +543,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       try {
+        renderOverview();
         renderBatches();
         checkAdminAuth();
       } catch (e) {
@@ -571,7 +646,7 @@
       const session = getAdminSession();
       if (!session || !session.token) return;
 
-      showBanner('🔄 正在載入各棟狀態與最新日報...', 'b-info');
+      showBanner('🔄 正在載入全場指標、各棟狀態與最新日報...', 'b-info');
       try {
         const res = await fetch(`${DEFAULT_GAS_URL}?token=${encodeURIComponent(session.token)}&t=${Date.now()}`, {
           method: 'GET',
@@ -595,6 +670,7 @@
           showBanner(`❌ 載入失敗：${data.message}`, 'b-err');
           return;
         }
+        currentOverview = Object.assign({}, createDefaultOverview(), data.overview || {});
         allBatches = normalizeBatchesArray(data.batches);
         allRecords = Array.isArray(data.records) ? data.records : [];
         if (data.spreadsheetUrl) {
@@ -602,12 +678,62 @@
           linkBtn.href = data.spreadsheetUrl;
           linkBtn.style.display = 'inline-flex';
         }
+        renderOverview();
         renderBatches();
         renderRecords();
-        showBanner(`✅ 已載入 ${allBatches.length} 棟狀態與 ${allRecords.length} 筆填報紀錄。`, 'b-ok');
+        showBanner(`✅ 已載入全場核心指標、${allBatches.length} 棟狀態與 ${allRecords.length} 筆填報紀錄。`, 'b-ok');
       } catch (err) {
         showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
       }
+    }
+
+    function renderOverview() {
+      const ov = Object.assign({}, createDefaultOverview(), currentOverview || {});
+      const totalHead = allBatches.reduce((sum, b) => sum + safeCount(b.headcount), 0);
+      const headcountVal = totalHead > 0 ? totalHead : safeCount(ov.totalHeadcount);
+      const eggsVal = safeCount(ov.todayEggs);
+      const layRateVal = Number(ov.avgLayRate || 77.7).toFixed(1);
+      const lossRateVal = Number(ov.avgLossRate || 0.38).toFixed(2);
+      const stockTotal = safeCount(ov.stockTotal);
+      const stockNormal = safeCount(ov.stockNormal);
+      const stockBroken = safeCount(ov.stockBroken);
+      const netFlow = Math.round(Number(ov.monthNetCashflow || 0));
+      const monthIncome = Math.round(Number(ov.monthIncome || 0));
+      const monthFeed = Math.round(Number(ov.monthFeedCost || 0));
+      const monthMisc = Math.round(Number(ov.monthMiscCost || 0));
+
+      const statusEl = document.getElementById('overviewStatusSummary');
+      if (statusEl && ov.statusSummary) {
+        statusEl.textContent = ov.statusSummary;
+      }
+
+      const gridEl = document.getElementById('overviewKpiGrid');
+      if (!gridEl) return;
+
+      const netCls = netFlow >= 0 ? 'kpi-green' : 'kpi-red';
+
+      gridEl.innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi-label">全場剩餘總隻數</div>
+          <div class="kpi-value kpi-blue">${headcountVal.toLocaleString()} 隻</div>
+          <div class="kpi-sub">平均損耗率：${lossRateVal}%</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">最新／當日產蛋與產蛋率</div>
+          <div class="kpi-value kpi-yellow">${eggsVal} 箱｜${layRateVal}%</div>
+          <div class="kpi-sub">庫存：${stockTotal} 箱（正常 ${stockNormal} / 破蛋 ${stockBroken}）</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">最新飼料與換蛋成本</div>
+          <div class="kpi-value">${escapeHtml(ov.latestFeedDate || '-')}</div>
+          <div class="kpi-sub">進貨 ${safeCount(ov.latestFeedKg).toLocaleString()} KG｜換蛋 ${Number(ov.fcr || 2.03).toFixed(2)}｜${Number(ov.feedCostPerJin || 18.15).toFixed(2)} 元/斤</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">本月場內淨現金流</div>
+          <div class="kpi-value ${netCls}">NT$ ${netFlow.toLocaleString()}</div>
+          <div class="kpi-sub">蛋款 ${monthIncome.toLocaleString()} − 飼料 ${monthFeed.toLocaleString()} − 雜支 ${monthMisc.toLocaleString()}</div>
+        </div>
+      `;
     }
 
     function getCullStatus(cullDateStr) {
