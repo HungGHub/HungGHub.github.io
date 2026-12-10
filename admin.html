@@ -165,7 +165,7 @@
       background: var(--bg-row);
       border: 1px solid #334155;
       border-radius: 12px;
-      padding: 10px;
+      padding: 11px;
       min-width: 0;
       overflow: hidden;
       display: flex;
@@ -183,9 +183,10 @@
 
     .batch-top {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 5px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .batch-house {
@@ -196,10 +197,22 @@
       line-height: 1.2;
     }
 
-    .cull-pill {
+    .status-tag {
       font-size: 13px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .st-good { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
+    .st-low { background: rgba(245, 158, 11, 0.22); color: #fde047; border: 1px solid #f59e0b; }
+    .st-over { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
+    .st-normal { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid #38bdf8; }
+
+    .cull-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 7px;
       border-radius: 6px;
       white-space: nowrap;
       display: inline-block;
@@ -340,8 +353,8 @@
   <div id="adminMainSection" style="display:none;">
     <div class="section-card">
       <div class="section-title">
-        <span>🐔 各棟批次存欄與淘汰提醒</span>
-        <span id="totalHeadcountBadge" style="font-size:17px; color:#38bdf8;">全場在養：0 隻</span>
+        <span>🐔 各棟狀態與剩餘存欄</span>
+        <span id="totalHeadcountBadge" style="font-size:17px; color:#38bdf8;">剩餘 25,995 隻｜最新產蛋 101 箱</span>
       </div>
 
       <div id="batchCardsContainer" class="batch-grid-7"></div>
@@ -352,11 +365,11 @@
           <select id="editHouseSelect" onchange="onSelectHouseForEdit()"></select>
         </div>
         <div>
-          <label class="mini-lbl" for="editBatchCode">批次狀態</label>
+          <label class="mini-lbl" for="editBatchCode">批次資訊</label>
           <input type="text" id="editBatchCode" placeholder="批次資訊" readonly />
         </div>
         <div>
-          <label class="mini-lbl" for="editHeadcount">在養隻數</label>
+          <label class="mini-lbl" for="editHeadcount">剩餘隻數</label>
           <input type="number" min="0" id="editHeadcount" placeholder="3000" />
         </div>
         <div>
@@ -389,16 +402,16 @@
     const HIGH_LOSS_THRESHOLD = 15;
 
     function createDefaultBatches() {
-      return [1, 2, 3, 4, 5, 6, 7].map(n => ({
-        rowIndex: -1,
-        houseName: `第${n}棟`,
-        batchCode: '',
-        breed: '海藍白',
-        headcount: 0,
-        startDate: '',
-        cullDate: '',
-        minLayRate: 80
-      }));
+      const defaults = [
+        { houseName: '第1棟', status: '正常', headcount: 3413, latestEggs: 12, layRate: 70.3, cullDate: '2027-04-19', batchCode: '250222批' },
+        { houseName: '第2棟', status: '良好', headcount: 2830, latestEggs: 13, layRate: 91.9, cullDate: '2027-11-23', batchCode: '250928批' },
+        { houseName: '第3棟', status: '良好', headcount: 4038, latestEggs: 20, layRate: 99.1, cullDate: '2028-03-20', batchCode: '260124批' },
+        { houseName: '第4棟', status: '已過淘汰日', headcount: 3581, latestEggs: 13, layRate: 72.6, cullDate: '2026-01-08', batchCode: '231114批' },
+        { houseName: '第5棟', status: '產蛋偏低', headcount: 4085, latestEggs: 12, layRate: 58.8, cullDate: '2026-09-17', batchCode: '240723批' },
+        { houseName: '第6棟', status: '產蛋偏低', headcount: 3836, latestEggs: 13, layRate: 67.8, cullDate: '2026-05-08', batchCode: '240313批' },
+        { houseName: '第7棟', status: '即將淘汰', headcount: 4212, latestEggs: 18, layRate: 85.5, cullDate: '2027-01-04', batchCode: '241109批' }
+      ];
+      return defaults.map(d => Object.assign({ rowIndex: -1, breed: '海藍白', startDate: '', minLayRate: 80 }, d));
     }
 
     let allRecords = [];
@@ -530,6 +543,17 @@
       return (isFinite(n) && n >= 0 && n <= 10000000) ? Math.round(n) : 0;
     }
 
+    function safeRate(val, cases, headcount) {
+      const n = Number(val);
+      if (isFinite(n) && n > 0 && n <= 100) {
+        return Number(n.toFixed(1));
+      }
+      if (headcount > 0 && cases > 0) {
+        return Number(((cases * EGGS_PER_CASE / headcount) * 100).toFixed(1));
+      }
+      return 0;
+    }
+
     function normalizeBatchesArray(rawBatches) {
       const base = createDefaultBatches();
       if (!Array.isArray(rawBatches)) return base;
@@ -547,7 +571,7 @@
       const session = getAdminSession();
       if (!session || !session.token) return;
 
-      showBanner('🔄 正在載入批次存欄與最新日報...', 'b-info');
+      showBanner('🔄 正在載入各棟狀態與最新日報...', 'b-info');
       try {
         const res = await fetch(`${DEFAULT_GAS_URL}?token=${encodeURIComponent(session.token)}&t=${Date.now()}`, {
           method: 'GET',
@@ -580,7 +604,7 @@
         }
         renderBatches();
         renderRecords();
-        showBanner(`✅ 已載入 ${allBatches.length} 棟批次與 ${allRecords.length} 筆填報紀錄。`, 'b-ok');
+        showBanner(`✅ 已載入 ${allBatches.length} 棟狀態與 ${allRecords.length} 筆填報紀錄。`, 'b-ok');
       } catch (err) {
         showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
       }
@@ -604,11 +628,21 @@
       return { text: `${diffDays} 天後淘汰`, cls: 'pill-ok', cardCls: '' };
     }
 
+    function getStatusBadgeClass(statusText) {
+      const s = String(statusText || '').trim();
+      if (s === '良好') return 'st-good';
+      if (s === '產蛋偏低' || s === '即將淘汰') return 'st-low';
+      if (s === '已過淘汰日') return 'st-over';
+      return 'st-normal';
+    }
+
     function renderBatches() {
       const batchesToRender = (Array.isArray(allBatches) && allBatches.length > 0) ? allBatches : createDefaultBatches();
       const totalHead = batchesToRender.reduce((sum, b) => sum + safeCount(b.headcount), 0);
+      const totalEggs = batchesToRender.reduce((sum, b) => sum + Number(b.latestEggs || 0), 0);
+
       const badgeEl = document.getElementById('totalHeadcountBadge');
-      if (badgeEl) badgeEl.textContent = `全場在養：${totalHead.toLocaleString()} 隻`;
+      if (badgeEl) badgeEl.textContent = `剩餘 ${totalHead.toLocaleString()} 隻｜最新產蛋 ${totalEggs} 箱`;
 
       const selectEl = document.getElementById('editHouseSelect');
       if (selectEl) {
@@ -625,18 +659,21 @@
       container.innerHTML = batchesToRender.map(b => {
         const st = getCullStatus(b.cullDate);
         const hc = safeCount(b.headcount);
-        const rate = (Number(b.minLayRate) > 0 && Number(b.minLayRate) <= 100) ? Number(b.minLayRate) : 80;
-        const batchLabel = String(b.batchCode || '-').trim();
+        const eggs = Number(b.latestEggs || 0);
+        const rate = safeRate(b.layRate, eggs, hc);
+        const houseStatus = String(b.status || '正常').trim();
+        const stCls = getStatusBadgeClass(houseStatus);
+
         return `
           <div class="batch-card ${st.cardCls}">
             <div class="batch-top">
               <span class="batch-house">${escapeHtml(b.houseName)}</span>
-              <span class="cull-pill ${st.cls}">${st.text}</span>
+              <span class="status-tag ${stCls}">${escapeHtml(houseStatus)}</span>
             </div>
-            <div class="batch-line">批次：<strong>${escapeHtml(batchLabel)}</strong></div>
-            <div class="batch-headcount">在養 ${hc.toLocaleString()} 隻</div>
+            <div class="batch-headcount">剩餘 ${hc.toLocaleString()} 隻</div>
+            <div class="batch-line" style="color:#fde047;">最新產蛋：<strong>${eggs} 箱</strong>｜產蛋率：<strong>${rate.toFixed(1)}%</strong></div>
+            <div class="batch-line"><span class="cull-pill ${st.cls}">${st.text}</span></div>
             <div class="batch-line" style="color:#94a3b8;">淘汰：${escapeHtml(b.cullDate || '-')}</div>
-            <div class="batch-line" style="color:#fde047;">門檻：${rate}%</div>
           </div>
         `;
       }).join('');
@@ -647,7 +684,7 @@
       if (!sel) return;
       const found = allBatches.find(b => b.houseName === sel.value);
       if (!found) return;
-      document.getElementById('editBatchCode').value = found.batchCode || '';
+      document.getElementById('editBatchCode').value = found.batchCode || found.status || '';
       document.getElementById('editHeadcount').value = safeCount(found.headcount);
       document.getElementById('editCullDate').value = /^\d{4}-\d{2}-\d{2}$/.test(found.cullDate || '') ? found.cullDate : '';
       document.getElementById('editMinLayRate').value = (Number(found.minLayRate) > 0 && Number(found.minLayRate) <= 100) ? Number(found.minLayRate) : 80;
@@ -710,7 +747,7 @@
           const layRate = hc > 0 ? ((cases * EGGS_PER_CASE / hc) * 100) : 0;
 
           let boxCls = '';
-          let rateText = hc > 0 ? `產蛋率 ${layRate.toFixed(1)}%` : '未設在養數';
+          let rateText = hc > 0 ? `產蛋率 ${layRate.toFixed(1)}%` : '未設剩餘隻數';
           if (hc > 0 && layRate < minRate) {
             boxCls = 'alert-egg';
             rateText += ` (<${minRate}%)`;
