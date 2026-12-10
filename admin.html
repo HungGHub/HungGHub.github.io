@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雞舍管理後台 — 全場核心指標、各棟狀態與日報審核</title>
+  <title>雞舍管理後台 — 全場核心指標、各棟狀態、帳務登錄與日報審核</title>
   <style>
     :root {
       --bg-main: #0f172a;
@@ -73,7 +73,7 @@
 
     .btn {
       min-height: 46px;
-      padding: 6px 10px;
+      padding: 6px 12px;
       border: none;
       border-radius: 10px;
       font-size: 15px;
@@ -241,6 +241,78 @@
     .kpi-green { color: var(--green); }
     .kpi-blue { color: var(--blue); }
     .kpi-red { color: #fca5a5; }
+
+    .entry-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .entry-tab {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: var(--bg-row);
+      color: var(--text-sub);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .entry-tab.active {
+      background: var(--yellow);
+      color: #020617;
+      border-color: var(--yellow);
+    }
+
+    .form-panel {
+      display: none;
+      background: var(--bg-row);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .form-panel.active { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .special-box {
+      display: none;
+      background: #020617;
+      border: 1px dashed #38bdf8;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .special-box.open { display: block; }
+
+    .calc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .calc-preview {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--yellow);
+    }
 
     .batch-grid-7 {
       display: grid;
@@ -451,6 +523,186 @@
       <div id="overviewKpiGrid" class="kpi-grid"></div>
     </div>
 
+    <!-- 帳務與進貨登錄 -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>🧾 蛋品銷售、飼料進貨與雜項開支登錄</span>
+        <span style="font-size:14px; color:#cbd5e1;">送出後自動同步更新總覽與待對帳</span>
+      </div>
+
+      <div class="entry-tabs">
+        <button class="entry-tab active" id="entryTabSale" onclick="switchEntryTab('sale')">🥚 蛋品銷售</button>
+        <button class="entry-tab" id="entryTabFeed" onclick="switchEntryTab('feed')">🌾 飼料進貨</button>
+        <button class="entry-tab" id="entryTabMisc" onclick="switchEntryTab('misc')">💸 雜項開支</button>
+      </div>
+
+      <!-- 1. 蛋品銷售表單 -->
+      <div id="panelSale" class="form-panel active">
+        <div class="form-grid">
+          <div>
+            <label class="mini-lbl" for="saleDate">出貨日期</label>
+            <input type="date" id="saleDate" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="saleStatus">對帳狀態</label>
+            <select id="saleStatus">
+              <option value="待對帳">待對帳</option>
+              <option value="已支票結清">已支票結清</option>
+              <option value="已收款">已收款</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-lbl" for="saleCustomer">客戶／買方</label>
+            <input type="text" id="saleCustomer" placeholder="例如：洗選場／蛋商" oninput="updateSalePreview()" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="salePricePerJin">每台斤單價（元）</label>
+            <input type="number" step="0.1" min="0" id="salePricePerJin" value="38" oninput="updateSalePreview()" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="saleNormalCases">正常蛋箱數</label>
+            <input type="number" min="0" id="saleNormalCases" value="0" oninput="updateSalePreview()" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="saleBrokenCases">破蛋箱數</label>
+            <input type="number" min="0" id="saleBrokenCases" value="0" oninput="updateSalePreview()" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="saleWashDeduction">洗蛋扣款／折讓（元）</label>
+            <input type="number" min="0" id="saleWashDeduction" value="0" oninput="updateSalePreview()" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="saleNote">備註</label>
+            <input type="text" id="saleNote" placeholder="車號、出貨單號或備註" />
+          </div>
+        </div>
+        <div class="calc-bar">
+          <div id="salePreviewText" class="calc-preview">預估銷售金額：0 元</div>
+          <button id="btnSubmitSale" class="btn btn-green" onclick="submitSaleRecord()">✅ 儲存蛋品銷售</button>
+        </div>
+      </div>
+
+      <!-- 2. 飼料進貨表單（含特配） -->
+      <div id="panelFeed" class="form-panel">
+        <div class="form-grid">
+          <div>
+            <label class="mini-lbl" for="feedDate">進貨日期</label>
+            <input type="date" id="feedDate" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="feedStatus">對帳狀態</label>
+            <select id="feedStatus">
+              <option value="待對帳">待對帳</option>
+              <option value="已支票結清">已支票結清</option>
+              <option value="已付款">已付款</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-lbl" for="feedSupplier">飼料廠／供應商</label>
+            <input type="text" id="feedSupplier" placeholder="例如：大成／福壽／洽富" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="feedItemName">飼料品項</label>
+            <input type="text" id="feedItemName" value="產蛋料" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="feedWeightKg">進貨重量（KG）</label>
+            <input type="number" min="0" id="feedWeightKg" value="0" oninput="updateFeedPreview()" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="feedUnitPrice">每公斤單價（元/KG）</label>
+            <input type="number" step="0.01" min="0" id="feedUnitPrice" value="15.5" oninput="updateFeedPreview()" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="feedExtraFee">運費／其他加項（元）</label>
+            <input type="number" min="0" id="feedExtraFee" value="0" oninput="updateFeedPreview()" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="feedHasSpecial">是否含特配</label>
+            <select id="feedHasSpecial" onchange="toggleSpecialBox()">
+              <option value="no">否（一般進貨）</option>
+              <option value="yes">是（含特配單號／扣藥重／特配金額）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="specialFeedBox" class="special-box">
+          <div class="form-grid" style="margin-bottom:0;">
+            <div>
+              <label class="mini-lbl" for="feedSpecialNo">特配單號</label>
+              <input type="text" id="feedSpecialNo" placeholder="例如：SP-20261210" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="feedDeductDrugKg">扣藥重（KG）</label>
+              <input type="number" step="0.1" min="0" id="feedDeductDrugKg" value="0" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="feedSpecialAmount">特配金額（元）</label>
+              <input type="number" min="0" id="feedSpecialAmount" value="0" oninput="updateFeedPreview()" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="feedNote">備註</label>
+              <input type="text" id="feedNote" placeholder="磅單號或批號" />
+            </div>
+          </div>
+        </div>
+
+        <div id="feedGeneralNoteRow" style="margin-bottom:12px;">
+          <label class="mini-lbl" for="feedNoteGeneral">備註</label>
+          <input type="text" id="feedNoteGeneral" placeholder="磅單號或批號（選填）" />
+        </div>
+
+        <div class="calc-bar">
+          <div id="feedPreviewText" class="calc-preview">預估進貨總金額：0 元</div>
+          <button id="btnSubmitFeed" class="btn btn-green" onclick="submitFeedRecord()">✅ 儲存飼料進貨</button>
+        </div>
+      </div>
+
+      <!-- 3. 雜項開支表單 -->
+      <div id="panelMisc" class="form-panel">
+        <div class="form-grid">
+          <div>
+            <label class="mini-lbl" for="miscDate">支出日期</label>
+            <input type="date" id="miscDate" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="miscCategory">開支類別</label>
+            <select id="miscCategory">
+              <option value="水電瓦斯">水電瓦斯</option>
+              <option value="藥品耗材">藥品耗材</option>
+              <option value="機具維修">機具維修</option>
+              <option value="運輸清潔">運輸清潔</option>
+              <option value="其他雜支">其他雜支</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-lbl" for="miscTitle">摘要／品名</label>
+            <input type="text" id="miscTitle" placeholder="例如：第3棟馬達維修" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="miscAmount">金額（元）</label>
+            <input type="number" min="0" id="miscAmount" value="0" oninput="updateMiscPreview()" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="miscStatus">付款／對帳狀態</label>
+            <select id="miscStatus">
+              <option value="已付款">已付款</option>
+              <option value="待對帳">待對帳</option>
+              <option value="已支票結清">已支票結清</option>
+            </select>
+          </div>
+          <div style="grid-column: span 1;">
+            <label class="mini-lbl" for="miscNote">備註</label>
+            <input type="text" id="miscNote" placeholder="單據號碼或補充說明（選填）" />
+          </div>
+        </div>
+        <div class="calc-bar">
+          <div id="miscPreviewText" class="calc-preview">本次雜項開支：0 元</div>
+          <button id="btnSubmitMisc" class="btn btn-green" onclick="submitMiscRecord()">✅ 儲存雜項開支</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 各棟狀態與剩餘存欄 -->
     <div class="section-card">
       <div class="section-title">
@@ -564,6 +816,248 @@
       el.textContent = msg;
     }
 
+    function getTodayLocalYmd() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = ('0' + (d.getMonth() + 1)).slice(-2);
+      const day = ('0' + d.getDate()).slice(-2);
+      return `${y}-${m}-${day}`;
+    }
+
+    function initEntryForms() {
+      const today = getTodayLocalYmd();
+      ['saleDate', 'feedDate', 'miscDate'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = today;
+      });
+      updateSalePreview();
+      updateFeedPreview();
+      updateMiscPreview();
+    }
+
+    function switchEntryTab(tabKey) {
+      const tabs = {
+        sale: { tab: 'entryTabSale', panel: 'panelSale' },
+        feed: { tab: 'entryTabFeed', panel: 'panelFeed' },
+        misc: { tab: 'entryTabMisc', panel: 'panelMisc' }
+      };
+      Object.keys(tabs).forEach(k => {
+        const tEl = document.getElementById(tabs[k].tab);
+        const pEl = document.getElementById(tabs[k].panel);
+        if (tEl) tEl.classList.toggle('active', k === tabKey);
+        if (pEl) pEl.classList.toggle('active', k === tabKey);
+      });
+    }
+
+    function toggleSpecialBox() {
+      const sel = document.getElementById('feedHasSpecial');
+      const box = document.getElementById('specialFeedBox');
+      const genNote = document.getElementById('feedGeneralNoteRow');
+      const isYes = sel && sel.value === 'yes';
+      if (box) box.classList.toggle('open', isYes);
+      if (genNote) genNote.style.display = isYes ? 'none' : 'block';
+      updateFeedPreview();
+    }
+
+    function updateSalePreview() {
+      const normalCases = Math.max(0, Number(document.getElementById('saleNormalCases').value) || 0);
+      const brokenCases = Math.max(0, Number(document.getElementById('saleBrokenCases').value) || 0);
+      const pricePerJin = Math.max(0, Number(document.getElementById('salePricePerJin').value) || 0);
+      const washDeduction = Math.max(0, Number(document.getElementById('saleWashDeduction').value) || 0);
+      const gross = normalCases * 20 * pricePerJin + brokenCases * Math.max(0, pricePerJin * 20 - 300);
+      const net = Math.max(0, Math.round(gross - washDeduction));
+      const el = document.getElementById('salePreviewText');
+      if (el) el.textContent = `預估銷售金額：${net.toLocaleString()} 元（合計 ${normalCases + brokenCases} 箱）`;
+    }
+
+    function updateFeedPreview() {
+      const weightKg = Math.max(0, Number(document.getElementById('feedWeightKg').value) || 0);
+      const unitPrice = Math.max(0, Number(document.getElementById('feedUnitPrice').value) || 0);
+      const extraFee = Math.max(0, Number(document.getElementById('feedExtraFee').value) || 0);
+      const isYes = document.getElementById('feedHasSpecial').value === 'yes';
+      const specialAmt = isYes ? Math.max(0, Number(document.getElementById('feedSpecialAmount').value) || 0) : 0;
+      const total = Math.round(weightKg * unitPrice + extraFee + specialAmt);
+      const el = document.getElementById('feedPreviewText');
+      if (el) el.textContent = `預估進貨總金額：${total.toLocaleString()} 元（${weightKg.toLocaleString()} KG）`;
+    }
+
+    function updateMiscPreview() {
+      const amt = Math.max(0, Math.round(Number(document.getElementById('miscAmount').value) || 0));
+      const el = document.getElementById('miscPreviewText');
+      if (el) el.textContent = `本次雜項開支：${amt.toLocaleString()} 元`;
+    }
+
+    async function submitSaleRecord() {
+      const session = getAdminSession();
+      if (!session || !session.token) return;
+      const normalCases = Math.max(0, Number(document.getElementById('saleNormalCases').value) || 0);
+      const brokenCases = Math.max(0, Number(document.getElementById('saleBrokenCases').value) || 0);
+      const pricePerJin = Math.max(0, Number(document.getElementById('salePricePerJin').value) || 0);
+
+      if (normalCases <= 0 && brokenCases <= 0) {
+        showBanner('⚠️ 請至少填寫正常蛋或破蛋箱數。', 'b-warn');
+        return;
+      }
+      if (pricePerJin <= 0) {
+        showBanner('⚠️ 請填寫大於 0 的每台斤單價。', 'b-warn');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitSale');
+      btn.disabled = true;
+      showBanner('💾 正在儲存蛋品銷售紀錄...', 'b-info');
+
+      try {
+        const res = await fetch(DEFAULT_GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'ADMIN_ADD_SALE',
+            token: session.token,
+            saleDate: document.getElementById('saleDate').value,
+            reconcileStatus: document.getElementById('saleStatus').value,
+            customer: document.getElementById('saleCustomer').value.trim(),
+            pricePerJin: pricePerJin,
+            normalCases: normalCases,
+            brokenCases: brokenCases,
+            washDeduction: Math.max(0, Number(document.getElementById('saleWashDeduction').value) || 0),
+            note: document.getElementById('saleNote').value.trim()
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'OK') {
+          document.getElementById('saleNormalCases').value = '0';
+          document.getElementById('saleBrokenCases').value = '0';
+          document.getElementById('saleWashDeduction').value = '0';
+          document.getElementById('saleNote').value = '';
+          updateSalePreview();
+          showBanner(`✅ ${result.message}`, 'b-ok');
+          await loadRecords();
+        } else {
+          showBanner(`❌ 儲存失敗：${result.message}`, 'b-err');
+        }
+      } catch (err) {
+        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitFeedRecord() {
+      const session = getAdminSession();
+      if (!session || !session.token) return;
+      const weightKg = Math.max(0, Number(document.getElementById('feedWeightKg').value) || 0);
+      const unitPrice = Math.max(0, Number(document.getElementById('feedUnitPrice').value) || 0);
+      const isYes = document.getElementById('feedHasSpecial').value === 'yes';
+
+      if (weightKg <= 0 || unitPrice <= 0) {
+        showBanner('⚠️ 請填寫大於 0 的進貨重量（KG）與每公斤單價。', 'b-warn');
+        return;
+      }
+
+      const noteVal = isYes
+        ? document.getElementById('feedNote').value.trim()
+        : document.getElementById('feedNoteGeneral').value.trim();
+
+      const btn = document.getElementById('btnSubmitFeed');
+      btn.disabled = true;
+      showBanner('💾 正在儲存飼料進貨紀錄...', 'b-info');
+
+      try {
+        const res = await fetch(DEFAULT_GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'ADMIN_ADD_FEED',
+            token: session.token,
+            feedDate: document.getElementById('feedDate').value,
+            reconcileStatus: document.getElementById('feedStatus').value,
+            supplier: document.getElementById('feedSupplier').value.trim(),
+            itemName: document.getElementById('feedItemName').value.trim(),
+            weightKg: weightKg,
+            unitPrice: unitPrice,
+            extraFee: Math.max(0, Number(document.getElementById('feedExtraFee').value) || 0),
+            hasSpecial: isYes,
+            specialNo: document.getElementById('feedSpecialNo').value.trim(),
+            deductDrugKg: Math.max(0, Number(document.getElementById('feedDeductDrugKg').value) || 0),
+            specialAmount: Math.max(0, Number(document.getElementById('feedSpecialAmount').value) || 0),
+            note: noteVal
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'OK') {
+          document.getElementById('feedWeightKg').value = '0';
+          document.getElementById('feedExtraFee').value = '0';
+          document.getElementById('feedSpecialNo').value = '';
+          document.getElementById('feedDeductDrugKg').value = '0';
+          document.getElementById('feedSpecialAmount').value = '0';
+          document.getElementById('feedNote').value = '';
+          document.getElementById('feedNoteGeneral').value = '';
+          updateFeedPreview();
+          showBanner(`✅ ${result.message}`, 'b-ok');
+          await loadRecords();
+        } else {
+          showBanner(`❌ 儲存失敗：${result.message}`, 'b-err');
+        }
+      } catch (err) {
+        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitMiscRecord() {
+      const session = getAdminSession();
+      if (!session || !session.token) return;
+      const title = document.getElementById('miscTitle').value.trim();
+      const amount = Math.max(0, Number(document.getElementById('miscAmount').value) || 0);
+
+      if (!title) {
+        showBanner('⚠️ 請填寫雜項開支摘要或品名。', 'b-warn');
+        return;
+      }
+      if (amount <= 0) {
+        showBanner('⚠️ 請填寫大於 0 的支出金額。', 'b-warn');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitMisc');
+      btn.disabled = true;
+      showBanner('💾 正在儲存雜項開支...', 'b-info');
+
+      try {
+        const res = await fetch(DEFAULT_GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'ADMIN_ADD_MISC',
+            token: session.token,
+            miscDate: document.getElementById('miscDate').value,
+            category: document.getElementById('miscCategory').value,
+            title: title,
+            amount: amount,
+            reconcileStatus: document.getElementById('miscStatus').value,
+            note: document.getElementById('miscNote').value.trim()
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'OK') {
+          document.getElementById('miscTitle').value = '';
+          document.getElementById('miscAmount').value = '0';
+          document.getElementById('miscNote').value = '';
+          updateMiscPreview();
+          showBanner(`✅ ${result.message}`, 'b-ok');
+          await loadRecords();
+        } else {
+          showBanner(`❌ 儲存失敗：${result.message}`, 'b-err');
+        }
+      } catch (err) {
+        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     window.addEventListener('error', function (ev) {
       showBanner(`⚠️ 前端腳本錯誤：${ev.message || '未知錯誤'}`, 'b-err');
     });
@@ -599,6 +1093,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       try {
+        initEntryForms();
         renderOverview();
         renderBatches();
         checkAdminAuth();
