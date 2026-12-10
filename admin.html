@@ -20,9 +20,14 @@
 
     * { box-sizing: border-box; }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       background: var(--bg-main);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
@@ -39,8 +44,9 @@
       background: #020617;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 18px;
+      padding: 14px 16px;
       margin-bottom: 14px;
+      width: 100%;
     }
 
     .header h1 {
@@ -53,7 +59,7 @@
     .toolbar {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
       width: 100%;
     }
 
@@ -66,18 +72,20 @@
     }
 
     .btn {
-      height: 46px;
-      padding: 0 14px;
+      min-height: 46px;
+      padding: 6px 10px;
       border: none;
       border-radius: 10px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      white-space: nowrap;
+      gap: 5px;
+      min-width: 0;
+      text-align: center;
+      line-height: 1.2;
     }
     .btn-primary { background: var(--yellow); color: #020617; }
     .btn-green { background: var(--green); color: #020617; }
@@ -126,8 +134,9 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
       margin-bottom: 14px;
+      width: 100%;
     }
 
     .section-title {
@@ -156,11 +165,11 @@
       background: var(--bg-row);
       border: 1px solid #334155;
       border-radius: 12px;
-      padding: 12px;
+      padding: 10px;
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .batch-card.cull-overdue {
       border-color: #ef4444;
@@ -175,7 +184,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 6px;
+      gap: 5px;
     }
 
     .batch-house {
@@ -199,11 +208,9 @@
     .pill-over { background: #7f1d1d; color: #fca5a5; }
 
     .batch-line {
-      font-size: 15px;
+      font-size: 14px;
       color: #cbd5e1;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .batch-headcount {
@@ -239,7 +246,6 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
     .tab-btn.active { background: var(--blue); color: #020617; border-color: var(--blue); }
 
@@ -247,7 +253,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
       margin-bottom: 14px;
     }
     .record-card.locked { border-left: 6px solid var(--green); }
@@ -265,7 +271,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .badge { padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 800; white-space: nowrap; }
+    .badge { padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 800; }
     .badge-pending { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid #facc15; }
     .badge-locked { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
     .badge-void { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
@@ -277,7 +283,7 @@
     .shed-box { background: var(--bg-row); border: 1px solid #334155; border-radius: 10px; padding: 10px; text-align: center; }
     .shed-box.alert-egg { border-color: #f59e0b; background: rgba(120, 53, 15, 0.25); }
     .shed-box.alert-loss { border-color: #ef4444; background: rgba(127, 29, 29, 0.28); }
-    .shed-title { font-weight: 800; color: var(--blue); font-size: 16px; white-space: nowrap; }
+    .shed-title { font-weight: 800; color: var(--blue); font-size: 16px; }
     .shed-egg { font-size: 17px; font-weight: 800; color: #ffffff; margin-top: 4px; }
     .shed-rate { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
     .shed-loss { font-size: 14px; color: #fca5a5; font-weight: 700; margin-top: 2px; }
@@ -332,7 +338,7 @@
     <div class="section-card">
       <div class="section-title">
         <span>🐔 各棟批次存欄與淘汰提醒</span>
-        <span id="totalHeadcountBadge" style="font-size:17px; color:#38bdf8; white-space:nowrap;">全場在養：0 隻</span>
+        <span id="totalHeadcountBadge" style="font-size:17px; color:#38bdf8;">全場在養：0 隻</span>
       </div>
 
       <div id="batchCardsContainer" class="batch-grid-7"></div>
@@ -434,7 +440,7 @@
       if (session && session.token && session.role === '管理者') {
         if (loginSec) loginSec.style.display = 'none';
         if (mainSec) mainSec.style.display = 'block';
-        if (toolbar) toolbar.style.display = 'flex';
+        if (toolbar) toolbar.style.display = 'grid';
         if (welcome) welcome.textContent = `目前登入管理者：${session.name}（${session.username}）`;
         loadRecords();
       } else {
@@ -624,7 +630,7 @@
               <span class="batch-house">${escapeHtml(b.houseName)}</span>
               <span class="cull-pill ${st.cls}">${st.text}</span>
             </div>
-            <div class="batch-line" title="${escapeHtml(b.batchCode || '-')}">批次：<strong>${escapeHtml(batchLabel)}</strong></div>
+            <div class="batch-line">批次：<strong>${escapeHtml(batchLabel)}</strong></div>
             <div class="batch-headcount">在養 ${hc.toLocaleString()} 隻</div>
             <div class="batch-line" style="color:#94a3b8;">淘汰：${escapeHtml(b.cullDate || '-')}</div>
             <div class="batch-line" style="color:#fde047;">門檻：${rate}%</div>
