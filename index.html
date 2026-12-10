@@ -3,713 +3,894 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>雞舍每日填報｜振馨畜牧場 PWA</title>
-  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e3a2f" />
+  <title>畜牧場現場填報與戰情 PWA</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card-border: #334155;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --success: #22c55e;
-      --warn: #facc15;
-      --danger: #ef4444;
-      --input-bg: #1e293b;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --primary: #1e3a2f;
+      --primary-light: #2d5746;
+      --accent: #d97706;
+      --danger: #b91c1c;
+      --ok: #15803d;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 18px;
-      line-height: 1.5;
-      padding-bottom: 110px;
+      padding-bottom: 76px;
     }
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: #0f172a;
-      border-bottom: 2px solid var(--card-border);
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
       padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-    .brand { font-size: 20px; font-weight: 800; color: #f8fafc; }
-    .sub-pill {
-      font-size: 14px;
-      background: #1e293b;
-      border: 1px solid #475569;
-      padding: 4px 10px;
+    .topbar-title { font-size: 16px; font-weight: 700; }
+    .topbar-sub { font-size: 12px; opacity: 0.88; margin-top: 2px; }
+    .badge {
+      font-size: 12px;
+      padding: 4px 8px;
       border-radius: 999px;
-      color: var(--accent);
+      font-weight: 600;
       white-space: nowrap;
     }
-    .container { max-width: 780px; margin: 0 auto; padding: 16px; }
+    .badge-online { background: #dcfce7; color: var(--ok); }
+    .badge-offline { background: #fee2e2; color: var(--danger); }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px; }
     .card {
       background: var(--card);
-      border: 1.5px solid var(--card-border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     .card-title {
-      font-size: 20px;
-      font-weight: 800;
-      margin: 0 0 12px 0;
-      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    label { display: block; font-size: 16px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-    input, select, textarea {
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    input, textarea, select {
       width: 100%;
-      background: var(--input-bg);
-      color: #ffffff;
-      border: 2px solid #475569;
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 20px;
-      font-weight: 700;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
+    input[type="number"] { text-align: right; }
     .btn {
       border: none;
-      border-radius: 12px;
-      padding: 14px 18px;
-      font-size: 19px;
-      font-weight: 800;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
     }
-    .btn-primary { background: var(--accent); color: #061224; width: 100%; }
-    .btn-primary:hover { background: #7dd3fc; }
-    .btn-secondary { background: #334155; color: #f8fafc; padding: 8px 14px; font-size: 15px; }
-    .btn-step {
-      width: 48px;
-      height: 48px;
-      padding: 0;
-      font-size: 24px;
-      background: #334155;
-      color: #ffffff;
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:active { background: var(--primary-light); }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .row-flex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .house-card {
+      border: 1px solid var(--border);
       border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fafafa;
     }
-    .house-row {
-      background: #172033;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .house-header {
+    .house-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
       margin-bottom: 10px;
-      flex-wrap: wrap;
-      gap: 6px;
+      line-height: 1.5;
     }
-    .house-name { font-size: 21px; font-weight: 800; color: #38bdf8; }
-    .house-meta { font-size: 15px; color: #cbd5e1; }
-    .input-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 560px) {
-      .input-grid-2 { grid-template-columns: 1fr; }
-    }
-    .stepper {
+    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+    .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+    .queue-item {
+      border-top: 1px solid var(--border);
+      padding: 8px 0;
+      font-size: 13px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
-    .stepper input { text-align: center; }
-    .inline-alert {
-      margin-top: 8px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 700;
-      display: none;
-    }
-    .inline-alert.warn {
-      display: block;
-      background: rgba(250, 204, 21, 0.16);
-      border: 1px solid var(--warn);
-      color: #fef08a;
-    }
-    .banner {
-      padding: 12px 14px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      font-size: 16px;
-      font-weight: 700;
-      display: none;
-    }
-    .banner.ok { display: block; background: rgba(34, 197, 94, 0.18); border: 1px solid var(--success); color: #86efac; }
-    .banner.err { display: block; background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); color: #fca5a5; }
-    .banner.info { display: block; background: rgba(56, 189, 248, 0.18); border: 1px solid var(--accent); color: #bae6fd; }
-    .footer-bar {
+    .queue-item:first-child { border-top: none; }
+    .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: #0f172a;
-      border-top: 2px solid #475569;
-      padding: 10px 16px;
-      z-index: 40;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      z-index: 20;
     }
-    .footer-inner {
-      max-width: 780px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+    .nav-btn {
+      padding: 10px 6px;
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
     }
-    .kpi-mini { font-size: 16px; font-weight: 800; }
-    .kpi-mini span { color: var(--warn); font-size: 22px; }
-    .hidden { display: none !important; }
-    table { width: 100%; border-collapse: collapse; font-size: 15px; }
-    th, td { border-bottom: 1px solid #334155; padding: 10px 8px; text-align: left; }
-    th { color: var(--accent); }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 13px; font-weight: 800; }
-    .badge-pending { background: #854d0e; color: #fef08a; }
-    .badge-approved { background: #166534; color: #bbf7d0; }
-    .badge-rejected { background: #991b1b; color: #fecaca; }
-    .nav-links { display: flex; gap: 12px; align-items: center; font-size: 15px; }
-    .nav-links a { color: #93c5fd; text-decoration: none; font-weight: 700; }
+    .nav-btn.active { color: var(--primary); background: #eef6f2; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f3f4f6; font-weight: 700; }
+    .num { text-align: right; }
+    .hidden { display: none; }
+    .muted { color: var(--muted); font-size: 12px; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">🐔 雞舍每日填報</div>
-    <div class="nav-links">
-      <span id="netStatus" class="sub-pill">連線中</span>
-      <a href="admin.html">管理後台</a>
-      <button id="logoutBtn" class="btn btn-secondary hidden" type="button">登出</button>
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">🐔 畜牧場現場 PWA</div>
+      <div class="topbar-sub" id="userBanner">尚未登入</div>
     </div>
-  </header>
-
-  <main class="container">
-    <!-- 登入區塊 -->
-    <section id="loginSection" class="card">
-      <h1 class="card-title">工作人員登入（每日填報）</h1>
-      <div id="loginBanner" class="banner"></div>
-      <div style="margin-bottom: 14px;">
-        <label for="loginAccount">帳號</label>
-        <input id="loginAccount" type="text" autocomplete="username" placeholder="請輸入人員帳號" />
-      </div>
-      <div style="margin-bottom: 18px;">
-        <label for="loginPassword">密碼</label>
-        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="請輸入密碼" />
-      </div>
-      <button id="loginBtn" class="btn btn-primary" type="button">登入系統</button>
-    </section>
-
-    <!-- 填報主畫面 -->
-    <section id="appSection" class="hidden">
-      <div id="mainBanner" class="banner"></div>
-      <div id="queueBanner" class="banner info hidden"></div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>填報基本資訊</span>
-          <span id="currentUserTag" class="sub-pill">人員：-</span>
-        </div>
-        <div class="input-grid-2">
-          <div>
-            <label for="reportDate">填報日期（預設今日）</label>
-            <input id="reportDate" type="date" />
-          </div>
-          <div>
-            <label for="autoApproveCheck">入帳模式</label>
-            <select id="autoApproveCheck">
-              <option value="false">送出至「填報回覆」（待後台審核）</option>
-              <option value="true">送出並同步寫入產蛋／損耗主表</option>
-            </select>
-          </div>
-        </div>
-        <div id="sameDayHint" class="inline-alert warn"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">第 1～7 棟日產蛋（箱）與日損耗（隻）</h2>
-        <p style="margin: 0 0 14px 0; color: var(--muted); font-size: 16px;">
-          空白視為 0；單日產蛋較昨日波動逾 25% 或單棟損耗達 10 隻以上時，將於下方自動標示提醒。
-        </p>
-        <div id="housesContainer"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">全場洗蛋、破蛋與備註</h2>
-        <div class="input-grid-2" style="margin-bottom: 14px;">
-          <div>
-            <label for="washEggs">洗蛋（箱）</label>
-            <input id="washEggs" type="number" min="0" step="any" placeholder="0" />
-          </div>
-          <div>
-            <label for="brokenEggs">破蛋（箱）</label>
-            <input id="brokenEggs" type="number" min="0" step="any" placeholder="0" />
-          </div>
-        </div>
-        <div>
-          <label for="reportNote">備註說明（異常、換羽、維修或交接事項）</label>
-          <textarea id="reportNote" rows="2" placeholder="選填，例如第5棟水簾異常或當日備註"></textarea>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>近期填報紀錄（含審核狀態）</span>
-          <button id="refreshHistoryBtn" class="btn btn-secondary" type="button">重新整理</button>
-        </div>
-        <div style="overflow-x: auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>日期</th>
-                <th>填報人員</th>
-                <th>產蛋箱</th>
-                <th>洗/破</th>
-                <th>損耗隻</th>
-                <th>審核狀態</th>
-              </tr>
-            </thead>
-            <tbody id="recentReportsBody">
-              <tr><td colspan="6">尚未載入紀錄</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div id="stickyFooter" class="footer-bar hidden">
-    <div class="footer-inner">
-      <div>
-        <div class="kpi-mini">總產蛋：<span id="sumEggs">0</span> 箱</div>
-        <div class="kpi-mini">總損耗：<span id="sumLoss">0</span> 隻</div>
-      </div>
-      <button id="submitReportBtn" class="btn btn-primary" style="width: auto; min-width: 180px;" type="button">
-        送出每日填報
-      </button>
+    <div class="row-flex">
+      <span class="badge" id="netBadge">檢查中</span>
+      <button class="btn btn-secondary btn-sm hidden" id="logoutBtn" onclick="logout()">登出</button>
     </div>
   </div>
 
+  <div class="container">
+    <!-- 登入區塊 -->
+    <div class="card" id="loginView">
+      <div class="card-title">帳號登入</div>
+      <div style="margin-bottom:10px;">
+        <label>GAS Web App API 網址</label>
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>帳號</label>
+        <input type="text" id="accountInput" placeholder="例如：admin" autocomplete="username" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>密碼</label>
+        <input type="password" id="passwordInput" placeholder="請輸入密碼" autocomplete="current-password" />
+      </div>
+      <div id="loginMsg" class="alert-box alert-err hidden"></div>
+      <button class="btn btn-primary" onclick="doLogin()">登入系統</button>
+    </div>
+
+    <!-- 主系統區塊 -->
+    <div id="mainApp" class="hidden">
+      <!-- 分頁 1：今日填報 -->
+      <div id="tabSubmit">
+        <div id="statusMsg" class="alert-box hidden"></div>
+        <div id="dupWarningBox" class="alert-box alert-warn hidden"></div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>填報日期與快捷操作</span>
+            <span class="muted" id="pendingCountText">待同步：0 筆</span>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>目標日期</label>
+              <input type="date" id="targetDateInput" onchange="onDateChange()" />
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:6px;">
+              <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="copyPreviousEggs()">沿用上次產蛋</button>
+              <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="clearForm()">一鍵清空</button>
+            </div>
+          </div>
+          <div class="row-flex">
+            <button class="btn btn-accent btn-sm" onclick="syncPendingQueue(true)">立即同步待傳資料</button>
+            <span class="muted">空白數值送出時自動視為 0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">各棟產蛋 / 損耗 / 移入</div>
+          <div id="housesFormContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">洗蛋 / 破蛋與備註</div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>洗蛋（箱）</label>
+              <input type="number" id="washEggInput" min="0" step="1" placeholder="0" />
+            </div>
+            <div>
+              <label>破蛋（箱）</label>
+              <input type="number" id="brokenEggInput" min="0" step="1" placeholder="0" />
+            </div>
+          </div>
+          <div>
+            <label>備註說明</label>
+            <input type="text" id="remarkInput" placeholder="選填：異常狀況、補填原因等" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="padding:14px; font-size:16px;" onclick="submitDailyForm()">
+          送出每日填報
+        </button>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="card-title">本機填報與同步紀錄</div>
+          <div id="queueListContainer" class="muted">尚無本機填報紀錄</div>
+        </div>
+      </div>
+
+      <!-- 分頁 2：戰情總覽 -->
+      <div id="tabDashboard" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>全場核心指標</span>
+            <button class="btn btn-secondary btn-sm" onclick="loadDashboard(true)">重新整理</button>
+          </div>
+          <div class="muted" id="dashMetaText" style="margin-bottom:10px;">尚未載入</div>
+          <div class="grid-2">
+            <div class="kpi-box">
+              <div class="kpi-label">全場剩餘總隻數</div>
+              <div class="kpi-val" id="kpiBirds">-</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">當日總產蛋（箱）</div>
+              <div class="kpi-val" id="kpiEggs">-</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">全場平均產蛋率</div>
+              <div class="kpi-val" id="kpiLayingRate">-</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">全場平均損耗率</div>
+              <div class="kpi-val" id="kpiLossRate">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">產蛋庫存與收支成本快覽</div>
+          <div class="grid-2">
+            <div class="kpi-box">
+              <div class="kpi-label">產蛋庫存（總 / 正常 / 破）</div>
+              <div class="kpi-val" id="kpiInventory" style="font-size:15px;">-</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">本月場內淨現金流</div>
+              <div class="kpi-val" id="kpiCashFlow" style="font-size:15px;">-</div>
+            </div>
+          </div>
+          <div class="muted" id="kpiFeedCostText" style="margin-top:8px;">飼料成本：-</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">各棟即時狀態</div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>棟別</th>
+                  <th>狀態</th>
+                  <th class="num">產蛋率</th>
+                  <th class="num">當日產蛋</th>
+                  <th class="num">淘汰倒數</th>
+                </tr>
+              </thead>
+              <tbody id="dashHousesBody">
+                <tr><td colspan="5" class="muted">尚無資料</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav hidden" id="bottomNav">
+    <button class="nav-btn active" id="navSubmitBtn" onclick="switchTab('submit')">📝 今日填報</button>
+    <button class="nav-btn" id="navDashBtn" onclick="switchTab('dashboard')">📊 戰情總覽</button>
+  </div>
+
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyx4U1nbUoskiIg07Ab3JtJgWu3EqIjTVb-pSni144Ye9zQXQB9a9pwqv3sJfpv6B9c/exec';
     const STORAGE_KEYS = {
-      SESSION: 'farm_pwa_session_v1',
-      OFFLINE_QUEUE: 'farm_pwa_offline_queue_v1'
+      API_URL: 'poultry_pwa_api_url',
+      SESSION: 'poultry_pwa_session',
+      QUEUE: 'poultry_pwa_queue',
+      DASHBOARD: 'poultry_pwa_dashboard_cache',
+      LAST_EGGS: 'poultry_pwa_last_eggs'
     };
 
-    let state = {
-      session: null,
-      prevEgg: null,
-      prevLoss: null,
-      houses: []
-    };
+    let duplicateConfirmedForDate = '';
 
-    function todayInputDate() {
-      const now = new Date();
-      const tzOffset = now.getTimezoneOffset() * 60000;
-      return new Date(now.getTime() - tzOffset).toISOString().slice(0, 10);
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+      initPwaManifestAndSw();
+      renderHousesForm();
+      setTodayDefault();
+      updateNetworkBadge();
 
-    function ymdToSlash(ymd) {
-      return (ymd || '').replace(/-/g, '/');
-    }
-
-    function showBanner(el, type, msg) {
-      el.className = 'banner ' + type;
-      el.textContent = msg;
-    }
-
-    function updateNetBadge() {
-      const badge = document.getElementById('netStatus');
-      if (navigator.onLine) {
-        badge.textContent = '線上';
-        badge.style.color = '#86efac';
-      } else {
-        badge.textContent = '離線暫存模式';
-        badge.style.color = '#fde047';
-      }
-    }
-
-    async function callApi(action, payload = {}) {
-      if (!navigator.onLine) {
-        throw new Error('目前處於離線狀態');
-      }
-      const body = Object.assign({ action: action }, payload);
-      if (state.session && state.session.token && !body.token) {
-        body.token = state.session.token;
-      }
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
+      window.addEventListener('online', () => {
+        updateNetworkBadge();
+        syncPendingQueue(false);
       });
-      const data = await res.json();
-      if (!data.ok && data.code === 401) {
-        clearSession();
-        switchToLogin('登入已逾時，請重新輸入帳號密碼');
-        throw new Error(data.error);
+      window.addEventListener('offline', updateNetworkBadge);
+
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.API_URL);
+      if (savedUrl) document.getElementById('apiUrlInput').value = savedUrl;
+
+      const session = getSession();
+      if (session && session.token) {
+        enterMainApp(session);
+      } else {
+        showLoginView();
       }
-      return data;
-    }
+    });
 
-    function saveSession(session) {
-      state.session = session;
-      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
-    }
+    function initPwaManifestAndSw() {
+      const manifest = {
+        name: '畜牧場現場填報與戰情 PWA',
+        short_name: '畜牧場 PWA',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#f4f6f5',
+        theme_color: '#1e3a2f'
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
 
-    function clearSession() {
-      state.session = null;
-      localStorage.removeItem(STORAGE_KEYS.SESSION);
-    }
-
-    function switchToLogin(msg) {
-      document.getElementById('loginSection').classList.remove('hidden');
-      document.getElementById('appSection').classList.add('hidden');
-      document.getElementById('stickyFooter').classList.add('hidden');
-      document.getElementById('logoutBtn').classList.add('hidden');
-      if (msg) showBanner(document.getElementById('loginBanner'), 'err', msg);
-    }
-
-    function switchToApp() {
-      document.getElementById('loginSection').classList.add('hidden');
-      document.getElementById('appSection').classList.remove('hidden');
-      document.getElementById('stickyFooter').classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.remove('hidden');
-      document.getElementById('currentUserTag').textContent =
-        `人員：${state.session.user.name} (${state.session.user.role})`;
-    }
-
-    function renderHouseInputs() {
-      const container = document.getElementById('housesContainer');
-      container.innerHTML = '';
-      for (let i = 0; i < 7; i++) {
-        const hNo = i + 1;
-        const hInfo = state.houses[i] || { remainingBirds: null, status: '正常' };
-        const prevEggVal = (state.prevEgg && state.prevEgg.houses) ? state.prevEgg.houses[i] : null;
-        const prevLossVal = (state.prevLoss && state.prevLoss.losses) ? state.prevLoss.losses[i] : null;
-
-        const metaParts = [];
-        if (hInfo.remainingBirds !== null) metaParts.push(`在養 ${hInfo.remainingBirds} 隻`);
-        if (hInfo.status) metaParts.push(`狀態：${hInfo.status}`);
-        if (prevEggVal !== null) metaParts.push(`昨日產蛋 ${prevEggVal} 箱`);
-        if (prevLossVal !== null) metaParts.push(`昨日損耗 ${prevLossVal} 隻`);
-
-        const div = document.createElement('div');
-        div.className = 'house-row';
-        div.innerHTML = `
-          <div class="house-header">
-            <span class="house-name">第 ${hNo} 棟</span>
-            <span class="house-meta">${metaParts.join(' ｜ ')}</span>
-          </div>
-          <div class="input-grid-2">
-            <div>
-              <label for="egg_h${hNo}">第 ${hNo} 棟 正常蛋（箱）</label>
-              <div class="stepper">
-                <button type="button" class="btn btn-step" data-target="egg_h${hNo}" data-delta="-1">−</button>
-                <input id="egg_h${hNo}" type="number" min="0" step="any" placeholder="0" class="calc-trigger" />
-                <button type="button" class="btn btn-step" data-target="egg_h${hNo}" data-delta="1">＋</button>
-              </div>
-            </div>
-            <div>
-              <label for="loss_h${hNo}">第 ${hNo} 棟 損耗（隻）</label>
-              <div class="stepper">
-                <button type="button" class="btn btn-step" data-target="loss_h${hNo}" data-delta="-1">−</button>
-                <input id="loss_h${hNo}" type="number" min="0" step="1" placeholder="0" class="calc-trigger" />
-                <button type="button" class="btn btn-step" data-target="loss_h${hNo}" data-delta="1">＋</button>
-              </div>
-            </div>
-          </div>
-          <div id="alert_h${hNo}" class="inline-alert"></div>
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          const CACHE_NAME = 'poultry-pwa-v1';
+          self.addEventListener('install', event => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', event => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', event => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              caches.match(event.request).then(cached => cached || fetch(event.request))
+            );
+          });
         `;
-        container.appendChild(div);
-      }
-
-      container.querySelectorAll('.btn-step').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const inp = document.getElementById(btn.dataset.target);
-          const cur = Number(inp.value || 0);
-          const next = Math.max(0, cur + Number(btn.dataset.delta));
-          inp.value = next === 0 && inp.value === '' ? '' : next;
-          recalculateTotals();
-        });
-      });
-
-      container.querySelectorAll('.calc-trigger').forEach(inp => {
-        inp.addEventListener('input', recalculateTotals);
-      });
-
-      recalculateTotals();
-    }
-
-    function recalculateTotals() {
-      let sumEggs = 0;
-      let sumLoss = 0;
-
-      for (let i = 0; i < 7; i++) {
-        const hNo = i + 1;
-        const eggVal = Number(document.getElementById(`egg_h${hNo}`).value || 0);
-        const lossVal = Number(document.getElementById(`loss_h${hNo}`).value || 0);
-        sumEggs += eggVal;
-        sumLoss += lossVal;
-
-        const alertEl = document.getElementById(`alert_h${hNo}`);
-        const prevEggVal = (state.prevEgg && state.prevEgg.houses) ? Number(state.prevEgg.houses[i] || 0) : null;
-        const msgs = [];
-
-        if (prevEggVal && prevEggVal > 0 && eggVal > 0) {
-          const diffRatio = Math.abs(eggVal - prevEggVal) / prevEggVal;
-          if (diffRatio >= 0.25) {
-            msgs.push(`產蛋較昨日 (${prevEggVal} 箱) 波動 ${Math.round(diffRatio * 100)}%`);
-          }
-        }
-        if (lossVal >= 10) {
-          msgs.push(`單棟損耗達 ${lossVal} 隻，請再次確認`);
-        }
-
-        if (msgs.length > 0) {
-          alertEl.className = 'inline-alert warn';
-          alertEl.textContent = '⚠️ ' + msgs.join('；');
-        } else {
-          alertEl.className = 'inline-alert';
-          alertEl.textContent = '';
-        }
-      }
-
-      document.getElementById('sumEggs').textContent = sumEggs;
-      document.getElementById('sumLoss').textContent = sumLoss;
-    }
-
-    async function loadFormContext() {
-      const dateInput = document.getElementById('reportDate');
-      if (!dateInput.value) dateInput.value = todayInputDate();
-      const targetSlash = ymdToSlash(dateInput.value);
-
-      try {
-        const data = await callApi('getDailyFormData', { date: targetSlash });
-        if (data.ok) {
-          state.prevEgg = data.prevEgg;
-          state.prevLoss = data.prevLoss;
-          state.houses = data.houses || [];
-          renderHouseInputs();
-
-          const hintEl = document.getElementById('sameDayHint');
-          if (data.existingSubmissionsCount > 0) {
-            hintEl.className = 'inline-alert warn';
-            hintEl.textContent = `⚠️ ${targetSlash} 已有 ${data.existingSubmissionsCount} 筆填報紀錄，再次送出將於系統稽核與狀態提醒中標示同日重複。`;
-          } else {
-            hintEl.className = 'inline-alert';
-            hintEl.textContent = '';
-          }
-        }
-      } catch (e) {
-        renderHouseInputs();
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
       }
     }
 
-    function renderReviewBadge(status) {
-      if (status === '已核准') return '<span class="badge badge-approved">已核准</span>';
-      if (status === '駁回') return '<span class="badge badge-rejected">駁回</span>';
-      return '<span class="badge badge-pending">待審核</span>';
-    }
-
-    async function loadRecentReports() {
-      const tbody = document.getElementById('recentReportsBody');
-      try {
-        const data = await callApi('getMyRecentReports');
-        if (data.ok && Array.isArray(data.reports) && data.reports.length > 0) {
-          tbody.innerHTML = data.reports.map(r => `
-            <tr>
-              <td>${r.date}</td>
-              <td>${r.operator}</td>
-              <td>${r.totalEggs}</td>
-              <td>${r.wash} / ${r.broken}</td>
-              <td>${r.totalLoss}</td>
-              <td>${renderReviewBadge(r.reviewStatus)}</td>
-            </tr>
-          `).join('');
-        } else {
-          tbody.innerHTML = '<tr><td colspan="6">尚無填報紀錄</td></tr>';
-        }
-      } catch (e) {
-        tbody.innerHTML = '<tr><td colspan="6">離線或載入失敗</td></tr>';
-      }
-    }
-
-    function enqueueOfflineReport(payload) {
-      const q = JSON.parse(localStorage.getItem(STORAGE_KEYS.OFFLINE_QUEUE) || '[]');
-      q.push({ queuedAt: new Date().toISOString(), payload: payload });
-      localStorage.setItem(STORAGE_KEYS.OFFLINE_QUEUE, JSON.stringify(q));
-      refreshQueueBanner();
-    }
-
-    function refreshQueueBanner() {
-      const q = JSON.parse(localStorage.getItem(STORAGE_KEYS.OFFLINE_QUEUE) || '[]');
-      const el = document.getElementById('queueBanner');
-      if (q.length > 0) {
-        el.classList.remove('hidden');
-        el.textContent = `目前有 ${q.length} 筆離線填報待同步，網路恢復後將自動補送。`;
+    function updateNetworkBadge() {
+      const badge = document.getElementById('netBadge');
+      if (navigator.onLine) {
+        badge.textContent = '● 線上';
+        badge.className = 'badge badge-online';
       } else {
-        el.classList.add('hidden');
+        badge.textContent = '○ 離線';
+        badge.className = 'badge badge-offline';
       }
     }
 
-    async function flushOfflineQueue() {
-      if (!navigator.onLine || !state.session) return;
-      const q = JSON.parse(localStorage.getItem(STORAGE_KEYS.OFFLINE_QUEUE) || '[]');
-      if (q.length === 0) return;
+    function setTodayDefault() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      document.getElementById('targetDateInput').value = `${yyyy}-${mm}-${dd}`;
+    }
 
-      const remaining = [];
-      for (const item of q) {
-        try {
-          const res = await callApi('submitDailyReport', item.payload);
-          if (!res.ok) remaining.push(item);
-        } catch (e) {
-          remaining.push(item);
+    function renderHousesForm() {
+      const container = document.getElementById('housesFormContainer');
+      let html = '';
+      for (let i = 1; i <= 7; i++) {
+        html += `
+          <div class="house-card">
+            <div class="house-head">
+              <span>第 ${i} 棟</span>
+              <span class="muted">產蛋 / 損耗 / 移入</span>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label>產蛋（箱）</label>
+                <input type="number" id="egg_${i}" min="0" step="1" placeholder="0" />
+              </div>
+              <div>
+                <label>損耗（隻）</label>
+                <input type="number" id="loss_${i}" min="0" step="1" placeholder="0" />
+              </div>
+              <div>
+                <label>移入（隻）</label>
+                <input type="number" id="in_${i}" min="0" step="1" placeholder="0" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function getApiUrl() {
+      return document.getElementById('apiUrlInput').value.trim() || localStorage.getItem(STORAGE_KEYS.API_URL) || '';
+    }
+
+    function getSession() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function showLoginView() {
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('userBanner').textContent = '尚未登入';
+    }
+
+    function enterMainApp(session) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      document.getElementById('userBanner').textContent = `${session.user.name}（${session.user.role}）`;
+
+      renderQueueList();
+      loadDashboard(false);
+      onDateChange();
+      if (navigator.onLine) {
+        syncPendingQueue(false);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      showLoginView();
+    }
+
+    async function doLogin() {
+      const apiUrl = document.getElementById('apiUrlInput').value.trim();
+      const account = document.getElementById('accountInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const errBox = document.getElementById('loginMsg');
+
+      errBox.classList.add('hidden');
+      if (!apiUrl || !account || !password) {
+        errBox.textContent = '請完整填寫 API 網址、帳號與密碼';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.API_URL, apiUrl);
+
+      try {
+        const res = await callApi(apiUrl, {
+          action: 'login',
+          account: account,
+          password: password,
+          clientInfo: {
+            device: 'PWA-Mobile',
+            targetDate: document.getElementById('targetDateInput').value
+          }
+        });
+        if (!res.ok) {
+          errBox.textContent = res.message || '登入失敗';
+          errBox.classList.remove('hidden');
+          return;
         }
-      }
-      localStorage.setItem(STORAGE_KEYS.OFFLINE_QUEUE, JSON.stringify(remaining));
-      refreshQueueBanner();
-      if (remaining.length === 0) {
-        showBanner(document.getElementById('mainBanner'), 'ok', '離線暫存填報已全數同步完成！');
-        loadRecentReports();
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(res.data));
+        enterMainApp(res.data);
+      } catch (err) {
+        errBox.textContent = '無法連線至後端：' + err.message;
+        errBox.classList.remove('hidden');
       }
     }
 
-    document.getElementById('loginBtn').addEventListener('click', async () => {
-      const account = document.getElementById('loginAccount').value.trim();
-      const password = document.getElementById('loginPassword').value;
-      const banner = document.getElementById('loginBanner');
+    function switchTab(tab) {
+      const isSubmit = tab === 'submit';
+      document.getElementById('tabSubmit').classList.toggle('hidden', !isSubmit);
+      document.getElementById('tabDashboard').classList.toggle('hidden', isSubmit);
+      document.getElementById('navSubmitBtn').classList.toggle('active', isSubmit);
+      document.getElementById('navDashBtn').classList.toggle('active', !isSubmit);
+      if (!isSubmit) {
+        loadDashboard(false);
+      }
+    }
 
-      if (!account || !password) {
-        showBanner(banner, 'err', '請輸入帳號與密碼');
+    async function onDateChange() {
+      const targetDate = document.getElementById('targetDateInput').value;
+      duplicateConfirmedForDate = '';
+      const warnBox = document.getElementById('dupWarningBox');
+      warnBox.classList.add('hidden');
+
+      const session = getSession();
+      const apiUrl = getApiUrl();
+      if (!session || !apiUrl || !targetDate || !navigator.onLine) return;
+
+      try {
+        const res = await callApi(apiUrl, {
+          action: 'checkDateSubmission',
+          token: session.token,
+          targetDate: targetDate
+        });
+        if (res.ok && res.data && res.data.exists) {
+          warnBox.innerHTML = `⚠️ <strong>${targetDate}</strong> 已有 <strong>${res.data.count}</strong> 筆填報紀錄` +
+            (res.data.isLocked ? '（已鎖定，送出可能會被後端拒絕）' : '（送出將標記同日多筆提醒並進入待審核）');
+          warnBox.classList.remove('hidden');
+        }
+      } catch (_) {}
+    }
+
+    function copyPreviousEggs() {
+      try {
+        const lastEggs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LAST_EGGS) || 'null');
+        if (!lastEggs) {
+          showStatus('尚無上次送出的產蛋紀錄可沿用', 'warn');
+          return;
+        }
+        for (let i = 1; i <= 7; i++) {
+          if (lastEggs[i] !== undefined) {
+            document.getElementById(`egg_${i}`).value = lastEggs[i];
+          }
+        }
+        showStatus('已沿用上次各棟產蛋箱數', 'ok');
+      } catch (_) {}
+    }
+
+    function clearForm() {
+      for (let i = 1; i <= 7; i++) {
+        document.getElementById(`egg_${i}`).value = '';
+        document.getElementById(`loss_${i}`).value = '';
+        document.getElementById(`in_${i}`).value = '';
+      }
+      document.getElementById('washEggInput').value = '';
+      document.getElementById('brokenEggInput').value = '';
+      document.getElementById('remarkInput').value = '';
+      duplicateConfirmedForDate = '';
+      showStatus('已清空填報欄位', 'ok');
+    }
+
+    function readNonNeg(id) {
+      const raw = document.getElementById(id).value;
+      if (raw === '' || raw === null || raw === undefined) return 0;
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) return null;
+      return n;
+    }
+
+    async function submitDailyForm() {
+      const session = getSession();
+      const apiUrl = getApiUrl();
+      if (!session || !apiUrl) {
+        showStatus('尚未登入或缺少 API 網址', 'err');
+        return;
+      }
+
+      const targetDate = document.getElementById('targetDateInput').value;
+      if (!targetDate) {
+        showStatus('請選擇填報日期', 'err');
+        return;
+      }
+
+      const washEggCases = readNonNeg('washEggInput');
+      const brokenEggCases = readNonNeg('brokenEggInput');
+      if (washEggCases === null || brokenEggCases === null) {
+        showStatus('洗蛋與破蛋箱數必須為 0 或正整數', 'err');
+        return;
+      }
+
+      const houses = [];
+      const lastEggsMap = {};
+      for (let i = 1; i <= 7; i++) {
+        const eggCases = readNonNeg(`egg_${i}`);
+        const lossCount = readNonNeg(`loss_${i}`);
+        const transferInCount = readNonNeg(`in_${i}`);
+        if (eggCases === null || lossCount === null || transferInCount === null) {
+          showStatus(`第 ${i} 棟數值必須為 0 或正整數`, 'err');
+          return;
+        }
+        houses.push({
+          houseNo: i,
+          eggCases: eggCases,
+          lossCount: lossCount,
+          transferInCount: transferInCount
+        });
+        lastEggsMap[i] = eggCases;
+      }
+
+      const warnVisible = !document.getElementById('dupWarningBox').classList.contains('hidden');
+      if (warnVisible && duplicateConfirmedForDate !== targetDate) {
+        const ok = confirm(`${targetDate} 已有填報紀錄，確定要新增一筆同日填報嗎？`);
+        if (!ok) return;
+        duplicateConfirmedForDate = targetDate;
+      }
+
+      const txId = generateTxId();
+      const payload = {
+        action: 'submitDailyLog',
+        token: session.token,
+        txId: txId,
+        clientCreatedAt: new Date().toISOString(),
+        targetDate: targetDate,
+        allowDuplicateDate: true,
+        washEggCases: washEggCases,
+        brokenEggCases: brokenEggCases,
+        remark: document.getElementById('remarkInput').value.trim(),
+        houses: houses
+      };
+
+      localStorage.setItem(STORAGE_KEYS.LAST_EGGS, JSON.stringify(lastEggsMap));
+
+      const queueItem = {
+        txId: txId,
+        targetDate: targetDate,
+        payload: payload,
+        syncStatus: 'PENDING',
+        retryCount: 0,
+        lastError: '',
+        createdAt: new Date().toLocaleString('zh-TW')
+      };
+
+      addToQueue(queueItem);
+      renderQueueList();
+
+      if (navigator.onLine) {
+        await syncPendingQueue(false);
+      } else {
+        showStatus(`目前離線，已暫存本機（TxID：${txId}），連線後將自動同步`, 'warn');
+      }
+    }
+
+    function getQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveQueue(q) {
+      localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(q));
+      const pending = q.filter(x => x.syncStatus === 'PENDING' || x.syncStatus === 'FAILED').length;
+      document.getElementById('pendingCountText').textContent = `待同步：${pending} 筆`;
+    }
+
+    function addToQueue(item) {
+      const q = getQueue();
+      q.unshift(item);
+      saveQueue(q);
+    }
+
+    async function syncPendingQueue(showToast) {
+      const session = getSession();
+      const apiUrl = getApiUrl();
+      if (!session || !apiUrl || !navigator.onLine) {
+        if (showToast) showStatus('目前處於離線狀態，無法立即同步', 'warn');
+        return;
+      }
+
+      const q = getQueue();
+      let changed = false;
+
+      for (let i = 0; i < q.length; i++) {
+        const item = q[i];
+        if (item.syncStatus === 'SYNCED') continue;
+
+        item.syncStatus = 'SYNCING';
+        item.payload.token = session.token;
+        changed = true;
+        saveQueue(q);
+
+        try {
+          const res = await callApi(apiUrl, item.payload);
+          if (res.ok) {
+            item.syncStatus = 'SYNCED';
+            item.lastError = '';
+            showStatus(`已同步至試算表（TxID：${item.txId}，狀態：待審核）`, 'ok');
+          } else if (res.code === 'TOKEN_EXPIRED' || res.code === 'AUTH_INVALID') {
+            item.syncStatus = 'PENDING';
+            saveQueue(q);
+            renderQueueList();
+            showStatus('登入通行證已失效，請重新登入後再同步', 'err');
+            logout();
+            return;
+          } else {
+            item.syncStatus = 'FAILED';
+            item.lastError = res.message || res.code || '後端拒絕';
+            item.retryCount += 1;
+            showStatus(`同步失敗（${item.txId}）：${item.lastError}`, 'err');
+          }
+        } catch (err) {
+          item.syncStatus = 'PENDING';
+          item.lastError = err.message;
+          item.retryCount += 1;
+          if (showToast) showStatus('網路不穩，稍後將自動重試', 'warn');
+        }
+        saveQueue(q);
+      }
+
+      if (changed) {
+        renderQueueList();
+        loadDashboard(false);
+      }
+    }
+
+    function renderQueueList() {
+      const q = getQueue();
+      const pending = q.filter(x => x.syncStatus === 'PENDING' || x.syncStatus === 'FAILED').length;
+      document.getElementById('pendingCountText').textContent = `待同步：${pending} 筆`;
+
+      const container = document.getElementById('queueListContainer');
+      if (!q.length) {
+        container.innerHTML = '<div class="muted">尚無本機填報紀錄</div>';
+        return;
+      }
+
+      container.innerHTML = q.slice(0, 15).map(item => {
+        let statusLabel = '⏳ 待同步';
+        if (item.syncStatus === 'SYNCING') statusLabel = '🔄 同步中';
+        if (item.syncStatus === 'SYNCED') statusLabel = '✅ 已同步';
+        if (item.syncStatus === 'FAILED') statusLabel = `❌ 失敗：${item.lastError}`;
+        return `
+          <div class="queue-item">
+            <div>
+              <div><strong>${item.targetDate}</strong> · <span class="muted">${item.txId}</span></div>
+              <div class="muted">${item.createdAt}</div>
+            </div>
+            <div style="text-align:right; font-weight:700;">${statusLabel}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadDashboard(forceRefresh) {
+      const session = getSession();
+      const apiUrl = getApiUrl();
+      const cachedRaw = localStorage.getItem(STORAGE_KEYS.DASHBOARD);
+
+      if (cachedRaw && !forceRefresh) {
+        try {
+          const cached = JSON.parse(cachedRaw);
+          renderDashboard(cached.data, `${cached.data.headerInfo}（快取：${cached.savedAt}）`);
+        } catch (_) {}
+      }
+
+      if (!session || !apiUrl || !navigator.onLine) {
+        if (!cachedRaw) {
+          document.getElementById('dashMetaText').textContent = '目前離線且無本機快取';
+        }
         return;
       }
 
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'login', account: account, password: password })
+        const res = await callApi(apiUrl, {
+          action: 'getDashboard',
+          token: session.token
         });
-        const data = await res.json();
-        if (!data.ok) {
-          showBanner(banner, 'err', data.error || '登入失敗');
-          return;
-        }
-        saveSession({ token: data.token, user: data.user });
-        switchToApp();
-        await loadFormContext();
-        await loadRecentReports();
-        await flushOfflineQueue();
-      } catch (err) {
-        showBanner(banner, 'err', '無法連線至後端 API，請檢查網路或 GAS 網址');
-      }
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      clearSession();
-      switchToLogin('您已登出系統');
-    });
-
-    document.getElementById('reportDate').addEventListener('change', loadFormContext);
-    document.getElementById('refreshHistoryBtn').addEventListener('click', loadRecentReports);
-
-    document.getElementById('submitReportBtn').addEventListener('click', async () => {
-      const banner = document.getElementById('mainBanner');
-      const eggs = [];
-      const losses = [];
-      for (let i = 1; i <= 7; i++) {
-        eggs.push(Number(document.getElementById(`egg_h${i}`).value || 0));
-        losses.push(Number(document.getElementById(`loss_h${i}`).value || 0));
-      }
-      const payload = {
-        date: ymdToSlash(document.getElementById('reportDate').value),
-        eggs: eggs,
-        losses: losses,
-        wash: Number(document.getElementById('washEggs').value || 0),
-        broken: Number(document.getElementById('brokenEggs').value || 0),
-        note: document.getElementById('reportNote').value.trim(),
-        autoApprove: document.getElementById('autoApproveCheck').value === 'true'
-      };
-
-      const btn = document.getElementById('submitReportBtn');
-      btn.disabled = true;
-      btn.textContent = '送出中...';
-
-      try {
-        const res = await callApi('submitDailyReport', payload);
-        if (res.ok) {
-          showBanner(
-            banner,
-            'ok',
-            `填報成功！交易編號 ${res.txId}（產蛋 ${res.summary.totalEggBoxes} 箱、損耗 ${res.summary.totalLossBirds} 隻）`
-          );
-          for (let i = 1; i <= 7; i++) {
-            document.getElementById(`egg_h${i}`).value = '';
-            document.getElementById(`loss_h${i}`).value = '';
-          }
-          document.getElementById('washEggs').value = '';
-          document.getElementById('brokenEggs').value = '';
-          document.getElementById('reportNote').value = '';
-          recalculateTotals();
-          await loadFormContext();
-          await loadRecentReports();
-        } else {
-          showBanner(banner, 'err', res.error || '送出失敗');
+        if (res.ok && res.data) {
+          const savedAt = new Date().toLocaleTimeString('zh-TW');
+          localStorage.setItem(STORAGE_KEYS.DASHBOARD, JSON.stringify({
+            savedAt: savedAt,
+            data: res.data
+          }));
+          renderDashboard(res.data, `${res.data.headerInfo}（更新：${savedAt}）`);
         }
       } catch (err) {
-        enqueueOfflineReport(payload);
-        showBanner(banner, 'info', '網路不穩，已將本筆填報暫存至本機，連線後將自動補送。');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '送出每日填報';
+        if (!cachedRaw) {
+          document.getElementById('dashMetaText').textContent = '戰情載入失敗：' + err.message;
+        }
       }
-    });
-
-    window.addEventListener('online', () => {
-      updateNetBadge();
-      flushOfflineQueue();
-    });
-    window.addEventListener('offline', updateNetBadge);
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
-    updateNetBadge();
-    refreshQueueBanner();
+    function renderDashboard(data, metaLabel) {
+      document.getElementById('dashMetaText').textContent = metaLabel || '';
+      const ov = data.overview || {};
+      document.getElementById('kpiBirds').textContent = formatNum(ov.totalRemainingBirds);
+      document.getElementById('kpiEggs').textContent = formatNum(ov.todayTotalEggCases);
+      document.getElementById('kpiLayingRate').textContent = ov.avgLayingRateText || '-';
+      document.getElementById('kpiLossRate').textContent = ov.avgLossRateText || '-';
 
-    const cachedSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
-    if (cachedSession && cachedSession.token && cachedSession.user) {
-      state.session = cachedSession;
-      switchToApp();
-      loadFormContext();
-      loadRecentReports();
-      flushOfflineQueue();
-    } else {
-      switchToLogin();
+      const inv = data.inventory || {};
+      document.getElementById('kpiInventory').textContent =
+        `${formatNum(inv.totalEggCases)} / ${formatNum(inv.normalEggCases)} / ${formatNum(inv.brokenEggCases)}`;
+
+      const fin = data.financeSummary || {};
+      document.getElementById('kpiCashFlow').textContent = fin.monthNetCashFlowText || '-';
+      document.getElementById('kpiFeedCostText').textContent = `每台斤蛋飼料成本：${fin.feedCostPerJinText || '-'}`;
+
+      const tbody = document.getElementById('dashHousesBody');
+      const houses = data.houses || [];
+      if (!houses.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="muted">無各棟資料</td></tr>';
+        return;
+      }
+      tbody.innerHTML = houses.map(h => `
+        <tr>
+          <td><strong>${h.houseName}</strong></td>
+          <td>${h.status}</td>
+          <td class="num">${h.layingRateText}</td>
+          <td class="num">${formatNum(h.todayEggCases)}</td>
+          <td class="num">${h.cullCountdownText}</td>
+        </tr>
+      `).join('');
+    }
+
+    function showStatus(msg, type) {
+      const box = document.getElementById('statusMsg');
+      box.textContent = msg;
+      box.className = 'alert-box ' + (type === 'ok' ? 'alert-ok' : type === 'warn' ? 'alert-warn' : 'alert-err');
+      box.classList.remove('hidden');
+    }
+
+    function generateTxId() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `${y}${m}${d}-${hh}${mm}-${rand}`;
+    }
+
+    function formatNum(n) {
+      const num = Number(n);
+      return Number.isFinite(num) ? num.toLocaleString('zh-TW') : '-';
+    }
+
+    async function callApi(url, bodyObj) {
+      // 使用 text/plain 避免部分瀏覽器對 application/json 觸發額外 CORS 預檢問題
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(bodyObj)
+      });
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+      return await resp.json();
     }
   </script>
 </body>
