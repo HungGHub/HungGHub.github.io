@@ -671,7 +671,8 @@
               <span class="status-tag ${stCls}">${escapeHtml(houseStatus)}</span>
             </div>
             <div class="batch-headcount">剩餘 ${hc.toLocaleString()} 隻</div>
-            <div class="batch-line" style="color:#fde047;">最新產蛋：<strong>${eggs} 箱</strong>｜產蛋率：<strong>${rate.toFixed(1)}%</strong></div>
+            <div class="batch-line" style="color:#fde047;">最新產蛋：<strong>${eggs} 箱</strong></div>
+            <div class="batch-line" style="color:#fde047;">產蛋率：<strong>${rate.toFixed(1)}%</strong></div>
             <div class="batch-line"><span class="cull-pill ${st.cls}">${st.text}</span></div>
             <div class="batch-line" style="color:#94a3b8;">淘汰：${escapeHtml(b.cullDate || '-')}</div>
           </div>
