@@ -308,11 +308,25 @@
     const EGGS_PER_CASE = 180;
     const HIGH_LOSS_THRESHOLD = 15;
 
+    function createDefaultBatches() {
+      return [1, 2, 3, 4, 5, 6, 7].map(n => ({
+        rowIndex: -1,
+        houseName: `第${n}棟`,
+        batchCode: '',
+        breed: '海藍白',
+        headcount: 0,
+        startDate: '',
+        cullDate: '',
+        minLayRate: 80
+      }));
+    }
+
     let allRecords = [];
-    let allBatches = [];
+    let allBatches = createDefaultBatches();
     let currentFilter = 'ALL';
 
     window.addEventListener('DOMContentLoaded', () => {
+      renderBatches();
       checkAdminAuth();
     });
 
@@ -378,7 +392,7 @@
           showBanner(`❌ 登入失敗：${result ? result.message : '未知錯誤'}`, 'b-err');
         }
       } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
+        showBanner(`❌ 連線錯誤（請確認 GAS 已建立「新版本」部署且權限為「所有人」）：${err.message}`, 'b-err');
       } finally {
         btn.disabled = false;
         btn.textContent = '登入管理後台';
@@ -405,14 +419,38 @@
       return (isFinite(n) && n >= 0 && n <= 10000000) ? Math.round(n) : 0;
     }
 
+    function normalizeBatchesArray(rawBatches) {
+      const base = createDefaultBatches();
+      if (!Array.isArray(rawBatches)) return base;
+      rawBatches.forEach(item => {
+        if (!item) return;
+        const idx = base.findIndex(b => b.houseName === String(item.houseName || '').trim());
+        if (idx >= 0) {
+          base[idx] = Object.assign({}, base[idx], item);
+        }
+      });
+      return base;
+    }
+
     async function loadRecords() {
       const session = getAdminSession();
       if (!session || !session.token) return;
 
       showBanner('🔄 正在載入批次存欄與最新日報...', 'b-info');
       try {
-        const res = await fetch(`${DEFAULT_GAS_URL}?token=${encodeURIComponent(session.token)}&t=${Date.now()}`);
-        const data = await res.json();
+        const res = await fetch(`${DEFAULT_GAS_URL}?token=${encodeURIComponent(session.token)}&t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          showBanner('❌ GAS 回傳非 JSON 格式，請確認 GAS 程式碼無語法錯誤並已建立「新版本」部署。', 'b-err');
+          return;
+        }
+
         if (data.status === 'UNAUTHORIZED') {
           showBanner('🔒 登入已失效或權限不足，請重新登入。', 'b-err');
           handleAdminLogout();
@@ -422,7 +460,7 @@
           showBanner(`❌ 載入失敗：${data.message}`, 'b-err');
           return;
         }
-        allBatches = Array.isArray(data.batches) ? data.batches : [];
+        allBatches = normalizeBatchesArray(data.batches);
         allRecords = Array.isArray(data.records) ? data.records : [];
         if (data.spreadsheetUrl) {
           const linkBtn = document.getElementById('sheetLinkBtn');
@@ -433,7 +471,7 @@
         renderRecords();
         showBanner(`✅ 已載入 ${allBatches.length} 棟批次與 ${allRecords.length} 筆填報紀錄。`, 'b-ok');
       } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
+        showBanner(`❌ 連線錯誤（請確認 GAS 部署權限為「所有人」且網路正常）：${err.message}`, 'b-err');
       }
     }
 
@@ -456,19 +494,20 @@
     }
 
     function renderBatches() {
-      const totalHead = allBatches.reduce((sum, b) => sum + safeCount(b.headcount), 0);
+      const batchesToRender = (Array.isArray(allBatches) && allBatches.length > 0) ? allBatches : createDefaultBatches();
+      const totalHead = batchesToRender.reduce((sum, b) => sum + safeCount(b.headcount), 0);
       document.getElementById('totalHeadcountBadge').textContent = `全場在養：${totalHead.toLocaleString()} 隻`;
 
       const selectEl = document.getElementById('editHouseSelect');
       const prevSelected = selectEl.value;
-      selectEl.innerHTML = allBatches.map(b => `<option value="${escapeHtml(b.houseName)}">${escapeHtml(b.houseName)}</option>`).join('');
-      if (prevSelected && allBatches.some(b => b.houseName === prevSelected)) {
+      selectEl.innerHTML = batchesToRender.map(b => `<option value="${escapeHtml(b.houseName)}">${escapeHtml(b.houseName)}</option>`).join('');
+      if (prevSelected && batchesToRender.some(b => b.houseName === prevSelected)) {
         selectEl.value = prevSelected;
       }
       onSelectHouseForEdit();
 
       const container = document.getElementById('batchCardsContainer');
-      container.innerHTML = allBatches.map(b => {
+      container.innerHTML = batchesToRender.map(b => {
         const st = getCullStatus(b.cullDate);
         const hc = safeCount(b.headcount);
         const rate = (Number(b.minLayRate) > 0 && Number(b.minLayRate) <= 100) ? Number(b.minLayRate) : 80;
@@ -735,7 +774,14 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        const result = await response.json();
+        const text = await response.text();
+        let result;
+        try {
+          result = JSON.parse(text);
+        } catch (e) {
+          return { status: 'ERROR', message: 'GAS 回傳非 JSON 格式，請檢查部署版本與權限' };
+        }
+
         if (result && result.status === 'UNAUTHORIZED') {
           showBanner('🔒 登入已失效或權限不足，請重新登入。', 'b-err');
           handleAdminLogout();
@@ -743,7 +789,7 @@
         }
         return result;
       } catch (err) {
-        return { status: 'ERROR', message: err.message };
+        return { status: 'ERROR', message: `連線失敗：${err.message}` };
       }
     }
 
