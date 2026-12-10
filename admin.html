@@ -171,6 +171,29 @@
       border: 1px solid #334155;
     }
 
+    .alert-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      align-items: center;
+    }
+
+    .alert-chip {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .chip-warn { background: rgba(245, 158, 11, 0.2); color: #fde047; border: 1px solid #f59e0b; }
+    .chip-over { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid #ef4444; }
+    .chip-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid #22c55e; }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -435,6 +458,8 @@
         <span id="totalHeadcountBadge" style="font-size:17px; color:#38bdf8;">剩餘 25,995 隻｜最新產蛋 101 箱</span>
       </div>
 
+      <div id="houseAlertStrip" class="alert-strip"></div>
+
       <div id="batchCardsContainer" class="batch-grid-7"></div>
 
       <div class="batch-edit-bar">
@@ -509,7 +534,12 @@
         monthIncome: 454680,
         monthFeedCost: 273697,
         monthMiscCost: 750,
-        monthNetCashflow: 180233
+        monthNetCashflow: 180233,
+        pendingReviewCount: 0,
+        pendingFeedCount: 2,
+        pendingFeedAmount: 304287,
+        pendingSalesCount: 2,
+        pendingSalesAmount: 191910
       };
     }
 
@@ -755,6 +785,11 @@
       const monthIncome = Math.round(Number(ov.monthIncome || 0));
       const monthFeed = Math.round(Number(ov.monthFeedCost || 0));
       const monthMisc = Math.round(Number(ov.monthMiscCost || 0));
+      const pendingFeedCount = safeCount(ov.pendingFeedCount);
+      const pendingFeedAmount = Math.round(Number(ov.pendingFeedAmount || 0));
+      const pendingSalesCount = safeCount(ov.pendingSalesCount);
+      const pendingSalesAmount = Math.round(Number(ov.pendingSalesAmount || 0));
+      const pendingReviewCount = safeCount(ov.pendingReviewCount);
 
       renderStatusSummaryPills(ov.statusSummary);
 
@@ -786,13 +821,48 @@
           <div class="kpi-line">每台斤蛋飼料成本：<strong>${Number(ov.feedCostPerJin || 18.15).toFixed(2)} 元/斤</strong></div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">本月場內淨現金流</div>
+          <div class="kpi-label">本月場內淨現金流與對帳</div>
           <div class="kpi-value ${netCls}">NT$ ${netFlow.toLocaleString()}</div>
           <div class="kpi-line">本月蛋款收入：<strong>${monthIncome.toLocaleString()} 元</strong></div>
           <div class="kpi-line">本月飼料支出：<strong>${monthFeed.toLocaleString()} 元</strong></div>
           <div class="kpi-line">本月雜項開支：<strong>${monthMisc.toLocaleString()} 元</strong></div>
+          <div class="kpi-line">飼料待對帳：<strong>${pendingFeedCount} 筆（${pendingFeedAmount.toLocaleString()} 元）</strong></div>
+          <div class="kpi-line">蛋品待對帳：<strong>${pendingSalesCount} 筆（${pendingSalesAmount.toLocaleString()} 元）</strong></div>
+          <div class="kpi-line">待審核日報：<strong>${pendingReviewCount} 筆</strong></div>
         </div>
       `;
+    }
+
+    function renderHouseAlertStrip(batchesToRender) {
+      const strip = document.getElementById('houseAlertStrip');
+      if (!strip) return;
+
+      const overHouses = [];
+      const lowOrSoonHouses = [];
+
+      batchesToRender.forEach(b => {
+        const stText = String(b.status || '').trim();
+        const cullInfo = getCullStatus(b.cullDate);
+        if (stText.indexOf('已過淘汰') !== -1 || cullInfo.cls === 'pill-over') {
+          overHouses.push(b.houseName);
+        } else if (stText.indexOf('偏低') !== -1 || stText.indexOf('即將淘汰') !== -1 || cullInfo.cls === 'pill-soon') {
+          lowOrSoonHouses.push(`${b.houseName}（${stText || '留意'}）`);
+        }
+      });
+
+      if (overHouses.length === 0 && lowOrSoonHouses.length === 0) {
+        strip.innerHTML = `<span class="alert-chip chip-ok">✅ 目前各棟產蛋與淘汰時程皆在正常範圍</span>`;
+        return;
+      }
+
+      const items = [];
+      if (overHouses.length > 0) {
+        items.push(`<span class="alert-chip chip-over">⛔ 已過淘汰日：${escapeHtml(overHouses.join('、'))}</span>`);
+      }
+      if (lowOrSoonHouses.length > 0) {
+        items.push(`<span class="alert-chip chip-warn">⚠️ 留意棟別：${escapeHtml(lowOrSoonHouses.join('、'))}</span>`);
+      }
+      strip.innerHTML = items.join('');
     }
 
     function getCullStatus(cullDateStr) {
@@ -828,6 +898,8 @@
 
       const badgeEl = document.getElementById('totalHeadcountBadge');
       if (badgeEl) badgeEl.textContent = `剩餘 ${totalHead.toLocaleString()} 隻｜最新產蛋 ${totalEggs} 箱`;
+
+      renderHouseAlertStrip(batchesToRender);
 
       const selectEl = document.getElementById('editHouseSelect');
       if (selectEl) {
