@@ -153,10 +153,13 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(1, minmax(0, 1fr));
       gap: 10px;
     }
-    @media (min-width: 900px) {
+    @media (min-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1100px) {
       .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
 
@@ -164,11 +167,11 @@
       background: var(--bg-row);
       border: 1px solid #334155;
       border-radius: 12px;
-      padding: 12px;
+      padding: 13px;
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
     .kpi-label {
       font-size: 14px;
@@ -176,16 +179,19 @@
       font-weight: 700;
     }
     .kpi-value {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 900;
       color: #ffffff;
       line-height: 1.25;
+      padding-bottom: 4px;
+      margin-bottom: 2px;
+      border-bottom: 1px solid #1e293b;
       overflow-wrap: anywhere;
     }
     .kpi-line {
-      font-size: 14px;
-      color: #cbd5e1;
-      line-height: 1.4;
+      font-size: 15px;
+      color: #e2e8f0;
+      line-height: 1.45;
       overflow-wrap: anywhere;
     }
     .kpi-yellow { color: var(--yellow); }
@@ -716,31 +722,30 @@
         <div class="kpi-box">
           <div class="kpi-label">全場剩餘總隻數</div>
           <div class="kpi-value kpi-blue">${headcountVal.toLocaleString()} 隻</div>
-          <div class="kpi-line">平均損耗率：${lossRateVal}%</div>
-          <div class="kpi-line">棟數合計：7 棟在養</div>
+          <div class="kpi-line">平均損耗率：<strong>${lossRateVal}%</strong></div>
+          <div class="kpi-line">在養雞舍：<strong>7 棟</strong></div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">最新／當日產蛋</div>
           <div class="kpi-value kpi-yellow">${eggsVal} 箱</div>
-          <div class="kpi-line">全場平均產蛋率：${layRateVal}%</div>
-          <div class="kpi-line">產蛋總庫存：${stockTotal} 箱</div>
-          <div class="kpi-line">正常蛋：${stockNormal} 箱</div>
-          <div class="kpi-line">破蛋：${stockBroken} 箱</div>
+          <div class="kpi-line">全場平均產蛋率：<strong>${layRateVal}%</strong></div>
+          <div class="kpi-line">產蛋總庫存：<strong>${stockTotal} 箱</strong></div>
+          <div class="kpi-line">正常蛋：<strong>${stockNormal} 箱</strong></div>
+          <div class="kpi-line">破蛋：<strong>${stockBroken} 箱</strong></div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">最新飼料進貨日期</div>
           <div class="kpi-value">${escapeHtml(ov.latestFeedDate || '-')}</div>
-          <div class="kpi-line">最近進貨重量：${safeCount(ov.latestFeedKg).toLocaleString()} KG</div>
-          <div class="kpi-line">飼料換蛋率：${Number(ov.fcr || 2.03).toFixed(2)}</div>
-          <div class="kpi-line">每台斤蛋飼料成本：${Number(ov.feedCostPerJin || 18.15).toFixed(2)} 元/斤</div>
+          <div class="kpi-line">最近進貨重量：<strong>${safeCount(ov.latestFeedKg).toLocaleString()} KG</strong></div>
+          <div class="kpi-line">飼料換蛋率：<strong>${Number(ov.fcr || 2.03).toFixed(2)}</strong></div>
+          <div class="kpi-line">每台斤蛋飼料成本：<strong>${Number(ov.feedCostPerJin || 18.15).toFixed(2)} 元/斤</strong></div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">本月場內淨現金流</div>
           <div class="kpi-value ${netCls}">NT$ ${netFlow.toLocaleString()}</div>
-          <div class="kpi-line">本月蛋款收入：${monthIncome.toLocaleString()} 元</div>
-          <div class="kpi-line">本月飼料支出：${monthFeed.toLocaleString()} 元</div>
-          <div class="kpi-line">本月雜項開支</div>
-          <div class="kpi-line"><strong>${monthMisc.toLocaleString()} 元</strong></div>
+          <div class="kpi-line">本月蛋款收入：<strong>${monthIncome.toLocaleString()} 元</strong></div>
+          <div class="kpi-line">本月飼料支出：<strong>${monthFeed.toLocaleString()} 元</strong></div>
+          <div class="kpi-line">本月雜項開支：<strong>${monthMisc.toLocaleString()} 元</strong></div>
         </div>
       `;
     }
