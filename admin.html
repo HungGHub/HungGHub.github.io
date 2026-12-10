@@ -93,6 +93,7 @@
       font-weight: 700;
       margin-bottom: 14px;
       display: none;
+      word-break: break-word;
     }
     .banner.show { display: block; }
     .b-info { background: #1e3a8a; color: #dbeafe; border: 1px solid #3b82f6; }
@@ -114,7 +115,7 @@
 
     .login-card {
       max-width: 420px;
-      margin: 48px auto;
+      margin: 24px auto;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -317,12 +318,12 @@
   <div id="adminLoginSection" class="login-card" style="display:none;">
     <h2 style="margin-top:0; color:#facc15; font-size:21px;">🔐 管理者後台登入</h2>
     <div style="margin-bottom:14px;">
-      <label class="mini-lbl">管理者帳號</label>
-      <input type="text" id="adminUser" placeholder="請輸入管理者帳號" />
+      <label class="mini-lbl" for="adminUser">管理者帳號</label>
+      <input type="text" id="adminUser" placeholder="請輸入管理者帳號" autocomplete="username" />
     </div>
     <div style="margin-bottom:18px;">
-      <label class="mini-lbl">密碼</label>
-      <input type="password" id="adminPass" placeholder="請輸入密碼" />
+      <label class="mini-lbl" for="adminPass">密碼</label>
+      <input type="password" id="adminPass" placeholder="請輸入密碼" autocomplete="current-password" />
     </div>
     <button id="adminLoginBtn" class="btn btn-primary" style="width:100%;" onclick="handleAdminLogin()">登入管理後台</button>
   </div>
@@ -395,11 +396,6 @@
     let allBatches = createDefaultBatches();
     let currentFilter = 'ALL';
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderBatches();
-      checkAdminAuth();
-    });
-
     function escapeHtml(str) {
       return String(str === null || str === undefined ? '' : str)
         .replace(/&/g, '&amp;')
@@ -411,9 +407,14 @@
 
     function showBanner(msg, type) {
       const el = document.getElementById('banner');
+      if (!el) return;
       el.className = `banner show ${type || 'b-info'}`;
       el.textContent = msg;
     }
+
+    window.addEventListener('error', function (ev) {
+      showBanner(`⚠️ 前端腳本錯誤：${ev.message || '未知錯誤'}`, 'b-err');
+    });
 
     function getAdminSession() {
       try {
@@ -424,20 +425,36 @@
     }
 
     function checkAdminAuth() {
+      const loginSec = document.getElementById('adminLoginSection');
+      const mainSec = document.getElementById('adminMainSection');
+      const toolbar = document.getElementById('adminToolbar');
+      const welcome = document.getElementById('adminWelcome');
+
       const session = getAdminSession();
       if (session && session.token && session.role === '管理者') {
-        document.getElementById('adminLoginSection').style.display = 'none';
-        document.getElementById('adminMainSection').style.display = 'block';
-        document.getElementById('adminToolbar').style.display = 'flex';
-        document.getElementById('adminWelcome').textContent = `目前登入管理者：${session.name}（${session.username}）`;
+        if (loginSec) loginSec.style.display = 'none';
+        if (mainSec) mainSec.style.display = 'block';
+        if (toolbar) toolbar.style.display = 'flex';
+        if (welcome) welcome.textContent = `目前登入管理者：${session.name}（${session.username}）`;
         loadRecords();
       } else {
-        document.getElementById('adminLoginSection').style.display = 'block';
-        document.getElementById('adminMainSection').style.display = 'none';
-        document.getElementById('adminToolbar').style.display = 'none';
-        document.getElementById('adminWelcome').textContent = '限管理者帳號登入';
+        if (loginSec) loginSec.style.display = 'block';
+        if (mainSec) mainSec.style.display = 'none';
+        if (toolbar) toolbar.style.display = 'none';
+        if (welcome) welcome.textContent = '限管理者帳號登入';
       }
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        renderBatches();
+        checkAdminAuth();
+      } catch (e) {
+        showBanner(`⚠️ 初始化錯誤：${e.message}`, 'b-err');
+        const loginSec = document.getElementById('adminLoginSection');
+        if (loginSec) loginSec.style.display = 'block';
+      }
+    });
 
     async function handleAdminLogin() {
       const username = document.getElementById('adminUser').value.trim();
@@ -581,17 +598,21 @@
     function renderBatches() {
       const batchesToRender = (Array.isArray(allBatches) && allBatches.length > 0) ? allBatches : createDefaultBatches();
       const totalHead = batchesToRender.reduce((sum, b) => sum + safeCount(b.headcount), 0);
-      document.getElementById('totalHeadcountBadge').textContent = `全場在養：${totalHead.toLocaleString()} 隻`;
+      const badgeEl = document.getElementById('totalHeadcountBadge');
+      if (badgeEl) badgeEl.textContent = `全場在養：${totalHead.toLocaleString()} 隻`;
 
       const selectEl = document.getElementById('editHouseSelect');
-      const prevSelected = selectEl.value;
-      selectEl.innerHTML = batchesToRender.map(b => `<option value="${escapeHtml(b.houseName)}">${escapeHtml(b.houseName)}</option>`).join('');
-      if (prevSelected && batchesToRender.some(b => b.houseName === prevSelected)) {
-        selectEl.value = prevSelected;
+      if (selectEl) {
+        const prevSelected = selectEl.value;
+        selectEl.innerHTML = batchesToRender.map(b => `<option value="${escapeHtml(b.houseName)}">${escapeHtml(b.houseName)}</option>`).join('');
+        if (prevSelected && batchesToRender.some(b => b.houseName === prevSelected)) {
+          selectEl.value = prevSelected;
+        }
+        onSelectHouseForEdit();
       }
-      onSelectHouseForEdit();
 
       const container = document.getElementById('batchCardsContainer');
+      if (!container) return;
       container.innerHTML = batchesToRender.map(b => {
         const st = getCullStatus(b.cullDate);
         const hc = safeCount(b.headcount);
@@ -613,8 +634,9 @@
     }
 
     function onSelectHouseForEdit() {
-      const houseName = document.getElementById('editHouseSelect').value;
-      const found = allBatches.find(b => b.houseName === houseName);
+      const sel = document.getElementById('editHouseSelect');
+      if (!sel) return;
+      const found = allBatches.find(b => b.houseName === sel.value);
       if (!found) return;
       document.getElementById('editBatchCode').value = found.batchCode || '';
       document.getElementById('editHeadcount').value = safeCount(found.headcount);
@@ -657,6 +679,7 @@
 
     function renderRecords() {
       const container = document.getElementById('recordsContainer');
+      if (!container) return;
       const filtered = allRecords.filter(r => currentFilter === 'ALL' || r.reviewStatus === currentFilter);
 
       if (filtered.length === 0) {
@@ -675,4 +698,177 @@
           const minRate = (Number(batch.minLayRate) > 0 && Number(batch.minLayRate) <= 100) ? Number(batch.minLayRate) : 80;
           const cases = Number(rec.eggs[h] || 0);
           const loss = Math.round(Number(rec.losses[h] || 0));
-          const layRate = hc > 0 ? ((cases * EGGS_PER_CASE / hc) * 100
+          const layRate = hc > 0 ? ((cases * EGGS_PER_CASE / hc) * 100) : 0;
+
+          let boxCls = '';
+          let rateText = hc > 0 ? `產蛋率 ${layRate.toFixed(1)}%` : '未設在養數';
+          if (hc > 0 && layRate < minRate) {
+            boxCls = 'alert-egg';
+            rateText += ` (<${minRate}%)`;
+          }
+          if (loss >= HIGH_LOSS_THRESHOLD) {
+            boxCls = 'alert-loss';
+          }
+
+          return `
+            <div class="shed-box ${boxCls}">
+              <div class="shed-title">第${h + 1}棟</div>
+              <div class="shed-egg">${cases} 箱</div>
+              <div class="shed-rate">${escapeHtml(rateText)}</div>
+              <div class="shed-loss">損耗 ${loss} 隻</div>
+            </div>
+          `;
+        }).join('');
+
+        const totalCases = [0,1,2,3,4,5,6].reduce((s, h) => s + Number(rec.eggs[h] || 0), 0);
+        const totalLoss = [0,1,2,3,4,5,6].reduce((s, h) => s + Math.round(Number(rec.losses[h] || 0)), 0);
+
+        return `
+          <div class="record-card ${cardCls}">
+            <div class="rec-top">
+              <div>
+                <strong style="font-size:18px; color:#f8fafc;">📅 ${escapeHtml(rec.reportDate || '-')}</strong>
+                <span style="color:#94a3b8; font-size:14px; margin-left:8px;">單號：${escapeHtml(rec.txId)}</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                ${rec.statusAlert ? `<span class="badge badge-warn">⚠️ ${escapeHtml(rec.statusAlert)}</span>` : ''}
+                <span class="badge ${badgeCls}">${escapeHtml(status)}</span>
+              </div>
+            </div>
+
+            <div class="grid-7">${shedsHtml}</div>
+
+            <div class="rec-meta">
+              <span>📦 各棟蛋合計：<strong>${totalCases} 箱</strong></span>
+              <span>🚿 洗蛋：<strong>${rec.washedEggs || 0} 箱</strong></span>
+              <span>🥚 破蛋：<strong>${rec.brokenEggs || 0} 箱</strong></span>
+              <span>💀 損耗合計：<strong style="color:#fca5a5;">${totalLoss} 隻</strong></span>
+              <span>👤 填報：<strong>${escapeHtml(rec.reporter || '-')}</strong></span>
+            </div>
+
+            ${rec.note ? `<div style="font-size:15px; color:#fde047; margin-bottom:10px;">📝 備註：${escapeHtml(rec.note)}</div>` : ''}
+            ${rec.auditNote ? `<div style="font-size:14px; color:#94a3b8; margin-bottom:10px;">🕘 稽核：${escapeHtml(rec.auditNote)}</div>` : ''}
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              ${status === '待審核' ? `<button class="btn btn-green" onclick="approveRecord(${rec.rowIndex}, '${escapeHtml(rec.txId)}')">✅ 核准鎖定</button>` : ''}
+              ${status === '已核准鎖定' ? `<button class="btn btn-warn" onclick="toggleActionBox('unlock-${idx}', 'unlock-open')">🔓 解鎖重審</button>` : ''}
+              ${status !== '已作廢' ? `<button class="btn btn-danger" onclick="toggleActionBox('del-${idx}', 'delete-open')">🗑️ 作廢</button>` : ''}
+            </div>
+
+            <div id="unlock-${idx}" class="action-box">
+              <input type="text" id="unlock-reason-${idx}" placeholder="請輸入解鎖原因（必填）" style="flex:1; min-width:200px;" />
+              <button class="btn btn-warn" onclick="submitUnlock(${rec.rowIndex}, '${escapeHtml(rec.txId)}', 'unlock-reason-${idx}')">確認解鎖</button>
+            </div>
+
+            <div id="del-${idx}" class="action-box">
+              <input type="text" id="del-reason-${idx}" placeholder="請輸入作廢原因（必填）" style="flex:1; min-width:200px;" />
+              <button class="btn btn-danger" onclick="submitDelete(${rec.rowIndex}, '${escapeHtml(rec.txId)}', 'del-reason-${idx}')">確認作廢</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleActionBox(id, openClass) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle(openClass);
+    }
+
+    async function approveRecord(rowIndex, txId) {
+      const session = getAdminSession();
+      if (!session || !session.token) return;
+      showBanner('⏳ 正在核准鎖定...', 'b-info');
+      try {
+        const res = await fetch(DEFAULT_GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'ADMIN_APPROVE', token: session.token, rowIndex, txId })
+        });
+        const result = await res.json();
+        if (result.status === 'OK') {
+          showBanner(`✅ ${result.message}`, 'b-ok');
+          await loadRecords();
+        } else {
+          showBanner(`❌ ${result.message}`, 'b-err');
+        }
+      } catch (err) {
+        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
+      }
+    }
+
+    async function submitUnlock(rowIndex, txId, inputId) {
+      const session = getAdminSession();
+      if (!session || !session.token) return;
+      const reason = document.getElementById(inputId).value.trim();
+      if (!reason) {
+        showBanner('⚠️ 請先填寫解鎖原因。', 'b-warn');
+        return;
+      }
+      try {
+        const res = await fetch(DEFAULT_GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'ADMIN_UNLOCK', token: session.token, rowIndex, txId, reason })
+        });
+        const result = await res.json();
+        if (result.status === 'OK') {
+          showBanner(`✅ ${result.message}`, 'b-ok');
+          await loadRecords();
+        } else {
+          showBanner(`❌ ${result.message}`, 'b-err');
+        }
+      } catch (err) {
+        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
+      }
+    }
+
+    async function submitDelete(rowIndex, txId, inputId) {
+      const session = getAdminSession();
+      if (!session || !session.token) return;
+      const reason = document.getElementById(inputId).value.trim();
+      if (!reason) {
+        showBanner('⚠️ 請先填寫作廢原因。', 'b-warn');
+        return;
+      }
+      try {
+        const res = await fetch(DEFAULT_GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'ADMIN_DELETE', token: session.token, rowIndex, txId, reason })
+        });
+        const result = await res.json();
+        if (result.status === 'OK') {
+          showBanner(`✅ ${result.message}`, 'b-ok');
+          await loadRecords();
+        } else {
+          showBanner(`❌ ${result.message}`, 'b-err');
+        }
+      } catch (err) {
+        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
+      }
+    }
+
+    async function triggerBackup() {
+      const session = getAdminSession();
+      if (!session || !session.token) return;
+      showBanner('💾 正在匯出 .xlsx 備份至雲端硬碟...', 'b-info');
+      try {
+        const res = await fetch(DEFAULT_GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'ADMIN_BACKUP_XLSX', token: session.token })
+        });
+        const result = await res.json();
+        if (result.status === 'OK') {
+          showBanner(`✅ ${result.message}`, 'b-ok');
+        } else {
+          showBanner(`❌ ${result.message}`, 'b-err');
+        }
+      } catch (err) {
+        showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
+      }
+    }
+  </script>
+</body>
+</html>
