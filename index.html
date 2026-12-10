@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>雞舍每日填報｜振馨畜牧場 PWA</title>
+  <title>雞舍每日填報｜畜牧場 PWA</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -93,6 +93,7 @@
       gap: 8px;
     }
     .btn-primary { background: var(--accent); color: #061224; width: 100%; }
+    .btn-primary:hover { background: #7dd3fc; }
     .btn-secondary { background: #334155; color: #f8fafc; padding: 8px 14px; font-size: 15px; }
     .btn-step {
       width: 48px;
@@ -296,6 +297,7 @@
   </div>
 
   <script>
+    // 請替換為您部署的 Google Apps Script Web App 網址
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
     const STORAGE_KEYS = {
       SESSION: 'farm_pwa_session_v1',
