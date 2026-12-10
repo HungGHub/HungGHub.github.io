@@ -1,16 +1,10 @@
 {
-  "name": "雞舍每日填報",
-  "short_name": "雞舍每日填報",
+  "name": "振馨畜牧場營運系統 PWA",
+  "short_name": "畜牧場 PWA",
+  "description": "雞舍每日產蛋/損耗填報與營運管理後台",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#020617",
-  "orientation": "portrait",
-  "icons": [
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/2632/2632839.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "icons": []
 }
