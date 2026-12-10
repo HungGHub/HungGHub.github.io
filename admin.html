@@ -541,7 +541,7 @@
         <div class="form-grid">
           <div>
             <label class="mini-lbl" for="saleDate">出貨日期</label>
-            <input type="date" id="saleDate" />
+            <input type="date" id="saleDate" onchange="onSaleDateOrCasesChange()" />
           </div>
           <div>
             <label class="mini-lbl" for="saleStatus">對帳狀態</label>
@@ -552,24 +552,26 @@
             </select>
           </div>
           <div>
-            <label class="mini-lbl" for="saleCustomer">客戶／買方</label>
-            <input type="text" id="saleCustomer" placeholder="例如：洗選場／蛋商" oninput="updateSalePreview()" />
+            <label class="mini-lbl" for="saleCustomer">出貨對象（代碼表）</label>
+            <select id="saleCustomer">
+              <option value="">載入出貨對象中...</option>
+            </select>
           </div>
           <div>
-            <label class="mini-lbl" for="salePricePerJin">每台斤單價（元）</label>
-            <input type="number" step="0.1" min="0" id="salePricePerJin" value="38" oninput="updateSalePreview()" />
+            <label class="mini-lbl" for="salePricePerJin">當日產地價格（元/台斤）</label>
+            <input type="number" step="0.1" min="0" id="salePricePerJin" value="0" oninput="updateSalePreview()" />
           </div>
           <div>
             <label class="mini-lbl" for="saleNormalCases">正常蛋箱數</label>
             <input type="number" min="0" id="saleNormalCases" value="0" oninput="updateSalePreview()" />
           </div>
           <div>
-            <label class="mini-lbl" for="saleBrokenCases">破蛋箱數</label>
-            <input type="number" min="0" id="saleBrokenCases" value="0" oninput="updateSalePreview()" />
+            <label class="mini-lbl" for="saleWashedCases">洗蛋箱數（同正常蛋單價）</label>
+            <input type="number" min="0" id="saleWashedCases" value="0" oninput="updateSalePreview()" />
           </div>
           <div>
-            <label class="mini-lbl" for="saleWashDeduction">洗蛋扣款／折讓（元）</label>
-            <input type="number" min="0" id="saleWashDeduction" value="0" oninput="updateSalePreview()" />
+            <label class="mini-lbl" id="saleBrokenLabel" for="saleBrokenCases">破蛋箱數（每箱扣 300 元）</label>
+            <input type="number" min="0" id="saleBrokenCases" value="0" oninput="updateSalePreview()" />
           </div>
           <div>
             <label class="mini-lbl" for="saleNote">備註</label>
@@ -799,6 +801,12 @@
     let allBatches = createDefaultBatches();
     let currentOverview = createDefaultOverview();
     let currentFilter = 'ALL';
+    let saleMasterOptions = {
+      customers: [],
+      priceEntries: [],
+      brokenDeductionPerCase: 300,
+      jinPerCase: 20
+    };
 
     function escapeHtml(str) {
       return String(str === null || str === undefined ? '' : str)
@@ -830,7 +838,7 @@
         const el = document.getElementById(id);
         if (el && !el.value) el.value = today;
       });
-      updateSalePreview();
+      onSaleDateOrCasesChange();
       updateFeedPreview();
       updateMiscPreview();
     }
@@ -859,15 +867,68 @@
       updateFeedPreview();
     }
 
+    function applySaleMasterData(opts) {
+      if (!opts) return;
+      saleMasterOptions = Object.assign({}, saleMasterOptions, opts);
+
+      const deduction = Number(saleMasterOptions.brokenDeductionPerCase) || 300;
+      const brokenLbl = document.getElementById('saleBrokenLabel');
+      if (brokenLbl) {
+        brokenLbl.textContent = `破蛋箱數（每箱扣 ${deduction} 元）`;
+      }
+
+      const sel = document.getElementById('saleCustomer');
+      if (sel) {
+        const prevVal = sel.value;
+        const list = Array.isArray(saleMasterOptions.customers) ? saleMasterOptions.customers : [];
+        if (list.length > 0) {
+          sel.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+          if (prevVal && list.includes(prevVal)) sel.value = prevVal;
+        } else {
+          sel.innerHTML = `<option value="一般出貨對象">一般出貨對象（代碼表無資料）</option>`;
+        }
+      }
+      onSaleDateOrCasesChange();
+    }
+
+    function resolveClientFarmPrice(dateStr) {
+      const entries = saleMasterOptions.priceEntries || [];
+      if (!entries.length) return 0;
+      const exact = entries.find(e => e.date === dateStr);
+      if (exact) return Number(exact.pricePerJin) || 0;
+      let latestBefore = null;
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].date <= dateStr) latestBefore = entries[i];
+      }
+      return latestBefore ? (Number(latestBefore.pricePerJin) || 0) : (Number(entries[entries.length - 1].pricePerJin) || 0);
+    }
+
+    function onSaleDateOrCasesChange() {
+      const dateStr = document.getElementById('saleDate').value || getTodayLocalYmd();
+      const p = resolveClientFarmPrice(dateStr);
+      const priceInput = document.getElementById('salePricePerJin');
+      if (priceInput) priceInput.value = p > 0 ? p : 0;
+      updateSalePreview();
+    }
+
     function updateSalePreview() {
       const normalCases = Math.max(0, Number(document.getElementById('saleNormalCases').value) || 0);
+      const washedCases = Math.max(0, Number(document.getElementById('saleWashedCases').value) || 0);
       const brokenCases = Math.max(0, Number(document.getElementById('saleBrokenCases').value) || 0);
       const pricePerJin = Math.max(0, Number(document.getElementById('salePricePerJin').value) || 0);
-      const washDeduction = Math.max(0, Number(document.getElementById('saleWashDeduction').value) || 0);
-      const gross = normalCases * 20 * pricePerJin + brokenCases * Math.max(0, pricePerJin * 20 - 300);
-      const net = Math.max(0, Math.round(gross - washDeduction));
+      const jinPerCase = Number(saleMasterOptions.jinPerCase) || 20;
+      const deductionPerCase = Number(saleMasterOptions.brokenDeductionPerCase) || 300;
+
+      const casePrice = pricePerJin * jinPerCase;
+      const normalAndWashedTotalCases = normalCases + washedCases;
+      const normalAmt = normalAndWashedTotalCases * casePrice;
+      const brokenAmt = brokenCases * Math.max(0, casePrice - deductionPerCase);
+      const net = Math.round(normalAmt + brokenAmt);
+
       const el = document.getElementById('salePreviewText');
-      if (el) el.textContent = `預估銷售金額：${net.toLocaleString()} 元（合計 ${normalCases + brokenCases} 箱）`;
+      if (el) {
+        el.textContent = `預估銷售金額：${net.toLocaleString()} 元（正常＋洗蛋 ${normalAndWashedTotalCases} 箱，破蛋 ${brokenCases} 箱扣 ${brokenCases * deductionPerCase} 元）`;
+      }
     }
 
     function updateFeedPreview() {
@@ -891,15 +952,16 @@
       const session = getAdminSession();
       if (!session || !session.token) return;
       const normalCases = Math.max(0, Number(document.getElementById('saleNormalCases').value) || 0);
+      const washedCases = Math.max(0, Number(document.getElementById('saleWashedCases').value) || 0);
       const brokenCases = Math.max(0, Number(document.getElementById('saleBrokenCases').value) || 0);
       const pricePerJin = Math.max(0, Number(document.getElementById('salePricePerJin').value) || 0);
 
-      if (normalCases <= 0 && brokenCases <= 0) {
-        showBanner('⚠️ 請至少填寫正常蛋或破蛋箱數。', 'b-warn');
+      if (normalCases + washedCases <= 0 && brokenCases <= 0) {
+        showBanner('⚠️ 請至少填寫正常蛋、洗蛋或破蛋箱數。', 'b-warn');
         return;
       }
       if (pricePerJin <= 0) {
-        showBanner('⚠️ 請填寫大於 0 的每台斤單價。', 'b-warn');
+        showBanner('⚠️ 查無當日產地價格，請先於試算表「產地價格」維護。', 'b-warn');
         return;
       }
 
@@ -919,16 +981,16 @@
             customer: document.getElementById('saleCustomer').value.trim(),
             pricePerJin: pricePerJin,
             normalCases: normalCases,
+            washedCases: washedCases,
             brokenCases: brokenCases,
-            washDeduction: Math.max(0, Number(document.getElementById('saleWashDeduction').value) || 0),
             note: document.getElementById('saleNote').value.trim()
           })
         });
         const result = await res.json();
         if (result.status === 'OK') {
           document.getElementById('saleNormalCases').value = '0';
+          document.getElementById('saleWashedCases').value = '0';
           document.getElementById('saleBrokenCases').value = '0';
-          document.getElementById('saleWashDeduction').value = '0';
           document.getElementById('saleNote').value = '';
           updateSalePreview();
           showBanner(`✅ ${result.message}`, 'b-ok');
@@ -1224,6 +1286,9 @@
         currentOverview = Object.assign({}, createDefaultOverview(), data.overview || {});
         allBatches = normalizeBatchesArray(data.batches);
         allRecords = Array.isArray(data.records) ? data.records : [];
+        if (data.saleOptions) {
+          applySaleMasterData(data.saleOptions);
+        }
         if (data.spreadsheetUrl) {
           const linkBtn = document.getElementById('sheetLinkBtn');
           linkBtn.href = data.spreadsheetUrl;
