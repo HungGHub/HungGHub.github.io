@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雞舍管理後台 — 審核與解鎖</title>
+  <title>雞舍管理後台 — 審核、入帳與解鎖</title>
   <style>
     :root {
       --bg-main: #0f172a;
@@ -61,6 +61,7 @@
     }
     .btn-primary { background: var(--yellow); color: #020617; }
     .btn-green { background: var(--green); color: #020617; }
+    .btn-blue { background: var(--blue); color: #020617; }
     .btn-warn { background: #f59e0b; color: #020617; }
     .btn-ghost { background: #334155; color: #f8fafc; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -99,7 +100,7 @@
       padding: 24px;
     }
 
-    .filter-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .tab-btn {
       padding: 8px 16px;
       border-radius: 8px;
@@ -166,7 +167,7 @@
 
   <div class="header">
     <div>
-      <h1>🖥️ 雞舍管理後台（審核與解鎖）</h1>
+      <h1>🖥️ 雞舍管理後台（審核、入帳與解鎖）</h1>
       <div id="adminWelcome" style="color:#94a3b8; font-size:15px;">限管理者帳號登入</div>
     </div>
     <div id="adminToolbar" class="toolbar" style="display:none;">
@@ -179,7 +180,6 @@
 
   <div id="banner" class="banner"></div>
 
-  <!-- 管理者登入卡片 -->
   <div id="adminLoginSection" class="login-card" style="display:none;">
     <h2 style="margin-top:0; color:#facc15; font-size:21px;">🔐 管理者後台登入</h2>
     <div style="margin-bottom:14px;">
@@ -193,7 +193,6 @@
     <button id="adminLoginBtn" class="btn btn-primary" style="width:100%;" onclick="handleAdminLogin()">登入管理後台</button>
   </div>
 
-  <!-- 後台主內容 -->
   <div id="adminMainSection" style="display:none;">
     <div class="filter-tabs">
       <button class="tab-btn active" id="tabAll" onclick="setFilter('ALL')">全部紀錄</button>
@@ -207,9 +206,6 @@
   </div>
 
   <script>
-    // ==========================================
-    // 0. 內建 Google Apps Script Web App 網址
-    // ==========================================
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyx4U1nbUoskiIg07Ab3JtJgWu3EqIjTVb-pSni144Ye9zQXQB9a9pwqv3sJfpv6B9c/exec';
 
     let allRecords = [];
@@ -385,8 +381,14 @@
 
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
               ${!isLocked
-                ? `<button class="btn btn-green" onclick="approveRow(${r.rowIndex}, '${escapeJs(r.txId)}')">✅ 核准並鎖定</button>`
-                : `<button class="btn btn-warn" onclick="toggleUnlockBox(${r.rowIndex})">🔓 解鎖修改（需填原因）</button>`
+                ? `
+                  <button class="btn btn-green" onclick="approveRow(${r.rowIndex}, '${escapeJs(r.txId)}')">✅ 僅核准鎖定</button>
+                  <button class="btn btn-blue" onclick="approveAndPostRow(${r.rowIndex}, '${escapeJs(r.txId)}')">📥 核准鎖定並入帳</button>
+                `
+                : `
+                  <button class="btn btn-blue" onclick="approveAndPostRow(${r.rowIndex}, '${escapeJs(r.txId)}')">📥 寫入產蛋/損耗帳表</button>
+                  <button class="btn btn-warn" onclick="toggleUnlockBox(${r.rowIndex})">🔓 解鎖修改（需填原因）</button>
+                `
               }
             </div>
 
@@ -416,6 +418,21 @@
         await loadRecords();
       } else {
         showBanner(`❌ 核准失敗：${res ? res.message : '未知錯誤'}`, 'b-err');
+      }
+    }
+
+    async function approveAndPostRow(rowIndex, txId) {
+      showBanner(`📥 正在核准並將單號 ${txId} 寫入產蛋與損耗帳表...`, 'b-info');
+      const res = await postAdminAction({
+        action: 'ADMIN_POST_TO_LEDGER',
+        rowIndex: rowIndex,
+        txId: txId
+      });
+      if (res && res.status === 'OK') {
+        showBanner(`✅ ${res.message}`, 'b-ok');
+        await loadRecords();
+      } else {
+        showBanner(`❌ 入帳失敗：${res ? res.message : '未知錯誤'}`, 'b-err');
       }
     }
 
