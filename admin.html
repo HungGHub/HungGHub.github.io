@@ -529,7 +529,7 @@
   </div>
 
   <div id="adminMainSection" style="display:none;">
-    <!-- 單一整合工作卡片：全場核心、蛋品銷售、飼料進貨、雜項開支、各棟狀態 -->
+    <!-- 單一整合工作卡片：全場核心、各棟狀態、蛋品銷售、飼料進貨、雜項開支 -->
     <div id="unifiedWorkspaceCard" class="section-card">
       <div class="section-title">
         <span id="unifiedCardTitle">📊 全場核心指標總覽</span>
@@ -538,10 +538,10 @@
 
       <div class="unified-tabs" role="tablist">
         <button type="button" class="unified-tab active" id="uTabOverview" onclick="switchUnifiedTab('overview')">📊 全場核心</button>
+        <button type="button" class="unified-tab" id="uTabBatches" onclick="switchUnifiedTab('batches')">🐔 各棟狀態</button>
         <button type="button" class="unified-tab" id="uTabSale" onclick="switchUnifiedTab('sale')">🥚 蛋品銷售</button>
         <button type="button" class="unified-tab" id="uTabFeed" onclick="switchUnifiedTab('feed')">🌾 飼料進貨</button>
         <button type="button" class="unified-tab" id="uTabMisc" onclick="switchUnifiedTab('misc')">💸 雜項開支</button>
-        <button type="button" class="unified-tab" id="uTabBatches" onclick="switchUnifiedTab('batches')">🐔 各棟狀態</button>
       </div>
 
       <!-- 1. 全場核心 -->
@@ -550,7 +550,38 @@
         <div id="overviewKpiGrid" class="kpi-grid"></div>
       </div>
 
-      <!-- 2. 蛋品銷售 -->
+      <!-- 2. 各棟狀態 -->
+      <div id="uPaneBatches" class="unified-pane">
+        <div id="houseAlertStrip" class="alert-strip"></div>
+
+        <div id="batchCardsContainer" class="batch-grid-7"></div>
+
+        <div class="batch-edit-bar">
+          <div>
+            <label class="mini-lbl" for="editHouseSelect">選擇棟別</label>
+            <select id="editHouseSelect" onchange="onSelectHouseForEdit()"></select>
+          </div>
+          <div>
+            <label class="mini-lbl" for="editBatchCode">批次資訊</label>
+            <input type="text" id="editBatchCode" placeholder="批次資訊" readonly />
+          </div>
+          <div>
+            <label class="mini-lbl" for="editHeadcount">剩餘隻數</label>
+            <input type="number" min="0" id="editHeadcount" placeholder="3000" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="editCullDate">預計淘汰日</label>
+            <input type="date" id="editCullDate" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="editMinLayRate">低產蛋門檻(%)</label>
+            <input type="number" min="1" max="100" id="editMinLayRate" placeholder="80" />
+          </div>
+          <button class="btn btn-green" onclick="saveBatchUpdate()">💾 更新批次</button>
+        </div>
+      </div>
+
+      <!-- 3. 蛋品銷售 -->
       <div id="uPaneSale" class="unified-pane">
         <div class="form-panel">
           <div class="form-grid">
@@ -600,7 +631,7 @@
         </div>
       </div>
 
-      <!-- 3. 飼料進貨 -->
+      <!-- 4. 飼料進貨 -->
       <div id="uPaneFeed" class="unified-pane">
         <div class="form-panel">
           <div class="form-grid">
@@ -678,7 +709,7 @@
         </div>
       </div>
 
-      <!-- 4. 雜項開支 -->
+      <!-- 5. 雜項開支 -->
       <div id="uPaneMisc" class="unified-pane">
         <div class="form-panel">
           <div class="form-grid">
@@ -721,37 +752,6 @@
             <div id="miscPreviewText" class="calc-preview">本次雜項開支：0 元</div>
             <button id="btnSubmitMisc" class="btn btn-green" onclick="submitMiscRecord()">✅ 儲存雜項開支</button>
           </div>
-        </div>
-      </div>
-
-      <!-- 5. 各棟狀態 -->
-      <div id="uPaneBatches" class="unified-pane">
-        <div id="houseAlertStrip" class="alert-strip"></div>
-
-        <div id="batchCardsContainer" class="batch-grid-7"></div>
-
-        <div class="batch-edit-bar">
-          <div>
-            <label class="mini-lbl" for="editHouseSelect">選擇棟別</label>
-            <select id="editHouseSelect" onchange="onSelectHouseForEdit()"></select>
-          </div>
-          <div>
-            <label class="mini-lbl" for="editBatchCode">批次資訊</label>
-            <input type="text" id="editBatchCode" placeholder="批次資訊" readonly />
-          </div>
-          <div>
-            <label class="mini-lbl" for="editHeadcount">剩餘隻數</label>
-            <input type="number" min="0" id="editHeadcount" placeholder="3000" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="editCullDate">預計淘汰日</label>
-            <input type="date" id="editCullDate" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="editMinLayRate">低產蛋門檻(%)</label>
-            <input type="number" min="1" max="100" id="editMinLayRate" placeholder="80" />
-          </div>
-          <button class="btn btn-green" onclick="saveBatchUpdate()">💾 更新批次</button>
         </div>
       </div>
     </div>
@@ -831,6 +831,12 @@
         title: '📊 全場核心指標總覽',
         right: '即時彙總與待對帳'
       },
+      batches: {
+        tabId: 'uTabBatches',
+        paneId: 'uPaneBatches',
+        title: '🐔 各棟狀態與剩餘存欄',
+        right: '第 1～7 棟動態與批次調整'
+      },
       sale: {
         tabId: 'uTabSale',
         paneId: 'uPaneSale',
@@ -848,12 +854,6 @@
         paneId: 'uPaneMisc',
         title: '💸 雜項開支登錄',
         right: '同步更新當月淨現金流'
-      },
-      batches: {
-        tabId: 'uTabBatches',
-        paneId: 'uPaneBatches',
-        title: '🐔 各棟狀態與剩餘存欄',
-        right: '第 1～7 棟動態與批次調整'
       }
     };
 
@@ -914,7 +914,7 @@
         const el = document.getElementById(id);
         if (el && !el.value) el.value = today;
       });
-      onSaleDateOrCasesChange();
+      applySaleMasterData(saleMasterOptions);
       updateFeedPreview();
       updateMiscPreview();
     }
@@ -942,10 +942,16 @@
       const sel = document.getElementById('saleCustomer');
       if (sel) {
         const prevVal = sel.value;
-        const list = Array.isArray(saleMasterOptions.customers) ? saleMasterOptions.customers : [];
+        const list = Array.isArray(saleMasterOptions.customers)
+          ? saleMasterOptions.customers.map(c => String(c || '').trim()).filter(Boolean)
+          : [];
         if (list.length > 0) {
           sel.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-          if (prevVal && list.includes(prevVal)) sel.value = prevVal;
+          if (prevVal && list.includes(prevVal)) {
+            sel.value = prevVal;
+          } else {
+            sel.selectedIndex = 0;
+          }
         } else {
           sel.innerHTML = `<option value="一般出貨對象">一般出貨對象（代碼表無資料）</option>`;
         }
@@ -1351,6 +1357,8 @@
         allRecords = Array.isArray(data.records) ? data.records : [];
         if (data.saleOptions) {
           applySaleMasterData(data.saleOptions);
+        } else {
+          applySaleMasterData(saleMasterOptions);
         }
         if (data.spreadsheetUrl) {
           const linkBtn = document.getElementById('sheetLinkBtn');
@@ -1361,7 +1369,10 @@
         renderBatches();
         renderRecords();
         switchUnifiedTab(currentUnifiedTab);
-        showBanner(`✅ 已載入全場核心指標、${allBatches.length} 棟狀態與 ${allRecords.length} 筆填報紀錄。`, 'b-ok');
+
+        const custCount = (data.saleOptions && Array.isArray(data.saleOptions.customers)) ? data.saleOptions.customers.length : 0;
+        const custHint = custCount > 0 ? `、出貨對象 ${custCount} 筆` : '（⚠️ 代碼表未讀到出貨對象，請檢查工作表名稱或欄位）';
+        showBanner(`✅ 已載入全場核心指標、${allBatches.length} 棟狀態與 ${allRecords.length} 筆填報紀錄${custHint}。`, custCount > 0 ? 'b-ok' : 'b-warn');
       } catch (err) {
         showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
       }
