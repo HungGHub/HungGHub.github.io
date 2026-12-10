@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雞舍管理後台 — 審核、入帳、解鎖與作廢</title>
+  <title>雞舍管理後台 — 批次存欄、預警、審核與入帳</title>
   <style>
     :root {
       --bg-main: #0f172a;
@@ -80,17 +80,17 @@
     .b-warn { background: #713f12; color: #fef08a; border: 1px solid #eab308; }
     .b-err { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
 
-    input[type="text"], input[type="password"] {
-      height: 46px;
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
+      height: 44px;
       background: #020617;
       border: 2px solid #475569;
       border-radius: 8px;
       color: #ffffff;
-      font-size: 17px;
-      padding: 0 12px;
+      font-size: 16px;
+      padding: 0 10px;
       width: 100%;
     }
-    input:focus { outline: none; border-color: var(--yellow); }
+    input:focus, select:focus { outline: none; border-color: var(--yellow); }
 
     .login-card {
       max-width: 420px;
@@ -100,6 +100,64 @@
       border-radius: 14px;
       padding: 24px;
     }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--yellow);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .batch-grid-7 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 1050px) { .batch-grid-7 { grid-template-columns: repeat(2, 1fr); } }
+
+    .batch-card {
+      background: var(--bg-row);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .batch-card.cull-overdue { border-color: #ef4444; background: rgba(127, 29, 29, 0.22); }
+    .batch-card.cull-soon { border-color: #f59e0b; background: rgba(120, 53, 15, 0.22); }
+
+    .batch-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 6px; }
+    .batch-house { font-weight: 800; font-size: 17px; color: var(--blue); }
+    .cull-pill { font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
+    .pill-ok { background: #14532d; color: #86efac; }
+    .pill-soon { background: #78350f; color: #fde047; }
+    .pill-over { background: #7f1d1d; color: #fca5a5; }
+
+    .batch-edit-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr) auto;
+      gap: 8px;
+      align-items: end;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    @media (max-width: 900px) { .batch-edit-bar { grid-template-columns: 1fr 1fr; } }
+
+    .mini-lbl { font-size: 13px; color: #94a3b8; margin-bottom: 4px; font-weight: 700; display: block; }
 
     .filter-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .tab-btn {
@@ -136,19 +194,22 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .badge { padding: 4px 12px; border-radius: 999px; font-size: 15px; font-weight: 800; }
+    .badge { padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 800; }
     .badge-pending { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid #facc15; }
     .badge-locked { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
     .badge-void { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
-    .badge-dup { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
+    .badge-warn { background: rgba(245, 158, 11, 0.25); color: #fde047; border: 1px solid #f59e0b; }
 
     .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 12px; }
     @media (max-width: 900px) { .grid-7 { grid-template-columns: repeat(2, 1fr); } }
 
     .shed-box { background: var(--bg-row); border: 1px solid #334155; border-radius: 10px; padding: 10px; text-align: center; }
+    .shed-box.alert-egg { border-color: #f59e0b; background: rgba(120, 53, 15, 0.25); }
+    .shed-box.alert-loss { border-color: #ef4444; background: rgba(127, 29, 29, 0.28); }
     .shed-title { font-weight: 800; color: var(--blue); font-size: 16px; }
-    .shed-egg { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 4px; }
-    .shed-loss { font-size: 15px; color: #fca5a5; font-weight: 700; margin-top: 2px; }
+    .shed-egg { font-size: 17px; font-weight: 800; color: #ffffff; margin-top: 4px; }
+    .shed-rate { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+    .shed-loss { font-size: 14px; color: #fca5a5; font-weight: 700; margin-top: 2px; }
 
     .rec-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 16px; color: var(--text-sub); margin-bottom: 12px; }
 
@@ -170,7 +231,7 @@
 
   <div class="header">
     <div>
-      <h1>🖥️ 雞舍管理後台（審核、入帳、解鎖與作廢）</h1>
+      <h1>🖥️ 雞舍管理後台 — 第一階段（批次存欄、警示與審核）</h1>
       <div id="adminWelcome" style="color:#94a3b8; font-size:15px;">限管理者帳號登入</div>
     </div>
     <div id="adminToolbar" class="toolbar" style="display:none;">
@@ -186,17 +247,52 @@
   <div id="adminLoginSection" class="login-card" style="display:none;">
     <h2 style="margin-top:0; color:#facc15; font-size:21px;">🔐 管理者後台登入</h2>
     <div style="margin-bottom:14px;">
-      <label style="display:block; margin-bottom:6px; font-weight:700;">管理者帳號</label>
+      <label class="mini-lbl">管理者帳號</label>
       <input type="text" id="adminUser" placeholder="請輸入管理者帳號" />
     </div>
     <div style="margin-bottom:18px;">
-      <label style="display:block; margin-bottom:6px; font-weight:700;">密碼</label>
+      <label class="mini-lbl">密碼</label>
       <input type="password" id="adminPass" placeholder="請輸入密碼" />
     </div>
     <button id="adminLoginBtn" class="btn btn-primary" style="width:100%;" onclick="handleAdminLogin()">登入管理後台</button>
   </div>
 
   <div id="adminMainSection" style="display:none;">
+    <!-- 批次存欄與淘汰提醒區塊 -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>🐔 各棟批次存欄與淘汰日提醒</span>
+        <span id="totalHeadcountBadge" style="font-size:15px; color:#38bdf8;">全場在養：0 隻</span>
+      </div>
+
+      <div id="batchCardsContainer" class="batch-grid-7"></div>
+
+      <div class="batch-edit-bar">
+        <div>
+          <label class="mini-lbl" for="editHouseSelect">選擇棟別</label>
+          <select id="editHouseSelect" onchange="onSelectHouseForEdit()"></select>
+        </div>
+        <div>
+          <label class="mini-lbl" for="editBatchCode">批次編號</label>
+          <input type="text" id="editBatchCode" placeholder="例如：B-101" />
+        </div>
+        <div>
+          <label class="mini-lbl" for="editHeadcount">在養隻數</label>
+          <input type="number" min="0" id="editHeadcount" placeholder="3000" />
+        </div>
+        <div>
+          <label class="mini-lbl" for="editCullDate">預計淘汰日</label>
+          <input type="date" id="editCullDate" />
+        </div>
+        <div>
+          <label class="mini-lbl" for="editMinLayRate">低產蛋門檻(%)</label>
+          <input type="number" min="1" max="100" id="editMinLayRate" placeholder="80" />
+        </div>
+        <button class="btn btn-green" onclick="saveBatchUpdate()">💾 更新批次</button>
+      </div>
+    </div>
+
+    <!-- 每日填報審核與警示區塊 -->
     <div class="filter-tabs">
       <button class="tab-btn active" id="tabAll" onclick="setFilter('ALL')">全部紀錄</button>
       <button class="tab-btn" id="tabPending" onclick="setFilter('待審核')">⏳ 待審核</button>
@@ -211,8 +307,11 @@
 
   <script>
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyx4U1nbUoskiIg07Ab3JtJgWu3EqIjTVb-pSni144Ye9zQXQB9a9pwqv3sJfpv6B9c/exec';
+    const EGGS_PER_CASE = 180;
+    const HIGH_LOSS_THRESHOLD = 15;
 
     let allRecords = [];
+    let allBatches = [];
     let currentFilter = 'ALL';
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -307,7 +406,7 @@
       const session = getAdminSession();
       if (!session || !session.token) return;
 
-      showBanner('🔄 正在從 Google 試算表載入最新報表...', 'b-info');
+      showBanner('🔄 正在載入批次存欄與最新日報...', 'b-info');
       try {
         const res = await fetch(`${DEFAULT_GAS_URL}?token=${encodeURIComponent(session.token)}&t=${Date.now()}`);
         const data = await res.json();
@@ -320,17 +419,97 @@
           showBanner(`❌ 載入失敗：${data.message}`, 'b-err');
           return;
         }
+        allBatches = data.batches || [];
         allRecords = data.records || [];
         if (data.spreadsheetUrl) {
           const linkBtn = document.getElementById('sheetLinkBtn');
           linkBtn.href = data.spreadsheetUrl;
           linkBtn.style.display = 'inline-flex';
         }
+        renderBatches();
         renderRecords();
-        showBanner(`✅ 已載入 ${allRecords.length} 筆填報紀錄。`, 'b-ok');
+        showBanner(`✅ 已載入 ${allBatches.length} 棟批次與 ${allRecords.length} 筆填報紀錄。`, 'b-ok');
       } catch (err) {
         showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
       }
+    }
+
+    function getCullStatus(cullDateStr) {
+      if (!cullDateStr) return { text: '未設淘汰日', cls: 'pill-ok', cardCls: '' };
+      const today = new Date();
+      const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const parts = cullDateStr.split('-');
+      const cullMid = parts.length === 3 ? new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])) : new Date(cullDateStr);
+      const diffDays = Math.ceil((cullMid - todayMid) / 86400000);
+
+      if (diffDays < 0) return { text: `已過淘汰 ${Math.abs(diffDays)} 天`, cls: 'pill-over', cardCls: 'cull-overdue' };
+      if (diffDays <= 7) return { text: `${diffDays} 天後淘汰`, cls: 'pill-soon', cardCls: 'cull-soon' };
+      return { text: `${diffDays} 天後淘汰`, cls: 'pill-ok', cardCls: '' };
+    }
+
+    function renderBatches() {
+      const totalHead = allBatches.reduce((sum, b) => sum + (Number(b.headcount) || 0), 0);
+      document.getElementById('totalHeadcountBadge').textContent = `全場在養：${totalHead.toLocaleString()} 隻`;
+
+      const selectEl = document.getElementById('editHouseSelect');
+      const prevSelected = selectEl.value;
+      selectEl.innerHTML = allBatches.map(b => `<option value="${escapeHtml(b.houseName)}">${escapeHtml(b.houseName)}</option>`).join('');
+      if (prevSelected && allBatches.some(b => b.houseName === prevSelected)) {
+        selectEl.value = prevSelected;
+      }
+      onSelectHouseForEdit();
+
+      const container = document.getElementById('batchCardsContainer');
+      container.innerHTML = allBatches.map(b => {
+        const st = getCullStatus(b.cullDate);
+        return `
+          <div class="batch-card ${st.cardCls}">
+            <div class="batch-top">
+              <span class="batch-house">${escapeHtml(b.houseName)}</span>
+              <span class="cull-pill ${st.cls}">${st.text}</span>
+            </div>
+            <div style="font-size:14px; color:#cbd5e1;">批次：<strong>${escapeHtml(b.batchCode || '-')}</strong></div>
+            <div style="font-size:16px; font-weight:800; color:#ffffff; margin-top:2px;">在養 ${Number(b.headcount).toLocaleString()} 隻</div>
+            <div style="font-size:13px; color:#94a3b8; margin-top:2px;">淘汰日：${escapeHtml(b.cullDate || '-')}</div>
+            <div style="font-size:13px; color:#fde047; margin-top:2px;">低產蛋門檻：${b.minLayRate}%</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onSelectHouseForEdit() {
+      const houseName = document.getElementById('editHouseSelect').value;
+      const found = allBatches.find(b => b.houseName === houseName);
+      if (!found) return;
+      document.getElementById('editBatchCode').value = found.batchCode || '';
+      document.getElementById('editHeadcount').value = found.headcount || 0;
+      document.getElementById('editCullDate').value = found.cullDate || '';
+      document.getElementById('editMinLayRate').value = found.minLayRate || 80;
+    }
+
+    async function saveBatchUpdate() {
+      const payload = {
+        action: 'ADMIN_UPDATE_BATCH',
+        houseName: document.getElementById('editHouseSelect').value,
+        batchCode: document.getElementById('editBatchCode').value.trim(),
+        headcount: Number(document.getElementById('editHeadcount').value) || 0,
+        cullDate: document.getElementById('editCullDate').value,
+        minLayRate: Number(document.getElementById('editMinLayRate').value) || 80
+      };
+
+      showBanner(`💾 正在更新 ${payload.houseName} 批次存欄...`, 'b-info');
+      const res = await postAdminAction(payload);
+      if (res && res.status === 'OK') {
+        showBanner(`✅ ${res.message}`, 'b-ok');
+        await loadRecords();
+      } else {
+        showBanner(`❌ 更新批次失敗：${res ? res.message : '未知錯誤'}`, 'b-err');
+      }
+    }
+
+    function getBatchForHouseIndex(idx) {
+      const targetName = `第${idx + 1}棟`;
+      return allBatches.find(b => b.houseName === targetName) || { headcount: 0, minLayRate: 80, cullDate: '' };
     }
 
     function renderRecords() {
@@ -350,17 +529,41 @@
         const lossTotal = r.losses.reduce((a, b) => a + b, 0);
         const isDup = !isVoid && (r.statusAlert.includes('重複') || r.note.includes('同日已有'));
 
+        let lowEggCount = 0;
+        let highLossCount = 0;
+
+        const shedHtml = r.eggs.map((eggVal, idx) => {
+          const bInfo = getBatchForHouseIndex(idx);
+          const lossVal = r.losses[idx] || 0;
+          const layRate = bInfo.headcount > 0 ? ((eggVal * EGGS_PER_CASE) / bInfo.headcount) * 100 : null;
+          const isLowEgg = !isVoid && bInfo.headcount > 0 && layRate !== null && layRate < bInfo.minLayRate;
+          const isHighLoss = !isVoid && lossVal >= HIGH_LOSS_THRESHOLD;
+
+          if (isLowEgg) lowEggCount++;
+          if (isHighLoss) highLossCount++;
+
+          const boxAlertCls = isHighLoss ? 'alert-loss' : (isLowEgg ? 'alert-egg' : '');
+          const rateText = layRate !== null ? `產蛋率 ${layRate.toFixed(1)}%（門檻${bInfo.minLayRate}%）` : '無在養數';
+
+          return `
+            <div class="shed-box ${boxAlertCls}">
+              <div class="shed-title">第${idx + 1}棟</div>
+              <div class="shed-egg">蛋 ${eggVal} 箱</div>
+              <div class="shed-rate">${rateText}</div>
+              <div class="shed-loss">損耗 ${lossVal} 隻${isHighLoss ? ' ⚠️' : ''}</div>
+            </div>
+          `;
+        }).join('');
+
         let statusBadge = `<span class="badge badge-pending">⏳ 待審核</span>`;
         if (isLocked) statusBadge = `<span class="badge badge-locked">🔒 已核准鎖定</span>`;
         if (isVoid) statusBadge = `<span class="badge badge-void">🗑️ 已作廢</span>`;
 
-        const shedHtml = r.eggs.map((eggVal, idx) => `
-          <div class="shed-box">
-            <div class="shed-title">第${idx + 1}棟</div>
-            <div class="shed-egg">蛋 ${eggVal} 箱</div>
-            <div class="shed-loss">損耗 ${r.losses[idx]} 隻</div>
-          </div>
-        `).join('');
+        const alertBadges = [
+          isDup ? `<span class="badge badge-void">⚠️ 同日多筆</span>` : '',
+          lowEggCount > 0 ? `<span class="badge badge-warn">📉 低產蛋 ${lowEggCount} 棟</span>` : '',
+          highLossCount > 0 ? `<span class="badge badge-void">🚨 高損耗 ${highLossCount} 棟</span>` : ''
+        ].filter(Boolean).join('');
 
         let buttonsHtml = '';
         if (!isVoid) {
@@ -386,8 +589,8 @@
                 <span style="margin-left:10px; color:#cbd5e1;">填報人：${escapeHtml(r.reporter)}（${r.timestamp}）</span>
                 <span style="margin-left:10px; color:#94a3b8; font-size:14px;">單號：${escapeHtml(r.txId)}</span>
               </div>
-              <div style="display:flex; gap:8px; align-items:center;">
-                ${isDup ? `<span class="badge badge-dup">⚠️ 同日多筆提醒</span>` : ''}
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                ${alertBadges}
                 ${statusBadge}
               </div>
             </div>
@@ -442,11 +645,7 @@
     }
 
     async function approveRow(rowIndex, txId) {
-      const res = await postAdminAction({
-        action: 'ADMIN_APPROVE',
-        rowIndex: rowIndex,
-        txId: txId
-      });
+      const res = await postAdminAction({ action: 'ADMIN_APPROVE', rowIndex: rowIndex, txId: txId });
       if (res && res.status === 'OK') {
         showBanner(`✅ ${res.message}`, 'b-ok');
         await loadRecords();
@@ -457,11 +656,7 @@
 
     async function approveAndPostRow(rowIndex, txId) {
       showBanner(`📥 正在核准並將單號 ${txId} 寫入產蛋與損耗帳表...`, 'b-info');
-      const res = await postAdminAction({
-        action: 'ADMIN_POST_TO_LEDGER',
-        rowIndex: rowIndex,
-        txId: txId
-      });
+      const res = await postAdminAction({ action: 'ADMIN_POST_TO_LEDGER', rowIndex: rowIndex, txId: txId });
       if (res && res.status === 'OK') {
         showBanner(`✅ ${res.message}`, 'b-ok');
         await loadRecords();
@@ -478,12 +673,7 @@
         return;
       }
 
-      const res = await postAdminAction({
-        action: 'ADMIN_UNLOCK',
-        rowIndex: rowIndex,
-        txId: txId,
-        reason: reason
-      });
+      const res = await postAdminAction({ action: 'ADMIN_UNLOCK', rowIndex: rowIndex, txId: txId, reason: reason });
       if (res && res.status === 'OK') {
         showBanner(`🔓 ${res.message}`, 'b-ok');
         await loadRecords();
@@ -500,12 +690,7 @@
         return;
       }
 
-      const res = await postAdminAction({
-        action: 'ADMIN_DELETE',
-        rowIndex: rowIndex,
-        txId: txId,
-        reason: reason
-      });
+      const res = await postAdminAction({ action: 'ADMIN_DELETE', rowIndex: rowIndex, txId: txId, reason: reason });
       if (res && res.status === 'OK') {
         showBanner(`🗑️ ${res.message}`, 'b-ok');
         await loadRecords();
