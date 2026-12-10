@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雞舍管理後台 — 全場核心指標、各棟狀態、帳務登錄與日報審核</title>
+  <title>雞舍管理後台 — 整合營運卡片與日報審核</title>
   <style>
     :root {
       --bg-main: #0f172a;
@@ -151,11 +151,50 @@
       gap: 8px;
     }
 
+    .unified-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .unified-tab {
+      min-height: 46px;
+      padding: 8px 15px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: var(--bg-row);
+      color: var(--text-sub);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .unified-tab.active {
+      background: var(--yellow);
+      color: #020617;
+      border-color: var(--yellow);
+    }
+
+    .unified-pane {
+      display: none;
+    }
+
+    .unified-pane.active {
+      display: block;
+    }
+
     .status-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
+      margin-bottom: 12px;
     }
 
     .summary-pill {
@@ -242,36 +281,12 @@
     .kpi-blue { color: var(--blue); }
     .kpi-red { color: #fca5a5; }
 
-    .entry-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .entry-tab {
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: var(--bg-row);
-      color: var(--text-sub);
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .entry-tab.active {
-      background: var(--yellow);
-      color: #020617;
-      border-color: var(--yellow);
-    }
-
     .form-panel {
-      display: none;
       background: var(--bg-row);
       border: 1px solid #334155;
       border-radius: 12px;
       padding: 14px;
     }
-    .form-panel.active { display: block; }
 
     .form-grid {
       display: grid;
@@ -404,7 +419,7 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       align-items: end;
-      background: #020617;
+      background: var(--bg-row);
       border: 1px solid #334155;
       border-radius: 10px;
       padding: 12px;
@@ -514,230 +529,230 @@
   </div>
 
   <div id="adminMainSection" style="display:none;">
-    <!-- 全場核心指標總覽 -->
-    <div class="section-card">
+    <!-- 單一整合工作卡片：全場核心、蛋品銷售、飼料進貨、雜項開支、各棟狀態 -->
+    <div id="unifiedWorkspaceCard" class="section-card">
       <div class="section-title">
-        <span>📊 全場核心指標總覽</span>
+        <span id="unifiedCardTitle">📊 全場核心指標總覽</span>
+        <span id="unifiedCardRightInfo" style="font-size:15px; color:#38bdf8;">點選頁籤切換功能</span>
+      </div>
+
+      <div class="unified-tabs" role="tablist">
+        <button type="button" class="unified-tab active" id="uTabOverview" onclick="switchUnifiedTab('overview')">📊 全場核心</button>
+        <button type="button" class="unified-tab" id="uTabSale" onclick="switchUnifiedTab('sale')">🥚 蛋品銷售</button>
+        <button type="button" class="unified-tab" id="uTabFeed" onclick="switchUnifiedTab('feed')">🌾 飼料進貨</button>
+        <button type="button" class="unified-tab" id="uTabMisc" onclick="switchUnifiedTab('misc')">💸 雜項開支</button>
+        <button type="button" class="unified-tab" id="uTabBatches" onclick="switchUnifiedTab('batches')">🐔 各棟狀態</button>
+      </div>
+
+      <!-- 1. 全場核心 -->
+      <div id="uPaneOverview" class="unified-pane active">
         <div id="overviewStatusSummary" class="status-pills"></div>
-      </div>
-      <div id="overviewKpiGrid" class="kpi-grid"></div>
-    </div>
-
-    <!-- 帳務與進貨登錄 -->
-    <div class="section-card">
-      <div class="section-title">
-        <span>🧾 蛋品銷售、飼料進貨與雜項開支登錄</span>
-        <span style="font-size:14px; color:#cbd5e1;">送出後自動同步更新總覽與待對帳</span>
+        <div id="overviewKpiGrid" class="kpi-grid"></div>
       </div>
 
-      <div class="entry-tabs">
-        <button class="entry-tab active" id="entryTabSale" onclick="switchEntryTab('sale')">🥚 蛋品銷售</button>
-        <button class="entry-tab" id="entryTabFeed" onclick="switchEntryTab('feed')">🌾 飼料進貨</button>
-        <button class="entry-tab" id="entryTabMisc" onclick="switchEntryTab('misc')">💸 雜項開支</button>
-      </div>
-
-      <!-- 1. 蛋品銷售表單 -->
-      <div id="panelSale" class="form-panel active">
-        <div class="form-grid">
-          <div>
-            <label class="mini-lbl" for="saleDate">出貨日期</label>
-            <input type="date" id="saleDate" onchange="onSaleDateOrCasesChange()" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="saleStatus">對帳狀態</label>
-            <select id="saleStatus">
-              <option value="待對帳">待對帳</option>
-              <option value="已支票結清">已支票結清</option>
-              <option value="已收款">已收款</option>
-            </select>
-          </div>
-          <div>
-            <label class="mini-lbl" for="saleCustomer">出貨對象（代碼表）</label>
-            <select id="saleCustomer">
-              <option value="">載入出貨對象中...</option>
-            </select>
-          </div>
-          <div>
-            <label class="mini-lbl" for="salePricePerJin">當日產地價格（元/台斤）</label>
-            <input type="number" step="0.1" min="0" id="salePricePerJin" value="0" oninput="updateSalePreview()" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="saleNormalCases">正常蛋箱數</label>
-            <input type="number" min="0" id="saleNormalCases" value="0" oninput="updateSalePreview()" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="saleWashedCases">洗蛋箱數（同正常蛋單價）</label>
-            <input type="number" min="0" id="saleWashedCases" value="0" oninput="updateSalePreview()" />
-          </div>
-          <div>
-            <label class="mini-lbl" id="saleBrokenLabel" for="saleBrokenCases">破蛋箱數（每箱扣 300 元）</label>
-            <input type="number" min="0" id="saleBrokenCases" value="0" oninput="updateSalePreview()" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="saleNote">備註</label>
-            <input type="text" id="saleNote" placeholder="車號、出貨單號或備註" />
-          </div>
-        </div>
-        <div class="calc-bar">
-          <div id="salePreviewText" class="calc-preview">預估銷售金額：0 元</div>
-          <button id="btnSubmitSale" class="btn btn-green" onclick="submitSaleRecord()">✅ 儲存蛋品銷售</button>
-        </div>
-      </div>
-
-      <!-- 2. 飼料進貨表單（含特配） -->
-      <div id="panelFeed" class="form-panel">
-        <div class="form-grid">
-          <div>
-            <label class="mini-lbl" for="feedDate">進貨日期</label>
-            <input type="date" id="feedDate" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="feedStatus">對帳狀態</label>
-            <select id="feedStatus">
-              <option value="待對帳">待對帳</option>
-              <option value="已支票結清">已支票結清</option>
-              <option value="已付款">已付款</option>
-            </select>
-          </div>
-          <div>
-            <label class="mini-lbl" for="feedSupplier">飼料廠／供應商</label>
-            <input type="text" id="feedSupplier" placeholder="例如：大成／福壽／洽富" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="feedItemName">飼料品項</label>
-            <input type="text" id="feedItemName" value="產蛋料" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="feedWeightKg">進貨重量（KG）</label>
-            <input type="number" min="0" id="feedWeightKg" value="0" oninput="updateFeedPreview()" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="feedUnitPrice">每公斤單價（元/KG）</label>
-            <input type="number" step="0.01" min="0" id="feedUnitPrice" value="15.5" oninput="updateFeedPreview()" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="feedExtraFee">運費／其他加項（元）</label>
-            <input type="number" min="0" id="feedExtraFee" value="0" oninput="updateFeedPreview()" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="feedHasSpecial">是否含特配</label>
-            <select id="feedHasSpecial" onchange="toggleSpecialBox()">
-              <option value="no">否（一般進貨）</option>
-              <option value="yes">是（含特配單號／扣藥重／特配金額）</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="specialFeedBox" class="special-box">
-          <div class="form-grid" style="margin-bottom:0;">
+      <!-- 2. 蛋品銷售 -->
+      <div id="uPaneSale" class="unified-pane">
+        <div class="form-panel">
+          <div class="form-grid">
             <div>
-              <label class="mini-lbl" for="feedSpecialNo">特配單號</label>
-              <input type="text" id="feedSpecialNo" placeholder="例如：SP-20261210" />
+              <label class="mini-lbl" for="saleDate">出貨日期</label>
+              <input type="date" id="saleDate" onchange="onSaleDateOrCasesChange()" />
             </div>
             <div>
-              <label class="mini-lbl" for="feedDeductDrugKg">扣藥重（KG）</label>
-              <input type="number" step="0.1" min="0" id="feedDeductDrugKg" value="0" />
+              <label class="mini-lbl" for="saleStatus">對帳狀態</label>
+              <select id="saleStatus">
+                <option value="待對帳">待對帳</option>
+                <option value="已支票結清">已支票結清</option>
+                <option value="已收款">已收款</option>
+              </select>
             </div>
             <div>
-              <label class="mini-lbl" for="feedSpecialAmount">特配金額（元）</label>
-              <input type="number" min="0" id="feedSpecialAmount" value="0" oninput="updateFeedPreview()" />
+              <label class="mini-lbl" for="saleCustomer">出貨對象（代碼表）</label>
+              <select id="saleCustomer">
+                <option value="">載入出貨對象中...</option>
+              </select>
             </div>
             <div>
-              <label class="mini-lbl" for="feedNote">備註</label>
-              <input type="text" id="feedNote" placeholder="磅單號或批號" />
+              <label class="mini-lbl" for="salePricePerJin">當日產地價格（元/台斤）</label>
+              <input type="number" step="0.1" min="0" id="salePricePerJin" value="0" oninput="updateSalePreview()" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="saleNormalCases">正常蛋箱數</label>
+              <input type="number" min="0" id="saleNormalCases" value="0" oninput="updateSalePreview()" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="saleWashedCases">洗蛋箱數（同正常蛋單價）</label>
+              <input type="number" min="0" id="saleWashedCases" value="0" oninput="updateSalePreview()" />
+            </div>
+            <div>
+              <label class="mini-lbl" id="saleBrokenLabel" for="saleBrokenCases">破蛋箱數（每箱扣 300 元）</label>
+              <input type="number" min="0" id="saleBrokenCases" value="0" oninput="updateSalePreview()" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="saleNote">備註</label>
+              <input type="text" id="saleNote" placeholder="車號、出貨單號或備註" />
             </div>
           </div>
-        </div>
-
-        <div id="feedGeneralNoteRow" style="margin-bottom:12px;">
-          <label class="mini-lbl" for="feedNoteGeneral">備註</label>
-          <input type="text" id="feedNoteGeneral" placeholder="磅單號或批號（選填）" />
-        </div>
-
-        <div class="calc-bar">
-          <div id="feedPreviewText" class="calc-preview">預估進貨總金額：0 元</div>
-          <button id="btnSubmitFeed" class="btn btn-green" onclick="submitFeedRecord()">✅ 儲存飼料進貨</button>
+          <div class="calc-bar">
+            <div id="salePreviewText" class="calc-preview">預估銷售金額：0 元</div>
+            <button id="btnSubmitSale" class="btn btn-green" onclick="submitSaleRecord()">✅ 儲存蛋品銷售</button>
+          </div>
         </div>
       </div>
 
-      <!-- 3. 雜項開支表單 -->
-      <div id="panelMisc" class="form-panel">
-        <div class="form-grid">
-          <div>
-            <label class="mini-lbl" for="miscDate">支出日期</label>
-            <input type="date" id="miscDate" />
+      <!-- 3. 飼料進貨 -->
+      <div id="uPaneFeed" class="unified-pane">
+        <div class="form-panel">
+          <div class="form-grid">
+            <div>
+              <label class="mini-lbl" for="feedDate">進貨日期</label>
+              <input type="date" id="feedDate" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="feedStatus">對帳狀態</label>
+              <select id="feedStatus">
+                <option value="待對帳">待對帳</option>
+                <option value="已支票結清">已支票結清</option>
+                <option value="已付款">已付款</option>
+              </select>
+            </div>
+            <div>
+              <label class="mini-lbl" for="feedSupplier">飼料廠／供應商</label>
+              <input type="text" id="feedSupplier" placeholder="例如：大成／福壽／洽富" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="feedItemName">飼料品項</label>
+              <input type="text" id="feedItemName" value="產蛋料" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="feedWeightKg">進貨重量（KG）</label>
+              <input type="number" min="0" id="feedWeightKg" value="0" oninput="updateFeedPreview()" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="feedUnitPrice">每公斤單價（元/KG）</label>
+              <input type="number" step="0.01" min="0" id="feedUnitPrice" value="15.5" oninput="updateFeedPreview()" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="feedExtraFee">運費／其他加項（元）</label>
+              <input type="number" min="0" id="feedExtraFee" value="0" oninput="updateFeedPreview()" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="feedHasSpecial">是否含特配</label>
+              <select id="feedHasSpecial" onchange="toggleSpecialBox()">
+                <option value="no">否（一般進貨）</option>
+                <option value="yes">是（含特配單號／扣藥重／特配金額）</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="mini-lbl" for="miscCategory">開支類別</label>
-            <select id="miscCategory">
-              <option value="水電瓦斯">水電瓦斯</option>
-              <option value="藥品耗材">藥品耗材</option>
-              <option value="機具維修">機具維修</option>
-              <option value="運輸清潔">運輸清潔</option>
-              <option value="其他雜支">其他雜支</option>
-            </select>
+
+          <div id="specialFeedBox" class="special-box">
+            <div class="form-grid" style="margin-bottom:0;">
+              <div>
+                <label class="mini-lbl" for="feedSpecialNo">特配單號</label>
+                <input type="text" id="feedSpecialNo" placeholder="例如：SP-20261210" />
+              </div>
+              <div>
+                <label class="mini-lbl" for="feedDeductDrugKg">扣藥重（KG）</label>
+                <input type="number" step="0.1" min="0" id="feedDeductDrugKg" value="0" />
+              </div>
+              <div>
+                <label class="mini-lbl" for="feedSpecialAmount">特配金額（元）</label>
+                <input type="number" min="0" id="feedSpecialAmount" value="0" oninput="updateFeedPreview()" />
+              </div>
+              <div>
+                <label class="mini-lbl" for="feedNote">備註</label>
+                <input type="text" id="feedNote" placeholder="磅單號或批號" />
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="mini-lbl" for="miscTitle">摘要／品名</label>
-            <input type="text" id="miscTitle" placeholder="例如：第3棟馬達維修" />
+
+          <div id="feedGeneralNoteRow" style="margin-bottom:12px;">
+            <label class="mini-lbl" for="feedNoteGeneral">備註</label>
+            <input type="text" id="feedNoteGeneral" placeholder="磅單號或批號（選填）" />
           </div>
-          <div>
-            <label class="mini-lbl" for="miscAmount">金額（元）</label>
-            <input type="number" min="0" id="miscAmount" value="0" oninput="updateMiscPreview()" />
+
+          <div class="calc-bar">
+            <div id="feedPreviewText" class="calc-preview">預估進貨總金額：0 元</div>
+            <button id="btnSubmitFeed" class="btn btn-green" onclick="submitFeedRecord()">✅ 儲存飼料進貨</button>
           </div>
-          <div>
-            <label class="mini-lbl" for="miscStatus">付款／對帳狀態</label>
-            <select id="miscStatus">
-              <option value="已付款">已付款</option>
-              <option value="待對帳">待對帳</option>
-              <option value="已支票結清">已支票結清</option>
-            </select>
-          </div>
-          <div style="grid-column: span 1;">
-            <label class="mini-lbl" for="miscNote">備註</label>
-            <input type="text" id="miscNote" placeholder="單據號碼或補充說明（選填）" />
-          </div>
-        </div>
-        <div class="calc-bar">
-          <div id="miscPreviewText" class="calc-preview">本次雜項開支：0 元</div>
-          <button id="btnSubmitMisc" class="btn btn-green" onclick="submitMiscRecord()">✅ 儲存雜項開支</button>
         </div>
       </div>
-    </div>
 
-    <!-- 各棟狀態與剩餘存欄 -->
-    <div class="section-card">
-      <div class="section-title">
-        <span>🐔 各棟狀態與剩餘存欄</span>
-        <span id="totalHeadcountBadge" style="font-size:17px; color:#38bdf8;">剩餘 25,995 隻｜最新產蛋 101 箱</span>
+      <!-- 4. 雜項開支 -->
+      <div id="uPaneMisc" class="unified-pane">
+        <div class="form-panel">
+          <div class="form-grid">
+            <div>
+              <label class="mini-lbl" for="miscDate">支出日期</label>
+              <input type="date" id="miscDate" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="miscCategory">開支類別</label>
+              <select id="miscCategory">
+                <option value="水電瓦斯">水電瓦斯</option>
+                <option value="藥品耗材">藥品耗材</option>
+                <option value="機具維修">機具維修</option>
+                <option value="運輸清潔">運輸清潔</option>
+                <option value="其他雜支">其他雜支</option>
+              </select>
+            </div>
+            <div>
+              <label class="mini-lbl" for="miscTitle">摘要／品名</label>
+              <input type="text" id="miscTitle" placeholder="例如：第3棟馬達維修" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="miscAmount">金額（元）</label>
+              <input type="number" min="0" id="miscAmount" value="0" oninput="updateMiscPreview()" />
+            </div>
+            <div>
+              <label class="mini-lbl" for="miscStatus">付款／對帳狀態</label>
+              <select id="miscStatus">
+                <option value="已付款">已付款</option>
+                <option value="待對帳">待對帳</option>
+                <option value="已支票結清">已支票結清</option>
+              </select>
+            </div>
+            <div style="grid-column: span 1;">
+              <label class="mini-lbl" for="miscNote">備註</label>
+              <input type="text" id="miscNote" placeholder="單據號碼或補充說明（選填）" />
+            </div>
+          </div>
+          <div class="calc-bar">
+            <div id="miscPreviewText" class="calc-preview">本次雜項開支：0 元</div>
+            <button id="btnSubmitMisc" class="btn btn-green" onclick="submitMiscRecord()">✅ 儲存雜項開支</button>
+          </div>
+        </div>
       </div>
 
-      <div id="houseAlertStrip" class="alert-strip"></div>
+      <!-- 5. 各棟狀態 -->
+      <div id="uPaneBatches" class="unified-pane">
+        <div id="houseAlertStrip" class="alert-strip"></div>
 
-      <div id="batchCardsContainer" class="batch-grid-7"></div>
+        <div id="batchCardsContainer" class="batch-grid-7"></div>
 
-      <div class="batch-edit-bar">
-        <div>
-          <label class="mini-lbl" for="editHouseSelect">選擇棟別</label>
-          <select id="editHouseSelect" onchange="onSelectHouseForEdit()"></select>
+        <div class="batch-edit-bar">
+          <div>
+            <label class="mini-lbl" for="editHouseSelect">選擇棟別</label>
+            <select id="editHouseSelect" onchange="onSelectHouseForEdit()"></select>
+          </div>
+          <div>
+            <label class="mini-lbl" for="editBatchCode">批次資訊</label>
+            <input type="text" id="editBatchCode" placeholder="批次資訊" readonly />
+          </div>
+          <div>
+            <label class="mini-lbl" for="editHeadcount">剩餘隻數</label>
+            <input type="number" min="0" id="editHeadcount" placeholder="3000" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="editCullDate">預計淘汰日</label>
+            <input type="date" id="editCullDate" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="editMinLayRate">低產蛋門檻(%)</label>
+            <input type="number" min="1" max="100" id="editMinLayRate" placeholder="80" />
+          </div>
+          <button class="btn btn-green" onclick="saveBatchUpdate()">💾 更新批次</button>
         </div>
-        <div>
-          <label class="mini-lbl" for="editBatchCode">批次資訊</label>
-          <input type="text" id="editBatchCode" placeholder="批次資訊" readonly />
-        </div>
-        <div>
-          <label class="mini-lbl" for="editHeadcount">剩餘隻數</label>
-          <input type="number" min="0" id="editHeadcount" placeholder="3000" />
-        </div>
-        <div>
-          <label class="mini-lbl" for="editCullDate">預計淘汰日</label>
-          <input type="date" id="editCullDate" />
-        </div>
-        <div>
-          <label class="mini-lbl" for="editMinLayRate">低產蛋門檻(%)</label>
-          <input type="number" min="1" max="100" id="editMinLayRate" placeholder="80" />
-        </div>
-        <button class="btn btn-green" onclick="saveBatchUpdate()">💾 更新批次</button>
       </div>
     </div>
 
@@ -801,12 +816,73 @@
     let allBatches = createDefaultBatches();
     let currentOverview = createDefaultOverview();
     let currentFilter = 'ALL';
+    let currentUnifiedTab = 'overview';
     let saleMasterOptions = {
       customers: [],
       priceEntries: [],
       brokenDeductionPerCase: 300,
       jinPerCase: 20
     };
+
+    const UNIFIED_TAB_META = {
+      overview: {
+        tabId: 'uTabOverview',
+        paneId: 'uPaneOverview',
+        title: '📊 全場核心指標總覽',
+        right: '即時彙總與待對帳'
+      },
+      sale: {
+        tabId: 'uTabSale',
+        paneId: 'uPaneSale',
+        title: '🥚 蛋品銷售登錄',
+        right: '產地價格＋代碼表＋破蛋扣款'
+      },
+      feed: {
+        tabId: 'uTabFeed',
+        paneId: 'uPaneFeed',
+        title: '🌾 飼料進貨登錄',
+        right: '支援一般進貨與特配明細'
+      },
+      misc: {
+        tabId: 'uTabMisc',
+        paneId: 'uPaneMisc',
+        title: '💸 雜項開支登錄',
+        right: '同步更新當月淨現金流'
+      },
+      batches: {
+        tabId: 'uTabBatches',
+        paneId: 'uPaneBatches',
+        title: '🐔 各棟狀態與剩餘存欄',
+        right: '第 1～7 棟動態與批次調整'
+      }
+    };
+
+    function switchUnifiedTab(tabKey) {
+      if (!UNIFIED_TAB_META[tabKey]) return;
+      currentUnifiedTab = tabKey;
+
+      Object.keys(UNIFIED_TAB_META).forEach(k => {
+        const meta = UNIFIED_TAB_META[k];
+        const tEl = document.getElementById(meta.tabId);
+        const pEl = document.getElementById(meta.paneId);
+        if (tEl) tEl.classList.toggle('active', k === tabKey);
+        if (pEl) pEl.classList.toggle('active', k === tabKey);
+      });
+
+      const activeMeta = UNIFIED_TAB_META[tabKey];
+      const titleEl = document.getElementById('unifiedCardTitle');
+      const rightEl = document.getElementById('unifiedCardRightInfo');
+      if (titleEl) titleEl.textContent = activeMeta.title;
+      if (rightEl) {
+        if (tabKey === 'batches') {
+          const totalHead = allBatches.reduce((sum, b) => sum + safeCount(b.headcount), 0);
+          const totalEggs = allBatches.reduce((sum, b) => sum + Number(b.latestEggs || 0), 0);
+          rightEl.textContent = `剩餘 ${totalHead.toLocaleString()} 隻｜最新產蛋 ${totalEggs} 箱`;
+        } else {
+          rightEl.textContent = activeMeta.right;
+        }
+      }
+    }
 
     function escapeHtml(str) {
       return String(str === null || str === undefined ? '' : str)
@@ -841,20 +917,6 @@
       onSaleDateOrCasesChange();
       updateFeedPreview();
       updateMiscPreview();
-    }
-
-    function switchEntryTab(tabKey) {
-      const tabs = {
-        sale: { tab: 'entryTabSale', panel: 'panelSale' },
-        feed: { tab: 'entryTabFeed', panel: 'panelFeed' },
-        misc: { tab: 'entryTabMisc', panel: 'panelMisc' }
-      };
-      Object.keys(tabs).forEach(k => {
-        const tEl = document.getElementById(tabs[k].tab);
-        const pEl = document.getElementById(tabs[k].panel);
-        if (tEl) tEl.classList.toggle('active', k === tabKey);
-        if (pEl) pEl.classList.toggle('active', k === tabKey);
-      });
     }
 
     function toggleSpecialBox() {
@@ -1158,6 +1220,7 @@
         initEntryForms();
         renderOverview();
         renderBatches();
+        switchUnifiedTab(currentUnifiedTab);
         checkAdminAuth();
       } catch (e) {
         showBanner(`⚠️ 初始化錯誤：${e.message}`, 'b-err');
@@ -1297,6 +1360,7 @@
         renderOverview();
         renderBatches();
         renderRecords();
+        switchUnifiedTab(currentUnifiedTab);
         showBanner(`✅ 已載入全場核心指標、${allBatches.length} 棟狀態與 ${allRecords.length} 筆填報紀錄。`, 'b-ok');
       } catch (err) {
         showBanner(`❌ 連線錯誤：${err.message}`, 'b-err');
@@ -1456,8 +1520,10 @@
       const totalHead = batchesToRender.reduce((sum, b) => sum + safeCount(b.headcount), 0);
       const totalEggs = batchesToRender.reduce((sum, b) => sum + Number(b.latestEggs || 0), 0);
 
-      const badgeEl = document.getElementById('totalHeadcountBadge');
-      if (badgeEl) badgeEl.textContent = `剩餘 ${totalHead.toLocaleString()} 隻｜最新產蛋 ${totalEggs} 箱`;
+      if (currentUnifiedTab === 'batches') {
+        const rightEl = document.getElementById('unifiedCardRightInfo');
+        if (rightEl) rightEl.textContent = `剩餘 ${totalHead.toLocaleString()} 隻｜最新產蛋 ${totalEggs} 箱`;
+      }
 
       renderHouseAlertStrip(batchesToRender);
 
