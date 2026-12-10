@@ -51,10 +51,12 @@
     }
 
     .app-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--accent-yellow);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .top-right {
@@ -64,10 +66,22 @@
       flex-shrink: 0;
     }
 
-    .net-badge {
-      padding: 5px 10px;
-      border-radius: 999px;
+    .lang-select {
+      height: 32px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
       font-size: 13px;
+      font-weight: 700;
+      padding: 0 6px;
+      cursor: pointer;
+    }
+
+    .net-badge {
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -79,8 +93,8 @@
       color: #f8fafc;
       border: 1px solid #475569;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 13px;
+      padding: 6px 9px;
+      font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
@@ -111,7 +125,7 @@
     }
 
     .card-header {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--accent-yellow);
       margin-bottom: 12px;
@@ -123,7 +137,6 @@
       gap: 8px;
     }
 
-    /* 基本資訊改為穩定兩欄對齊 */
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -189,7 +202,7 @@
 
     .login-box {
       max-width: 440px;
-      margin: 32px 14px;
+      margin: 28px 14px;
       padding: 20px 16px;
     }
 
@@ -317,8 +330,14 @@
 <body>
 
   <div class="top-bar">
-    <div class="app-title">🐔 雞舍每日填報</div>
+    <div id="appTitle" class="app-title">🐔 雞舍每日填報</div>
     <div class="top-right">
+      <select id="langSelect" class="lang-select" aria-label="Language" onchange="changeLanguage(this.value)">
+        <option value="zh-TW">繁體中文</option>
+        <option value="en">English</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="id">Bahasa</option>
+      </select>
       <div id="netBadge" class="net-badge net-online">連線正常</div>
       <button id="logoutBtn" type="button" class="logout-btn" style="display:none;" onclick="handleLogout()">登出</button>
     </div>
@@ -329,15 +348,15 @@
   <!-- 畫面 A：帳號密碼登入區 -->
   <div id="loginSection" class="card login-box" style="display:none;">
     <div class="card-header">
-      <span>🔐 人員帳號登入</span>
+      <span id="loginHeader">🔐 人員帳號登入</span>
     </div>
-    <p style="font-size:15px; color:#cbd5e1; margin-top:0;">登入一次後手機會自動記住狀態，並自動帶入您的填報人員姓名。</p>
+    <p id="loginHint" style="font-size:15px; color:#cbd5e1; margin-top:0;">登入一次後手機會自動記住狀態，並自動帶入您的填報人員姓名。</p>
     <div class="form-group" style="margin-bottom:14px;">
-      <label for="loginUser">帳號</label>
+      <label id="loginUserLabel" for="loginUser">帳號</label>
       <input type="text" id="loginUser" placeholder="請輸入人員帳號" autocomplete="username" />
     </div>
     <div class="form-group" style="margin-bottom:18px;">
-      <label for="loginPass">密碼</label>
+      <label id="loginPassLabel" for="loginPass">密碼</label>
       <input type="password" id="loginPass" placeholder="請輸入密碼" autocomplete="current-password" />
     </div>
     <button type="button" id="loginBtn" class="btn btn-submit" style="width:100%;" onclick="handleLogin()">登入系統</button>
@@ -347,15 +366,15 @@
   <div id="mainAppSection" style="display:none;">
     <div class="card">
       <div class="card-header">
-        <span>① 填報基本資訊</span>
+        <span id="sec1Header">① 填報基本資訊</span>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label for="reportDate">填報日期</label>
+          <label id="dateLabel" for="reportDate">填報日期</label>
           <input type="date" id="reportDate" />
         </div>
         <div class="form-group">
-          <label for="reporterName">填報人員</label>
+          <label id="reporterLabel" for="reporterName">填報人員</label>
           <input type="text" id="reporterName" readonly />
         </div>
       </div>
@@ -366,22 +385,22 @@
 
     <div class="card">
       <div class="card-header">
-        <span>② 各棟產蛋與損耗（空白＝0）</span>
+        <span id="sec2Header">② 各棟產蛋與損耗（空白＝0）</span>
       </div>
       <div id="housesContainer"></div>
 
       <div class="house-item" style="border-color:#475569; background:#172033;">
         <div class="house-top">
-          <span class="house-name" style="color:#38bdf8;">🥚 全場洗蛋 / 破蛋</span>
-          <span style="font-size:13px; color:#94a3b8;">全場共用</span>
+          <span id="washBreakTitle" class="house-name" style="color:#38bdf8;">🥚 全場洗蛋 / 破蛋</span>
+          <span id="washBreakSub" style="font-size:13px; color:#94a3b8;">全場共用</span>
         </div>
         <div class="form-row" style="margin-bottom:0;">
           <div class="form-group">
-            <label for="washedEggs">洗蛋 (箱)</label>
+            <label id="washedLabel" for="washedEggs">洗蛋 (箱)</label>
             <input type="number" inputmode="decimal" step="0.5" min="0" id="washedEggs" placeholder="0" oninput="recalcTotals()" />
           </div>
           <div class="form-group">
-            <label for="brokenEggs">破蛋 (箱)</label>
+            <label id="brokenLabel" for="brokenEggs">破蛋 (箱)</label>
             <input type="number" inputmode="decimal" step="0.5" min="0" id="brokenEggs" placeholder="0" oninput="recalcTotals()" />
           </div>
         </div>
@@ -390,29 +409,29 @@
       <div class="summary-box">
         <div>
           <div class="sum-val" id="totalNormalEggs">0</div>
-          <div class="sum-lbl">正常蛋(箱)</div>
+          <div id="sumNormalLbl" class="sum-lbl">正常蛋(箱)</div>
         </div>
         <div>
           <div class="sum-val" id="totalAllEggs" style="color:#facc15;">0</div>
-          <div class="sum-lbl">全場總產蛋</div>
+          <div id="sumAllLbl" class="sum-lbl">全場總產蛋</div>
         </div>
         <div>
           <div class="sum-val" id="totalLossBirds" style="color:#f87171;">0</div>
-          <div class="sum-lbl">全場損耗(隻)</div>
+          <div id="sumLossLbl" class="sum-lbl">全場損耗(隻)</div>
         </div>
       </div>
     </div>
 
     <div class="card">
       <div class="form-group">
-        <label for="reportNote">異常或交接備註（選填）</label>
+        <label id="noteLabel" for="reportNote">異常或交接備註（選填）</label>
         <input type="text" id="reportNote" placeholder="例如：第4棟今日抓淘汰雞、水線維修..." />
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <span>③ 本機暫存與同步紀錄</span>
+        <span id="sec3Header">③ 本機暫存與同步紀錄</span>
         <span id="pendingCountBadge" style="font-size:14px; color:#facc15; white-space:nowrap;">待同步: 0</span>
       </div>
       <div id="queueList" style="font-size:14px; color:#94a3b8;">尚無本機紀錄</div>
@@ -420,16 +439,323 @@
 
     <div class="bottom-bar">
       <button type="button" class="btn btn-sync" onclick="syncPendingQueue(true)">
-        🔄 同步 (<span id="btnPendingCount">0</span>)
+        🔄 <span id="syncBtnText">同步</span> (<span id="btnPendingCount">0</span>)
       </button>
       <button type="button" class="btn btn-submit" onclick="handleSaveSubmit()">
-        💾 儲存並送出日報
+        💾 <span id="submitBtnText">儲存並送出日報</span>
       </button>
     </div>
   </div>
 
   <script>
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyx4U1nbUoskiIg07Ab3JtJgWu3EqIjTVb-pSni144Ye9zQXQB9a9pwqv3sJfpv6B9c/exec';
+    const DEFAULT_LANG = 'zh-TW';
+    const LANG_STORAGE_KEY = 'FARM_UI_LANG';
+
+    const I18N = {
+      'zh-TW': {
+        pageTitle: '雞舍每日填報',
+        appTitle: '🐔 雞舍每日填報',
+        online: '🟢 連線正常',
+        offline: '🔴 離線模式',
+        logout: '登出',
+        loginHeader: '🔐 人員帳號登入',
+        loginHint: '登入一次後手機會自動記住狀態，並自動帶入您的填報人員姓名。',
+        loginUserLabel: '帳號',
+        loginUserPh: '請輸入人員帳號',
+        loginPassLabel: '密碼',
+        loginPassPh: '請輸入密碼',
+        loginBtn: '登入系統',
+        loggingIn: '驗證中...',
+        sec1Header: '① 填報基本資訊',
+        dateLabel: '填報日期',
+        reporterLabel: '填報人員',
+        dateWarn: '⚠️ 注意：目前選擇的不是今天日期（補登模式）',
+        sec2Header: '② 各棟產蛋與損耗（空白＝0）',
+        miniEgg: '正常蛋(箱)',
+        miniLoss: '損耗(隻)',
+        miniMove: '棟間移入(隻)',
+        washBreakTitle: '🥚 全場洗蛋 / 破蛋',
+        washBreakSub: '全場共用',
+        washedLabel: '洗蛋 (箱)',
+        brokenLabel: '破蛋 (箱)',
+        sumNormalLbl: '正常蛋(箱)',
+        sumAllLbl: '全場總產蛋',
+        sumLossLbl: '全場損耗(隻)',
+        noteLabel: '異常或交接備註（選填）',
+        notePh: '例如：第4棟今日抓淘汰雞、水線維修...',
+        sec3Header: '③ 本機暫存與同步紀錄',
+        pendingPrefix: '待同步',
+        emptyQueue: '尚無本機紀錄',
+        syncedBadge: '☁️ 已上傳',
+        pendingBadge: '⏳ 待同步',
+        txPrefix: '單號',
+        syncBtnText: '同步',
+        submitBtnText: '儲存並送出日報',
+        welcomeBack: (name) => `✅ 歡迎回來，${name}！`,
+        loggedOut: '已登出帳號，請重新登入。',
+        needUserPass: '⚠️ 請輸入帳號與密碼！',
+        needOnlineLogin: '📴 首次登入需要網路連線驗證，請確認手機有訊號。',
+        loginFail: (msg) => `❌ 登入失敗：${msg}`,
+        connErr: (msg) => `❌ 連線錯誤：${msg}`,
+        sessionExpired: '⚠️ 登入狀態已失效，請重新登入！',
+        needDate: '請先選擇填報日期！',
+        savedLocalSyncing: (id) => `✅ 已安全存入手機（單號 ${id}），正在同步雲端...`,
+        savedOffline: '📴 目前無網路：資料已安全保留於手機，有訊號時自動上傳。',
+        localSaveErr: (msg) => `❌ 手機本地儲存失敗：${msg}`,
+        manualOffline: '📴 目前無網路連線，資料仍安全保留在手機中。',
+        allSynced: '✅ 所有資料皆已同步至 Google 試算表。',
+        syncingCount: (n) => `🔄 正在同步 ${n} 筆資料至雲端...`,
+        authInvalidSync: '🔒 帳號驗證已失效或停用，請重新登入後再同步！',
+        lockedDate: (d) => `🔒 ${d} 報表已核准鎖定，請聯繫管理者解鎖！`,
+        syncSuccess: (n) => `🎉 成功同步 ${n} 筆日報表至雲端待審核區！`
+      },
+      'en': {
+        pageTitle: 'Daily Poultry Report',
+        appTitle: '🐔 Daily Poultry Report',
+        online: '🟢 Online',
+        offline: '🔴 Offline',
+        logout: 'Logout',
+        loginHeader: '🔐 Staff Sign In',
+        loginHint: 'Sign in once to stay signed in and auto-fill your reporter name.',
+        loginUserLabel: 'Username',
+        loginUserPh: 'Enter username',
+        loginPassLabel: 'Password',
+        loginPassPh: 'Enter password',
+        loginBtn: 'Sign In',
+        loggingIn: 'Signing in...',
+        sec1Header: '① Basic Info',
+        dateLabel: 'Report Date',
+        reporterLabel: 'Reporter',
+        dateWarn: '⚠️ Note: Selected date is not today (backfill mode)',
+        sec2Header: '② Eggs & Loss by House (Blank = 0)',
+        miniEgg: 'Good Eggs(cs)',
+        miniLoss: 'Loss(birds)',
+        miniMove: 'Transfer In',
+        washBreakTitle: '🥚 Washed / Cracked Eggs',
+        washBreakSub: 'Farm Total',
+        washedLabel: 'Washed (cs)',
+        brokenLabel: 'Cracked (cs)',
+        sumNormalLbl: 'Good Eggs(cs)',
+        sumAllLbl: 'Total Eggs',
+        sumLossLbl: 'Total Loss',
+        noteLabel: 'Notes / Handover (Optional)',
+        notePh: 'e.g. House 4 culling, water line check...',
+        sec3Header: '③ Local Cache & Sync Log',
+        pendingPrefix: 'Pending',
+        emptyQueue: 'No local records yet',
+        syncedBadge: '☁️ Synced',
+        pendingBadge: '⏳ Pending',
+        txPrefix: 'ID',
+        syncBtnText: 'Sync',
+        submitBtnText: 'Save & Submit',
+        welcomeBack: (name) => `✅ Welcome back, ${name}!`,
+        loggedOut: 'Signed out. Please sign in again.',
+        needUserPass: '⚠️ Please enter username and password!',
+        needOnlineLogin: '📴 First-time sign-in requires an internet connection.',
+        loginFail: (msg) => `❌ Sign-in failed: ${msg}`,
+        connErr: (msg) => `❌ Connection error: ${msg}`,
+        sessionExpired: '⚠️ Session expired. Please sign in again!',
+        needDate: 'Please select a report date!',
+        savedLocalSyncing: (id) => `✅ Saved locally (${id}). Syncing to cloud...`,
+        savedOffline: '📴 Offline: Saved on device and will sync automatically when online.',
+        localSaveErr: (msg) => `❌ Local save failed: ${msg}`,
+        manualOffline: '📴 Offline: Records remain safely stored on this device.',
+        allSynced: '✅ All records are synced to Google Sheets.',
+        syncingCount: (n) => `🔄 Syncing ${n} record(s) to cloud...`,
+        authInvalidSync: '🔒 Account invalid or disabled. Please sign in again to sync!',
+        lockedDate: (d) => `🔒 Report for ${d} is locked. Contact admin to unlock!`,
+        syncSuccess: (n) => `🎉 Synced ${n} daily report(s) to cloud!`
+      },
+      'vi': {
+        pageTitle: 'Báo Cáo Trại Gà Hằng Ngày',
+        appTitle: '🐔 Báo Cáo Trại Gà',
+        online: '🟢 Có mạng',
+        offline: '🔴 Ngoại tuyến',
+        logout: 'Đăng xuất',
+        loginHeader: '🔐 Đăng Nhập Tài Khoản',
+        loginHint: 'Đăng nhập một lần để ghi nhớ và tự động điền tên người báo cáo.',
+        loginUserLabel: 'Tên đăng nhập',
+        loginUserPh: 'Nhập tên đăng nhập',
+        loginPassLabel: 'Mật khẩu',
+        loginPassPh: 'Nhập mật khẩu',
+        loginBtn: 'Đăng nhập',
+        loggingIn: 'Đang xác thực...',
+        sec1Header: '① Thông Tin Cơ Bản',
+        dateLabel: 'Ngày báo cáo',
+        reporterLabel: 'Người báo cáo',
+        dateWarn: '⚠️ Lưu ý: Ngày chọn không phải hôm nay (nhập bổ sung)',
+        sec2Header: '② Trứng & Hao Hụt Từng Dãy (Trống = 0)',
+        miniEgg: 'Trứng tốt(thùng)',
+        miniLoss: 'Hao hụt(con)',
+        miniMove: 'Chuyển vào',
+        washBreakTitle: '🥚 Trứng Rửa / Trứng Vỡ',
+        washBreakSub: 'Toàn trại',
+        washedLabel: 'Trứng rửa (thùng)',
+        brokenLabel: 'Trứng vỡ (thùng)',
+        sumNormalLbl: 'Trứng tốt',
+        sumAllLbl: 'Tổng trứng',
+        sumLossLbl: 'Tổng hao hụt',
+        noteLabel: 'Ghi chú / Bàn giao (Tùy chọn)',
+        notePh: 'VD: Dãy 4 loại gà, sửa đường nước...',
+        sec3Header: '③ Bộ Nhớ Tạm & Đồng Bộ',
+        pendingPrefix: 'Chờ gửi',
+        emptyQueue: 'Chưa có dữ liệu trên máy',
+        syncedBadge: '☁️ Đã gửi',
+        pendingBadge: '⏳ Chờ gửi',
+        txPrefix: 'Mã',
+        syncBtnText: 'Đồng bộ',
+        submitBtnText: 'Lưu & Gửi Báo Cáo',
+        welcomeBack: (name) => `✅ Chào mừng trở lại, ${name}!`,
+        loggedOut: 'Đã đăng xuất. Vui lòng đăng nhập lại.',
+        needUserPass: '⚠️ Vui lòng nhập tài khoản và mật khẩu!',
+        needOnlineLogin: '📴 Đăng nhập lần đầu cần có kết nối mạng.',
+        loginFail: (msg) => `❌ Đăng nhập thất bại: ${msg}`,
+        connErr: (msg) => `❌ Lỗi kết nối: ${msg}`,
+        sessionExpired: '⚠️ Phiên đăng nhập hết hạn, vui lòng đăng nhập lại!',
+        needDate: 'Vui lòng chọn ngày báo cáo!',
+        savedLocalSyncing: (id) => `✅ Đã lưu trên máy (Mã ${id}), đang đồng bộ...`,
+        savedOffline: '📴 Mất mạng: Đã lưu an toàn trên máy, sẽ tự gửi khi có mạng.',
+        localSaveErr: (msg) => `❌ Lỗi lưu trên máy: ${msg}`,
+        manualOffline: '📴 Đang ngoại tuyến: Dữ liệu vẫn được giữ an toàn trên máy.',
+        allSynced: '✅ Tất cả dữ liệu đã đồng bộ lên Google Sheets.',
+        syncingCount: (n) => `🔄 Đang đồng bộ ${n} bản ghi...`,
+        authInvalidSync: '🔒 Tài khoản hết hạn hoặc bị khóa, hãy đăng nhập lại!',
+        lockedDate: (d) => `🔒 Báo cáo ngày ${d} đã khóa, hãy liên hệ quản lý để mở khóa!`,
+        syncSuccess: (n) => `🎉 Đã đồng bộ thành công ${n} báo cáo lên đám mây!`
+      },
+      'id': {
+        pageTitle: 'Laporan Harian Kandang',
+        appTitle: '🐔 Laporan Harian',
+        online: '🟢 Terhubung',
+        offline: '🔴 Offline',
+        logout: 'Keluar',
+        loginHeader: '🔐 Masuk Akun Petugas',
+        loginHint: 'Masuk sekali agar tersimpan dan nama pelapor terisi otomatis.',
+        loginUserLabel: 'Akun',
+        loginUserPh: 'Masukkan akun',
+        loginPassLabel: 'Kata Sandi',
+        loginPassPh: 'Masukkan kata sandi',
+        loginBtn: 'Masuk',
+        loggingIn: 'Memverifikasi...',
+        sec1Header: '① Informasi Dasar',
+        dateLabel: 'Tanggal Laporan',
+        reporterLabel: 'Pelapor',
+        dateWarn: '⚠️ Catatan: Tanggal yang dipilih bukan hari ini (input susulan)',
+        sec2Header: '② Telur & Kematian per Kandang (Kosong = 0)',
+        miniEgg: 'Telur baik(peti)',
+        miniLoss: 'Mati/Afkir',
+        miniMove: 'Pindah masuk',
+        washBreakTitle: '🥚 Telur Cuci / Telur Pecah',
+        washBreakSub: 'Total Kandang',
+        washedLabel: 'Telur cuci (peti)',
+        brokenLabel: 'Telur pecah (peti)',
+        sumNormalLbl: 'Telur baik',
+        sumAllLbl: 'Total telur',
+        sumLossLbl: 'Total mati/afkir',
+        noteLabel: 'Catatan / Serah Terima (Opsional)',
+        notePh: 'Contoh: Kandang 4 afkir, cek pipa air...',
+        sec3Header: '③ Penyimpanan Lokal & Sinkronisasi',
+        pendingPrefix: 'Menunggu',
+        emptyQueue: 'Belum ada data lokal',
+        syncedBadge: '☁️ Terkirim',
+        pendingBadge: '⏳ Menunggu',
+        txPrefix: 'ID',
+        syncBtnText: 'Sinkron',
+        submitBtnText: 'Simpan & Kirim',
+        welcomeBack: (name) => `✅ Selamat datang kembali, ${name}!`,
+        loggedOut: 'Anda telah keluar. Silakan masuk kembali.',
+        needUserPass: '⚠️ Harap masukkan akun dan kata sandi!',
+        needOnlineLogin: '📴 Masuk pertama kali memerlukan koneksi internet.',
+        loginFail: (msg) => `❌ Gagal masuk: ${msg}`,
+        connErr: (msg) => `❌ Kesalahan koneksi: ${msg}`,
+        sessionExpired: '⚠️ Sesi berakhir, silakan masuk kembali!',
+        needDate: 'Harap pilih tanggal laporan!',
+        savedLocalSyncing: (id) => `✅ Tersimpan di HP (ID ${id}), menyinkronkan...`,
+        savedOffline: '📴 Offline: Tersimpan aman di HP, otomatis terkirim saat ada internet.',
+        localSaveErr: (msg) => `❌ Gagal menyimpan di HP: ${msg}`,
+        manualOffline: '📴 Sedang offline: Data tetap aman di perangkat ini.',
+        allSynced: '✅ Semua data sudah tersinkron ke Google Sheets.',
+        syncingCount: (n) => `🔄 Menyinkronkan ${n} data...`,
+        authInvalidSync: '🔒 Akun tidak aktif atau kedaluwarsa, silakan masuk ulang!',
+        lockedDate: (d) => `🔒 Laporan tanggal ${d} terkunci. Hubungi admin untuk membuka!`,
+        syncSuccess: (n) => `🎉 Berhasil menyinkronkan ${n} laporan harian!`
+      }
+    };
+
+    let currentLang = DEFAULT_LANG;
+
+    function t(key, ...args) {
+      const dict = I18N[currentLang] || I18N[DEFAULT_LANG];
+      const val = dict[key] !== undefined ? dict[key] : I18N[DEFAULT_LANG][key];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    function getSavedLanguage() {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved && I18N[saved]) {
+        return saved;
+      }
+      // 首次開啟／首次登入預設為中文繁體
+      localStorage.setItem(LANG_STORAGE_KEY, DEFAULT_LANG);
+      return DEFAULT_LANG;
+    }
+
+    async function changeLanguage(langCode) {
+      if (!I18N[langCode]) langCode = DEFAULT_LANG;
+      currentLang = langCode;
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      document.documentElement.lang = currentLang;
+      applyTranslations();
+      await renderQueueList();
+    }
+
+    function applyTranslations() {
+      document.title = t('pageTitle');
+      document.getElementById('appTitle').textContent = t('appTitle');
+      document.getElementById('langSelect').value = currentLang;
+      document.getElementById('logoutBtn').textContent = t('logout');
+
+      document.getElementById('loginHeader').textContent = t('loginHeader');
+      document.getElementById('loginHint').textContent = t('loginHint');
+      document.getElementById('loginUserLabel').textContent = t('loginUserLabel');
+      document.getElementById('loginUser').placeholder = t('loginUserPh');
+      document.getElementById('loginPassLabel').textContent = t('loginPassLabel');
+      document.getElementById('loginPass').placeholder = t('loginPassPh');
+      const loginBtn = document.getElementById('loginBtn');
+      if (!loginBtn.disabled) loginBtn.textContent = t('loginBtn');
+
+      document.getElementById('sec1Header').textContent = t('sec1Header');
+      document.getElementById('dateLabel').textContent = t('dateLabel');
+      document.getElementById('reporterLabel').textContent = t('reporterLabel');
+      document.getElementById('dateWarning').textContent = t('dateWarn');
+
+      document.getElementById('sec2Header').textContent = t('sec2Header');
+      document.getElementById('washBreakTitle').textContent = t('washBreakTitle');
+      document.getElementById('washBreakSub').textContent = t('washBreakSub');
+      document.getElementById('washedLabel').textContent = t('washedLabel');
+      document.getElementById('brokenLabel').textContent = t('brokenLabel');
+
+      document.getElementById('sumNormalLbl').textContent = t('sumNormalLbl');
+      document.getElementById('sumAllLbl').textContent = t('sumAllLbl');
+      document.getElementById('sumLossLbl').textContent = t('sumLossLbl');
+
+      document.getElementById('noteLabel').textContent = t('noteLabel');
+      document.getElementById('reportNote').placeholder = t('notePh');
+
+      document.getElementById('sec3Header').textContent = t('sec3Header');
+      document.getElementById('syncBtnText').textContent = t('syncBtnText');
+      document.getElementById('submitBtnText').textContent = t('submitBtnText');
+
+      updateNetworkStatus();
+      updateHouseMiniLabels();
+    }
+
+    function updateHouseMiniLabels() {
+      document.querySelectorAll('.js-mini-egg').forEach(el => { el.textContent = t('miniEgg'); });
+      document.querySelectorAll('.js-mini-loss').forEach(el => { el.textContent = t('miniLoss'); });
+      document.querySelectorAll('.js-mini-move').forEach(el => { el.textContent = t('miniMove'); });
+    }
 
     const DEFAULT_HOUSES = [
       { id: 1, name: '第1棟', status: '正常', tagClass: 'st-good', breed: '海藍白' },
@@ -447,13 +773,16 @@
     let db = null;
 
     window.addEventListener('DOMContentLoaded', async () => {
-      updateNetworkStatus();
+      currentLang = getSavedLanguage();
+      document.documentElement.lang = currentLang;
+      applyTranslations();
+
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
 
       await initIndexedDB();
-      checkAuthAndRender();
+      await checkAuthAndRender();
 
       window.addEventListener('online', () => {
         updateNetworkStatus();
@@ -489,17 +818,17 @@
       const username = document.getElementById('loginUser').value.trim();
       const password = document.getElementById('loginPass').value.trim();
       if (!username || !password) {
-        showBanner('⚠️ 請輸入帳號與密碼！', 'banner-warn');
+        showBanner(t('needUserPass'), 'banner-warn');
         return;
       }
       if (!navigator.onLine) {
-        showBanner('📴 首次登入需要網路連線驗證，請確認手機有訊號。', 'banner-err');
+        showBanner(t('needOnlineLogin'), 'banner-err');
         return;
       }
 
       const btn = document.getElementById('loginBtn');
       btn.disabled = true;
-      btn.textContent = '驗證中...';
+      btn.textContent = t('loggingIn');
 
       try {
         const res = await fetch(DEFAULT_GAS_URL, {
@@ -521,35 +850,41 @@
             role: result.role
           }));
           document.getElementById('loginPass').value = '';
-          showBanner(`✅ 歡迎回來，${result.name}！`, 'banner-ok');
+          showBanner(t('welcomeBack', result.name), 'banner-ok');
           await checkAuthAndRender();
         } else {
-          showBanner(`❌ 登入失敗：${result ? result.message : '未知錯誤'}`, 'banner-err');
+          showBanner(t('loginFail', result ? result.message : 'Error'), 'banner-err');
         }
       } catch (err) {
-        showBanner(`❌ 連線錯誤：${err.message}`, 'banner-err');
+        showBanner(t('connErr', err.message), 'banner-err');
       } finally {
         btn.disabled = false;
-        btn.textContent = '登入系統';
+        btn.textContent = t('loginBtn');
       }
     }
 
     function handleLogout() {
       localStorage.removeItem('FARM_AUTH_SESSION');
-      showBanner('已登出帳號，請重新登入。', 'banner-info');
+      showBanner(t('loggedOut'), 'banner-info');
       checkAuthAndRender();
     }
 
     function initMainApp(session) {
       const today = getLocalDateString();
       const dateInput = document.getElementById('reportDate');
-      dateInput.value = today;
+      if (!dateInput.value) {
+        dateInput.value = today;
+      }
       dateInput.onchange = () => {
         document.getElementById('dateWarning').style.display = (dateInput.value !== getLocalDateString()) ? 'block' : 'none';
       };
 
       document.getElementById('reporterName').value = session.name;
-      renderHouses();
+      if (!document.getElementById('housesContainer').innerHTML.trim()) {
+        renderHouses();
+      } else {
+        updateHouseMiniLabels();
+      }
     }
 
     function getLocalDateString() {
@@ -569,15 +904,15 @@
           </div>
           <div class="house-inputs">
             <div>
-              <div class="mini-label">正常蛋(箱)</div>
+              <div class="mini-label js-mini-egg">${t('miniEgg')}</div>
               <input type="number" inputmode="decimal" step="0.5" min="0" id="egg_${h.id}" placeholder="0" oninput="recalcTotals()" />
             </div>
             <div>
-              <div class="mini-label">損耗(隻)</div>
+              <div class="mini-label js-mini-loss">${t('miniLoss')}</div>
               <input type="number" inputmode="numeric" min="0" id="loss_${h.id}" placeholder="0" oninput="recalcTotals()" />
             </div>
             <div>
-              <div class="mini-label">棟間移入(隻)</div>
+              <div class="mini-label js-mini-move">${t('miniMove')}</div>
               <input type="number" inputmode="numeric" min="0" id="moveIn_${h.id}" placeholder="0" />
             </div>
           </div>
@@ -634,14 +969,14 @@
     async function handleSaveSubmit() {
       const session = getAuthSession();
       if (!session || !session.token) {
-        showBanner('⚠️ 登入狀態已失效，請重新登入！', 'banner-err');
-        checkAuthAndRender();
+        showBanner(t('sessionExpired'), 'banner-err');
+        await checkAuthAndRender();
         return;
       }
 
       const reportDate = document.getElementById('reportDate').value;
       if (!reportDate) {
-        showBanner('請先選擇填報日期！', 'banner-err');
+        showBanner(t('needDate'), 'banner-err');
         return;
       }
 
@@ -675,15 +1010,15 @@
         await saveRecordToLocalDB(payload);
         clearInputForm();
         await renderQueueList();
-        showBanner(`✅ 已安全存入手機（單號 ${txId}），正在同步雲端...`, 'banner-info');
+        showBanner(t('savedLocalSyncing', txId), 'banner-info');
 
         if (navigator.onLine) {
           await syncPendingQueue(false);
         } else {
-          showBanner(`📴 目前無網路：資料已安全保留於手機，有訊號時自動上傳。`, 'banner-warn');
+          showBanner(t('savedOffline'), 'banner-warn');
         }
       } catch (err) {
-        showBanner(`❌ 手機本地儲存失敗：${err.message}`, 'banner-err');
+        showBanner(t('localSaveErr', err.message), 'banner-err');
       }
     }
 
@@ -701,7 +1036,7 @@
 
     async function syncPendingQueue(isManual) {
       if (!navigator.onLine) {
-        if (isManual) showBanner('📴 目前無網路連線，資料仍安全保留在手機中。', 'banner-warn');
+        if (isManual) showBanner(t('manualOffline'), 'banner-warn');
         return;
       }
 
@@ -710,11 +1045,11 @@
       const pendingList = allRecords.filter(r => r.syncStatus === 'PENDING');
 
       if (pendingList.length === 0) {
-        if (isManual) showBanner('✅ 所有資料皆已同步至 Google 試算表。', 'banner-ok');
+        if (isManual) showBanner(t('allSynced'), 'banner-ok');
         return;
       }
 
-      showBanner(`🔄 正在同步 ${pendingList.length} 筆資料至雲端...`, 'banner-info');
+      showBanner(t('syncingCount', pendingList.length), 'banner-info');
 
       let successCount = 0;
       for (const item of pendingList) {
@@ -732,69 +1067,8 @@
             await saveRecordToLocalDB(item);
             successCount++;
           } else if (result && result.status === 'UNAUTHORIZED') {
-            showBanner('🔒 帳號驗證已失效或停用，請重新登入後再同步！', 'banner-err');
+            showBanner(t('authInvalidSync'), 'banner-err');
             handleLogout();
             return;
           } else if (result && result.status === 'LOCKED_REJECTED') {
-            showBanner(`🔒 ${item.reportDate} 報表已核准鎖定，請聯繫管理者解鎖！`, 'banner-err');
-          }
-        } catch (err) {
-          console.error('同步失敗保留本地:', err);
-        }
-      }
-
-      await renderQueueList();
-      if (successCount > 0) {
-        showBanner(`🎉 成功同步 ${successCount} 筆日報表至雲端待審核區！`, 'banner-ok');
-      }
-    }
-
-    async function renderQueueList() {
-      const records = await getAllLocalRecords();
-      records.sort((a, b) => b.clientTimestamp.localeCompare(a.clientTimestamp));
-
-      const pendingCount = records.filter(r => r.syncStatus === 'PENDING').length;
-      document.getElementById('pendingCountBadge').textContent = `待同步: ${pendingCount}`;
-      document.getElementById('btnPendingCount').textContent = pendingCount;
-
-      const listEl = document.getElementById('queueList');
-      if (records.length === 0) {
-        listEl.innerHTML = '尚無本機紀錄';
-        return;
-      }
-
-      listEl.innerHTML = records.slice(0, 10).map(r => {
-        const isSynced = r.syncStatus === 'SYNCED';
-        return `
-          <div class="queue-item ${isSynced ? 'synced' : ''}">
-            <div>
-              <strong>${r.reportDate}</strong> (${r.reporter})<br/>
-              <small style="color:#94a3b8;">單號: ${r.txId}</small>
-            </div>
-            <div style="font-weight:800; color:${isSynced ? '#4ade80' : '#facc15'}; white-space:nowrap;">
-              ${isSynced ? '☁️ 已上傳' : '⏳ 待同步'}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function updateNetworkStatus() {
-      const badge = document.getElementById('netBadge');
-      if (navigator.onLine) {
-        badge.textContent = '🟢 連線正常';
-        badge.className = 'net-badge net-online';
-      } else {
-        badge.textContent = '🔴 離線模式';
-        badge.className = 'net-badge net-offline';
-      }
-    }
-
-    function showBanner(msg, className) {
-      const el = document.getElementById('statusBanner');
-      el.textContent = msg;
-      el.className = `banner show ${className}`;
-    }
-  </script>
-</body>
-</html>
+            showBanner(t('lockedDate', item.reportDate
