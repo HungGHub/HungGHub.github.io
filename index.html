@@ -696,7 +696,6 @@
       if (saved && I18N[saved]) {
         return saved;
       }
-      // 首次開啟／首次登入預設為中文繁體
       localStorage.setItem(LANG_STORAGE_KEY, DEFAULT_LANG);
       return DEFAULT_LANG;
     }
@@ -1071,4 +1070,65 @@
             handleLogout();
             return;
           } else if (result && result.status === 'LOCKED_REJECTED') {
-            showBanner(t('lockedDate', item.reportDate
+            showBanner(t('lockedDate', item.reportDate), 'banner-err');
+          }
+        } catch (err) {
+          console.error('同步失敗保留本地:', err);
+        }
+      }
+
+      await renderQueueList();
+      if (successCount > 0) {
+        showBanner(t('syncSuccess', successCount), 'banner-ok');
+      }
+    }
+
+    async function renderQueueList() {
+      const records = await getAllLocalRecords();
+      records.sort((a, b) => b.clientTimestamp.localeCompare(a.clientTimestamp));
+
+      const pendingCount = records.filter(r => r.syncStatus === 'PENDING').length;
+      document.getElementById('pendingCountBadge').textContent = `${t('pendingPrefix')}: ${pendingCount}`;
+      document.getElementById('btnPendingCount').textContent = pendingCount;
+
+      const listEl = document.getElementById('queueList');
+      if (records.length === 0) {
+        listEl.innerHTML = t('emptyQueue');
+        return;
+      }
+
+      listEl.innerHTML = records.slice(0, 10).map(r => {
+        const isSynced = r.syncStatus === 'SYNCED';
+        return `
+          <div class="queue-item ${isSynced ? 'synced' : ''}">
+            <div>
+              <strong>${r.reportDate}</strong> (${r.reporter})<br/>
+              <small style="color:#94a3b8;">${t('txPrefix')}: ${r.txId}</small>
+            </div>
+            <div style="font-weight:800; color:${isSynced ? '#4ade80' : '#facc15'}; white-space:nowrap;">
+              ${isSynced ? t('syncedBadge') : t('pendingBadge')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateNetworkStatus() {
+      const badge = document.getElementById('netBadge');
+      if (navigator.onLine) {
+        badge.textContent = t('online');
+        badge.className = 'net-badge net-online';
+      } else {
+        badge.textContent = t('offline');
+        badge.className = 'net-badge net-offline';
+      }
+    }
+
+    function showBanner(msg, className) {
+      const el = document.getElementById('statusBanner');
+      el.textContent = msg;
+      el.className = `banner show ${className}`;
+    }
+  </script>
+</body>
+</html>
