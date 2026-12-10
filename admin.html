@@ -1,0 +1,235 @@
+/**
+ * 電腦管理後台 GET 查詢：回傳「填報回覆」近 60 筆紀錄與各棟最新狀態
+ */
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const queueSheet = ss.getSheetByName(CONFIG.SHEET_QUEUE);
+    if (!queueSheet) {
+      return jsonResponse({ status: 'ERROR', message: '找不到「填報回覆」工作表' });
+    }
+
+    const lastRow = queueSheet.getLastRow();
+    const rows = [];
+    if (lastRow >= 2) {
+      const startRow = Math.max(2, lastRow - 59);
+      const numRows = lastRow - startRow + 1;
+      const values = queueSheet.getRange(startRow, 1, numRows, 25).getValues();
+
+      for (let i = values.length - 1; i >= 0; i--) {
+        const r = values[i];
+        const rowIndex = startRow + i;
+        const dateVal = r[2]; // C 欄：日期
+        if (!dateVal && !r[20]) continue;
+
+        const eggs = [];
+        const losses = [];
+        for (let b = 0; b < 7; b++) {
+          eggs.push(Number(r[3 + b]) || 0);  // D~J 欄：第1~7棟產蛋
+          losses.push(Number(r[12 + b]) || 0); // M~S 欄：第1~7棟損耗
+        }
+
+        rows.push({
+          rowIndex: rowIndex,
+          statusAlert: String(r[0] || ''),
+          timestamp: r[1] ? Utilities.formatDate(new Date(r[1]), Session.getScriptTimeZone(), 'MM/dd HH:mm') : '',
+          reportDate: formatDateKey(dateVal),
+          eggs: eggs,
+          washedEggs: Number(r[10]) || 0, // K 欄
+          brokenEggs: Number(r[11]) || 0, // L 欄
+          losses: losses,
+          txId: String(r[20] || ('ROW-' + rowIndex)), // U 欄
+          reporter: String(r[21] || '未具名'),         // V 欄
+          reviewStatus: String(r[22] || '待審核'),     // W 欄
+          auditNote: String(r[23] || ''),              // X 欄
+          note: String(r[24] || '')                    // Y 欄
+        });
+      }
+    }
+
+    return jsonResponse({
+      status: 'OK',
+      spreadsheetUrl: ss.getUrl(),
+      records: rows
+    });
+  } catch (err) {
+    return jsonResponse({ status: 'ERROR', message: '讀取後台資料失敗：' + err.message });
+  }
+}
+
+/**
+ * 替換原本的 doPost(e)：支援手機端 SUBMIT_DAILY_REPORT 與電腦後台 APPROVE / UNLOCK / BACKUP
+ */
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    if (!e || !e.postData || !e.postData.contents) {
+      return jsonResponse({ status: 'ERROR', message: '未收到有效資料內容' });
+    }
+
+    const data = JSON.parse(e.postData.contents);
+    if (data.action === 'SUBMIT_DAILY_REPORT') {
+      return handleSubmitDailyReport_(data);
+    }
+    if (data.action === 'ADMIN_APPROVE') {
+      return handleAdminApprove_(data);
+    }
+    if (data.action === 'ADMIN_UNLOCK') {
+      return handleAdminUnlock_(data);
+    }
+    if (data.action === 'ADMIN_BACKUP_XLSX') {
+      backupSpreadsheetToExcel();
+      return jsonResponse({ status: 'OK', message: '已完成 .xlsx 備份至 Google Drive' });
+    }
+
+    return jsonResponse({ status: 'ERROR', message: '不支援的操作類型' });
+  } catch (err) {
+    return jsonResponse({ status: 'ERROR', message: '伺服器處理失敗：' + err.message });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handleSubmitDailyReport_(data) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const queueSheet = ss.getSheetByName(CONFIG.SHEET_QUEUE);
+  const lastRow = queueSheet.getLastRow();
+  const existingData = lastRow >= 2 ? queueSheet.getRange(2, 1, lastRow - 1, 25).getValues() : [];
+
+  for (let i = 0; i < existingData.length; i++) {
+    const existingTxId = String(existingData[i][20] || '').trim();
+    if (existingTxId && existingTxId === String(data.txId).trim()) {
+      return jsonResponse({
+        status: 'DUPLICATE_IGNORED',
+        txId: data.txId,
+        message: '此交易編號已存在，已自動略過重複寫入'
+      });
+    }
+  }
+
+  const targetDateStr = formatDateKey(data.reportDate);
+  let sameDayCount = 0;
+  for (let i = 0; i < existingData.length; i++) {
+    const rowDateStr = formatDateKey(existingData[i][2]);
+    const rowStatus = String(existingData[i][22] || '').trim();
+    if (rowDateStr === targetDateStr) {
+      sameDayCount++;
+      if (rowStatus === '已核准鎖定') {
+        writeAuditLog(ss, {
+          action: '鎖定拒收',
+          targetDate: targetDateStr,
+          txId: data.txId,
+          operator: data.reporter || 'PWA',
+          reason: '該日期報表已核准鎖定，拒絕未經解鎖之覆寫',
+          summary: JSON.stringify(data.houses)
+        });
+        return jsonResponse({
+          status: 'LOCKED_REJECTED',
+          txId: data.txId,
+          message: '該日期報表已核准鎖定，請先由管理者解鎖'
+        });
+      }
+    }
+  }
+
+  const h = data.houses || {};
+  const getEgg = (idx) => (h[`house_${idx}`] && h[`house_${idx}`].normalEgg) ? Number(h[`house_${idx}`].normalEgg) : '';
+  const getLoss = (idx) => (h[`house_${idx}`] && h[`house_${idx}`].loss) ? Number(h[`house_${idx}`].loss) : '';
+  const statusFormula = buildQueueStatusFormula(lastRow + 1);
+  const conflictNote = sameDayCount > 0 ? `【注意：同日已有 ${sameDayCount} 筆填報】` : '';
+  const finalNote = [conflictNote, data.note || ''].filter(Boolean).join(' ');
+
+  queueSheet.appendRow([
+    statusFormula,
+    new Date(),
+    parseDateOnly(data.reportDate),
+    getEgg(1), getEgg(2), getEgg(3), getEgg(4), getEgg(5), getEgg(6), getEgg(7),
+    data.washedEggs || '',
+    data.brokenEggs || '',
+    getLoss(1), getLoss(2), getLoss(3), getLoss(4), getLoss(5), getLoss(6), getLoss(7),
+    '',
+    data.txId,
+    data.reporter || 'PWA',
+    '待審核',
+    '',
+    finalNote
+  ]);
+
+  writeAuditLog(ss, {
+    action: '新增填報',
+    targetDate: targetDateStr,
+    txId: data.txId,
+    operator: data.reporter || 'PWA',
+    reason: sameDayCount > 0 ? '同日多筆填報待審核' : '正常每日填報',
+    summary: `洗蛋:${data.washedEggs || 0}, 破蛋:${data.brokenEggs || 0}, 備註:${finalNote}`
+  });
+
+  return jsonResponse({
+    status: 'OK',
+    txId: data.txId,
+    sameDayCount: sameDayCount,
+    message: '已寫入雲端「填報回覆」（待審核）'
+  });
+}
+
+function handleAdminApprove_(data) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(CONFIG.SHEET_QUEUE);
+  const row = Number(data.rowIndex);
+  if (!row || row < 2) {
+    return jsonResponse({ status: 'ERROR', message: '無效的資料列編號' });
+  }
+
+  const dateVal = sheet.getRange(row, 3).getValue();
+  const txId = String(sheet.getRange(row, 21).getValue() || data.txId || ('ROW-' + row));
+  const operator = data.operator || Session.getActiveUser().getEmail() || '電腦後台管理者';
+  const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy/MM/dd HH:mm');
+
+  sheet.getRange(row, 23).setValue('已核准鎖定').setBackground('#dcfce7').setFontColor('#166534');
+  sheet.getRange(row, 24).setValue(`已於 ${nowStr} 由 ${operator} 核准鎖定`);
+
+  writeAuditLog(ss, {
+    action: '核准鎖定',
+    targetDate: formatDateKey(dateVal),
+    txId: txId,
+    operator: operator,
+    reason: '電腦管理後台審核通過並鎖定',
+    summary: `第 ${row} 列已鎖定`
+  });
+
+  return jsonResponse({ status: 'OK', message: `單號 ${txId} 已核准並鎖定` });
+}
+
+function handleAdminUnlock_(data) {
+  const reason = String(data.reason || '').trim();
+  if (!reason) {
+    return jsonResponse({ status: 'ERROR', message: '解鎖必須填寫原因' });
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(CONFIG.SHEET_QUEUE);
+  const row = Number(data.rowIndex);
+  if (!row || row < 2) {
+    return jsonResponse({ status: 'ERROR', message: '無效的資料列編號' });
+  }
+
+  const dateVal = sheet.getRange(row, 3).getValue();
+  const txId = String(sheet.getRange(row, 21).getValue() || data.txId || ('ROW-' + row));
+  const operator = data.operator || Session.getActiveUser().getEmail() || '電腦後台管理者';
+  const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy/MM/dd HH:mm');
+
+  sheet.getRange(row, 23).setValue('待審核').setBackground('#fef9c3').setFontColor('#854d0e');
+  sheet.getRange(row, 24).setValue(`解鎖於 ${nowStr}（${operator}）：${reason}`);
+
+  writeAuditLog(ss, {
+    action: '解鎖修改',
+    targetDate: formatDateKey(dateVal),
+    txId: txId,
+    operator: operator,
+    reason: reason,
+    summary: `第 ${row} 列已解鎖並改回「待審核」`
+  });
+
+  return jsonResponse({ status: 'OK', message: `單號 ${txId} 已解鎖並留存原因` });
+}
