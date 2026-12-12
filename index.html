@@ -45,6 +45,7 @@
     border-radius: 10px; background: #fff; color: var(--text);
   }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .house {
     border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
     background: #fbfdfb;
@@ -132,6 +133,7 @@
     <div class="card">
       <h2><span data-i18n="eggsTitle">產蛋紀錄</span>（<span data-i18n="boxes">箱</span>）</h2>
       <div class="grid" id="eggGrid"></div>
+      <div class="grid2" id="washBrokenGrid"></div>
       <div class="total-row">
         <span data-i18n="total">合計</span>
         <span><span id="eggTotal">0</span> <span data-i18n="boxes">箱</span></span>
@@ -359,9 +361,10 @@ function buildGrids() {
     const ref = y ? t('yesterday') + ': ' + (y.eggs[i] || 0) : '';
     eggHtml += houseCell('egg' + i, t('house', { n: i }), ref, 'boxes');
   }
-  eggHtml += houseCell('washEggs', t('washEggs'), y ? t('yesterday') + ': ' + (y.washEggs || 0) : '', 'boxes');
-  eggHtml += houseCell('brokenEggs', t('brokenEggs'), y ? t('yesterday') + ': ' + (y.brokenEggs || 0) : '', 'boxes');
   $('eggGrid').innerHTML = eggHtml;
+  $('washBrokenGrid').innerHTML =
+    houseCell('washEggs', t('washEggs'), y ? t('yesterday') + ': ' + (y.washEggs || 0) : '', 'boxes') +
+    houseCell('brokenEggs', t('brokenEggs'), y ? t('yesterday') + ': ' + (y.brokenEggs || 0) : '', 'boxes');
 
   let lossHtml = '';
   for (let i = 1; i <= 7; i++) {
@@ -379,7 +382,7 @@ function buildGrids() {
   $('washEggs').value = prev.washEggs;
   $('brokenEggs').value = prev.brokenEggs;
 
-  document.querySelectorAll('#eggGrid input, #lossGrid input').forEach(input => {
+  document.querySelectorAll('#eggGrid input, #washBrokenGrid input, #lossGrid input').forEach(input => {
     input.addEventListener('input', updateTotals);
     input.addEventListener('focus', () => input.select());
   });
