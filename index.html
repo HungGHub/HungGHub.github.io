@@ -275,19 +275,21 @@
 
   <!-- 登入 -->
   <section id="loginView" class="card hidden">
-    <h2 data-i18n="login">登入</h2>
-    <label class="field">
-      <span data-i18n="username">帳號</span>
-      <input type="text" id="username" autocomplete="username" />
-    </label>
-    <label class="field">
-      <span data-i18n="password">密碼</span>
-      <input type="password" id="password" autocomplete="current-password" />
-    </label>
-    <button class="primary" id="loginBtn" data-i18n="login">登入</button>
-    <button class="secondary" id="showApplyBtn" data-i18n="applyAccount" style="margin-top:10px">申請帳號</button>
+    <h2 id="loginTitle" data-i18n="login">登入</h2>
+    <div id="loginForm">
+      <label class="field">
+        <span data-i18n="username">帳號</span>
+        <input type="text" id="username" autocomplete="username" />
+      </label>
+      <label class="field">
+        <span data-i18n="password">密碼</span>
+        <input type="password" id="password" autocomplete="current-password" />
+      </label>
+      <button class="primary" id="loginBtn" data-i18n="login">登入</button>
+      <button class="secondary" id="showApplyBtn" data-i18n="applyAccount" style="margin-top:10px">申請帳號</button>
+    </div>
     <div id="applyForm" class="hidden">
-      <label class="field" style="margin-top:14px">
+      <label class="field">
         <span data-i18n="username">帳號</span>
         <input type="text" id="applyUsername" autocomplete="username" />
       </label>
@@ -3843,14 +3845,13 @@ $('langSelect').addEventListener('change', e => {
   if (statsData) { renderStats(); renderLossStats(); }
 });
 $('loginBtn').addEventListener('click', doLogin);
-$('showApplyBtn').addEventListener('click', () => {
-  $('applyForm').classList.remove('hidden');
-  $('showApplyBtn').classList.add('hidden');
-});
-$('hideApplyBtn').addEventListener('click', () => {
-  $('applyForm').classList.add('hidden');
-  $('showApplyBtn').classList.remove('hidden');
-});
+function setApplyMode(on) {
+  $('applyForm').classList.toggle('hidden', !on);
+  $('loginForm').classList.toggle('hidden', on);
+  $('loginTitle').textContent = t(on ? 'applyAccount' : 'login');
+}
+$('showApplyBtn').addEventListener('click', () => setApplyMode(true));
+$('hideApplyBtn').addEventListener('click', () => setApplyMode(false));
 $('applyBtn').addEventListener('click', async () => {
   const username = $('applyUsername').value.trim();
   const operatorName = $('applyName').value.trim();
@@ -3863,8 +3864,7 @@ $('applyBtn').addEventListener('click', async () => {
   try {
     await api('applyAccount', { username, password, operatorName });
     showBanner('ok', t('applySuccess'));
-    $('applyForm').classList.add('hidden');
-    $('showApplyBtn').classList.remove('hidden');
+    setApplyMode(false);
     $('applyPassword').value = '';
     $('applyPassword2').value = '';
   } catch (err) {
