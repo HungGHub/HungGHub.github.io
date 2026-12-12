@@ -3866,13 +3866,19 @@ $('langSelect').addEventListener('change', e => {
   if (statsData) { renderStats(); renderLossStats(); }
 });
 $('loginBtn').addEventListener('click', doLogin);
-$('changePwBtn').addEventListener('click', () => {
-  $('changePwView').classList.remove('hidden');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-$('cancelPwBtn').addEventListener('click', () => {
-  $('changePwView').classList.add('hidden');
-});
+function setChangePwMode(on) {
+  $('changePwView').classList.toggle('hidden', !on);
+  if (on) {
+    $('tabbar').classList.add('hidden');
+    TAB_PAGES.forEach(p => $(p.view).classList.add('hidden'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    applyPermissions();
+    switchTab(currentTab);
+  }
+}
+$('changePwBtn').addEventListener('click', () => setChangePwMode(true));
+$('cancelPwBtn').addEventListener('click', () => setChangePwMode(false));
 $('savePwBtn').addEventListener('click', async () => {
   const newPassword = $('newPassword').value;
   if (newPassword !== $('newPassword2').value) {
@@ -3886,7 +3892,7 @@ $('savePwBtn').addEventListener('click', async () => {
       newPassword: newPassword
     });
     showBanner('ok', t('passwordChanged'));
-    $('changePwView').classList.add('hidden');
+    setChangePwMode(false);
     $('currentPassword').value = '';
     $('newPassword').value = '';
     $('newPassword2').value = '';
