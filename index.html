@@ -116,6 +116,7 @@
     box-shadow: 0 1px 5px rgba(26, 43, 30, .15);
   }
   .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat.wide { grid-column: span 2; }
   .stat {
     border: 1px solid var(--border); border-top: 3px solid var(--green);
     border-radius: 14px; padding: 12px;
@@ -194,7 +195,7 @@
   <div class="header-top">
     <div>
       <div class="title">振馨畜牧場管理系統</div>
-      <div class="subtitle" data-i18n="dailyReport">每日填報</div>
+      <div class="subtitle" id="pageSubtitle">每日填報</div>
     </div>
     <select id="langSelect" aria-label="Language">
       <option value="zh-TW">繁體中文</option>
@@ -718,7 +719,10 @@ function applyPermissions() {
   $('tabReport').classList.toggle('hidden', !permissions.report);
   $('tabStats').classList.toggle('hidden', !permissions.stats);
 }
+let currentTab = 'report';
 function switchTab(tab) {
+  currentTab = tab;
+  $('pageSubtitle').textContent = t(tab === 'stats' ? 'tabStats' : 'dailyReport');
   $('tabReport').classList.toggle('active', tab === 'report');
   $('tabStats').classList.toggle('active', tab === 'stats');
   $('reportView').classList.toggle('hidden', tab !== 'report');
@@ -925,8 +929,8 @@ function renderStats() {
   const yesterday = byDate[shiftDate(todayStr, -1)];
   const lastWeek = byDate[shiftDate(todayStr, -7)];
 
-  const stat = (label, value, sub) =>
-    '<div class="stat"><div class="label">' + label + '</div>' +
+  const stat = (label, value, sub, wide) =>
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
     '<div class="value">' + value + '</div>' +
     (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>';
 
@@ -938,20 +942,20 @@ function renderStats() {
       t('normalEggs') + ' ' + fmt(dayNormal(ref)) + ' · ' + t('washEggs') + ' ' +
       fmt(ref.washEggs) + ' · ' + t('brokenEggs') + ' ' + fmt(ref.brokenEggs) +
       (today && yesterday ? '<br>' + t('vsYesterday') + pctChange(dayTotal(today), dayTotal(yesterday)) : '') +
-      (today && lastWeek ? '<br>' + t('vsLastWeek') + pctChange(dayTotal(today), dayTotal(lastWeek)) : ''));
+      (today && lastWeek ? '<br>' + t('vsLastWeek') + pctChange(dayTotal(today), dayTotal(lastWeek)) : ''), true);
     html += stat(t('eggRate'), fmt(farmRate(ref), 1) + '%',
       t('birdsOnHand') + ' ' + fmt(totalBirds()) + ' ' + t('birds'));
     html += stat(t('brokenRate'), fmt(brokenRate, 1) + '%', '');
     html += stat(t('thisWeek'), fmt(weekTotal) + ' ' + t('boxes'),
       weekStart.slice(5) + ' ~ ' + weekEnd.slice(5) + ' · ' +
       t('dailyAvg') + ' ' + fmt(weekDays.length ? weekTotal / weekDays.length : 0, 1));
-    html += stat(t('thisMonthTotal'), fmt(monthTotal) + ' ' + t('boxes'),
-      t('dailyAvg') + ' ' + fmt(monthDays.length ? monthTotal / monthDays.length : 0, 1) +
-      ' · ' + fmt(monthTotal * 20) + ' ' + t('totalJin'));
     html += stat(t('lastWeekTotal'), fmt(lastWeekTotal) + ' ' + t('boxes'),
       lastWeekStart.slice(5) + ' ~ ' + lastWeekEnd.slice(5) + ' · ' +
       t('dailyAvg') + ' ' + fmt(lastWeekDays.length ? lastWeekTotal / lastWeekDays.length : 0, 1) +
       (lastWeekTotal ? '<br>' + t('thisWeek') + pctChange(weekTotal, lastWeekTotal) : ''));
+    html += stat(t('thisMonthTotal'), fmt(monthTotal) + ' ' + t('boxes'),
+      t('dailyAvg') + ' ' + fmt(monthDays.length ? monthTotal / monthDays.length : 0, 1) +
+      ' · ' + fmt(monthTotal * 20) + ' ' + t('totalJin'));
     html += stat(t('lastMonthTotal'), fmt(lastMonthTotal) + ' ' + t('boxes'),
       lastMonthPrefix + ' · ' +
       t('dailyAvg') + ' ' + fmt(lastMonthDays.length ? lastMonthTotal / lastMonthDays.length : 0, 1) +
@@ -1137,6 +1141,7 @@ $('langSelect').addEventListener('change', e => {
   lang = e.target.value;
   localStorage.setItem('zx_lang', lang);
   applyI18n();
+  $('pageSubtitle').textContent = t(currentTab === 'stats' ? 'tabStats' : 'dailyReport');
   if (token && permissions.report) { buildGrids(); updateTotals(); renderStatus(); }
   if (statsData) renderStats();
 });
