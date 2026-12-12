@@ -3613,7 +3613,7 @@ function renderCustomerDonut(sales) {
 }
 
 function renderStatusBars(sales) {
-  const statuses = ['待對帳', '已支票結清', '已匯款結清'];
+  const statuses = ['已現金收款', '待對帳', '已支票結清', '已匯款結清'];
   const byStatus = {};
   sales.forEach(s => {
     if (!byStatus[s.status]) byStatus[s.status] = { amount: 0, count: 0 };
