@@ -2671,6 +2671,9 @@ $('reportDate').addEventListener('change', () => {
   renderStatus();
 });
 window.addEventListener('online', flushQueue);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) flushQueue();
+});
 
 applyI18n();
 if (token) {
