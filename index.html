@@ -918,10 +918,10 @@ function renderStats() {
   const ref = today || latest;
 
   // 總覽
-  // 週定義：週六到週五
+  // 週定義：週五到週四
   const tp = todayStr.split('/').map(Number);
-  const dow = new Date(tp[0], tp[1] - 1, tp[2]).getDay(); // 0=週日
-  const weekStart = shiftDate(todayStr, -((dow + 1) % 7));
+  const dow = new Date(tp[0], tp[1] - 1, tp[2]).getDay(); // 0=週日，5=週五
+  const weekStart = shiftDate(todayStr, -((dow - 5 + 7) % 7));
   const weekEnd = shiftDate(weekStart, 6);
   const monthPrefix = todayStr.slice(0, 7);
   const weekDays = days.filter(d => d.date >= weekStart && d.date <= todayStr);
