@@ -307,6 +307,7 @@
   </section>
 
   <nav class="tabbar hidden" id="tabbar">
+    <button id="tabOverview" data-i18n="dashOverview">營運總覽</button>
     <button id="tabReport" data-i18n="tabReport">每日填報</button>
     <button id="tabEntry" data-i18n="tabEntry">業務登錄</button>
     <button id="tabDashboard" data-i18n="tabDashboard">綜合統計</button>
@@ -347,6 +348,14 @@
       </label>
       <button class="primary" id="applyBtn" data-i18n="submitApply">送出申請</button>
       <button class="secondary" id="hideApplyBtn" data-i18n="backToLogin" style="margin-top:10px">返回登入</button>
+    </div>
+  </section>
+
+  <!-- 營運總覽 -->
+  <section id="overviewView" class="hidden">
+    <div class="card">
+      <h2 data-i18n="dashOverview">營運總覽</h2>
+      <div class="stat-grid" id="dashOverview"></div>
     </div>
   </section>
 
@@ -741,10 +750,6 @@
 
   <!-- 綜合統計 -->
   <section id="dashboardView" class="hidden">
-    <div class="card">
-      <h2 data-i18n="dashOverview">營運總覽</h2>
-      <div class="stat-grid" id="dashOverview"></div>
-    </div>
     <nav class="tabbar" id="statTabbar">
       <button id="subTabStats" data-i18n="tabStats">產蛋</button>
       <button id="subTabSalesStats" data-i18n="tabSalesStats">銷售</button>
@@ -1674,6 +1679,7 @@ const ICONS = {
 };
 // 按鈕 id -> [圖示, i18n key 或固定文字]
 const TAB_ICONS = {
+  tabOverview: ['dashboard', 'dashOverview'],
   tabReport: ['report', 'tabReport'], tabEntry: ['entry', 'tabEntry'],
   tabDashboard: ['dashboard', 'tabDashboard'], tabSettings: ['settings', 'tabSettings'],
   subTabReportEgg: ['egg', 'tabStats'], subTabReportLoss: ['loss', 'tabLoss'],
@@ -2185,10 +2191,26 @@ function switchStatTab(key) {
   if (key === 'expenseStats') loadExpenseStats();
 }
 
+async function loadOverview() {
+  await fetchStatsData();
+  renderDashboardOverview();
+}
+
 async function loadDashboard() {
   applyStatPermissions();
   switchStatTab(currentStatTab);
-  // 總覽需要各模組資料，有權限的才抓（已抓過的用快取）
+  await fetchStatsData();
+  renderDashboardOverview();
+  // 資料補齊後重繪目前子分頁
+  if (currentStatTab === 'stats' && statsData) renderStats();
+  if (currentStatTab === 'loss' && statsData) renderLossStats();
+  if (currentStatTab === 'salesStats' && salesStatsData) renderSalesStats();
+  if (currentStatTab === 'feedStats' && feedStatsData) renderFeedStats();
+  if (currentStatTab === 'expenseStats' && expenseStatsData) renderExpenseStats();
+}
+
+async function fetchStatsData() {
+  // 總覽與統計需要各模組資料，有權限的才抓（已抓過的用快取）
   const jobs = [];
   let loadFailed = false;
   const track = p => p.catch(err => {
@@ -2212,13 +2234,6 @@ async function loadDashboard() {
   }
   if (jobs.length) await Promise.all(jobs);
   if (loadFailed) showBanner('error', t('dashboardLoadFailed'));
-  renderDashboardOverview();
-  // 資料補齊後重繪目前子分頁
-  if (currentStatTab === 'stats' && statsData) renderStats();
-  if (currentStatTab === 'loss' && statsData) renderLossStats();
-  if (currentStatTab === 'salesStats' && salesStatsData) renderSalesStats();
-  if (currentStatTab === 'feedStats' && feedStatsData) renderFeedStats();
-  if (currentStatTab === 'expenseStats' && expenseStatsData) renderExpenseStats();
 }
 
 function renderDashboardOverview() {
@@ -2391,6 +2406,7 @@ async function flushQueue() {
 
 // ---------- 流程 ----------
 const TAB_PAGES = [
+  { key: 'overview', btn: 'tabOverview', view: 'overviewView', subtitle: 'dashOverview' },
   { key: 'report', btn: 'tabReport', view: 'reportView', subtitle: 'dailyReport' },
   { key: 'entry', btn: 'tabEntry', view: 'entryView', subtitle: 'tabEntry' },
   { key: 'dashboard', btn: 'tabDashboard', view: 'dashboardView', subtitle: 'tabDashboard' },
@@ -2398,6 +2414,7 @@ const TAB_PAGES = [
 ];
 function tabAllowed(key) {
   if (key === 'settings') return userRole === 'admin';
+  if (key === 'overview') return !!permissions.dashboard && hasAnyStats();
   if (!permissions[key]) return false;
   if (key === 'dashboard') return hasAnyStats();
   if (key === 'entry') return hasAnyEntry();
@@ -2434,6 +2451,7 @@ function switchTab(tab) {
     $(p.btn).classList.toggle('active', p.key === tab);
     $(p.view).classList.toggle('hidden', p.key !== tab);
   });
+  if (tab === 'overview') loadOverview();
   if (tab === 'entry') switchEntryTab(currentEntryTab);
   if (tab === 'dashboard') loadDashboard();
   if (tab === 'settings') switchSettingTab(currentSettingTab);
@@ -4133,7 +4151,7 @@ let currentCodeKey = 'breed';
 const PERM_GROUPS = [
   { title: '每日填報', items: [['report', '每日填報（大項）'], ['reportEgg', '產蛋填報'], ['reportLoss', '損耗填報']] },
   { title: '業務登錄', items: [['entry', '業務登錄（大項）'], ['sales', '銷售'], ['feed', '飼料'], ['expense', '雜項'], ['price', '蛋價'], ['batch', '批次']] },
-  { title: '綜合統計', items: [['dashboard', '綜合統計（大項）'], ['stats', '產蛋'], ['salesStats', '銷售'], ['feedStats', '飼料'], ['lossStats', '損耗'], ['expenseStats', '雜項']] }
+  { title: '營運總覽／綜合統計', items: [['dashboard', '總覽與統計（大項）'], ['stats', '產蛋'], ['salesStats', '銷售'], ['feedStats', '飼料'], ['lossStats', '損耗'], ['expenseStats', '雜項']] }
 ];
 
 const CODE_LIST_LABELS = {
@@ -4551,6 +4569,7 @@ $('logoutBtn').addEventListener('click', () => {
   showBanner('', '');
   showLogin();
 });
+$('tabOverview').addEventListener('click', () => switchTab('overview'));
 $('tabReport').addEventListener('click', () => switchTab('report'));
 document.querySelectorAll('#salesTrendSeg button[data-range]').forEach(btn => {
   btn.addEventListener('click', () => {
