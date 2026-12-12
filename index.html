@@ -252,6 +252,12 @@
   .sale-row .s-sub { font-size: 13px; color: var(--muted); }
   .sale-row .s-sub span { display: block; min-width: 0; overflow-wrap: anywhere; }
   .sale-row .s-amt { font-size: 19px; font-weight: 800; color: var(--green-dark); white-space: nowrap; }
+  .sale-row .s-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
+  .recent-filter { margin-bottom: 10px; }
+  .recent-filter .tabbar { margin-bottom: 8px; }
+  .recent-filter .tabbar button { min-height: 44px; font-size: 16px; }
+  .recent-summary { font-size: 15px; color: var(--muted); margin-bottom: 6px; }
+  .recent-summary span { display: block; }
   .donut-wrap { display: flex; align-items: center; gap: 16px; }
   .donut-legend { flex: 1; min-width: 0; font-size: 15px; }
   .donut-legend .li { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
@@ -421,6 +427,7 @@
     </nav>
   <!-- 銷售登錄 -->
   <div id="subSales" class="hidden">
+    <div id="saleEditView" class="hidden"></div>
     <div class="card">
       <label class="field">
         <span data-i18n="date">日期</span>
@@ -465,11 +472,13 @@
     <button class="primary" id="saveSaleBtn" data-i18n="saveSale">登錄銷售</button>
     <div class="card" style="margin-top:14px">
       <h2 data-i18n="recentSales">最近銷售</h2>
+      <div id="salesRecentFilter"></div>
       <div id="recentSales"></div>
     </div>
   </div>
   <!-- 飼料登錄 -->
   <div id="subFeed" class="hidden">
+    <div id="feedEditView" class="hidden"></div>
     <div class="card">
       <label class="field">
         <span data-i18n="feedDate">進貨日期</span>
@@ -541,11 +550,13 @@
     <button class="primary" id="saveFeedBtn" data-i18n="saveFeed">登錄飼料</button>
     <div class="card" style="margin-top:14px">
       <h2 data-i18n="recentFeeds">最近進貨</h2>
+      <div id="feedsRecentFilter"></div>
       <div id="recentFeeds"></div>
     </div>
   </div>
   <!-- 雜項支出登錄 -->
   <div id="subExpense" class="hidden">
+    <div id="expenseEditView" class="hidden"></div>
     <nav class="tabbar" id="expenseModeBar">
       <button id="modeIncome" data-i18n="incomeLabel">收入</button>
       <button id="modeExpense" class="active" data-i18n="expenseLabel">支出</button>
@@ -596,11 +607,13 @@
     <button class="primary" id="saveExpenseBtn" data-i18n="saveExpense">登錄支出</button>
     <div class="card" style="margin-top:14px">
       <h2 id="recentTitle" data-i18n="recentExpenses">最近支出</h2>
+      <div id="expensesRecentFilter"></div>
       <div id="recentExpenses"></div>
     </div>
   </div>
   <!-- 蛋價登錄 -->
   <div id="subPrice" class="hidden">
+    <div id="priceEditView" class="hidden"></div>
     <div class="card">
       <label class="field">
         <span data-i18n="priceDate">價格日期</span>
@@ -615,6 +628,7 @@
     <button class="primary" id="savePriceBtn" data-i18n="savePrice">登錄蛋價</button>
     <div class="card" style="margin-top:14px">
       <h2 data-i18n="recentPrices">最近蛋價</h2>
+      <div id="pricesRecentFilter"></div>
       <div id="recentPrices"></div>
     </div>
   </div>
@@ -1082,7 +1096,7 @@ const I18N = {
     todayEggs: '今日產蛋', eggRate: '全場產蛋率', brokenRate: '破蛋率',
     thisWeek: '本週累計', thisMonthTotal: '本月累計', dailyAvg: '日均',
     vsYesterday: '較昨日', vsLastWeek: '較上週同日',
-    last7: '近7天', last30: '近30天', thisMonth: '本月', wholeFarm: '全場',
+    last7: '近7天', last30: '近30天', customRange: '自訂', fromDate: '起始日期', toDate: '結束日期', saveChanges: '儲存變更', editRecord: '編輯紀錄', recordUpdated: '紀錄已更新', noRecordsInRange: '此區間尚無紀錄', thisMonth: '本月', wholeFarm: '全場',
     ageWeeks: '週齡', noAlerts: '目前沒有異常', noData: '尚無資料',
     alertNotReported: '今日尚未填報',
     alertChange: '{house}產蛋較昨日變動 {pct}%（{yesterday} → {today} 箱）',
@@ -1178,7 +1192,7 @@ const I18N = {
     todayEggs: 'Trứng hôm nay', eggRate: 'Tỷ lệ đẻ toàn trại', brokenRate: 'Tỷ lệ vỡ',
     thisWeek: 'Tuần này', thisMonthTotal: 'Tháng này', dailyAvg: 'TB/ngày',
     vsYesterday: 'so với hôm qua', vsLastWeek: 'so với tuần trước',
-    last7: '7 ngày', last30: '30 ngày', thisMonth: 'Tháng này', wholeFarm: 'Toàn trại',
+    last7: '7 ngày', last30: '30 ngày', customRange: 'Tùy chọn', fromDate: 'Từ ngày', toDate: 'Đến ngày', saveChanges: 'Lưu thay đổi', editRecord: 'Sửa bản ghi', recordUpdated: 'Đã cập nhật', noRecordsInRange: 'Không có dữ liệu trong khoảng này', thisMonth: 'Tháng này', wholeFarm: 'Toàn trại',
     ageWeeks: 'tuần tuổi', noAlerts: 'Không có bất thường', noData: 'Chưa có dữ liệu',
     alertNotReported: 'Hôm nay chưa báo cáo',
     alertChange: '{house}: trứng thay đổi {pct}% so với hôm qua ({yesterday} → {today} thùng)',
@@ -1275,7 +1289,7 @@ const I18N = {
     todayEggs: 'Telur Hari Ini', eggRate: 'Produksi Seluruh Peternakan', brokenRate: 'Telur Pecah',
     thisWeek: 'Minggu Ini', thisMonthTotal: 'Bulan Ini', dailyAvg: 'Rata-rata/hari',
     vsYesterday: 'vs kemarin', vsLastWeek: 'vs minggu lalu',
-    last7: '7 hari', last30: '30 hari', thisMonth: 'Bulan ini', wholeFarm: 'Semua',
+    last7: '7 hari', last30: '30 hari', customRange: 'Kustom', fromDate: 'Tanggal Mulai', toDate: 'Tanggal Akhir', saveChanges: 'Simpan Perubahan', editRecord: 'Edit Data', recordUpdated: 'Data diperbarui', noRecordsInRange: 'Tidak ada data pada rentang ini', thisMonth: 'Bulan ini', wholeFarm: 'Semua',
     ageWeeks: 'minggu', noAlerts: 'Tidak ada kelainan', noData: 'Belum ada data',
     alertNotReported: 'Hari ini belum dilaporkan',
     alertChange: '{house}: telur berubah {pct}% dari kemarin ({yesterday} → {today} kotak)',
@@ -1372,7 +1386,7 @@ const I18N = {
     todayEggs: 'Eggs Today', eggRate: 'Farm Egg Rate', brokenRate: 'Broken Rate',
     thisWeek: 'This Week', thisMonthTotal: 'This Month', dailyAvg: 'Daily avg',
     vsYesterday: 'vs yesterday', vsLastWeek: 'vs last week',
-    last7: '7 days', last30: '30 days', thisMonth: 'This month', wholeFarm: 'Whole farm',
+    last7: '7 days', last30: '30 days', customRange: 'Custom', fromDate: 'From', toDate: 'To', saveChanges: 'Save Changes', editRecord: 'Edit Record', recordUpdated: 'Record updated', noRecordsInRange: 'No records in this range', thisMonth: 'This month', wholeFarm: 'Whole farm',
     ageWeeks: 'weeks old', noAlerts: 'No alerts', noData: 'No data yet',
     alertNotReported: 'Not reported yet today',
     alertChange: '{house}: eggs changed {pct}% vs yesterday ({yesterday} → {today} boxes)',
@@ -1468,7 +1482,7 @@ const I18N = {
     todayEggs: 'ไข่วันนี้', eggRate: 'อัตราการไข่ทั้งฟาร์ม', brokenRate: 'อัตราไข่แตก',
     thisWeek: 'สัปดาห์นี้', thisMonthTotal: 'เดือนนี้', dailyAvg: 'เฉลี่ย/วัน',
     vsYesterday: 'เทียบเมื่อวาน', vsLastWeek: 'เทียบสัปดาห์ก่อน',
-    last7: '7 วัน', last30: '30 วัน', thisMonth: 'เดือนนี้', wholeFarm: 'ทั้งฟาร์ม',
+    last7: '7 วัน', last30: '30 วัน', customRange: 'กำหนดเอง', fromDate: 'วันที่เริ่ม', toDate: 'วันที่สิ้นสุด', saveChanges: 'บันทึกการเปลี่ยนแปลง', editRecord: 'แก้ไขรายการ', recordUpdated: 'อัปเดตรายการแล้ว', noRecordsInRange: 'ไม่มีรายการในช่วงนี้', thisMonth: 'เดือนนี้', wholeFarm: 'ทั้งฟาร์ม',
     ageWeeks: 'สัปดาห์', noAlerts: 'ไม่มีความผิดปกติ', noData: 'ยังไม่มีข้อมูล',
     alertNotReported: 'วันนี้ยังไม่รายงาน',
     alertChange: '{house}: ไข่เปลี่ยน {pct}% จากเมื่อวาน ({yesterday} → {today} กล่อง)',
@@ -1565,7 +1579,7 @@ const I18N = {
     todayEggs: 'Itlog Ngayon', eggRate: 'Egg Rate ng Buong Farm', brokenRate: 'Basag na Rate',
     thisWeek: 'Linggong Ito', thisMonthTotal: 'Buwang Ito', dailyAvg: 'Avg/araw',
     vsYesterday: 'kumpara kahapon', vsLastWeek: 'kumpara nakaraang linggo',
-    last7: '7 araw', last30: '30 araw', thisMonth: 'Buwang ito', wholeFarm: 'Buong farm',
+    last7: '7 araw', last30: '30 araw', customRange: 'Custom', fromDate: 'Mula', toDate: 'Hanggang', saveChanges: 'I-save ang Pagbabago', editRecord: 'I-edit ang Record', recordUpdated: 'Na-update ang record', noRecordsInRange: 'Walang record sa saklaw na ito', thisMonth: 'Buwang ito', wholeFarm: 'Buong farm',
     ageWeeks: 'linggo', noAlerts: 'Walang alerto', noData: 'Wala pang data',
     alertNotReported: 'Hindi pa naiulat ngayon',
     alertChange: '{house}: nagbago ang itlog ng {pct}% kumpara kahapon ({yesterday} → {today} kahon)',
@@ -2015,11 +2029,20 @@ function buildPriceForm() {
     '<span>' + t('todayPrice') + ' ' +
     (priceContext.todayPrice ? fmt(priceContext.todayPrice, 1) + ' ' + t('pricePerJin') : '—') +
     '</span>';
-  const list = priceContext.recentPrices || [];
-  $('recentPrices').innerHTML = list.length ? list.map(p =>
-    '<div class="sale-row"><div><div class="s-main">' + escapeHtml(p.date) + '</div></div>' +
-    '<div class="s-amt">' + fmt(p.price, 1) + ' ' + t('pricePerJin') + '</div></div>').join('')
-    : '<div style="color:var(--muted)">' + t('noData') + '</div>';
+  renderRecentPrices();
+}
+
+function renderRecentPrices() {
+  recentRenderers.prices = renderRecentPrices;
+  const all = priceContext ? (priceContext.recentPrices || []) : [];
+  const list = filterRecentList('prices', all, priceContext && priceContext.serverDate);
+  renderRecentFilter('prices', 'pricesRecentFilter', list, null);
+  $('recentPrices').innerHTML = list.length ? list.map(p => recentRow(
+    escapeHtml(p.date),
+    [subLine('eggPrice', fmt(p.price, 1) + ' ' + t('pricePerJin'))],
+    fmt(p.price, 1) + ' ' + t('pricePerJin'), 'price', p.rowNumber)).join('')
+    : '<div style="color:var(--muted)">' +
+      t(all.length ? 'noRecordsInRange' : 'noData') + '</div>';
 }
 
 async function doSavePrice() {
@@ -3001,6 +3024,318 @@ function renderMonthly(days) {
   $('monthlyCards').innerHTML = html;
 }
 
+// ---------- 最近紀錄篩選與編輯（銷售/飼料/雜項/蛋價共用） ----------
+const recentFilters = {
+  sales: { mode: '7', from: '', to: '' },
+  feeds: { mode: '7', from: '', to: '' },
+  expenses: { mode: '7', from: '', to: '' },
+  prices: { mode: '7', from: '', to: '' }
+};
+const recentRenderers = {};
+let editingRecord = null;
+
+function filterRecentList(key, list, serverDate) {
+  const f = recentFilters[key];
+  const today = serverDate || '';
+  return (list || []).filter(r => {
+    if (f.mode === '7') return r.date >= shiftDate(today, -6) && r.date <= today;
+    if (f.mode === '30') return r.date >= shiftDate(today, -29) && r.date <= today;
+    if (f.from && r.date < f.from) return false;
+    if (f.to && r.date > f.to) return false;
+    return true;
+  });
+}
+
+function renderRecentFilter(key, containerId, filtered, amountOf) {
+  const f = recentFilters[key];
+  const btn = (mode, labelKey) =>
+    '<button data-rf="' + key + ':' + mode + '"' +
+    (f.mode === mode ? ' class="active"' : '') + '>' + t(labelKey) + '</button>';
+  let html = '<div class="recent-filter"><nav class="tabbar">' +
+    btn('7', 'last7') + btn('30', 'last30') + btn('custom', 'customRange') + '</nav>';
+  if (f.mode === 'custom') {
+    html += '<div class="grid2" style="margin-top:0">' +
+      '<label class="field"><span>' + t('fromDate') + '</span>' +
+      '<input type="date" data-rf-from="' + key + '" value="' +
+      escapeHtml(f.from.replace(/\//g, '-')) + '" /></label>' +
+      '<label class="field"><span>' + t('toDate') + '</span>' +
+      '<input type="date" data-rf-to="' + key + '" value="' +
+      escapeHtml(f.to.replace(/\//g, '-')) + '" /></label></div>';
+  }
+  html += '<div class="recent-summary"><span>' + filtered.length + ' ' +
+    t('recordsUnit') + '</span>';
+  if (amountOf) {
+    html += '<span>' + t('total') + ' $' +
+      fmt(filtered.reduce((s, r) => s + amountOf(r), 0)) + '</span>';
+  }
+  html += '</div></div>';
+  $(containerId).innerHTML = html;
+}
+
+function recentRow(mainHtml, subLines, amtHtml, editType, rowNumber) {
+  return '<div class="sale-row"><div style="min-width:0">' +
+    '<div class="s-main">' + mainHtml + '</div>' +
+    '<div class="s-sub">' +
+    subLines.filter(Boolean).map(s => '<span>' + s + '</span>').join('') +
+    '</div></div><div class="s-side">' +
+    (amtHtml ? '<div class="s-amt">' + amtHtml + '</div>' : '') +
+    '<button class="ghost" data-edit-rec="' + editType + ':' + rowNumber + '">' +
+    t('edit') + '</button></div></div>';
+}
+
+function subLine(labelKey, valueHtml) {
+  return valueHtml === '' || valueHtml == null ? ''
+    : escapeHtml(t(labelKey)) + ' ' + valueHtml;
+}
+
+// 編輯表單欄位
+function efField(labelKey, inner) {
+  return '<label class="field"><span>' + escapeHtml(t(labelKey)) + '</span>' +
+    inner + '</label>';
+}
+function efText(id, labelKey, value) {
+  return efField(labelKey, '<input type="text" id="' + id + '" value="' +
+    escapeHtml(value || '') + '" />');
+}
+function efNum(id, labelKey, value, step) {
+  return efField(labelKey, '<input type="number" inputmode="decimal" min="0" step="' +
+    (step || 'any') + '" id="' + id + '" value="' + escapeHtml(value == null ? 0 : value) + '" />');
+}
+function efDate(id, labelKey, dateStr, disabled) {
+  return efField(labelKey, '<input type="date" id="' + id + '" value="' +
+    escapeHtml(String(dateStr || '').replace(/\//g, '-')) + '"' +
+    (disabled ? ' disabled' : '') + ' />');
+}
+function efSelect(id, labelKey, items, value) {
+  const list = (items || []).slice();
+  if (value && list.indexOf(value) === -1) list.unshift(value);
+  return efField(labelKey, '<select class="field-input" id="' + id + '">' +
+    list.map(v => '<option value="' + escapeHtml(v) + '"' +
+      (v === value ? ' selected' : '') + '>' + escapeHtml(dispVal(v)) +
+      '</option>').join('') + '</select>');
+}
+
+function openRecordEdit(type, subId, viewId, rowNumber, titleKey, fieldsHtml) {
+  editingRecord = { type: type, subId: subId, viewId: viewId, rowNumber: rowNumber };
+  const view = $(viewId);
+  view.innerHTML = '<div class="card"><h2>' + escapeHtml(t('editRecord')) +
+    (titleKey ? '（' + escapeHtml(t(titleKey)) + '）' : '') + '</h2>' +
+    fieldsHtml +
+    '<button class="primary" data-edit-save="1">' + t('saveChanges') + '</button>' +
+    '<button class="secondary" data-edit-cancel="1" style="margin-top:10px">' +
+    t('cancel') + '</button></div>';
+  Array.prototype.forEach.call($(subId).children, el => {
+    el.classList.toggle('hidden', el !== view);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeRecordEdit() {
+  if (!editingRecord) return;
+  const sub = $(editingRecord.subId);
+  Array.prototype.forEach.call(sub.children, el => {
+    el.classList.toggle('hidden', el.id === editingRecord.viewId);
+  });
+  $(editingRecord.viewId).innerHTML = '';
+  editingRecord = null;
+}
+
+function editVal(id) { const el = $(id); return el ? el.value.trim() : ''; }
+function editNum(id) {
+  const el = $(id);
+  const v = el ? Number(el.value) : 0;
+  return isFinite(v) && v > 0 ? v : 0;
+}
+function editDate(id) { return editVal(id).replace(/-/g, '/'); }
+
+async function submitRecordEdit() {
+  if (!editingRecord) return;
+  const type = editingRecord.type;
+  const rowNumber = editingRecord.rowNumber;
+  let action, payload;
+  if (type === 'sale') {
+    action = 'updateSale';
+    payload = { rowNumber: rowNumber, date: editDate('efDate'),
+      customer: editVal('efCustomer'), normalBoxes: editNum('efNormal'),
+      brokenBoxes: editNum('efBroken'), status: editVal('efStatus'),
+      note: editVal('efNote') };
+    if (!payload.customer) { showBanner('error', t('customerRequired')); return; }
+    if (payload.normalBoxes + payload.brokenBoxes <= 0) {
+      showBanner('error', t('boxesRequired')); return;
+    }
+  } else if (type === 'feed') {
+    action = 'updateFeed';
+    payload = { rowNumber: rowNumber, date: editDate('efDate'),
+      vendor: editVal('efVendor'), product: editVal('efProduct'),
+      deliveryNo: editVal('efDeliveryNo'), specialNo: editVal('efSpecialNo'),
+      price: editNum('efPrice'), weight: editNum('efWeight'),
+      freight: editNum('efFreight'), status: editVal('efStatus'),
+      note: editVal('efNote') };
+    if (!payload.vendor) { showBanner('error', t('vendorRequired')); return; }
+    if (payload.weight <= 0) { showBanner('error', t('weightRequired')); return; }
+  } else if (type === 'expense' || type === 'income') {
+    action = type === 'income' ? 'updateIncome' : 'updateExpense';
+    payload = { rowNumber: rowNumber, date: editDate('efDate'),
+      category: editVal('efCategory'), item: editVal('efItem'),
+      house: editVal('efHouse'), vendor: editVal('efVendor'),
+      payment: editVal('efPayment'), status: editVal('efStatus'),
+      amount: editNum('efAmount'), note: editVal('efNote') };
+    if (!payload.category) { showBanner('error', t('categoryRequired')); return; }
+    if (payload.amount <= 0) { showBanner('error', t('amountRequired')); return; }
+  } else if (type === 'price') {
+    action = 'savePrice';
+    payload = { date: editDate('efDate'), price: editNum('efPrice') };
+    if (payload.price <= 0) { showBanner('error', t('priceRequired')); return; }
+  } else return;
+
+  const btn = document.querySelector('[data-edit-save]');
+  if (btn) btn.disabled = true;
+  showBanner('', '');
+  try {
+    let result = await api(action, payload);
+    if (result.requiresConfirmation &&
+        result.confirmCode === 'MISSING_EGG_PRICE') {
+      if (!confirm(t('confirmNoPrice'))) return;
+      result = await api(action, Object.assign({}, payload, { confirmNoPrice: true }));
+    }
+    if (result.requiresConfirmation &&
+        result.confirmCode === 'DUPLICATE_DELIVERY_NO') {
+      if (!confirm(t('confirmDuplicateDelivery'))) return;
+      result = await api(action, Object.assign({}, payload, { confirmDuplicate: true }));
+    }
+    if (result.requiresConfirmation && result.confirmCode === 'PRICE_JUMP') {
+      if (!confirm(t('priceJumpWarn', {
+        price: fmt(payload.price, 1), latest: fmt(result.latestPrice, 1)
+      }))) return;
+      result = await api(action,
+        Object.assign({}, payload, { confirmPriceJump: true }));
+    }
+    showBanner('ok', t('recordUpdated'));
+    closeRecordEdit();
+    if (type === 'sale') {
+      saleContext = null; salesStatsData = null; await loadSaleContext();
+    } else if (type === 'feed') {
+      feedContext = null; feedStatsData = null; await loadFeedContext();
+    } else if (type === 'expense') {
+      expenseContext = null; expenseStatsData = null; await loadExpenseContext();
+    } else if (type === 'income') {
+      incomeContext = null; incomeStatsData = null; await loadIncomeContext();
+    } else if (type === 'price') {
+      priceContext = null; saleContext = null; await loadPriceContext();
+    }
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') {
+      showBanner('error', err.detail && err.detail.kind === 'needAdmin'
+        ? t('needAdmin') : t('noPermission'));
+    } else if (err.code === 'VALIDATION') {
+      showBanner('error', localizeValidation(err));
+    } else {
+      showBanner('error', t('networkError'));
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function openSaleEdit(rowNumber) {
+  const s = (saleContext.recentSales || []).find(r => r.rowNumber === rowNumber);
+  if (!s) return;
+  openRecordEdit('sale', 'subSales', 'saleEditView', rowNumber, 'tabSales',
+    efDate('efDate', 'date', s.date) +
+    efSelect('efCustomer', 'customer', saleContext.customers, s.customer) +
+    '<div class="grid2" style="margin-top:0">' +
+    efNum('efNormal', 'normalEggs', s.normalBoxes) +
+    efNum('efBroken', 'brokenEggs', s.brokenBoxes) + '</div>' +
+    efSelect('efStatus', 'status', saleContext.statuses, s.status) +
+    efText('efNote', 'note', s.note));
+}
+
+function openFeedEdit(rowNumber) {
+  const f = (feedContext.recentFeeds || []).find(r => r.rowNumber === rowNumber);
+  if (!f) return;
+  openRecordEdit('feed', 'subFeed', 'feedEditView', rowNumber, 'tabFeed',
+    efDate('efDate', 'feedDate', f.date) +
+    efSelect('efVendor', 'vendor', feedContext.vendors, f.vendor) +
+    efSelect('efProduct', 'product', feedContext.products, f.product) +
+    '<div class="grid2" style="margin-top:0">' +
+    efText('efDeliveryNo', 'deliveryNo', f.deliveryNo) +
+    efText('efSpecialNo', 'specialNo', f.specialNo) + '</div>' +
+    '<div class="grid2" style="margin-top:0">' +
+    efNum('efPrice', 'unitPrice', f.price) +
+    efNum('efWeight', 'netWeight', f.weight) + '</div>' +
+    efNum('efFreight', 'freight', f.freight) +
+    efSelect('efStatus', 'status', feedContext.statuses, f.status) +
+    efText('efNote', 'note', f.note));
+}
+
+function openMiscEdit(type, rowNumber) {
+  const ctx = type === 'income' ? incomeContext : expenseContext;
+  const list = type === 'income' ? ctx.recentIncomes : ctx.recentExpenses;
+  const e = (list || []).find(r => r.rowNumber === rowNumber);
+  if (!e) return;
+  const inc = type === 'income';
+  openRecordEdit(type, 'subExpense', 'expenseEditView', rowNumber,
+    inc ? 'incomeLabel' : 'expenseLabel',
+    efDate('efDate', inc ? 'incomeDate' : 'expenseDate', e.date) +
+    efSelect('efCategory', inc ? 'incomeCategory' : 'category',
+      ctx.categories, e.category) +
+    efText('efItem', 'itemDetail', e.item) +
+    '<div class="grid2" style="margin-top:0">' +
+    efSelect('efHouse', 'houseAssign', ctx.houses, e.house) +
+    efText('efVendor', inc ? 'incomeSource' : 'vendorTarget', e.vendor) + '</div>' +
+    '<div class="grid2" style="margin-top:0">' +
+    efSelect('efPayment', inc ? 'receiveMethod' : 'paymentMethod',
+      ctx.payments, e.payment) +
+    efSelect('efStatus', inc ? 'receiveStatus' : 'status',
+      ctx.statuses, e.status) + '</div>' +
+    efNum('efAmount', 'expenseAmount', e.amount) +
+    efText('efNote', 'note', e.note));
+}
+
+function openPriceEdit(rowNumber) {
+  const p = (priceContext.recentPrices || []).find(r => r.rowNumber === rowNumber);
+  if (!p) return;
+  openRecordEdit('price', 'subPrice', 'priceEditView', rowNumber, 'tabPrice',
+    efDate('efDate', 'priceDate', p.date, true) +
+    efNum('efPrice', 'eggPrice', p.price, '0.1'));
+}
+
+document.addEventListener('click', e => {
+  const rf = e.target.closest('[data-rf]');
+  if (rf) {
+    const parts = rf.dataset.rf.split(':');
+    recentFilters[parts[0]].mode = parts[1];
+    if (recentRenderers[parts[0]]) recentRenderers[parts[0]]();
+    return;
+  }
+  const ed = e.target.closest('[data-edit-rec]');
+  if (ed) {
+    const parts = ed.dataset.editRec.split(':');
+    const rowNumber = Number(parts[1]);
+    if (parts[0] === 'sale') openSaleEdit(rowNumber);
+    else if (parts[0] === 'feed') openFeedEdit(rowNumber);
+    else if (parts[0] === 'expense' || parts[0] === 'income') {
+      openMiscEdit(parts[0], rowNumber);
+    } else if (parts[0] === 'price') openPriceEdit(rowNumber);
+    return;
+  }
+  if (e.target.closest('[data-edit-save]')) { submitRecordEdit(); return; }
+  if (e.target.closest('[data-edit-cancel]')) { closeRecordEdit(); }
+});
+document.addEventListener('change', e => {
+  const from = e.target.closest('[data-rf-from]');
+  const to = e.target.closest('[data-rf-to]');
+  if (from) {
+    recentFilters[from.dataset.rfFrom].from = from.value.replace(/-/g, '/');
+    if (recentRenderers[from.dataset.rfFrom]) recentRenderers[from.dataset.rfFrom]();
+  }
+  if (to) {
+    recentFilters[to.dataset.rfTo].to = to.value.replace(/-/g, '/');
+    if (recentRenderers[to.dataset.rfTo]) recentRenderers[to.dataset.rfTo]();
+  }
+});
+
 // ---------- 銷售登錄 ----------
 async function loadSaleContext() {
   if (saleContext) { buildSaleForm(); return; }
@@ -3049,18 +3384,21 @@ function updateSaleEst() {
 }
 
 function renderRecentSales() {
-  const list = saleContext ? saleContext.recentSales : [];
-  if (!list.length) {
-    $('recentSales').innerHTML = '<div style="color:var(--muted)">' + t('noSales') + '</div>';
-    return;
-  }
-  $('recentSales').innerHTML = list.map(s =>
-    '<div class="sale-row"><div><div class="s-main">' + escapeHtml(dispVal(s.customer)) + '</div>' +
-    '<div class="s-sub"><span>' + escapeHtml(s.date) + '</span>' +
-    '<span>' + t('normalEggs') + ' ' + fmt(s.normalBoxes) + ' ' + t('boxes') +
-    (s.brokenBoxes ? ' / ' + t('brokenEggs') + ' ' + fmt(s.brokenBoxes) + ' ' + t('boxes') : '') +
-    '</span><span>' + escapeHtml(dispVal(s.status)) + '</span></div></div>' +
-    '<div class="s-amt">$' + fmt(s.amount) + '</div></div>').join('');
+  recentRenderers.sales = renderRecentSales;
+  const all = saleContext ? saleContext.recentSales : [];
+  const list = filterRecentList('sales', all, saleContext && saleContext.serverDate);
+  renderRecentFilter('sales', 'salesRecentFilter', list, r => r.amount);
+  $('recentSales').innerHTML = list.length ? list.map(s => recentRow(
+    escapeHtml(dispVal(s.customer)),
+    [escapeHtml(s.date),
+     subLine('normalEggs', fmt(s.normalBoxes) + ' ' + t('boxes')),
+     s.brokenBoxes ? subLine('brokenEggs', fmt(s.brokenBoxes) + ' ' + t('boxes')) : '',
+     s.price ? subLine('eggPrice', fmt(s.price, 1)) : '',
+     escapeHtml(dispVal(s.status)),
+     s.note ? subLine('note', escapeHtml(s.note)) : ''],
+    '$' + fmt(s.amount), 'sale', s.rowNumber)).join('')
+    : '<div style="color:var(--muted)">' +
+      t(all.length ? 'noRecordsInRange' : 'noSales') + '</div>';
 }
 
 async function doSaveSale() {
@@ -3370,19 +3708,24 @@ function updateFeedEst() {
 }
 
 function renderRecentFeeds() {
-  const list = feedContext ? feedContext.recentFeeds : [];
-  if (!list.length) {
-    $('recentFeeds').innerHTML = '<div style="color:var(--muted)">' + t('noFeeds') + '</div>';
-    return;
-  }
-  $('recentFeeds').innerHTML = list.map(f =>
-    '<div class="sale-row"><div><div class="s-main">' + escapeHtml(dispVal(f.vendor)) + ' ' + escapeHtml(dispVal(f.product)) + '</div>' +
-    '<div class="s-sub"><span>' + escapeHtml(f.date) + '</span>' +
-    '<span>' + fmt(f.weight) + ' kg × ' + escapeHtml(f.price) + ' ' + t('perKg') + '</span>' +
-    (f.deliveryNo ? '<span>' + t('deliveryNo') + ' ' + escapeHtml(f.deliveryNo) + '</span>' : '') +
-    (f.specialNo ? '<span>' + t('specialNo').replace(/（.*）|\(.*\)/g, '') + ' ' + escapeHtml(f.specialNo) + '</span>' : '') +
-    '<span>' + escapeHtml(dispVal(f.status)) + '</span></div></div>' +
-    '<div class="s-amt">$' + fmt(f.amount) + '</div></div>').join('');
+  recentRenderers.feeds = renderRecentFeeds;
+  const all = feedContext ? feedContext.recentFeeds : [];
+  const list = filterRecentList('feeds', all, feedContext && feedContext.serverDate);
+  renderRecentFilter('feeds', 'feedsRecentFilter', list, r => r.amount);
+  $('recentFeeds').innerHTML = list.length ? list.map(f => recentRow(
+    escapeHtml(dispVal(f.vendor)) +
+      (f.product ? ' ' + escapeHtml(dispVal(f.product)) : ''),
+    [escapeHtml(f.date),
+     f.deliveryNo ? subLine('deliveryNo', escapeHtml(f.deliveryNo)) : '',
+     f.specialNo ? subLine('specialNo', escapeHtml(f.specialNo)) : '',
+     subLine('unitPrice', escapeHtml(f.price)),
+     subLine('netWeight', fmt(f.weight) + ' kg'),
+     f.freight ? subLine('freight', '$' + fmt(f.freight)) : '',
+     escapeHtml(dispVal(f.status)),
+     f.note ? subLine('note', escapeHtml(f.note)) : ''],
+    '$' + fmt(f.amount), 'feed', f.rowNumber)).join('')
+    : '<div style="color:var(--muted)">' +
+      t(all.length ? 'noRecordsInRange' : 'noFeeds') + '</div>';
 }
 
 async function doSaveFeed() {
@@ -3695,18 +4038,36 @@ function buildExpenseForm() {
 }
 
 function renderRecentExpenses() {
-  const list = expenseContext ? expenseContext.recentExpenses : [];
-  if (!list.length) {
-    $('recentExpenses').innerHTML = '<div style="color:var(--muted)">' + t('noExpenses') + '</div>';
-    return;
-  }
-  $('recentExpenses').innerHTML = list.map(e =>
-    '<div class="sale-row"><div><div class="s-main">' + escapeHtml(dispVal(e.category)) +
-    (e.item ? ' ' + escapeHtml(e.item) : '') + '</div>' +
-    '<div class="s-sub"><span>' + escapeHtml(e.date) + '</span>' +
-    (e.vendor ? '<span>' + escapeHtml(e.vendor) + '</span>' : '') +
-    '<span>' + escapeHtml(dispVal(e.house)) + '</span><span>' + escapeHtml(dispVal(e.status)) + '</span></div></div>' +
-    '<div class="s-amt">$' + fmt(e.amount) + '</div></div>').join('');
+  recentRenderers.expenses = () => {
+    if (expenseMode === 'income') {
+      if (incomeContext) renderRecentList(incomeContext.recentIncomes, 'noIncomes');
+    } else {
+      renderRecentExpenses();
+    }
+  };
+  const all = expenseContext ? expenseContext.recentExpenses : [];
+  const list = filterRecentList('expenses', all,
+    expenseContext && expenseContext.serverDate);
+  renderRecentFilter('expenses', 'expensesRecentFilter', list, r => r.amount);
+  $('recentExpenses').innerHTML = list.length
+    ? list.map(e => miscRecentRow(e, 'expense')).join('')
+    : '<div style="color:var(--muted)">' +
+      t(all.length ? 'noRecordsInRange' : 'noExpenses') + '</div>';
+}
+
+function miscRecentRow(e, type) {
+  const inc = type === 'income';
+  return recentRow(
+    escapeHtml(dispVal(e.category)) + (e.item ? ' ' + escapeHtml(e.item) : ''),
+    [escapeHtml(e.date),
+     e.house ? subLine('houseAssign', escapeHtml(dispVal(e.house))) : '',
+     e.vendor ? subLine(inc ? 'incomeSource' : 'vendorTarget',
+       escapeHtml(e.vendor)) : '',
+     e.payment ? subLine(inc ? 'receiveMethod' : 'paymentMethod',
+       escapeHtml(dispVal(e.payment))) : '',
+     escapeHtml(dispVal(e.status)),
+     e.note ? subLine('note', escapeHtml(e.note)) : ''],
+    '$' + fmt(e.amount), type, e.rowNumber);
 }
 
 async function doSaveExpense() {
@@ -4012,17 +4373,21 @@ function buildIncomeForm() {
 }
 
 function renderRecentList(list, emptyKey) {
-  if (!list || !list.length) {
-    $('recentExpenses').innerHTML = '<div style="color:var(--muted)">' + t(emptyKey) + '</div>';
-    return;
-  }
-  $('recentExpenses').innerHTML = list.map(e =>
-    '<div class="sale-row"><div><div class="s-main">' + escapeHtml(dispVal(e.category)) +
-    (e.item ? ' ' + escapeHtml(e.item) : '') + '</div>' +
-    '<div class="s-sub"><span>' + escapeHtml(e.date) + '</span>' +
-    (e.vendor ? '<span>' + escapeHtml(e.vendor) + '</span>' : '') +
-    '<span>' + escapeHtml(dispVal(e.house)) + '</span><span>' + escapeHtml(dispVal(e.status)) + '</span></div></div>' +
-    '<div class="s-amt">$' + fmt(e.amount) + '</div></div>').join('');
+  recentRenderers.expenses = () => {
+    if (expenseMode === 'income') {
+      if (incomeContext) renderRecentList(incomeContext.recentIncomes, 'noIncomes');
+    } else {
+      renderRecentExpenses();
+    }
+  };
+  const all = list || [];
+  const filtered = filterRecentList('expenses', all,
+    incomeContext && incomeContext.serverDate);
+  renderRecentFilter('expenses', 'expensesRecentFilter', filtered, r => r.amount);
+  $('recentExpenses').innerHTML = filtered.length
+    ? filtered.map(e => miscRecentRow(e, 'income')).join('')
+    : '<div style="color:var(--muted)">' +
+      t(all.length ? 'noRecordsInRange' : emptyKey) + '</div>';
 }
 
 async function doSaveIncome() {
@@ -4540,6 +4905,7 @@ $('langSelect').addEventListener('change', e => {
   lang = e.target.value;
   localStorage.setItem('zx_lang', lang);
   applyI18n();
+  closeRecordEdit();
   updateSubtitle();
   if (token && permissions.report) { buildGrids(); updateTotals(); renderStatus(); }
   if (saleContext) buildSaleForm();
