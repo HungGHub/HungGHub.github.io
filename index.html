@@ -109,10 +109,12 @@
   .pending { font-size: 15px; color: var(--warn-text); }
   .tabbar {
     display: flex; gap: 4px; margin-bottom: 14px; padding: 4px;
-    background: #e3ece3; border-radius: 14px;
+    background: #e3ece3; border-radius: 14px; overflow-x: auto;
+    scrollbar-width: none;
   }
+  .tabbar::-webkit-scrollbar { display: none; }
   .tabbar button {
-    flex: 1; font-size: 18px; font-weight: 700; padding: 11px;
+    flex: 1 0 auto; font-size: 17px; font-weight: 700; padding: 11px 14px; white-space: nowrap;
     border: none; border-radius: 11px;
     background: transparent; color: var(--muted); cursor: pointer;
   }
@@ -198,6 +200,25 @@
   table.monthly th { color: var(--muted); font-weight: 600; }
   table.monthly td:first-child, table.monthly th:first-child { text-align: left; }
   .table-wrap { overflow-x: auto; }
+  select.field-input {
+    width: 100%; font-size: 18px; padding: 13px; border: 1.5px solid var(--border);
+    border-radius: 12px; background: #fff; color: var(--text); outline: none;
+  }
+  select.field-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
+  .sale-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    padding: 11px 2px; border-bottom: 1px solid var(--border);
+  }
+  .sale-row:last-child { border-bottom: none; }
+  .sale-row .s-main { font-size: 16px; font-weight: 600; }
+  .sale-row .s-sub { font-size: 13px; color: var(--muted); }
+  .sale-row .s-sub span { display: block; white-space: nowrap; }
+  .sale-row .s-amt { font-size: 19px; font-weight: 800; color: var(--green-dark); white-space: nowrap; }
+  .donut-wrap { display: flex; align-items: center; gap: 16px; }
+  .donut-legend { flex: 1; font-size: 15px; }
+  .donut-legend .li { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .donut-legend .dot { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  .donut-legend .lv { margin-left: auto; font-weight: 700; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -228,6 +249,8 @@
   <nav class="tabbar hidden" id="tabbar">
     <button id="tabReport" data-i18n="tabReport">填報</button>
     <button id="tabStats" data-i18n="tabStats">產蛋統計</button>
+    <button id="tabSales" data-i18n="tabSales">銷售登錄</button>
+    <button id="tabSalesStats" data-i18n="tabSalesStats">銷售統計</button>
   </nav>
 
   <!-- 登入 -->
@@ -310,6 +333,86 @@
       <div id="monthlyCards"></div>
     </div>
   </section>
+
+  <!-- 銷售登錄 -->
+  <section id="salesView" class="hidden">
+    <div class="card">
+      <label class="field">
+        <span data-i18n="date">日期</span>
+        <input type="date" id="saleDate" />
+      </label>
+      <label class="field">
+        <span data-i18n="customer">出貨對象</span>
+        <select class="field-input" id="saleCustomer"></select>
+      </label>
+      <label class="field hidden" id="saleCustomerOtherWrap">
+        <span data-i18n="customer">出貨對象</span>
+        <input type="text" id="saleCustomerOther" />
+      </label>
+      <div class="grid2" style="margin-top:0">
+        <div class="house">
+          <div class="name" data-i18n="normalEggs">正常蛋</div>
+          <div class="ref"></div>
+          <input type="number" inputmode="decimal" min="0" step="any" id="saleNormal" value="0" />
+          <div class="unit" data-i18n="boxes">箱</div>
+        </div>
+        <div class="house">
+          <div class="name" data-i18n="brokenEggs">破蛋</div>
+          <div class="ref"></div>
+          <input type="number" inputmode="decimal" min="0" step="any" id="saleBroken" value="0" />
+          <div class="unit" data-i18n="boxes">箱</div>
+        </div>
+      </div>
+      <label class="field" style="margin-top:12px">
+        <span data-i18n="status">對帳狀態</span>
+        <select class="field-input" id="saleStatus"></select>
+      </label>
+      <label class="field">
+        <span data-i18n="note">備註</span>
+        <input type="text" id="saleNote" />
+      </label>
+      <div class="total-row">
+        <span data-i18n="estAmount">預估金額</span>
+        <span id="saleEst">—</span>
+      </div>
+      <div class="sub" id="salePriceInfo" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
+    </div>
+    <button class="primary" id="saveSaleBtn" data-i18n="saveSale">登錄銷售</button>
+    <div class="card" style="margin-top:14px">
+      <h2 data-i18n="recentSales">最近銷售</h2>
+      <div id="recentSales"></div>
+    </div>
+  </section>
+
+  <!-- 銷售統計 -->
+  <section id="salesStatsView" class="hidden">
+    <div class="card">
+      <h2 data-i18n="overview">總覽</h2>
+      <div class="stat-grid" id="salesOverview"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="salesTrend">每日銷售額</h2>
+      <div class="seg" id="salesTrendSeg">
+        <button data-range="7" data-i18n="last7">近7天</button>
+        <button data-range="30" class="active" data-i18n="last30">近30天</button>
+        <button data-range="month" data-i18n="thisMonth">本月</button>
+      </div>
+      <div id="salesTrendChart"></div>
+      <div class="sub" id="salesTrendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="customerShare">客戶占比</h2>
+      <div id="customerDonut"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="statusBreakdown">對帳狀態</h2>
+      <div id="statusBars"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="monthlySales">月度銷售</h2>
+      <div id="salesMonthlyCards"></div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -346,7 +449,17 @@ const I18N = {
     alertBrokenHigh: '今日破蛋率 {rate}%，明顯高於近30天平均 {avg}%',
     month: '月份', recordDays: '天數', totalJin: '總台斤',
     normalEggs: '正常蛋', noPermission: '此帳號沒有使用此頁面的權限',
-    lastWeekTotal: '上週累計', lastMonthTotal: '上月累計'
+    lastWeekTotal: '上週累計', lastMonthTotal: '上月累計',
+    tabSales: '銷售登錄', tabSalesStats: '銷售統計', customer: '出貨對象',
+    status: '對帳狀態', note: '備註', saveSale: '登錄銷售', saleSaved: '銷售已登錄',
+    todayPrice: '今日產地價', pricePerJin: '元/斤', estAmount: '預估金額',
+    recentSales: '最近銷售', noSales: '尚無銷售紀錄', pendingAmount: '待對帳金額',
+    todaySales: '今日銷售', salesTrend: '每日銷售額', customerShare: '客戶占比',
+    statusBreakdown: '對帳狀態', monthlySales: '月度銷售', amount: '金額',
+    needAdmin: '非「待對帳」狀態需管理者登錄', customerRequired: '請選擇出貨對象',
+    boxesRequired: '正常蛋與破蛋箱數不可同時為 0',
+    confirmNoPrice: '該日尚未設定產地價格，金額將以 0 計算。確定要登錄嗎？',
+    selectCustomer: '請選擇', otherCustomer: '其他（手動輸入）'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -378,7 +491,17 @@ const I18N = {
     alertBrokenHigh: 'Tỷ lệ vỡ hôm nay {rate}%, cao hơn TB 30 ngày {avg}%',
     month: 'Tháng', recordDays: 'Ngày', totalJin: 'Tổng cân',
     normalEggs: 'Trứng thường', noPermission: 'Tài khoản không có quyền xem trang này',
-    lastWeekTotal: 'Tuần trước', lastMonthTotal: 'Tháng trước'
+    lastWeekTotal: 'Tuần trước', lastMonthTotal: 'Tháng trước',
+    tabSales: 'Bán hàng', tabSalesStats: 'Thống kê bán', customer: 'Khách hàng',
+    status: 'Trạng thái', note: 'Ghi chú', saveSale: 'Lưu bán hàng', saleSaved: 'Đã lưu',
+    todayPrice: 'Giá hôm nay', pricePerJin: 'đồng/cân', estAmount: 'Ước tính',
+    recentSales: 'Bán gần đây', noSales: 'Chưa có bán hàng', pendingAmount: 'Chưa đối soát',
+    todaySales: 'Bán hôm nay', salesTrend: 'Doanh thu ngày', customerShare: 'Theo khách',
+    statusBreakdown: 'Trạng thái', monthlySales: 'Bán theo tháng', amount: 'Số tiền',
+    needAdmin: 'Trạng thái khác cần quản trị viên', customerRequired: 'Chọn khách hàng',
+    boxesRequired: 'Số thùng không được đều bằng 0',
+    confirmNoPrice: 'Ngày này chưa có giá, số tiền sẽ bằng 0. Vẫn lưu?',
+    selectCustomer: 'Chọn', otherCustomer: 'Khác (nhập tay)'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -411,7 +534,17 @@ const I18N = {
     alertBrokenHigh: 'Telur pecah hari ini {rate}%, jauh di atas rata-rata 30 hari {avg}%',
     month: 'Bulan', recordDays: 'Hari', totalJin: 'Total jin',
     normalEggs: 'Telur normal', noPermission: 'Akun ini tidak punya akses ke halaman ini',
-    lastWeekTotal: 'Minggu Lalu', lastMonthTotal: 'Bulan Lalu'
+    lastWeekTotal: 'Minggu Lalu', lastMonthTotal: 'Bulan Lalu',
+    tabSales: 'Penjualan', tabSalesStats: 'Statistik Penjualan', customer: 'Pelanggan',
+    status: 'Status', note: 'Catatan', saveSale: 'Simpan Penjualan', saleSaved: 'Tersimpan',
+    todayPrice: 'Harga Hari Ini', pricePerJin: '/jin', estAmount: 'Perkiraan',
+    recentSales: 'Penjualan Terakhir', noSales: 'Belum ada penjualan', pendingAmount: 'Belum Rekonsiliasi',
+    todaySales: 'Penjualan Hari Ini', salesTrend: 'Penjualan Harian', customerShare: 'Per Pelanggan',
+    statusBreakdown: 'Status', monthlySales: 'Penjualan Bulanan', amount: 'Jumlah',
+    needAdmin: 'Status selain menunggu perlu admin', customerRequired: 'Pilih pelanggan',
+    boxesRequired: 'Kotak tidak boleh keduanya 0',
+    confirmNoPrice: 'Harga hari itu belum diatur, jumlah akan 0. Tetap simpan?',
+    selectCustomer: 'Pilih', otherCustomer: 'Lainnya (ketik)'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -444,7 +577,17 @@ const I18N = {
     alertBrokenHigh: 'Broken rate today {rate}%, well above 30-day average {avg}%',
     month: 'Month', recordDays: 'Days', totalJin: 'Total jin',
     normalEggs: 'Normal eggs', noPermission: 'This account has no access to this page',
-    lastWeekTotal: 'Last Week', lastMonthTotal: 'Last Month'
+    lastWeekTotal: 'Last Week', lastMonthTotal: 'Last Month',
+    tabSales: 'Sales Entry', tabSalesStats: 'Sales Stats', customer: 'Customer',
+    status: 'Status', note: 'Note', saveSale: 'Save Sale', saleSaved: 'Sale saved',
+    todayPrice: "Today's Price", pricePerJin: '/jin', estAmount: 'Estimated',
+    recentSales: 'Recent Sales', noSales: 'No sales yet', pendingAmount: 'Pending Amount',
+    todaySales: 'Sales Today', salesTrend: 'Daily Sales', customerShare: 'By Customer',
+    statusBreakdown: 'By Status', monthlySales: 'Monthly Sales', amount: 'Amount',
+    needAdmin: 'Non-pending status requires admin', customerRequired: 'Select a customer',
+    boxesRequired: 'Boxes cannot both be 0',
+    confirmNoPrice: 'No price set for that date; amount will be 0. Save anyway?',
+    selectCustomer: 'Select', otherCustomer: 'Other (type in)'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -476,7 +619,17 @@ const I18N = {
     alertBrokenHigh: 'อัตราไข่แตกวันนี้ {rate}% สูงกว่าค่าเฉลี่ย 30 วัน {avg}% มาก',
     month: 'เดือน', recordDays: 'วัน', totalJin: 'รวมจิน',
     normalEggs: 'ไข่ปกติ', noPermission: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้',
-    lastWeekTotal: 'สัปดาห์ก่อน', lastMonthTotal: 'เดือนก่อน'
+    lastWeekTotal: 'สัปดาห์ก่อน', lastMonthTotal: 'เดือนก่อน',
+    tabSales: 'บันทึกการขาย', tabSalesStats: 'สถิติการขาย', customer: 'ลูกค้า',
+    status: 'สถานะ', note: 'หมายเหตุ', saveSale: 'บันทึกการขาย', saleSaved: 'บันทึกแล้ว',
+    todayPrice: 'ราคาวันนี้', pricePerJin: '/จิน', estAmount: 'ประมาณการ',
+    recentSales: 'การขายล่าสุด', noSales: 'ยังไม่มีการขาย', pendingAmount: 'รอตรวจสอบ',
+    todaySales: 'ขายวันนี้', salesTrend: 'ยอดขายรายวัน', customerShare: 'ตามลูกค้า',
+    statusBreakdown: 'ตามสถานะ', monthlySales: 'ยอดขายรายเดือน', amount: 'จำนวนเงิน',
+    needAdmin: 'สถานะอื่นต้องใช้ผู้ดูแล', customerRequired: 'เลือกลูกค้า',
+    boxesRequired: 'จำนวนกล่องต้องไม่เป็น 0 ทั้งคู่',
+    confirmNoPrice: 'วันนั้นยังไม่ตั้งราคา จำนวนเงินจะเป็น 0 บันทึกหรือไม่?',
+    selectCustomer: 'เลือก', otherCustomer: 'อื่น ๆ (พิมพ์เอง)'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -509,7 +662,17 @@ const I18N = {
     alertBrokenHigh: 'Basag na rate ngayon {rate}%, mas mataas sa 30-araw na avg {avg}%',
     month: 'Buwan', recordDays: 'Araw', totalJin: 'Kabuuang jin',
     normalEggs: 'Normal na itlog', noPermission: 'Walang access ang account na ito sa pahinang ito',
-    lastWeekTotal: 'Nakaraang Linggo', lastMonthTotal: 'Nakaraang Buwan'
+    lastWeekTotal: 'Nakaraang Linggo', lastMonthTotal: 'Nakaraang Buwan',
+    tabSales: 'Pagbebenta', tabSalesStats: 'Estadistika ng Benta', customer: 'Customer',
+    status: 'Status', note: 'Tala', saveSale: 'I-save ang Benta', saleSaved: 'Na-save na',
+    todayPrice: 'Presyo Ngayon', pricePerJin: '/jin', estAmount: 'Tinataya',
+    recentSales: 'Kamakailang Benta', noSales: 'Wala pang benta', pendingAmount: 'Pending na Halaga',
+    todaySales: 'Benta Ngayon', salesTrend: 'Araw-araw na Benta', customerShare: 'Ayon sa Customer',
+    statusBreakdown: 'Ayon sa Status', monthlySales: 'Buwanang Benta', amount: 'Halaga',
+    needAdmin: 'Kailangan ng admin para sa ibang status', customerRequired: 'Pumili ng customer',
+    boxesRequired: 'Hindi maaaring parehong 0 ang kahon',
+    confirmNoPrice: 'Walang presyo sa petsang iyon; magiging 0 ang halaga. I-save pa rin?',
+    selectCustomer: 'Pumili', otherCustomer: 'Iba pa (i-type)'
   }
 };
 
@@ -518,12 +681,15 @@ if (!I18N[lang]) lang = 'zh-TW';
 let token = localStorage.getItem('zx_token') || '';
 let operatorName = localStorage.getItem('zx_operator') || '';
 let currentUsername = localStorage.getItem('zx_username') || '';
-let permissions = { report: true, stats: false };
+let permissions = { report: true, stats: false, sales: false, salesStats: false };
 try { permissions = JSON.parse(localStorage.getItem('zx_perms') || '') || permissions; } catch (e) {}
 let statusData = null;
 let statsData = null;
 let trendRange = '30';
 let trendHouse = 'all';
+let saleContext = null;
+let salesStatsData = null;
+let salesTrendRange = '30';
 
 const $ = id => document.getElementById(id);
 const t = (key, vars) => {
@@ -711,10 +877,15 @@ async function flushQueue() {
 }
 
 // ---------- 流程 ----------
+const TAB_PAGES = [
+  { key: 'report', btn: 'tabReport', view: 'reportView', subtitle: 'dailyReport' },
+  { key: 'stats', btn: 'tabStats', view: 'statsView', subtitle: 'tabStats' },
+  { key: 'sales', btn: 'tabSales', view: 'salesView', subtitle: 'tabSales' },
+  { key: 'salesStats', btn: 'tabSalesStats', view: 'salesStatsView', subtitle: 'tabSalesStats' }
+];
 function showLogin() {
   $('loginView').classList.remove('hidden');
-  $('reportView').classList.add('hidden');
-  $('statsView').classList.add('hidden');
+  TAB_PAGES.forEach(p => $(p.view).classList.add('hidden'));
   $('tabbar').classList.add('hidden');
   $('headerUser').classList.add('hidden');
 }
@@ -722,23 +893,26 @@ function showReport() {
   $('loginView').classList.add('hidden');
   $('headerUser').classList.remove('hidden');
   applyPermissions();
-  switchTab(permissions.report ? 'report' : 'stats');
+  const first = TAB_PAGES.find(p => permissions[p.key]);
+  switchTab(first ? first.key : 'report');
 }
 function applyPermissions() {
-  const showTabs = permissions.report && permissions.stats;
-  $('tabbar').classList.toggle('hidden', !showTabs);
-  $('tabReport').classList.toggle('hidden', !permissions.report);
-  $('tabStats').classList.toggle('hidden', !permissions.stats);
+  const allowed = TAB_PAGES.filter(p => permissions[p.key]);
+  $('tabbar').classList.toggle('hidden', allowed.length < 2);
+  TAB_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !permissions[p.key]));
 }
 let currentTab = 'report';
 function switchTab(tab) {
   currentTab = tab;
-  $('pageSubtitle').textContent = t(tab === 'stats' ? 'tabStats' : 'dailyReport');
-  $('tabReport').classList.toggle('active', tab === 'report');
-  $('tabStats').classList.toggle('active', tab === 'stats');
-  $('reportView').classList.toggle('hidden', tab !== 'report');
-  $('statsView').classList.toggle('hidden', tab !== 'stats');
+  const page = TAB_PAGES.find(p => p.key === tab) || TAB_PAGES[0];
+  $('pageSubtitle').textContent = t(page.subtitle);
+  TAB_PAGES.forEach(p => {
+    $(p.btn).classList.toggle('active', p.key === tab);
+    $(p.view).classList.toggle('hidden', p.key !== tab);
+  });
   if (tab === 'stats') loadStats();
+  if (tab === 'sales') loadSaleContext();
+  if (tab === 'salesStats') loadSalesStats();
 }
 function handleSessionExpired() {
   token = '';
@@ -774,8 +948,10 @@ async function doLogin() {
     token = data.token;
     operatorName = data.operatorName;
     currentUsername = data.username;
-    permissions = data.permissions || { report: true, stats: false };
+    permissions = data.permissions || { report: true, stats: false, sales: false, salesStats: false };
     statsData = null;
+    saleContext = null;
+    salesStatsData = null;
     localStorage.setItem('zx_token', token);
     localStorage.setItem('zx_operator', operatorName);
     localStorage.setItem('zx_username', currentUsername);
@@ -1150,13 +1326,328 @@ function renderMonthly(days) {
   $('monthlyCards').innerHTML = html;
 }
 
+// ---------- 銷售登錄 ----------
+async function loadSaleContext() {
+  if (saleContext) { buildSaleForm(); return; }
+  try {
+    saleContext = await api('getSaleContext', {});
+    buildSaleForm();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else showBanner('error', t('networkError'));
+  }
+}
+
+function buildSaleForm() {
+  if (!saleContext) return;
+  if (!$('saleDate').value) {
+    $('saleDate').value = saleContext.serverDate.replace(/\//g, '-');
+  }
+  const custSel = $('saleCustomer');
+  const curCust = custSel.value;
+  custSel.innerHTML = '<option value="">' + t('selectCustomer') + '</option>' +
+    saleContext.customers.map(c => '<option value="' + c + '">' + c + '</option>').join('') +
+    '<option value="__other">' + t('otherCustomer') + '</option>';
+  custSel.value = curCust;
+  const statusSel = $('saleStatus');
+  const curStatus = statusSel.value || '待對帳';
+  statusSel.innerHTML = saleContext.statuses.map(s =>
+    '<option value="' + s + '">' + s + '</option>').join('');
+  statusSel.value = curStatus;
+  $('salePriceInfo').textContent = saleContext.todayPrice > 0
+    ? t('todayPrice') + ' ' + saleContext.todayPrice + ' ' + t('pricePerJin') : '';
+  updateSaleEst();
+  renderRecentSales();
+}
+
+function updateSaleEst() {
+  const price = saleContext ? saleContext.todayPrice : 0;
+  const normal = num('saleNormal'), broken = num('saleBroken');
+  if (price > 0 && normal + broken > 0) {
+    $('saleEst').textContent = '$' + fmt(Math.round((normal + broken) * 20 * price));
+  } else {
+    $('saleEst').textContent = '—';
+  }
+}
+
+function renderRecentSales() {
+  const list = saleContext ? saleContext.recentSales : [];
+  if (!list.length) {
+    $('recentSales').innerHTML = '<div style="color:var(--muted)">' + t('noSales') + '</div>';
+    return;
+  }
+  $('recentSales').innerHTML = list.map(s =>
+    '<div class="sale-row"><div><div class="s-main">' + s.customer + '</div>' +
+    '<div class="s-sub"><span>' + s.date + '</span>' +
+    '<span>' + t('normalEggs') + ' ' + fmt(s.normalBoxes) + ' ' + t('boxes') +
+    (s.brokenBoxes ? ' / ' + t('brokenEggs') + ' ' + fmt(s.brokenBoxes) + ' ' + t('boxes') : '') +
+    '</span><span>' + s.status + '</span></div></div>' +
+    '<div class="s-amt">$' + fmt(s.amount) + '</div></div>').join('');
+}
+
+async function doSaveSale() {
+  const customer = $('saleCustomer').value === '__other'
+    ? $('saleCustomerOther').value.trim() : $('saleCustomer').value;
+  if (!customer) { showBanner('error', t('customerRequired')); return; }
+  const payload = {
+    date: $('saleDate').value.replace(/-/g, '/'),
+    customer: customer,
+    normalBoxes: num('saleNormal'),
+    brokenBoxes: num('saleBroken'),
+    status: $('saleStatus').value,
+    note: $('saleNote').value.trim()
+  };
+  if (payload.normalBoxes + payload.brokenBoxes <= 0) {
+    showBanner('error', t('boxesRequired'));
+    return;
+  }
+  const btn = $('saveSaleBtn');
+  btn.disabled = true;
+  showBanner('', '');
+  try {
+    let result = await api('saveSale', payload);
+    if (result.requiresConfirmation) {
+      if (!confirm(t('confirmNoPrice'))) return;
+      result = await api('saveSale', Object.assign({}, payload, { confirmNoPrice: true }));
+    }
+    showBanner('ok', t('saleSaved') + '（' + result.date + ' ' + result.customer +
+      ' $' + fmt(result.amount) + '）');
+    $('saleNormal').value = 0;
+    $('saleBroken').value = 0;
+    $('saleNote').value = '';
+    saleContext = null;
+    salesStatsData = null;
+    await loadSaleContext();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') {
+      showBanner('error', err.detail && err.detail.kind === 'needAdmin'
+        ? t('needAdmin') : t('noPermission'));
+    } else if (err.code === 'VALIDATION') {
+      const kind = err.detail && err.detail.kind;
+      showBanner('error', kind === 'customerRequired' ? t('customerRequired')
+        : kind === 'boxesRequired' ? t('boxesRequired')
+        : kind === 'futureDate' ? t('futureDate') : err.message);
+    } else {
+      showBanner('error', t('networkError'));
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---------- 銷售統計 ----------
+async function loadSalesStats() {
+  if (salesStatsData) { renderSalesStats(); return; }
+  try {
+    salesStatsData = await api('getSalesStats', {});
+    renderSalesStats();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else showBanner('error', t('networkError'));
+  }
+}
+
+function saleWeekRange(todayStr) {
+  const tp = todayStr.split('/').map(Number);
+  const dow = new Date(tp[0], tp[1] - 1, tp[2]).getDay();
+  const start = shiftDate(todayStr, -((dow - 5 + 7) % 7));
+  return { start: start, end: shiftDate(start, 6) };
+}
+
+function renderSalesStats() {
+  if (!salesStatsData) return;
+  const sales = salesStatsData.sales;
+  const todayStr = salesStatsData.serverDate;
+  const week = saleWeekRange(todayStr);
+  const lastWeek = { start: shiftDate(week.start, -7), end: shiftDate(week.start, -1) };
+  const monthPrefix = todayStr.slice(0, 7);
+  const mp = monthPrefix.split('/').map(Number);
+  const lastMonthPrefix = mp[1] === 1 ? (mp[0] - 1) + '/12'
+    : mp[0] + '/' + String(mp[1] - 1).padStart(2, '0');
+
+  const sum = list => list.reduce((s, x) => s + x.amount, 0);
+  const boxes = list => list.reduce((s, x) => s + x.normalBoxes + x.brokenBoxes, 0);
+  const todayList = sales.filter(s => s.date === todayStr);
+  const weekList = sales.filter(s => s.date >= week.start && s.date <= todayStr);
+  const lastWeekList = sales.filter(s => s.date >= lastWeek.start && s.date <= lastWeek.end);
+  const monthList = sales.filter(s => s.date.startsWith(monthPrefix));
+  const lastMonthList = sales.filter(s => s.date.startsWith(lastMonthPrefix));
+  const pendingList = sales.filter(s => s.status === '待對帳');
+
+  const stat = (label, value, sub, wide) =>
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
+    '<div class="value">' + value + '</div>' +
+    (sub && sub.length ? '<div class="sub">' +
+      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
+
+  let html = '';
+  html += stat(t('todaySales'), '$' + fmt(sum(todayList)),
+    [fmt(boxes(todayList)) + ' ' + t('boxes'),
+     todayList.length + ' ' + t('recordDays')], true);
+  html += stat(t('thisWeek'), '$' + fmt(sum(weekList)),
+    [week.start.slice(5) + ' ~ ' + week.end.slice(5),
+     fmt(boxes(weekList)) + ' ' + t('boxes')]);
+  html += stat(t('lastWeekTotal'), '$' + fmt(sum(lastWeekList)),
+    [lastWeek.start.slice(5) + ' ~ ' + lastWeek.end.slice(5),
+     fmt(boxes(lastWeekList)) + ' ' + t('boxes'),
+     sum(lastWeekList) ? t('thisWeek') + pctChange(sum(weekList), sum(lastWeekList)) : '']);
+  html += stat(t('thisMonthTotal'), '$' + fmt(sum(monthList)),
+    [monthPrefix, fmt(boxes(monthList)) + ' ' + t('boxes')]);
+  html += stat(t('lastMonthTotal'), '$' + fmt(sum(lastMonthList)),
+    [lastMonthPrefix, fmt(boxes(lastMonthList)) + ' ' + t('boxes'),
+     sum(lastMonthList) ? t('thisMonthTotal') + pctChange(sum(monthList), sum(lastMonthList)) : '']);
+  html += stat(t('pendingAmount'), '$' + fmt(sum(pendingList)),
+    [pendingList.length + ' ' + t('recordDays')], true);
+  $('salesOverview').innerHTML = html;
+
+  renderSalesTrend();
+  renderCustomerDonut(sales);
+  renderStatusBars(sales);
+  renderSalesMonthly(sales);
+}
+
+function renderSalesTrend() {
+  if (!salesStatsData) return;
+  const todayStr = salesStatsData.serverDate;
+  const byDate = {};
+  salesStatsData.sales.forEach(s => { byDate[s.date] = (byDate[s.date] || 0) + s.amount; });
+  let dates = Object.keys(byDate).sort();
+  if (salesTrendRange === 'month') {
+    dates = dates.filter(d => d.startsWith(todayStr.slice(0, 7)));
+  } else {
+    const from = shiftDate(todayStr, -(Number(salesTrendRange) - 1));
+    dates = dates.filter(d => d >= from && d <= todayStr);
+  }
+  if (!dates.length) {
+    $('salesTrendChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('salesTrendNote').textContent = '';
+    return;
+  }
+  const W = 520, H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
+  const values = dates.map(d => byDate[d]);
+  const maxV = Math.max.apply(null, values) * 1.15 || 1;
+  const slot = (W - padL - padR) / dates.length;
+  const barW = Math.min(slot * 0.62, 44);
+  let bars = '';
+  dates.forEach((d, i) => {
+    const v = byDate[d];
+    const h = (H - padT - padB) * v / maxV;
+    const x = padL + slot * i + (slot - barW) / 2;
+    const y = H - padB - h;
+    bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
+      '" height="' + h.toFixed(1) + '" rx="5" fill="#166534"/>' +
+      '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) +
+      '" font-size="12" text-anchor="middle" fill="#374151">' + fmt(v / 1000, v >= 10000 ? 0 : 1) + 'k</text>';
+    if (dates.length <= 10 || i % Math.ceil(dates.length / 8) === 0 || i === dates.length - 1) {
+      bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
+        '" font-size="12" text-anchor="middle" fill="#6b7280">' + d.slice(5) + '</text>';
+    }
+  });
+  $('salesTrendChart').innerHTML =
+    '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + bars + '</svg>';
+  const total = values.reduce((s, v) => s + v, 0);
+  $('salesTrendNote').innerHTML = '<span style="white-space:nowrap">' + t('total') + ' $' +
+    fmt(total) + '</span>　<span style="white-space:nowrap">' +
+    dates[0] + ' ~ ' + dates[dates.length - 1] + '</span>';
+}
+
+const DONUT_COLORS = ['#166534', '#22c55e', '#f59e0b', '#0ea5e9', '#a855f7', '#ef4444', '#64748b'];
+function renderCustomerDonut(sales) {
+  const byCustomer = {};
+  sales.forEach(s => { byCustomer[s.customer] = (byCustomer[s.customer] || 0) + s.amount; });
+  const entries = Object.keys(byCustomer)
+    .map(k => ({ name: k, amount: byCustomer[k] }))
+    .sort((a, b) => b.amount - a.amount);
+  const total = entries.reduce((s, e) => s + e.amount, 0);
+  if (!total) {
+    $('customerDonut').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    return;
+  }
+  const R = 70, C = 2 * Math.PI * R;
+  let offset = 0, circles = '';
+  entries.forEach((e, i) => {
+    const frac = e.amount / total;
+    circles += '<circle cx="90" cy="90" r="' + R + '" fill="none" stroke="' +
+      DONUT_COLORS[i % DONUT_COLORS.length] + '" stroke-width="30" ' +
+      'stroke-dasharray="' + (frac * C).toFixed(1) + ' ' + C.toFixed(1) + '" ' +
+      'stroke-dashoffset="' + (-offset * C).toFixed(1) + '" ' +
+      'transform="rotate(-90 90 90)"/>';
+    offset += frac;
+  });
+  const legend = entries.map((e, i) =>
+    '<div class="li"><span class="dot" style="background:' +
+    DONUT_COLORS[i % DONUT_COLORS.length] + '"></span><span>' + e.name + '</span>' +
+    '<span class="lv">$' + fmt(e.amount) + ' · ' + fmt(e.amount / total * 100, 1) + '%</span></div>').join('');
+  $('customerDonut').innerHTML = '<div class="donut-wrap">' +
+    '<svg width="180" height="180" viewBox="0 0 180 180">' + circles +
+    '<text x="90" y="86" font-size="15" text-anchor="middle" fill="#6b7a6e">' + t('total') + '</text>' +
+    '<text x="90" y="112" font-size="21" font-weight="800" text-anchor="middle" fill="#14532d">$' +
+    fmt(total) + '</text></svg>' +
+    '<div class="donut-legend">' + legend + '</div></div>';
+}
+
+function renderStatusBars(sales) {
+  const statuses = ['待對帳', '已支票結清', '已匯款結清'];
+  const byStatus = {};
+  sales.forEach(s => {
+    if (!byStatus[s.status]) byStatus[s.status] = { amount: 0, count: 0 };
+    byStatus[s.status].amount += s.amount;
+    byStatus[s.status].count++;
+  });
+  const maxV = Math.max.apply(null, statuses.map(s => (byStatus[s] || {}).amount || 0)) || 1;
+  $('statusBars').innerHTML = statuses.map(s => {
+    const r = byStatus[s] || { amount: 0, count: 0 };
+    const low = s === '待對帳' && r.amount > 0;
+    return '<div class="house-card"><div class="house-head">' +
+      '<div><span class="hname">' + s + '</span></div>' +
+      '<div class="hrate' + (low ? ' low' : '') + '">$' + fmt(r.amount) + '</div></div>' +
+      '<div class="bar-track"><div class="bar-fill' + (low ? ' low' : '') +
+      '" style="width:' + (r.amount / maxV * 100) + '%"></div></div>' +
+      '<div class="house-detail"><span>' + r.count + ' ' + t('recordDays') + '</span></div></div>';
+  }).join('');
+}
+
+function renderSalesMonthly(sales) {
+  const byMonth = {};
+  sales.forEach(s => {
+    const m = s.date.slice(0, 7);
+    if (!byMonth[m]) byMonth[m] = { count: 0, normal: 0, broken: 0, amount: 0, pending: 0 };
+    const r = byMonth[m];
+    r.count++; r.normal += s.normalBoxes; r.broken += s.brokenBoxes;
+    r.amount += s.amount;
+    if (s.status === '待對帳') r.pending += s.amount;
+  });
+  const months = Object.keys(byMonth).sort().reverse();
+  if (!months.length) { $('salesMonthlyCards').innerHTML = t('noData'); return; }
+  const cell = (label, value) =>
+    '<div><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
+  $('salesMonthlyCards').innerHTML = months.map(m => {
+    const r = byMonth[m];
+    return '<div class="month-card"><div class="month-head">' +
+      '<div class="mname">' + m + '</div>' +
+      '<div class="mtotal">$' + fmt(r.amount) + '</div></div>' +
+      '<div class="month-grid">' +
+      cell(t('normalEggs'), fmt(r.normal) + ' ' + t('boxes')) +
+      cell(t('brokenEggs'), fmt(r.broken) + ' ' + t('boxes')) +
+      cell(t('recordDays'), r.count) +
+      cell(t('pendingAmount'), '$' + fmt(r.pending)) +
+      '</div></div>';
+  }).join('');
+}
+
 // ---------- 初始化 ----------
 $('langSelect').addEventListener('change', e => {
   lang = e.target.value;
   localStorage.setItem('zx_lang', lang);
   applyI18n();
-  $('pageSubtitle').textContent = t(currentTab === 'stats' ? 'tabStats' : 'dailyReport');
+  const curPage = TAB_PAGES.find(p => p.key === currentTab);
+  $('pageSubtitle').textContent = t(curPage ? curPage.subtitle : 'dailyReport');
   if (token && permissions.report) { buildGrids(); updateTotals(); renderStatus(); }
+  if (saleContext) buildSaleForm();
+  if (salesStatsData) renderSalesStats();
   if (statsData) renderStats();
 });
 $('loginBtn').addEventListener('click', doLogin);
@@ -1164,8 +1655,10 @@ $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(
 $('logoutBtn').addEventListener('click', () => {
   token = '';
   currentUsername = '';
-  permissions = { report: true, stats: false };
+  permissions = { report: true, stats: false, sales: false, salesStats: false };
   statsData = null;
+  saleContext = null;
+  salesStatsData = null;
   localStorage.removeItem('zx_token');
   localStorage.removeItem('zx_username');
   localStorage.removeItem('zx_perms');
@@ -1174,6 +1667,24 @@ $('logoutBtn').addEventListener('click', () => {
 });
 $('tabReport').addEventListener('click', () => switchTab('report'));
 $('tabStats').addEventListener('click', () => switchTab('stats'));
+$('tabSales').addEventListener('click', () => switchTab('sales'));
+$('tabSalesStats').addEventListener('click', () => switchTab('salesStats'));
+document.querySelectorAll('#salesTrendSeg button[data-range]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    salesTrendRange = btn.dataset.range;
+    document.querySelectorAll('#salesTrendSeg button[data-range]').forEach(b =>
+      b.classList.toggle('active', b === btn));
+    renderSalesTrend();
+  });
+});
+$('saleCustomer').addEventListener('change', () => {
+  $('saleCustomerOtherWrap').classList.toggle('hidden', $('saleCustomer').value !== '__other');
+});
+['saleNormal', 'saleBroken'].forEach(id => {
+  $(id).addEventListener('input', updateSaleEst);
+  $(id).addEventListener('focus', () => $(id).select());
+});
+$('saveSaleBtn').addEventListener('click', doSaveSale);
 document.querySelectorAll('#trendSeg button[data-range]').forEach(btn => {
   btn.addEventListener('click', () => {
     trendRange = btn.dataset.range;
