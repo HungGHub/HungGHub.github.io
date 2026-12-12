@@ -436,7 +436,7 @@
   </section>
 
 
-  <!-- 雜項開支登錄 -->
+  <!-- 雜項支出登錄 -->
   <section id="expenseView" class="hidden">
     <nav class="tabbar" id="expenseModeBar">
       <button id="modeExpense" class="active" data-i18n="expenseLabel">支出</button>
@@ -448,7 +448,7 @@
         <input type="date" id="expenseDate" />
       </label>
       <label class="field">
-        <span id="expenseCategoryLabel" data-i18n="category">費用大類</span>
+        <span id="expenseCategoryLabel" data-i18n="category">支出大類</span>
         <select class="field-input" id="expenseCategory"></select>
       </label>
       <label class="field">
@@ -485,9 +485,9 @@
         <input type="text" id="expenseNote" />
       </label>
     </div>
-    <button class="primary" id="saveExpenseBtn" data-i18n="saveExpense">登錄開支</button>
+    <button class="primary" id="saveExpenseBtn" data-i18n="saveExpense">登錄支出</button>
     <div class="card" style="margin-top:14px">
-      <h2 id="recentTitle" data-i18n="recentExpenses">最近開支</h2>
+      <h2 id="recentTitle" data-i18n="recentExpenses">最近支出</h2>
       <div id="recentExpenses"></div>
     </div>
   </section>
@@ -595,7 +595,7 @@
       <div id="feedMonthlyCards"></div>
     </div>
   </div>
-  <!-- 雜項開支統計 -->
+  <!-- 雜項支出統計 -->
   <div id="subExpenseStats" class="hidden">
     <div class="card">
       <h2 data-i18n="overview">總覽</h2>
@@ -607,7 +607,7 @@
       <div class="sub" id="expenseTrendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
     </div>
     <div class="card">
-      <h2 data-i18n="categoryShare">費用大類占比</h2>
+      <h2 data-i18n="categoryShare">支出大類占比</h2>
       <div id="categoryDonut"></div>
     </div>
     <div class="card">
@@ -688,12 +688,12 @@ const I18N = {
     totalWeight: '總重量', perKg: '元/公斤',
     specialTotal: '特配總價（元）', specialDeduction: '扣藥重（元）', recipe: '配方內容',
     tabExpense: '雜項收支', tabExpenseStats: '收支統計', expenseDate: '支出日期',
-    category: '費用大類', itemDetail: '支出項目明細', houseAssign: '歸屬棟別',
+    category: '支出大類', itemDetail: '支出項目明細', houseAssign: '歸屬棟別',
     vendorTarget: '廠商／對象', paymentMethod: '付款方式', expenseAmount: '金額（元）',
-    saveExpense: '登錄開支', expenseSaved: '開支已登錄', recentExpenses: '最近開支',
-    noExpenses: '尚無開支紀錄', categoryRequired: '請選擇費用大類',
-    amountRequired: '金額必須大於 0', monthlyExpense: '月度開支',
-    expenseTrend: '每月開支金額', categoryShare: '費用大類占比',
+    saveExpense: '登錄支出', expenseSaved: '支出已登錄', recentExpenses: '最近支出',
+    noExpenses: '尚無支出紀錄', categoryRequired: '請選擇支出大類',
+    amountRequired: '金額必須大於 0', monthlyExpense: '月度支出',
+    expenseTrend: '每月支出金額', categoryShare: '支出大類占比',
     pendingExpense: '待請款金額',
     tabDashboard: '綜合統計', dashOverview: '營運總覽', eggInventory: '蛋庫存',
     normalInventory: '正常蛋庫存', brokenInventory: '破蛋庫存',
@@ -2580,7 +2580,7 @@ function renderFeedMonthly(feeds) {
   }).join('');
 }
 
-// ---------- 雜項開支登錄 ----------
+// ---------- 雜項支出登錄 ----------
 async function loadExpenseContext() {
   if (expenseContext) { buildExpenseForm(); return; }
   try {
@@ -2672,7 +2672,7 @@ async function doSaveExpense() {
   }
 }
 
-// ---------- 雜項開支統計 ----------
+// ---------- 雜項支出統計 ----------
 async function loadExpenseStats() {
   const jobs = [];
   if (!expenseStatsData) {
