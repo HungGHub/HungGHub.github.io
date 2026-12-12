@@ -251,6 +251,8 @@
     <button id="tabStats" data-i18n="tabStats">產蛋統計</button>
     <button id="tabSales" data-i18n="tabSales">銷售登錄</button>
     <button id="tabSalesStats" data-i18n="tabSalesStats">銷售統計</button>
+    <button id="tabFeed" data-i18n="tabFeed">飼料登錄</button>
+    <button id="tabFeedStats" data-i18n="tabFeedStats">飼料統計</button>
   </nav>
 
   <!-- 登入 -->
@@ -413,6 +415,96 @@
       <div id="salesMonthlyCards"></div>
     </div>
   </section>
+
+  <!-- 飼料登錄 -->
+  <section id="feedView" class="hidden">
+    <div class="card">
+      <label class="field">
+        <span data-i18n="feedDate">進貨日期</span>
+        <input type="date" id="feedDate" />
+      </label>
+      <label class="field">
+        <span data-i18n="vendor">飼料廠商</span>
+        <select class="field-input" id="feedVendor"></select>
+      </label>
+      <label class="field">
+        <span data-i18n="product">產品名稱</span>
+        <select class="field-input" id="feedProduct"></select>
+      </label>
+      <div class="grid2" style="margin-top:0">
+        <label class="field">
+          <span data-i18n="deliveryNo">提貨單號</span>
+          <input type="text" id="feedDeliveryNo" />
+        </label>
+        <label class="field">
+          <span data-i18n="specialNo">特配單號（選填）</span>
+          <input type="text" id="feedSpecialNo" />
+        </label>
+      </div>
+      <div class="grid2" style="margin-top:0">
+        <div class="house">
+          <div class="name" data-i18n="unitPrice">單價（元/公斤）</div>
+          <div class="ref"></div>
+          <input type="number" inputmode="decimal" min="0" step="any" id="feedPrice" value="0" />
+        </div>
+        <div class="house">
+          <div class="name" data-i18n="netWeight">過磅淨重（公斤）</div>
+          <div class="ref"></div>
+          <input type="number" inputmode="decimal" min="0" step="any" id="feedWeight" value="0" />
+        </div>
+      </div>
+      <label class="field" style="margin-top:12px">
+        <span data-i18n="freight">運費/其他（元）</span>
+        <input type="number" inputmode="decimal" min="0" step="any" id="feedFreight" value="0" />
+      </label>
+      <label class="field">
+        <span data-i18n="status">對帳狀態</span>
+        <select class="field-input" id="feedStatus"></select>
+      </label>
+      <label class="field">
+        <span data-i18n="note">備註</span>
+        <input type="text" id="feedNote" />
+      </label>
+      <div class="total-row">
+        <span data-i18n="estAmount">預估金額</span>
+        <span id="feedEst">—</span>
+      </div>
+    </div>
+    <button class="primary" id="saveFeedBtn" data-i18n="saveFeed">登錄飼料</button>
+    <div class="card" style="margin-top:14px">
+      <h2 data-i18n="recentFeeds">最近進貨</h2>
+      <div id="recentFeeds"></div>
+    </div>
+  </section>
+
+  <!-- 飼料統計 -->
+  <section id="feedStatsView" class="hidden">
+    <div class="card">
+      <h2 data-i18n="overview">總覽</h2>
+      <div class="stat-grid" id="feedOverview"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="feedTrend">每月進貨金額</h2>
+      <div id="feedTrendChart"></div>
+      <div class="sub" id="feedTrendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="priceTrend">單價走勢</h2>
+      <div id="feedPriceChart"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="vendorShare">廠商占比</h2>
+      <div id="vendorDonut"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="statusBreakdown">對帳狀態</h2>
+      <div id="feedStatusBars"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="monthlyFeed">月度飼料</h2>
+      <div id="feedMonthlyCards"></div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -459,7 +551,18 @@ const I18N = {
     needAdmin: '非「待對帳」狀態需管理者登錄', customerRequired: '請選擇出貨對象',
     boxesRequired: '正常蛋與破蛋箱數不可同時為 0',
     confirmNoPrice: '該日尚未設定產地價格，金額將以 0 計算。確定要登錄嗎？',
-    selectCustomer: '請選擇', otherCustomer: '其他（手動輸入）'
+    selectCustomer: '請選擇', otherCustomer: '其他（手動輸入）',
+    tabFeed: '飼料登錄', tabFeedStats: '飼料統計', feedDate: '進貨日期',
+    deliveryNo: '提貨單號', specialNo: '特配單號（選填）', vendor: '飼料廠商',
+    product: '產品名稱', unitPrice: '單價（元/公斤）', netWeight: '過磅淨重（公斤）',
+    freight: '運費/其他（元）', saveFeed: '登錄飼料', feedSaved: '飼料已登錄',
+    recentFeeds: '最近進貨', noFeeds: '尚無飼料紀錄',
+    vendorRequired: '請選擇飼料廠商', weightRequired: '過磅淨重必須大於 0',
+    confirmDuplicateDelivery: '這個提貨單號已存在，確定要再登錄一筆嗎？',
+    confirmPriceJump: '單價與最近價格差異超過 10%，確定正確嗎？',
+    monthlyFeed: '月度飼料', feedTrend: '每月進貨金額', vendorShare: '廠商占比',
+    priceTrend: '單價走勢', thisYearTotal: '今年累計', avgPrice: '平均單價',
+    totalWeight: '總重量', perKg: '元/公斤'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -501,7 +604,18 @@ const I18N = {
     needAdmin: 'Trạng thái khác cần quản trị viên', customerRequired: 'Chọn khách hàng',
     boxesRequired: 'Số thùng không được đều bằng 0',
     confirmNoPrice: 'Ngày này chưa có giá, số tiền sẽ bằng 0. Vẫn lưu?',
-    selectCustomer: 'Chọn', otherCustomer: 'Khác (nhập tay)'
+    selectCustomer: 'Chọn', otherCustomer: 'Khác (nhập tay)',
+    tabFeed: 'Thức ăn', tabFeedStats: 'Thống kê thức ăn', feedDate: 'Ngày nhập',
+    deliveryNo: 'Số phiếu giao', specialNo: 'Số đặc biệt (tùy chọn)', vendor: 'Nhà cung cấp',
+    product: 'Sản phẩm', unitPrice: 'Đơn giá (/kg)', netWeight: 'Khối lượng (kg)',
+    freight: 'Vận chuyển', saveFeed: 'Lưu thức ăn', feedSaved: 'Đã lưu',
+    recentFeeds: 'Nhập gần đây', noFeeds: 'Chưa có dữ liệu',
+    vendorRequired: 'Chọn nhà cung cấp', weightRequired: 'Khối lượng phải lớn hơn 0',
+    confirmDuplicateDelivery: 'Số phiếu đã tồn tại, vẫn lưu?',
+    confirmPriceJump: 'Đơn giá lệch trên 10% so với lần trước, đúng không?',
+    monthlyFeed: 'Theo tháng', feedTrend: 'Tiền nhập theo tháng', vendorShare: 'Theo nhà cung cấp',
+    priceTrend: 'Đơn giá', thisYearTotal: 'Năm nay', avgPrice: 'Giá TB',
+    totalWeight: 'Tổng khối lượng', perKg: '/kg'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -544,7 +658,18 @@ const I18N = {
     needAdmin: 'Status selain menunggu perlu admin', customerRequired: 'Pilih pelanggan',
     boxesRequired: 'Kotak tidak boleh keduanya 0',
     confirmNoPrice: 'Harga hari itu belum diatur, jumlah akan 0. Tetap simpan?',
-    selectCustomer: 'Pilih', otherCustomer: 'Lainnya (ketik)'
+    selectCustomer: 'Pilih', otherCustomer: 'Lainnya (ketik)',
+    tabFeed: 'Pakan', tabFeedStats: 'Statistik Pakan', feedDate: 'Tanggal Masuk',
+    deliveryNo: 'No. Pengiriman', specialNo: 'No. Khusus (opsional)', vendor: 'Pemasok',
+    product: 'Produk', unitPrice: 'Harga Satuan (/kg)', netWeight: 'Berat Bersih (kg)',
+    freight: 'Ongkos', saveFeed: 'Simpan Pakan', feedSaved: 'Tersimpan',
+    recentFeeds: 'Masuk Terakhir', noFeeds: 'Belum ada data',
+    vendorRequired: 'Pilih pemasok', weightRequired: 'Berat harus lebih dari 0',
+    confirmDuplicateDelivery: 'Nomor pengiriman sudah ada, tetap simpan?',
+    confirmPriceJump: 'Harga beda lebih dari 10% dari terakhir, benar?',
+    monthlyFeed: 'Pakan Bulanan', feedTrend: 'Biaya Bulanan', vendorShare: 'Per Pemasok',
+    priceTrend: 'Harga Satuan', thisYearTotal: 'Tahun Ini', avgPrice: 'Harga Rata-rata',
+    totalWeight: 'Total Berat', perKg: '/kg'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -587,7 +712,18 @@ const I18N = {
     needAdmin: 'Non-pending status requires admin', customerRequired: 'Select a customer',
     boxesRequired: 'Boxes cannot both be 0',
     confirmNoPrice: 'No price set for that date; amount will be 0. Save anyway?',
-    selectCustomer: 'Select', otherCustomer: 'Other (type in)'
+    selectCustomer: 'Select', otherCustomer: 'Other (type in)',
+    tabFeed: 'Feed Entry', tabFeedStats: 'Feed Stats', feedDate: 'Delivery Date',
+    deliveryNo: 'Delivery No.', specialNo: 'Special-Mix No. (optional)', vendor: 'Vendor',
+    product: 'Product', unitPrice: 'Unit Price (/kg)', netWeight: 'Net Weight (kg)',
+    freight: 'Freight/Other', saveFeed: 'Save Feed', feedSaved: 'Feed saved',
+    recentFeeds: 'Recent Deliveries', noFeeds: 'No feed records yet',
+    vendorRequired: 'Select a vendor', weightRequired: 'Net weight must be over 0',
+    confirmDuplicateDelivery: 'This delivery number already exists. Save anyway?',
+    confirmPriceJump: 'Unit price differs from the latest by over 10%. Is it correct?',
+    monthlyFeed: 'Monthly Feed', feedTrend: 'Monthly Feed Cost', vendorShare: 'By Vendor',
+    priceTrend: 'Unit Price Trend', thisYearTotal: 'This Year', avgPrice: 'Avg Price',
+    totalWeight: 'Total Weight', perKg: '/kg'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -629,7 +765,18 @@ const I18N = {
     needAdmin: 'สถานะอื่นต้องใช้ผู้ดูแล', customerRequired: 'เลือกลูกค้า',
     boxesRequired: 'จำนวนกล่องต้องไม่เป็น 0 ทั้งคู่',
     confirmNoPrice: 'วันนั้นยังไม่ตั้งราคา จำนวนเงินจะเป็น 0 บันทึกหรือไม่?',
-    selectCustomer: 'เลือก', otherCustomer: 'อื่น ๆ (พิมพ์เอง)'
+    selectCustomer: 'เลือก', otherCustomer: 'อื่น ๆ (พิมพ์เอง)',
+    tabFeed: 'อาหารสัตว์', tabFeedStats: 'สถิติอาหาร', feedDate: 'วันที่รับ',
+    deliveryNo: 'เลขที่ใบส่ง', specialNo: 'เลขสูตรพิเศษ (ไม่บังคับ)', vendor: 'ผู้จำหน่าย',
+    product: 'สินค้า', unitPrice: 'ราคาต่อหน่วย (/กก.)', netWeight: 'น้ำหนักสุทธิ (กก.)',
+    freight: 'ค่าขนส่ง', saveFeed: 'บันทึกอาหาร', feedSaved: 'บันทึกแล้ว',
+    recentFeeds: 'รับเข้าล่าสุด', noFeeds: 'ยังไม่มีข้อมูล',
+    vendorRequired: 'เลือกผู้จำหน่าย', weightRequired: 'น้ำหนักต้องมากกว่า 0',
+    confirmDuplicateDelivery: 'เลขที่ใบส่งนี้มีอยู่แล้ว บันทึกหรือไม่?',
+    confirmPriceJump: 'ราคาต่างจากครั้งก่อนเกิน 10% ถูกต้องหรือไม่?',
+    monthlyFeed: 'อาหารรายเดือน', feedTrend: 'ค่าใช้จ่ายรายเดือน', vendorShare: 'ตามผู้จำหน่าย',
+    priceTrend: 'แนวโน้มราคา', thisYearTotal: 'ปีนี้', avgPrice: 'ราคาเฉลี่ย',
+    totalWeight: 'น้ำหนักรวม', perKg: '/กก.'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -672,7 +819,18 @@ const I18N = {
     needAdmin: 'Kailangan ng admin para sa ibang status', customerRequired: 'Pumili ng customer',
     boxesRequired: 'Hindi maaaring parehong 0 ang kahon',
     confirmNoPrice: 'Walang presyo sa petsang iyon; magiging 0 ang halaga. I-save pa rin?',
-    selectCustomer: 'Pumili', otherCustomer: 'Iba pa (i-type)'
+    selectCustomer: 'Pumili', otherCustomer: 'Iba pa (i-type)',
+    tabFeed: 'Feed', tabFeedStats: 'Estadistika ng Feed', feedDate: 'Petsa ng Delivery',
+    deliveryNo: 'Delivery No.', specialNo: 'Special-Mix No. (opsyonal)', vendor: 'Vendor',
+    product: 'Produkto', unitPrice: 'Presyo Bawat Kilo', netWeight: 'Net Weight (kg)',
+    freight: 'Freight/Iba pa', saveFeed: 'I-save ang Feed', feedSaved: 'Na-save na',
+    recentFeeds: 'Kamakailang Delivery', noFeeds: 'Wala pang record',
+    vendorRequired: 'Pumili ng vendor', weightRequired: 'Dapat higit sa 0 ang timbang',
+    confirmDuplicateDelivery: 'Mayroon nang ganitong delivery number. I-save pa rin?',
+    confirmPriceJump: 'Lumampas sa 10% ang pagkakaiba ng presyo. Tama ba?',
+    monthlyFeed: 'Buwanang Feed', feedTrend: 'Buwanang Gastos', vendorShare: 'Ayon sa Vendor',
+    priceTrend: 'Presyo Bawat Kilo', thisYearTotal: 'Ngayong Taon', avgPrice: 'Karaniwang Presyo',
+    totalWeight: 'Kabuuang Timbang', perKg: '/kg'
   }
 };
 
@@ -681,7 +839,7 @@ if (!I18N[lang]) lang = 'zh-TW';
 let token = localStorage.getItem('zx_token') || '';
 let operatorName = localStorage.getItem('zx_operator') || '';
 let currentUsername = localStorage.getItem('zx_username') || '';
-let permissions = { report: true, stats: false, sales: false, salesStats: false };
+let permissions = { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false };
 try { permissions = JSON.parse(localStorage.getItem('zx_perms') || '') || permissions; } catch (e) {}
 let statusData = null;
 let statsData = null;
@@ -690,6 +848,8 @@ let trendHouse = 'all';
 let saleContext = null;
 let salesStatsData = null;
 let salesTrendRange = '30';
+let feedContext = null;
+let feedStatsData = null;
 
 const $ = id => document.getElementById(id);
 const t = (key, vars) => {
@@ -881,7 +1041,9 @@ const TAB_PAGES = [
   { key: 'report', btn: 'tabReport', view: 'reportView', subtitle: 'dailyReport' },
   { key: 'stats', btn: 'tabStats', view: 'statsView', subtitle: 'tabStats' },
   { key: 'sales', btn: 'tabSales', view: 'salesView', subtitle: 'tabSales' },
-  { key: 'salesStats', btn: 'tabSalesStats', view: 'salesStatsView', subtitle: 'tabSalesStats' }
+  { key: 'salesStats', btn: 'tabSalesStats', view: 'salesStatsView', subtitle: 'tabSalesStats' },
+  { key: 'feed', btn: 'tabFeed', view: 'feedView', subtitle: 'tabFeed' },
+  { key: 'feedStats', btn: 'tabFeedStats', view: 'feedStatsView', subtitle: 'tabFeedStats' }
 ];
 function showLogin() {
   $('loginView').classList.remove('hidden');
@@ -913,6 +1075,8 @@ function switchTab(tab) {
   if (tab === 'stats') loadStats();
   if (tab === 'sales') loadSaleContext();
   if (tab === 'salesStats') loadSalesStats();
+  if (tab === 'feed') loadFeedContext();
+  if (tab === 'feedStats') loadFeedStats();
 }
 function handleSessionExpired() {
   token = '';
@@ -948,10 +1112,12 @@ async function doLogin() {
     token = data.token;
     operatorName = data.operatorName;
     currentUsername = data.username;
-    permissions = data.permissions || { report: true, stats: false, sales: false, salesStats: false };
+    permissions = data.permissions || { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false };
     statsData = null;
     saleContext = null;
     salesStatsData = null;
+    feedContext = null;
+    feedStatsData = null;
     localStorage.setItem('zx_token', token);
     localStorage.setItem('zx_operator', operatorName);
     localStorage.setItem('zx_username', currentUsername);
@@ -1418,6 +1584,8 @@ async function doSaveSale() {
     $('saleNote').value = '';
     saleContext = null;
     salesStatsData = null;
+    feedContext = null;
+    feedStatsData = null;
     await loadSaleContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -1639,6 +1807,329 @@ function renderSalesMonthly(sales) {
   }).join('');
 }
 
+// ---------- 飼料登錄 ----------
+async function loadFeedContext() {
+  if (feedContext) { buildFeedForm(); return; }
+  try {
+    feedContext = await api('getFeedContext', {});
+    buildFeedForm();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else showBanner('error', t('networkError'));
+  }
+}
+
+function buildFeedForm() {
+  if (!feedContext) return;
+  if (!$('feedDate').value) {
+    $('feedDate').value = feedContext.serverDate.replace(/\//g, '-');
+  }
+  const fillSelect = (id, items, preferred) => {
+    const sel = $(id);
+    const cur = sel.value || preferred || '';
+    sel.innerHTML = items.map(v => '<option value="' + v + '">' + v + '</option>').join('');
+    if (items.indexOf(cur) !== -1) sel.value = cur;
+  };
+  fillSelect('feedVendor', feedContext.vendors, feedContext.latestVendor);
+  fillSelect('feedProduct', feedContext.products, feedContext.latestProduct);
+  fillSelect('feedStatus', feedContext.statuses, '待對帳');
+  if (Number($('feedPrice').value) === 0 && feedContext.latestPrice > 0) {
+    $('feedPrice').value = feedContext.latestPrice;
+  }
+  updateFeedEst();
+  renderRecentFeeds();
+}
+
+function updateFeedEst() {
+  const amount = Math.round(num('feedPrice') * num('feedWeight') + num('feedFreight'));
+  $('feedEst').textContent = amount > 0 ? '$' + fmt(amount) : '—';
+}
+
+function renderRecentFeeds() {
+  const list = feedContext ? feedContext.recentFeeds : [];
+  if (!list.length) {
+    $('recentFeeds').innerHTML = '<div style="color:var(--muted)">' + t('noFeeds') + '</div>';
+    return;
+  }
+  $('recentFeeds').innerHTML = list.map(f =>
+    '<div class="sale-row"><div><div class="s-main">' + f.vendor + ' ' + f.product + '</div>' +
+    '<div class="s-sub"><span>' + f.date + '</span>' +
+    '<span>' + fmt(f.weight) + ' kg × ' + f.price + ' ' + t('perKg') + '</span>' +
+    (f.deliveryNo ? '<span>' + t('deliveryNo') + ' ' + f.deliveryNo + '</span>' : '') +
+    (f.specialNo ? '<span>' + t('specialNo').replace(/（.*）|\(.*\)/g, '') + ' ' + f.specialNo + '</span>' : '') +
+    '<span>' + f.status + '</span></div></div>' +
+    '<div class="s-amt">$' + fmt(f.amount) + '</div></div>').join('');
+}
+
+async function doSaveFeed() {
+  if (!$('feedVendor').value) { showBanner('error', t('vendorRequired')); return; }
+  if (num('feedWeight') <= 0) { showBanner('error', t('weightRequired')); return; }
+  const payload = {
+    date: $('feedDate').value.replace(/-/g, '/'),
+    vendor: $('feedVendor').value,
+    product: $('feedProduct').value,
+    deliveryNo: $('feedDeliveryNo').value.trim(),
+    specialNo: $('feedSpecialNo').value.trim(),
+    price: num('feedPrice'),
+    weight: num('feedWeight'),
+    freight: num('feedFreight'),
+    status: $('feedStatus').value,
+    note: $('feedNote').value.trim()
+  };
+  const btn = $('saveFeedBtn');
+  btn.disabled = true;
+  showBanner('', '');
+  try {
+    let result = await api('saveFeed', payload);
+    if (result.requiresConfirmation && result.confirmCode === 'DUPLICATE_DELIVERY_NO') {
+      if (!confirm(t('confirmDuplicateDelivery'))) return;
+      result = await api('saveFeed', Object.assign({}, payload, { confirmDuplicate: true }));
+    }
+    if (result.requiresConfirmation && result.confirmCode === 'FEED_PRICE_JUMP') {
+      if (!confirm(t('confirmPriceJump'))) return;
+      result = await api('saveFeed', Object.assign({}, payload,
+        { confirmDuplicate: true, confirmPriceJump: true }));
+    }
+    showBanner('ok', t('feedSaved') + '（' + result.date + ' ' + result.vendor +
+      ' $' + fmt(result.amount) + '）');
+    $('feedDeliveryNo').value = '';
+    $('feedSpecialNo').value = '';
+    $('feedWeight').value = 0;
+    $('feedFreight').value = 0;
+    $('feedNote').value = '';
+    feedContext = null;
+    feedStatsData = null;
+    await loadFeedContext();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') {
+      showBanner('error', err.detail && err.detail.kind === 'needAdmin'
+        ? t('needAdmin') : t('noPermission'));
+    } else if (err.code === 'VALIDATION') {
+      const kind = err.detail && err.detail.kind;
+      showBanner('error', kind === 'vendorRequired' ? t('vendorRequired')
+        : kind === 'weightRequired' ? t('weightRequired')
+        : kind === 'futureDate' ? t('futureDate') : err.message);
+    } else {
+      showBanner('error', t('networkError'));
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---------- 飼料統計 ----------
+async function loadFeedStats() {
+  if (feedStatsData) { renderFeedStats(); return; }
+  try {
+    feedStatsData = await api('getFeedStats', {});
+    renderFeedStats();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else showBanner('error', t('networkError'));
+  }
+}
+
+function renderFeedStats() {
+  if (!feedStatsData) return;
+  const feeds = feedStatsData.feeds;
+  const todayStr = feedStatsData.serverDate;
+  const monthPrefix = todayStr.slice(0, 7);
+  const mp = monthPrefix.split('/').map(Number);
+  const lastMonthPrefix = mp[1] === 1 ? (mp[0] - 1) + '/12'
+    : mp[0] + '/' + String(mp[1] - 1).padStart(2, '0');
+  const yearPrefix = todayStr.slice(0, 4);
+
+  const sum = list => list.reduce((s, x) => s + x.amount, 0);
+  const weight = list => list.reduce((s, x) => s + x.weight, 0);
+  const monthList = feeds.filter(f => f.date.startsWith(monthPrefix));
+  const lastMonthList = feeds.filter(f => f.date.startsWith(lastMonthPrefix));
+  const yearList = feeds.filter(f => f.date.startsWith(yearPrefix));
+  const pendingList = feeds.filter(f => f.status === '待對帳');
+  const latest = feeds.length ? feeds[feeds.length - 1] : null;
+
+  const stat = (label, value, sub, wide) =>
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
+    '<div class="value">' + value + '</div>' +
+    (sub && sub.length ? '<div class="sub">' +
+      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
+
+  let html = '';
+  html += stat(t('thisMonthTotal'), '$' + fmt(sum(monthList)),
+    [monthPrefix, fmt(weight(monthList)) + ' kg']);
+  html += stat(t('lastMonthTotal'), '$' + fmt(sum(lastMonthList)),
+    [lastMonthPrefix, fmt(weight(lastMonthList)) + ' kg',
+     sum(lastMonthList) ? t('thisMonthTotal') + pctChange(sum(monthList), sum(lastMonthList)) : '']);
+  html += stat(t('thisYearTotal'), '$' + fmt(sum(yearList)),
+    [fmt(weight(yearList)) + ' kg']);
+  html += stat(t('avgPrice'), latest ? latest.price + ' ' + t('perKg') : '—',
+    [latest ? latest.date : '']);
+  html += stat(t('pendingAmount'), '$' + fmt(sum(pendingList)),
+    [pendingList.length + ' ' + t('recordDays')], true);
+  $('feedOverview').innerHTML = html;
+
+  renderFeedMonthlyChart(feeds);
+  renderFeedPriceChart(feeds);
+  renderVendorDonut(feeds);
+  renderFeedStatusBars(feeds);
+  renderFeedMonthly(feeds);
+}
+
+function renderFeedMonthlyChart(feeds) {
+  const byMonth = {};
+  feeds.forEach(f => {
+    const m = f.date.slice(0, 7);
+    byMonth[m] = (byMonth[m] || 0) + f.amount;
+  });
+  const months = Object.keys(byMonth).sort().slice(-12);
+  if (!months.length) {
+    $('feedTrendChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('feedTrendNote').textContent = '';
+    return;
+  }
+  const W = 520, H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
+  const values = months.map(m => byMonth[m]);
+  const maxV = Math.max.apply(null, values) * 1.15 || 1;
+  const slot = (W - padL - padR) / months.length;
+  const barW = Math.min(slot * 0.62, 52);
+  let bars = '';
+  months.forEach((m, i) => {
+    const v = byMonth[m];
+    const h = (H - padT - padB) * v / maxV;
+    const x = padL + slot * i + (slot - barW) / 2;
+    const y = H - padB - h;
+    bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
+      '" height="' + h.toFixed(1) + '" rx="5" fill="#166534"/>' +
+      '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) +
+      '" font-size="12" text-anchor="middle" fill="#374151">' + fmt(v / 10000, 1) + '萬</text>' +
+      '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
+      '" font-size="12" text-anchor="middle" fill="#6b7280">' + m.slice(5) + '</text>';
+  });
+  $('feedTrendChart').innerHTML =
+    '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + bars + '</svg>';
+  const total = values.reduce((s, v) => s + v, 0);
+  $('feedTrendNote').innerHTML = '<span style="white-space:nowrap">' + t('total') + ' $' +
+    fmt(total) + '</span>　<span style="white-space:nowrap">' +
+    months[0] + ' ~ ' + months[months.length - 1] + '</span>';
+}
+
+function renderFeedPriceChart(feeds) {
+  const points0 = feeds.filter(f => f.price > 0).slice(-20);
+  if (points0.length < 2) {
+    $('feedPriceChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    return;
+  }
+  const W = 520, H = 190, padL = 44, padR = 14, padT = 22, padB = 26;
+  const values = points0.map(f => f.price);
+  let minV = Math.min.apply(null, values), maxV = Math.max.apply(null, values);
+  if (maxV - minV < 0.5) { maxV += 0.25; minV -= 0.25; }
+  const x = i => padL + (W - padL - padR) * i / (points0.length - 1);
+  const y = v => padT + (H - padT - padB) * (1 - (v - minV) / (maxV - minV));
+  const pts = points0.map((f, i) => x(i).toFixed(1) + ',' + y(f.price).toFixed(1)).join(' ');
+  let labels = '';
+  points0.forEach((f, i) => {
+    if (i === 0 || i === points0.length - 1 || f.price !== points0[i - 1].price) {
+      labels += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(f.price).toFixed(1) +
+        '" r="4" fill="#166534"/>' +
+        '<text x="' + x(i).toFixed(1) + '" y="' + (y(f.price) - 9).toFixed(1) +
+        '" font-size="13" text-anchor="middle" fill="#374151">' + f.price + '</text>';
+    }
+    if (i === 0 || i === points0.length - 1) {
+      labels += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) +
+        '" font-size="12" text-anchor="middle" fill="#6b7280">' + f.date.slice(5) + '</text>';
+    }
+  });
+  $('feedPriceChart').innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' +
+    '<polygon points="' + x(0).toFixed(1) + ',' + (H - padB) + ' ' + pts + ' ' +
+    x(points0.length - 1).toFixed(1) + ',' + (H - padB) + '" fill="rgba(22,101,52,.12)"/>' +
+    '<polyline points="' + pts + '" fill="none" stroke="#166534" stroke-width="2.5"/>' +
+    labels + '</svg>';
+}
+
+function renderVendorDonut(feeds) {
+  const byVendor = {};
+  feeds.forEach(f => { byVendor[f.vendor] = (byVendor[f.vendor] || 0) + f.amount; });
+  const entries = Object.keys(byVendor)
+    .map(k => ({ name: k, amount: byVendor[k] }))
+    .sort((a, b) => b.amount - a.amount);
+  const total = entries.reduce((s, e) => s + e.amount, 0);
+  if (!total) {
+    $('vendorDonut').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    return;
+  }
+  const R = 70, C = 2 * Math.PI * R;
+  let offset = 0, circles = '';
+  entries.forEach((e, i) => {
+    const frac = e.amount / total;
+    circles += '<circle cx="90" cy="90" r="' + R + '" fill="none" stroke="' +
+      DONUT_COLORS[i % DONUT_COLORS.length] + '" stroke-width="30" ' +
+      'stroke-dasharray="' + (frac * C).toFixed(1) + ' ' + C.toFixed(1) + '" ' +
+      'stroke-dashoffset="' + (-offset * C).toFixed(1) + '" ' +
+      'transform="rotate(-90 90 90)"/>';
+    offset += frac;
+  });
+  const legend = entries.map((e, i) =>
+    '<div class="li"><span class="dot" style="background:' +
+    DONUT_COLORS[i % DONUT_COLORS.length] + '"></span><span>' + e.name + '</span>' +
+    '<span class="lv">$' + fmt(e.amount) + ' · ' + fmt(e.amount / total * 100, 1) + '%</span></div>').join('');
+  $('vendorDonut').innerHTML = '<div class="donut-wrap">' +
+    '<svg width="180" height="180" viewBox="0 0 180 180">' + circles +
+    '<text x="90" y="86" font-size="15" text-anchor="middle" fill="#6b7a6e">' + t('total') + '</text>' +
+    '<text x="90" y="112" font-size="21" font-weight="800" text-anchor="middle" fill="#14532d">$' +
+    fmt(total) + '</text></svg>' +
+    '<div class="donut-legend">' + legend + '</div></div>';
+}
+
+function renderFeedStatusBars(feeds) {
+  const statuses = ['待對帳', '已支票結清', '已匯款結清'];
+  const byStatus = {};
+  feeds.forEach(f => {
+    if (!byStatus[f.status]) byStatus[f.status] = { amount: 0, count: 0 };
+    byStatus[f.status].amount += f.amount;
+    byStatus[f.status].count++;
+  });
+  const maxV = Math.max.apply(null, statuses.map(s => (byStatus[s] || {}).amount || 0)) || 1;
+  $('feedStatusBars').innerHTML = statuses.map(s => {
+    const r = byStatus[s] || { amount: 0, count: 0 };
+    const low = s === '待對帳' && r.amount > 0;
+    return '<div class="house-card"><div class="house-head">' +
+      '<div><span class="hname">' + s + '</span></div>' +
+      '<div class="hrate' + (low ? ' low' : '') + '">$' + fmt(r.amount) + '</div></div>' +
+      '<div class="bar-track"><div class="bar-fill' + (low ? ' low' : '') +
+      '" style="width:' + (r.amount / maxV * 100) + '%"></div></div>' +
+      '<div class="house-detail"><span>' + r.count + ' ' + t('recordDays') + '</span></div></div>';
+  }).join('');
+}
+
+function renderFeedMonthly(feeds) {
+  const byMonth = {};
+  feeds.forEach(f => {
+    const m = f.date.slice(0, 7);
+    if (!byMonth[m]) byMonth[m] = { count: 0, weight: 0, amount: 0, pending: 0 };
+    const r = byMonth[m];
+    r.count++; r.weight += f.weight; r.amount += f.amount;
+    if (f.status === '待對帳') r.pending += f.amount;
+  });
+  const months = Object.keys(byMonth).sort().reverse();
+  if (!months.length) { $('feedMonthlyCards').innerHTML = t('noData'); return; }
+  const cell = (label, value) =>
+    '<div><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
+  $('feedMonthlyCards').innerHTML = months.map(m => {
+    const r = byMonth[m];
+    return '<div class="month-card"><div class="month-head">' +
+      '<div class="mname">' + m + '</div>' +
+      '<div class="mtotal">$' + fmt(r.amount) + '</div></div>' +
+      '<div class="month-grid">' +
+      cell(t('totalWeight'), fmt(r.weight) + ' kg') +
+      cell(t('recordDays'), r.count) +
+      cell(t('avgPrice'), r.weight ? fmt(r.amount / r.weight, 2) : '—') +
+      cell(t('pendingAmount'), '$' + fmt(r.pending)) +
+      '</div></div>';
+  }).join('');
+}
+
 // ---------- 初始化 ----------
 $('langSelect').addEventListener('change', e => {
   lang = e.target.value;
@@ -1649,6 +2140,8 @@ $('langSelect').addEventListener('change', e => {
   if (token && permissions.report) { buildGrids(); updateTotals(); renderStatus(); }
   if (saleContext) buildSaleForm();
   if (salesStatsData) renderSalesStats();
+  if (feedContext) buildFeedForm();
+  if (feedStatsData) renderFeedStats();
   if (statsData) renderStats();
 });
 $('loginBtn').addEventListener('click', doLogin);
@@ -1656,10 +2149,12 @@ $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(
 $('logoutBtn').addEventListener('click', () => {
   token = '';
   currentUsername = '';
-  permissions = { report: true, stats: false, sales: false, salesStats: false };
+  permissions = { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false };
   statsData = null;
   saleContext = null;
   salesStatsData = null;
+  feedContext = null;
+  feedStatsData = null;
   localStorage.removeItem('zx_token');
   localStorage.removeItem('zx_username');
   localStorage.removeItem('zx_perms');
@@ -1686,6 +2181,13 @@ $('saleCustomer').addEventListener('change', () => {
   $(id).addEventListener('focus', () => $(id).select());
 });
 $('saveSaleBtn').addEventListener('click', doSaveSale);
+$('tabFeed').addEventListener('click', () => switchTab('feed'));
+$('tabFeedStats').addEventListener('click', () => switchTab('feedStats'));
+['feedPrice', 'feedWeight', 'feedFreight'].forEach(id => {
+  $(id).addEventListener('input', updateFeedEst);
+  $(id).addEventListener('focus', () => $(id).select());
+});
+$('saveFeedBtn').addEventListener('click', doSaveFeed);
 document.querySelectorAll('#trendSeg button[data-range]').forEach(btn => {
   btn.addEventListener('click', () => {
     trendRange = btn.dataset.range;
