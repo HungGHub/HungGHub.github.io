@@ -254,13 +254,10 @@
 
   <nav class="tabbar hidden" id="tabbar">
     <button id="tabReport" data-i18n="tabReport">填報</button>
-    <button id="tabStats" data-i18n="tabStats">產蛋統計</button>
     <button id="tabSales" data-i18n="tabSales">銷售登錄</button>
-    <button id="tabSalesStats" data-i18n="tabSalesStats">銷售統計</button>
     <button id="tabFeed" data-i18n="tabFeed">飼料登錄</button>
-    <button id="tabFeedStats" data-i18n="tabFeedStats">飼料統計</button>
     <button id="tabExpense" data-i18n="tabExpense">雜項開支</button>
-    <button id="tabExpenseStats" data-i18n="tabExpenseStats">開支統計</button>
+    <button id="tabDashboard" data-i18n="tabDashboard">綜合統計</button>
   </nav>
 
   <!-- 登入 -->
@@ -309,40 +306,6 @@
     <button class="primary" id="submitBtn" data-i18n="submit">送出</button>
   </section>
 
-  <!-- 產蛋統計 -->
-  <section id="statsView" class="hidden">
-    <div class="card">
-      <h2 data-i18n="overview">總覽</h2>
-      <div class="stat-grid" id="overviewGrid"></div>
-    </div>
-
-    <div class="card">
-      <h2 data-i18n="alerts">異常提醒</h2>
-      <div id="alertList"></div>
-    </div>
-
-    <div class="card">
-      <h2 data-i18n="trend">產蛋趨勢</h2>
-      <div class="seg" id="trendSeg">
-        <button data-range="7" data-i18n="last7">近7天</button>
-        <button data-range="30" class="active" data-i18n="last30">近30天</button>
-        <button data-range="month" data-i18n="thisMonth">本月</button>
-        <select id="trendHouse"></select>
-      </div>
-      <div id="trendChart"></div>
-      <div class="sub" id="trendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
-    </div>
-
-    <div class="card">
-      <h2 data-i18n="houseCompare">各棟比較</h2>
-      <div id="houseBars"></div>
-    </div>
-
-    <div class="card">
-      <h2 data-i18n="monthly">月度彙總</h2>
-      <div id="monthlyCards"></div>
-    </div>
-  </section>
 
   <!-- 銷售登錄 -->
   <section id="salesView" class="hidden">
@@ -394,35 +357,6 @@
     </div>
   </section>
 
-  <!-- 銷售統計 -->
-  <section id="salesStatsView" class="hidden">
-    <div class="card">
-      <h2 data-i18n="overview">總覽</h2>
-      <div class="stat-grid" id="salesOverview"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="salesTrend">每日銷售額</h2>
-      <div class="seg" id="salesTrendSeg">
-        <button data-range="7" data-i18n="last7">近7天</button>
-        <button data-range="30" class="active" data-i18n="last30">近30天</button>
-        <button data-range="month" data-i18n="thisMonth">本月</button>
-      </div>
-      <div id="salesTrendChart"></div>
-      <div class="sub" id="salesTrendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="customerShare">客戶占比</h2>
-      <div id="customerDonut"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="statusBreakdown">對帳狀態</h2>
-      <div id="statusBars"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="monthlySales">月度銷售</h2>
-      <div id="salesMonthlyCards"></div>
-    </div>
-  </section>
 
   <!-- 飼料登錄 -->
   <section id="feedView" class="hidden">
@@ -501,34 +435,6 @@
     </div>
   </section>
 
-  <!-- 飼料統計 -->
-  <section id="feedStatsView" class="hidden">
-    <div class="card">
-      <h2 data-i18n="overview">總覽</h2>
-      <div class="stat-grid" id="feedOverview"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="feedTrend">每月進貨金額</h2>
-      <div id="feedTrendChart"></div>
-      <div class="sub" id="feedTrendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="priceTrend">單價走勢</h2>
-      <div id="feedPriceChart"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="vendorShare">廠商占比</h2>
-      <div id="vendorDonut"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="statusBreakdown">對帳狀態</h2>
-      <div id="feedStatusBars"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="monthlyFeed">月度飼料</h2>
-      <div id="feedMonthlyCards"></div>
-    </div>
-  </section>
 
   <!-- 雜項開支登錄 -->
   <section id="expenseView" class="hidden">
@@ -582,8 +488,111 @@
     </div>
   </section>
 
+  <!-- 綜合統計 -->
+  <section id="dashboardView" class="hidden">
+    <div class="card">
+      <h2 data-i18n="dashOverview">營運總覽</h2>
+      <div class="stat-grid" id="dashOverview"></div>
+    </div>
+    <nav class="tabbar" id="statTabbar">
+      <button id="subTabStats" data-i18n="tabStats">產蛋統計</button>
+      <button id="subTabSalesStats" data-i18n="tabSalesStats">銷售統計</button>
+      <button id="subTabFeedStats" data-i18n="tabFeedStats">飼料統計</button>
+      <button id="subTabExpenseStats" data-i18n="tabExpenseStats">開支統計</button>
+    </nav>
+  <!-- 產蛋統計 -->
+  <div id="subStats" class="hidden">
+    <div class="card">
+      <h2 data-i18n="overview">總覽</h2>
+      <div class="stat-grid" id="overviewGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="alerts">異常提醒</h2>
+      <div id="alertList"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="trend">產蛋趨勢</h2>
+      <div class="seg" id="trendSeg">
+        <button data-range="7" data-i18n="last7">近7天</button>
+        <button data-range="30" class="active" data-i18n="last30">近30天</button>
+        <button data-range="month" data-i18n="thisMonth">本月</button>
+        <select id="trendHouse"></select>
+      </div>
+      <div id="trendChart"></div>
+      <div class="sub" id="trendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="houseCompare">各棟比較</h2>
+      <div id="houseBars"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="monthly">月度彙總</h2>
+      <div id="monthlyCards"></div>
+    </div>
+  </div>
+  <!-- 銷售統計 -->
+  <div id="subSalesStats" class="hidden">
+    <div class="card">
+      <h2 data-i18n="overview">總覽</h2>
+      <div class="stat-grid" id="salesOverview"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="salesTrend">每日銷售額</h2>
+      <div class="seg" id="salesTrendSeg">
+        <button data-range="7" data-i18n="last7">近7天</button>
+        <button data-range="30" class="active" data-i18n="last30">近30天</button>
+        <button data-range="month" data-i18n="thisMonth">本月</button>
+      </div>
+      <div id="salesTrendChart"></div>
+      <div class="sub" id="salesTrendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="customerShare">客戶占比</h2>
+      <div id="customerDonut"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="statusBreakdown">對帳狀態</h2>
+      <div id="statusBars"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="monthlySales">月度銷售</h2>
+      <div id="salesMonthlyCards"></div>
+    </div>
+  </div>
+  <!-- 飼料統計 -->
+  <div id="subFeedStats" class="hidden">
+    <div class="card">
+      <h2 data-i18n="overview">總覽</h2>
+      <div class="stat-grid" id="feedOverview"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="feedTrend">每月進貨金額</h2>
+      <div id="feedTrendChart"></div>
+      <div class="sub" id="feedTrendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="priceTrend">單價走勢</h2>
+      <div id="feedPriceChart"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="vendorShare">廠商占比</h2>
+      <div id="vendorDonut"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="statusBreakdown">對帳狀態</h2>
+      <div id="feedStatusBars"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="monthlyFeed">月度飼料</h2>
+      <div id="feedMonthlyCards"></div>
+    </div>
+  </div>
   <!-- 雜項開支統計 -->
-  <section id="expenseStatsView" class="hidden">
+  <div id="subExpenseStats" class="hidden">
     <div class="card">
       <h2 data-i18n="overview">總覽</h2>
       <div class="stat-grid" id="expenseOverview"></div>
@@ -605,6 +614,7 @@
       <h2 data-i18n="monthlyExpense">月度開支</h2>
       <div id="expenseMonthlyCards"></div>
     </div>
+  </div>
   </section>
 </main>
 
@@ -672,7 +682,11 @@ const I18N = {
     noExpenses: '尚無開支紀錄', categoryRequired: '請選擇費用大類',
     amountRequired: '金額必須大於 0', monthlyExpense: '月度開支',
     expenseTrend: '每月開支金額', categoryShare: '費用大類占比',
-    pendingExpense: '待請款金額'
+    pendingExpense: '待請款金額',
+    tabDashboard: '綜合統計', dashOverview: '營運總覽', eggInventory: '蛋庫存',
+    normalInventory: '正常蛋庫存', brokenInventory: '破蛋庫存',
+    inventoryRate: '正常蛋占比', boxesUnit: '箱', todaySales: '今日銷售',
+    pendingTotal: '待對帳總額', monthBalance: '本月收支差'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -734,7 +748,11 @@ const I18N = {
     noExpenses: 'Chưa có dữ liệu', categoryRequired: 'Chọn loại chi',
     amountRequired: 'Số tiền phải lớn hơn 0', monthlyExpense: 'Chi theo tháng',
     expenseTrend: 'Chi hàng tháng', categoryShare: 'Theo loại chi',
-    pendingExpense: 'Chưa thanh toán'
+    pendingExpense: 'Chưa thanh toán',
+    tabDashboard: 'Thống kê', dashOverview: 'Tổng quan', eggInventory: 'Tồn kho trứng',
+    normalInventory: 'Trứng thường', brokenInventory: 'Trứng vỡ',
+    inventoryRate: 'Tỷ lệ trứng thường', boxesUnit: 'thùng', todaySales: 'Bán hôm nay',
+    pendingTotal: 'Chưa đối soát', monthBalance: 'Chênh lệch tháng'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -797,7 +815,11 @@ const I18N = {
     noExpenses: 'Belum ada data', categoryRequired: 'Pilih kategori',
     amountRequired: 'Jumlah harus lebih dari 0', monthlyExpense: 'Pengeluaran Bulanan',
     expenseTrend: 'Pengeluaran Bulanan', categoryShare: 'Per Kategori',
-    pendingExpense: 'Belum Dibayar'
+    pendingExpense: 'Belum Dibayar',
+    tabDashboard: 'Statistik', dashOverview: 'Ringkasan', eggInventory: 'Stok Telur',
+    normalInventory: 'Telur Normal', brokenInventory: 'Telur Pecah',
+    inventoryRate: 'Persentase Normal', boxesUnit: 'kotak', todaySales: 'Penjualan Hari Ini',
+    pendingTotal: 'Belum Rekonsiliasi', monthBalance: 'Selisih Bulan Ini'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -860,7 +882,11 @@ const I18N = {
     noExpenses: 'No expenses yet', categoryRequired: 'Select a category',
     amountRequired: 'Amount must be over 0', monthlyExpense: 'Monthly Expenses',
     expenseTrend: 'Monthly Expense', categoryShare: 'By Category',
-    pendingExpense: 'Unpaid Amount'
+    pendingExpense: 'Unpaid Amount',
+    tabDashboard: 'Statistics', dashOverview: 'Overview', eggInventory: 'Egg Inventory',
+    normalInventory: 'Normal Eggs', brokenInventory: 'Broken Eggs',
+    inventoryRate: 'Normal Share', boxesUnit: 'boxes', todaySales: 'Sales Today',
+    pendingTotal: 'Pending Total', monthBalance: 'Monthly Balance'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -922,7 +948,11 @@ const I18N = {
     noExpenses: 'ยังไม่มีข้อมูล', categoryRequired: 'เลือกหมวด',
     amountRequired: 'จำนวนเงินต้องมากกว่า 0', monthlyExpense: 'ค่าใช้จ่ายรายเดือน',
     expenseTrend: 'ค่าใช้จ่ายรายเดือน', categoryShare: 'ตามหมวด',
-    pendingExpense: 'ยังไม่จ่าย'
+    pendingExpense: 'ยังไม่จ่าย',
+    tabDashboard: 'สถิติรวม', dashOverview: 'ภาพรวม', eggInventory: 'สต็อกไข่',
+    normalInventory: 'ไข่ปกติ', brokenInventory: 'ไข่แตก',
+    inventoryRate: 'สัดส่วนไข่ปกติ', boxesUnit: 'ลัง', todaySales: 'ขายวันนี้',
+    pendingTotal: 'รอตรวจสอบรวม', monthBalance: 'ส่วนต่างเดือนนี้'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -985,7 +1015,11 @@ const I18N = {
     noExpenses: 'Wala pang record', categoryRequired: 'Pumili ng kategorya',
     amountRequired: 'Dapat higit sa 0 ang halaga', monthlyExpense: 'Buwanang Gastos',
     expenseTrend: 'Buwanang Gastos', categoryShare: 'Ayon sa Kategorya',
-    pendingExpense: 'Hindi Pa Bayad'
+    pendingExpense: 'Hindi Pa Bayad',
+    tabDashboard: 'Estadistika', dashOverview: 'Buod', eggInventory: 'Imbentaryo ng Itlog',
+    normalInventory: 'Normal na Itlog', brokenInventory: 'Basag na Itlog',
+    inventoryRate: 'Bahagi ng Normal', boxesUnit: 'kahon', todaySales: 'Benta Ngayon',
+    pendingTotal: 'Kabuuang Pending', monthBalance: 'Balanse Ngayong Buwan'
   }
 };
 
@@ -1159,6 +1193,169 @@ function prefillFromToday() {
   updateTotals();
 }
 
+// ---------- 綜合統計 ----------
+const STAT_PAGES = [
+  { key: 'stats', btn: 'subTabStats', view: 'subStats' },
+  { key: 'salesStats', btn: 'subTabSalesStats', view: 'subSalesStats' },
+  { key: 'feedStats', btn: 'subTabFeedStats', view: 'subFeedStats' },
+  { key: 'expenseStats', btn: 'subTabExpenseStats', view: 'subExpenseStats' }
+];
+let currentStatTab = 'stats';
+
+function hasAnyStats() {
+  return STAT_PAGES.some(p => permissions[p.key]);
+}
+
+function applyStatPermissions() {
+  STAT_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !permissions[p.key]));
+}
+
+function switchStatTab(key) {
+  if (!permissions[key]) {
+    const first = STAT_PAGES.find(p => permissions[p.key]);
+    if (!first) return;
+    key = first.key;
+  }
+  currentStatTab = key;
+  STAT_PAGES.forEach(p => {
+    $(p.btn).classList.toggle('active', p.key === key);
+    $(p.view).classList.toggle('hidden', p.key !== key);
+  });
+  if (key === 'stats') loadStats();
+  if (key === 'salesStats') loadSalesStats();
+  if (key === 'feedStats') loadFeedStats();
+  if (key === 'expenseStats') loadExpenseStats();
+}
+
+async function loadDashboard() {
+  applyStatPermissions();
+  switchStatTab(currentStatTab);
+  // 總覽需要各模組資料，有權限的才抓（已抓過的用快取）
+  const jobs = [];
+  if (permissions.stats && !statsData) {
+    jobs.push(api('getEggStats', {}).then(d => { statsData = d; }).catch(() => {}));
+  }
+  if (permissions.salesStats && !salesStatsData) {
+    jobs.push(api('getSalesStats', {}).then(d => { salesStatsData = d; }).catch(() => {}));
+  }
+  if (permissions.feedStats && !feedStatsData) {
+    jobs.push(api('getFeedStats', {}).then(d => { feedStatsData = d; }).catch(() => {}));
+  }
+  if (permissions.expenseStats && !expenseStatsData) {
+    jobs.push(api('getExpenseStats', {}).then(d => { expenseStatsData = d; }).catch(() => {}));
+  }
+  if (jobs.length) await Promise.all(jobs);
+  renderDashboardOverview();
+  // 資料補齊後重繪目前子分頁
+  if (currentStatTab === 'stats' && statsData) renderStats();
+  if (currentStatTab === 'salesStats' && salesStatsData) renderSalesStats();
+  if (currentStatTab === 'feedStats' && feedStatsData) renderFeedStats();
+  if (currentStatTab === 'expenseStats' && expenseStatsData) renderExpenseStats();
+}
+
+function renderDashboardOverview() {
+  const stat = (label, value, sub, wide) =>
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
+    '<div class="value">' + value + '</div>' +
+    (sub && sub.length ? '<div class="sub">' +
+      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
+  let html = '';
+
+  const todayStr = (statsData && statsData.serverDate) ||
+    (salesStatsData && salesStatsData.serverDate) ||
+    (feedStatsData && feedStatsData.serverDate) ||
+    (expenseStatsData && expenseStatsData.serverDate) || '';
+  const monthPrefix = todayStr.slice(0, 7);
+
+  // 蛋庫存：累計產蛋（正常含洗蛋／破蛋分開）− 累計銷售，與試算表月銷售統計同口徑
+  if (permissions.stats && permissions.salesStats && statsData && salesStatsData) {
+    let prodNormal = 0, prodBroken = 0;
+    statsData.days.forEach(d => {
+      for (let i = 1; i <= 7; i++) prodNormal += d.eggs[i] || 0;
+      prodNormal += d.washEggs || 0;
+      prodBroken += d.brokenEggs || 0;
+    });
+    let soldNormal = 0, soldBroken = 0;
+    salesStatsData.sales.forEach(s => {
+      soldNormal += s.normalBoxes || 0;
+      soldBroken += s.brokenBoxes || 0;
+    });
+    const invNormal = prodNormal - soldNormal;
+    const invBroken = prodBroken - soldBroken;
+    const invTotal = invNormal + invBroken;
+    html += stat(t('eggInventory'), fmt(invTotal) + ' ' + t('boxesUnit'), [
+      t('normalInventory') + ' ' + fmt(invNormal) + ' ' + t('boxesUnit'),
+      t('brokenInventory') + ' ' + fmt(invBroken) + ' ' + t('boxesUnit'),
+      invTotal > 0 ? t('inventoryRate') + ' ' + fmt(invNormal / invTotal * 100, 1) + '%' : ''
+    ], true);
+  }
+
+  // 今日產蛋
+  if (permissions.stats && statsData) {
+    const today = statsData.days.find(d => d.date === todayStr);
+    if (today) {
+      let total = (today.washEggs || 0) + (today.brokenEggs || 0);
+      for (let i = 1; i <= 7; i++) total += today.eggs[i] || 0;
+      let birds = 0;
+      for (let i = 1; i <= 7; i++) birds += (statsData.houses[i] || {}).remainingBirds || 0;
+      html += stat(t('todayEggs'), fmt(total) + ' ' + t('boxesUnit'), [
+        birds > 0 ? t('eggRate') + ' ' + fmt(total * 200 / birds * 100, 1) + '%' : ''
+      ]);
+    } else {
+      html += stat(t('todayEggs'), '—', [t('alertNotReported')]);
+    }
+  }
+
+  // 今日銷售
+  let monthSales = null, monthFeed = null, monthExpense = null;
+  if (permissions.salesStats && salesStatsData) {
+    const todaySales = salesStatsData.sales.filter(s => s.date === todayStr);
+    html += stat(t('todaySales'), '$' + fmt(todaySales.reduce((s, x) => s + x.amount, 0)),
+      [todaySales.length + ' ' + t('recordDays')]);
+    monthSales = salesStatsData.sales
+      .filter(s => s.date.startsWith(monthPrefix))
+      .reduce((s, x) => s + x.amount, 0);
+  }
+
+  // 待對帳（銷售＋飼料）／待請款
+  let pending = 0, hasPending = false;
+  if (permissions.salesStats && salesStatsData) {
+    pending += salesStatsData.sales.filter(s => s.status === '待對帳')
+      .reduce((s, x) => s + x.amount, 0);
+    hasPending = true;
+  }
+  if (permissions.feedStats && feedStatsData) {
+    pending += feedStatsData.feeds.filter(f => f.status === '待對帳')
+      .reduce((s, x) => s + x.amount, 0);
+    hasPending = true;
+    monthFeed = feedStatsData.feeds
+      .filter(f => f.date.startsWith(monthPrefix))
+      .reduce((s, x) => s + x.amount, 0);
+  }
+  if (hasPending) html += stat(t('pendingTotal'), '$' + fmt(pending), []);
+  if (permissions.expenseStats && expenseStatsData) {
+    const unpaid = expenseStatsData.expenses.filter(e => e.status === '待請款/未付')
+      .reduce((s, x) => s + x.amount, 0);
+    html += stat(t('pendingExpense'), '$' + fmt(unpaid), []);
+    monthExpense = expenseStatsData.expenses
+      .filter(e => e.date.startsWith(monthPrefix))
+      .reduce((s, x) => s + x.amount, 0);
+  }
+
+  // 本月收支差
+  if (monthSales !== null && monthFeed !== null && monthExpense !== null) {
+    const balance = monthSales - monthFeed - monthExpense;
+    html += stat(t('monthBalance'), (balance < 0 ? '-$' : '$') + fmt(Math.abs(balance)), [
+      monthPrefix,
+      t('tabSalesStats') + ' $' + fmt(monthSales),
+      t('tabFeedStats') + ' $' + fmt(monthFeed),
+      t('tabExpenseStats') + ' $' + fmt(monthExpense)
+    ], true);
+  }
+
+  $('dashOverview').innerHTML = html;
+}
+
 // ---------- 離線佇列 ----------
 function loadQueue() {
   try { return JSON.parse(localStorage.getItem('zx_queue') || '[]'); } catch (e) { return []; }
@@ -1196,14 +1393,14 @@ async function flushQueue() {
 // ---------- 流程 ----------
 const TAB_PAGES = [
   { key: 'report', btn: 'tabReport', view: 'reportView', subtitle: 'dailyReport' },
-  { key: 'stats', btn: 'tabStats', view: 'statsView', subtitle: 'tabStats' },
   { key: 'sales', btn: 'tabSales', view: 'salesView', subtitle: 'tabSales' },
-  { key: 'salesStats', btn: 'tabSalesStats', view: 'salesStatsView', subtitle: 'tabSalesStats' },
   { key: 'feed', btn: 'tabFeed', view: 'feedView', subtitle: 'tabFeed' },
-  { key: 'feedStats', btn: 'tabFeedStats', view: 'feedStatsView', subtitle: 'tabFeedStats' },
   { key: 'expense', btn: 'tabExpense', view: 'expenseView', subtitle: 'tabExpense' },
-  { key: 'expenseStats', btn: 'tabExpenseStats', view: 'expenseStatsView', subtitle: 'tabExpenseStats' }
+  { key: 'dashboard', btn: 'tabDashboard', view: 'dashboardView', subtitle: 'tabDashboard' }
 ];
+function tabAllowed(key) {
+  return key === 'dashboard' ? hasAnyStats() : !!permissions[key];
+}
 function showLogin() {
   $('loginView').classList.remove('hidden');
   TAB_PAGES.forEach(p => $(p.view).classList.add('hidden'));
@@ -1214,13 +1411,14 @@ function showReport() {
   $('loginView').classList.add('hidden');
   $('headerUser').classList.remove('hidden');
   applyPermissions();
-  const first = TAB_PAGES.find(p => permissions[p.key]);
+  const first = TAB_PAGES.find(p => tabAllowed(p.key));
   switchTab(first ? first.key : 'report');
 }
 function applyPermissions() {
-  const allowed = TAB_PAGES.filter(p => permissions[p.key]);
+  const allowed = TAB_PAGES.filter(p => tabAllowed(p.key));
   $('tabbar').classList.toggle('hidden', allowed.length < 2);
-  TAB_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !permissions[p.key]));
+  TAB_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !tabAllowed(p.key)));
+  applyStatPermissions();
 }
 let currentTab = 'report';
 function switchTab(tab) {
@@ -1231,13 +1429,10 @@ function switchTab(tab) {
     $(p.btn).classList.toggle('active', p.key === tab);
     $(p.view).classList.toggle('hidden', p.key !== tab);
   });
-  if (tab === 'stats') loadStats();
   if (tab === 'sales') loadSaleContext();
-  if (tab === 'salesStats') loadSalesStats();
   if (tab === 'feed') loadFeedContext();
-  if (tab === 'feedStats') loadFeedStats();
   if (tab === 'expense') loadExpenseContext();
-  if (tab === 'expenseStats') loadExpenseStats();
+  if (tab === 'dashboard') loadDashboard();
 }
 function handleSessionExpired() {
   token = '';
@@ -2587,6 +2782,7 @@ $('langSelect').addEventListener('change', e => {
   if (feedStatsData) renderFeedStats();
   if (expenseContext) buildExpenseForm();
   if (expenseStatsData) renderExpenseStats();
+  renderDashboardOverview();
   if (statsData) renderStats();
 });
 $('loginBtn').addEventListener('click', doLogin);
@@ -2609,9 +2805,7 @@ $('logoutBtn').addEventListener('click', () => {
   showLogin();
 });
 $('tabReport').addEventListener('click', () => switchTab('report'));
-$('tabStats').addEventListener('click', () => switchTab('stats'));
 $('tabSales').addEventListener('click', () => switchTab('sales'));
-$('tabSalesStats').addEventListener('click', () => switchTab('salesStats'));
 document.querySelectorAll('#salesTrendSeg button[data-range]').forEach(btn => {
   btn.addEventListener('click', () => {
     salesTrendRange = btn.dataset.range;
@@ -2629,7 +2823,6 @@ $('saleCustomer').addEventListener('change', () => {
 });
 $('saveSaleBtn').addEventListener('click', doSaveSale);
 $('tabFeed').addEventListener('click', () => switchTab('feed'));
-$('tabFeedStats').addEventListener('click', () => switchTab('feedStats'));
 ['feedPrice', 'feedWeight', 'feedFreight'].forEach(id => {
   $(id).addEventListener('input', updateFeedEst);
   $(id).addEventListener('focus', () => $(id).select());
@@ -2637,7 +2830,11 @@ $('tabFeedStats').addEventListener('click', () => switchTab('feedStats'));
 $('saveFeedBtn').addEventListener('click', doSaveFeed);
 $('feedSpecialNo').addEventListener('input', toggleSpecialFields);
 $('tabExpense').addEventListener('click', () => switchTab('expense'));
-$('tabExpenseStats').addEventListener('click', () => switchTab('expenseStats'));
+$('tabDashboard').addEventListener('click', () => switchTab('dashboard'));
+$('subTabStats').addEventListener('click', () => switchStatTab('stats'));
+$('subTabSalesStats').addEventListener('click', () => switchStatTab('salesStats'));
+$('subTabFeedStats').addEventListener('click', () => switchStatTab('feedStats'));
+$('subTabExpenseStats').addEventListener('click', () => switchStatTab('expenseStats'));
 $('expenseAmount').addEventListener('focus', () => $('expenseAmount').select());
 $('saveExpenseBtn').addEventListener('click', doSaveExpense);
 ['feedSpecialTotal', 'feedSpecialDeduction'].forEach(id => {
