@@ -680,6 +680,11 @@ function handleSessionExpired() {
 
 async function loadStatus(prefill) {
   statusData = await api('getStatus', {});
+  if (statusData.permissions) {
+    permissions = statusData.permissions;
+    localStorage.setItem('zx_perms', JSON.stringify(permissions));
+    applyPermissions();
+  }
   if (!$('reportDate').value) {
     $('reportDate').value = statusData.serverDate.replace(/\//g, '-');
   }
