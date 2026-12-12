@@ -19,11 +19,13 @@
   body {
     font-size: 17px; line-height: 1.55;
     font-family: -apple-system, "Segoe UI", "Noto Sans TC", "Noto Sans", sans-serif;
-    background: var(--bg); color: var(--text); min-height: 100vh;
+    background: linear-gradient(180deg, #eef4ee 0, var(--bg) 220px); color: var(--text); min-height: 100vh;
   }
   header {
-    background: var(--green); color: #fff; padding: 14px 16px;
+    background: linear-gradient(135deg, #1a7a3c, var(--green-dark));
+    color: #fff; padding: 14px 16px;
     position: sticky; top: 0; z-index: 10;
+    box-shadow: 0 2px 10px rgba(20, 83, 45, .35);
   }
   .header-top {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -46,37 +48,45 @@
   main { max-width: 560px; margin: 0 auto; padding: 16px 14px 48px; }
   .card {
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(26, 43, 30, .06);
   }
-  .card h2 { font-size: 18px; margin-bottom: 12px; color: var(--green-dark); }
+  .card h2 {
+    font-size: 18px; margin-bottom: 12px; color: var(--green-dark);
+    padding-left: 10px; border-left: 4px solid var(--green); line-height: 1.3;
+  }
   label.field { display: block; margin-bottom: 12px; }
   label.field span { display: block; font-size: 15px; color: var(--muted); margin-bottom: 6px; }
   input[type="text"], input[type="password"], input[type="date"] {
-    width: 100%; font-size: 18px; padding: 13px; border: 1px solid var(--border);
-    border-radius: 10px; background: #fff; color: var(--text);
+    width: 100%; font-size: 18px; padding: 13px; border: 1.5px solid var(--border);
+    border-radius: 12px; background: #fff; color: var(--text); outline: none;
   }
+  input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .house {
-    border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
-    background: #fbfdfb;
+    border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+    background: linear-gradient(180deg, #ffffff, #f4f9f4);
   }
   .house .name { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
   .house .ref { font-size: 13px; color: var(--muted); min-height: 16px; margin-bottom: 6px; }
   .house input {
-    width: 100%; font-size: 25px; font-weight: 600; text-align: center;
-    padding: 10px 4px; border: 1px solid var(--border); border-radius: 10px;
+    width: 100%; font-size: 25px; font-weight: 700; text-align: center;
+    padding: 10px 4px; border: 1.5px solid var(--border); border-radius: 12px;
+    color: var(--green-dark); outline: none; background: #fff;
   }
   .house .unit { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; }
   .total-row {
     display: flex; justify-content: space-between; font-size: 18px; font-weight: 700;
-    padding-top: 12px; margin-top: 12px; border-top: 1px dashed var(--border);
+    padding-top: 12px; margin-top: 12px; border-top: 2px dashed var(--border); color: var(--green-dark);
   }
   button.primary {
     width: 100%; font-size: 20px; font-weight: 700; padding: 16px;
-    background: var(--green); color: #fff; border: none; border-radius: 14px;
-    cursor: pointer;
+    background: linear-gradient(135deg, #1a7a3c, var(--green-dark));
+    color: #fff; border: none; border-radius: 14px; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(20, 83, 45, .3);
   }
+  button.primary:active { transform: translateY(1px); }
   button.primary:disabled { opacity: .55; }
   button.ghost {
     font-size: 15px; padding: 9px 15px; border: 1px solid var(--border);
@@ -93,21 +103,26 @@
   .hidden { display: none !important; }
   .pending { font-size: 15px; color: var(--warn-text); }
   .tabbar {
-    display: flex; gap: 8px; margin-bottom: 14px;
+    display: flex; gap: 4px; margin-bottom: 14px; padding: 4px;
+    background: #e3ece3; border-radius: 14px;
   }
   .tabbar button {
-    flex: 1; font-size: 18px; font-weight: 700; padding: 12px;
-    border: 1px solid var(--border); border-radius: 12px;
-    background: #fff; color: var(--muted); cursor: pointer;
+    flex: 1; font-size: 18px; font-weight: 700; padding: 11px;
+    border: none; border-radius: 11px;
+    background: transparent; color: var(--muted); cursor: pointer;
   }
-  .tabbar button.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .tabbar button.active {
+    background: #fff; color: var(--green-dark);
+    box-shadow: 0 1px 5px rgba(26, 43, 30, .15);
+  }
   .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .stat {
-    border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-    background: #fbfdfb;
+    border: 1px solid var(--border); border-top: 3px solid var(--green);
+    border-radius: 14px; padding: 12px;
+    background: linear-gradient(180deg, #ffffff, #f4f9f4);
   }
   .stat .label { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
-  .stat .value { font-size: 28px; font-weight: 700; }
+  .stat .value { font-size: 28px; font-weight: 800; color: var(--green-dark); }
   .stat .sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
   .up { color: #15803d; } .down { color: #b91c1c; }
   .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -122,8 +137,8 @@
   }
   .chart { width: 100%; height: auto; display: block; }
   .house-card {
-    border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
-    margin-bottom: 10px; background: #fbfdfb;
+    border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 10px; background: linear-gradient(180deg, #ffffff, #f4f9f4);
   }
   .house-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .house-head .hname { font-size: 17px; font-weight: 700; }
@@ -149,8 +164,9 @@
   }
   .house-detail { font-size: 14px; color: var(--muted); }
   .month-card {
-    border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-    margin-bottom: 10px; background: #fbfdfb;
+    border: 1px solid var(--border); border-top: 3px solid var(--green);
+    border-radius: 14px; padding: 14px; margin-bottom: 10px;
+    background: linear-gradient(180deg, #ffffff, #f4f9f4);
   }
   .month-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
   .month-head .mname { font-size: 18px; font-weight: 700; }
@@ -318,7 +334,8 @@ const I18N = {
     alertLowRate: '{house}產蛋率連續 {days} 天低於 70%（今日 {rate}%）',
     alertBrokenHigh: '今日破蛋率 {rate}%，明顯高於近30天平均 {avg}%',
     month: '月份', recordDays: '天數', totalJin: '總台斤',
-    normalEggs: '正常蛋', noPermission: '此帳號沒有使用此頁面的權限'
+    normalEggs: '正常蛋', noPermission: '此帳號沒有使用此頁面的權限',
+    lastWeekTotal: '上週累計', lastMonthTotal: '上月累計'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -349,7 +366,8 @@ const I18N = {
     alertLowRate: '{house}: tỷ lệ đẻ dưới 70% trong {days} ngày (hôm nay {rate}%)',
     alertBrokenHigh: 'Tỷ lệ vỡ hôm nay {rate}%, cao hơn TB 30 ngày {avg}%',
     month: 'Tháng', recordDays: 'Ngày', totalJin: 'Tổng cân',
-    normalEggs: 'Trứng thường', noPermission: 'Tài khoản không có quyền xem trang này'
+    normalEggs: 'Trứng thường', noPermission: 'Tài khoản không có quyền xem trang này',
+    lastWeekTotal: 'Tuần trước', lastMonthTotal: 'Tháng trước'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -381,7 +399,8 @@ const I18N = {
     alertLowRate: '{house}: produksi di bawah 70% selama {days} hari (hari ini {rate}%)',
     alertBrokenHigh: 'Telur pecah hari ini {rate}%, jauh di atas rata-rata 30 hari {avg}%',
     month: 'Bulan', recordDays: 'Hari', totalJin: 'Total jin',
-    normalEggs: 'Telur normal', noPermission: 'Akun ini tidak punya akses ke halaman ini'
+    normalEggs: 'Telur normal', noPermission: 'Akun ini tidak punya akses ke halaman ini',
+    lastWeekTotal: 'Minggu Lalu', lastMonthTotal: 'Bulan Lalu'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -413,7 +432,8 @@ const I18N = {
     alertLowRate: '{house}: egg rate below 70% for {days} days (today {rate}%)',
     alertBrokenHigh: 'Broken rate today {rate}%, well above 30-day average {avg}%',
     month: 'Month', recordDays: 'Days', totalJin: 'Total jin',
-    normalEggs: 'Normal eggs', noPermission: 'This account has no access to this page'
+    normalEggs: 'Normal eggs', noPermission: 'This account has no access to this page',
+    lastWeekTotal: 'Last Week', lastMonthTotal: 'Last Month'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -444,7 +464,8 @@ const I18N = {
     alertLowRate: '{house}: อัตราการไข่ต่ำกว่า 70% มา {days} วัน (วันนี้ {rate}%)',
     alertBrokenHigh: 'อัตราไข่แตกวันนี้ {rate}% สูงกว่าค่าเฉลี่ย 30 วัน {avg}% มาก',
     month: 'เดือน', recordDays: 'วัน', totalJin: 'รวมจิน',
-    normalEggs: 'ไข่ปกติ', noPermission: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้'
+    normalEggs: 'ไข่ปกติ', noPermission: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้',
+    lastWeekTotal: 'สัปดาห์ก่อน', lastMonthTotal: 'เดือนก่อน'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -476,7 +497,8 @@ const I18N = {
     alertLowRate: '{house}: egg rate below 70% sa loob ng {days} araw (ngayon {rate}%)',
     alertBrokenHigh: 'Basag na rate ngayon {rate}%, mas mataas sa 30-araw na avg {avg}%',
     month: 'Buwan', recordDays: 'Araw', totalJin: 'Kabuuang jin',
-    normalEggs: 'Normal na itlog', noPermission: 'Walang access ang account na ito sa pahinang ito'
+    normalEggs: 'Normal na itlog', noPermission: 'Walang access ang account na ito sa pahinang ito',
+    lastWeekTotal: 'Nakaraang Linggo', lastMonthTotal: 'Nakaraang Buwan'
   }
 };
 
@@ -891,6 +913,15 @@ function renderStats() {
   const monthDays = days.filter(d => d.date.startsWith(monthPrefix));
   const weekTotal = weekDays.reduce((s, d) => s + dayTotal(d), 0);
   const monthTotal = monthDays.reduce((s, d) => s + dayTotal(d), 0);
+  const lastWeekStart = shiftDate(weekStart, -7);
+  const lastWeekEnd = shiftDate(weekStart, -1);
+  const lastWeekDays = days.filter(d => d.date >= lastWeekStart && d.date <= lastWeekEnd);
+  const lastWeekTotal = lastWeekDays.reduce((s, d) => s + dayTotal(d), 0);
+  const mp = monthPrefix.split('/').map(Number);
+  const lastMonthPrefix = (mp[1] === 1 ? (mp[0] - 1) + '/12'
+    : mp[0] + '/' + String(mp[1] - 1).padStart(2, '0'));
+  const lastMonthDays = days.filter(d => d.date.startsWith(lastMonthPrefix));
+  const lastMonthTotal = lastMonthDays.reduce((s, d) => s + dayTotal(d), 0);
   const yesterday = byDate[shiftDate(todayStr, -1)];
   const lastWeek = byDate[shiftDate(todayStr, -7)];
 
@@ -917,6 +948,14 @@ function renderStats() {
     html += stat(t('thisMonthTotal'), fmt(monthTotal) + ' ' + t('boxes'),
       t('dailyAvg') + ' ' + fmt(monthDays.length ? monthTotal / monthDays.length : 0, 1) +
       ' · ' + fmt(monthTotal * 20) + ' ' + t('totalJin'));
+    html += stat(t('lastWeekTotal'), fmt(lastWeekTotal) + ' ' + t('boxes'),
+      lastWeekStart.slice(5) + ' ~ ' + lastWeekEnd.slice(5) + ' · ' +
+      t('dailyAvg') + ' ' + fmt(lastWeekDays.length ? lastWeekTotal / lastWeekDays.length : 0, 1) +
+      (lastWeekTotal ? '<br>' + t('thisWeek') + pctChange(weekTotal, lastWeekTotal) : ''));
+    html += stat(t('lastMonthTotal'), fmt(lastMonthTotal) + ' ' + t('boxes'),
+      lastMonthPrefix + ' · ' +
+      t('dailyAvg') + ' ' + fmt(lastMonthDays.length ? lastMonthTotal / lastMonthDays.length : 0, 1) +
+      (lastMonthTotal ? '<br>' + t('thisMonthTotal') + pctChange(monthTotal, lastMonthTotal) : ''));
   } else {
     html = stat(t('todayEggs'), t('noData'), '');
   }
@@ -1028,6 +1067,8 @@ function renderTrend() {
     '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' +
     '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) +
     '" stroke="#d1d5db"/>' +
+    '<polygon points="' + x(0).toFixed(1) + ',' + (H - padB) + ' ' + points + ' ' +
+    x(days.length - 1).toFixed(1) + ',' + (H - padB) + '" fill="rgba(22,101,52,.12)"/>' +
     '<polyline points="' + points + '" fill="none" stroke="#166534" stroke-width="2.5"/>' +
     dots + labels + '</svg>';
   const avg = values.reduce((s, v) => s + v, 0) / values.length;
