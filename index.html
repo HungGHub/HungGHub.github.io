@@ -34,7 +34,11 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     margin-top: 10px; font-size: 16px;
   }
-  header .pending { color: #fde68a; }
+  header .pending {
+    color: #713f12; background: #fde68a; font-size: 13px; font-weight: 700;
+    padding: 2px 10px; border-radius: 999px; margin-left: 8px; white-space: nowrap;
+  }
+  header .pending:empty { display: none; }
   header button.ghost {
     background: rgba(255,255,255,.18); border: none; color: #fff;
   }
@@ -70,6 +74,7 @@
   }
   .house .name { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
   .house .ref { font-size: 13px; color: var(--muted); min-height: 16px; margin-bottom: 6px; }
+  .house .ref span { display: block; white-space: nowrap; }
   .house input {
     width: 100%; font-size: 25px; font-weight: 700; text-align: center;
     padding: 10px 4px; border: 1.5px solid var(--border); border-radius: 12px;
@@ -614,7 +619,8 @@ function buildGrids() {
     const refParts = [];
     if (remaining[i]) refParts.push(t('birdsOnHand') + ': ' + remaining[i]);
     if (y) refParts.push(t('yesterday') + ': ' + (y.loss[i] || 0));
-    lossHtml += houseCell('loss' + i, t('house', { n: i }), refParts.join(' · '), 'birds', true);
+    lossHtml += houseCell('loss' + i, t('house', { n: i }),
+      refParts.map(p => '<span>' + p + '</span>').join(''), 'birds', true);
   }
   $('lossGrid').innerHTML = lossHtml;
 
@@ -680,7 +686,7 @@ function saveQueue(q) {
 }
 function updatePendingInfo() {
   const n = loadQueue().length;
-  $('pendingInfo').textContent = n > 0 ? '· ' + t('pendingSync', { n }) : '';
+  $('pendingInfo').textContent = n > 0 ? t('pendingSync', { n }) : '';
 }
 async function flushQueue() {
   if (!token) return;
