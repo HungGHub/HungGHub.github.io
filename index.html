@@ -525,11 +525,16 @@
       <div id="batchCards"></div>
     </div>
     <div class="card">
+      <h2 data-i18n="historyBatches">歷史批次</h2>
+      <div id="batchHistoryCards"></div>
+    </div>
+    <div class="card">
       <h2 data-i18n="editBatch">新增／編輯批次</h2>
       <label class="field">
         <span data-i18n="tabBatch">批次</span>
         <select class="field-input" id="batchSelect"></select>
       </label>
+      <h2 data-i18n="basicInfo" style="margin-top:18px">基本資料</h2>
       <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="houseAssign">歸屬棟別</span>
@@ -566,46 +571,45 @@
           <input type="date" id="batch_firstEggDate" />
         </label>
       </div>
+      <h2 data-i18n="vaccineBlock" style="margin-top:18px">防疫日</h2>
       <div class="grid2" style="margin-top:0">
-        <label class="field">
-          <span data-i18n="cullDate">淘汰日</span>
-          <input type="date" id="batch_cullDate" />
-        </label>
         <label class="field">
           <span data-i18n="vaccine1">防疫日 ND-IC-POX</span>
           <input type="date" id="batch_vaccine1" />
         </label>
-      </div>
-      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="vaccine2">防疫日 ILT</span>
           <input type="date" id="batch_vaccine2" />
         </label>
+      </div>
+      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="vaccine3">防疫日 ND-IB-EDS</span>
           <input type="date" id="batch_vaccine3" />
         </label>
-      </div>
-      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="vaccine4">防疫日 ND-IB</span>
           <input type="date" id="batch_vaccine4" />
         </label>
+      </div>
+      <h2 data-i18n="molt1" style="margin-top:18px">第一次換羽</h2>
+      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="molt1Stop">第一次換羽停料日</span>
           <input type="date" id="batch_molt1Stop" />
         </label>
-      </div>
-      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="molt1Start">第一次換羽開料日</span>
           <input type="date" id="batch_molt1Start" />
         </label>
+      </div>
+      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="molt1Vaccine">第一次換羽防疫日</span>
           <input type="date" id="batch_molt1Vaccine" />
         </label>
       </div>
+      <h2 data-i18n="molt2" style="margin-top:18px">第二次換羽</h2>
       <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="molt2Stop">第二次換羽停料日</span>
@@ -621,19 +625,29 @@
           <span data-i18n="molt2Vaccine">第二次換羽防疫日</span>
           <input type="date" id="batch_molt2Vaccine" />
         </label>
+      </div>
+      <h2 data-i18n="molt3" style="margin-top:18px">第三次換羽</h2>
+      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="molt3Stop">第三次換羽停料日</span>
           <input type="date" id="batch_molt3Stop" />
         </label>
-      </div>
-      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="molt3Start">第三次換羽開料日</span>
           <input type="date" id="batch_molt3Start" />
         </label>
+      </div>
+      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="molt3Vaccine">第三次換羽防疫日</span>
           <input type="date" id="batch_molt3Vaccine" />
+        </label>
+      </div>
+      <h2 data-i18n="cullInfo" style="margin-top:18px">淘汰資料</h2>
+      <div class="grid2" style="margin-top:0">
+        <label class="field">
+          <span data-i18n="cullDate">淘汰日</span>
+          <input type="date" id="batch_cullDate" />
         </label>
       </div>
     </div>
@@ -869,7 +883,10 @@ const I18N = {
     vaccine3: '防疫日 ND-IB-EDS', vaccine4: '防疫日 ND-IB',
     molt1Stop: '第一次換羽停料日', molt1Start: '第一次換羽開料日', molt1Vaccine: '第一次換羽防疫日',
     molt2Stop: '第二次換羽停料日', molt2Start: '第二次換羽開料日', molt2Vaccine: '第二次換羽防疫日',
-    molt3Stop: '第三次換羽停料日', molt3Start: '第三次換羽開料日', molt3Vaccine: '第三次換羽防疫日'
+    molt3Stop: '第三次換羽停料日', molt3Start: '第三次換羽開料日', molt3Vaccine: '第三次換羽防疫日',
+    historyBatches: '歷史批次', noHistoryBatches: '尚無歷史批次',
+    basicInfo: '基本資料', vaccineBlock: '防疫日', cullInfo: '淘汰資料',
+    molt1: '第一次換羽', molt2: '第二次換羽', molt3: '第三次換羽'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -957,7 +974,10 @@ const I18N = {
     vaccine3: 'Vắc-xin ND-IB-EDS', vaccine4: 'Vắc-xin ND-IB',
     molt1Stop: 'Thay lông 1 ngừng', molt1Start: 'Thay lông 1 ăn lại', molt1Vaccine: 'Thay lông 1 vắc-xin',
     molt2Stop: 'Thay lông 2 ngừng', molt2Start: 'Thay lông 2 ăn lại', molt2Vaccine: 'Thay lông 2 vắc-xin',
-    molt3Stop: 'Thay lông 3 ngừng', molt3Start: 'Thay lông 3 ăn lại', molt3Vaccine: 'Thay lông 3 vắc-xin'
+    molt3Stop: 'Thay lông 3 ngừng', molt3Start: 'Thay lông 3 ăn lại', molt3Vaccine: 'Thay lông 3 vắc-xin',
+    historyBatches: 'Đàn cũ', noHistoryBatches: 'Chưa có đàn cũ',
+    basicInfo: 'Thông tin cơ bản', vaccineBlock: 'Vắc-xin', cullInfo: 'Loại thải',
+    molt1: 'Thay lông 1', molt2: 'Thay lông 2', molt3: 'Thay lông 3'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -1046,7 +1066,10 @@ const I18N = {
     vaccine3: 'Vaksin ND-IB-EDS', vaccine4: 'Vaksin ND-IB',
     molt1Stop: 'Rontok 1 Stop', molt1Start: 'Rontok 1 Mulai', molt1Vaccine: 'Rontok 1 Vaksin',
     molt2Stop: 'Rontok 2 Stop', molt2Start: 'Rontok 2 Mulai', molt2Vaccine: 'Rontok 2 Vaksin',
-    molt3Stop: 'Rontok 3 Stop', molt3Start: 'Rontok 3 Mulai', molt3Vaccine: 'Rontok 3 Vaksin'
+    molt3Stop: 'Rontok 3 Stop', molt3Start: 'Rontok 3 Mulai', molt3Vaccine: 'Rontok 3 Vaksin',
+    historyBatches: 'Batch Lama', noHistoryBatches: 'Belum ada batch lama',
+    basicInfo: 'Data Dasar', vaccineBlock: 'Vaksin', cullInfo: 'Afkir',
+    molt1: 'Rontok 1', molt2: 'Rontok 2', molt3: 'Rontok 3'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -1135,7 +1158,10 @@ const I18N = {
     vaccine3: 'Vaccine ND-IB-EDS', vaccine4: 'Vaccine ND-IB',
     molt1Stop: 'Molt 1 Stop Feed', molt1Start: 'Molt 1 Resume', molt1Vaccine: 'Molt 1 Vaccine',
     molt2Stop: 'Molt 2 Stop Feed', molt2Start: 'Molt 2 Resume', molt2Vaccine: 'Molt 2 Vaccine',
-    molt3Stop: 'Molt 3 Stop Feed', molt3Start: 'Molt 3 Resume', molt3Vaccine: 'Molt 3 Vaccine'
+    molt3Stop: 'Molt 3 Stop Feed', molt3Start: 'Molt 3 Resume', molt3Vaccine: 'Molt 3 Vaccine',
+    historyBatches: 'Past Batches', noHistoryBatches: 'No past batches yet',
+    basicInfo: 'Basic Info', vaccineBlock: 'Vaccines', cullInfo: 'Culling',
+    molt1: 'First Molt', molt2: 'Second Molt', molt3: 'Third Molt'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -1223,7 +1249,10 @@ const I18N = {
     vaccine3: 'วัคซีน ND-IB-EDS', vaccine4: 'วัคซีน ND-IB',
     molt1Stop: 'ผลัดขน1 หยุดอาหาร', molt1Start: 'ผลัดขน1 เริ่มอาหาร', molt1Vaccine: 'ผลัดขน1 วัคซีน',
     molt2Stop: 'ผลัดขน2 หยุดอาหาร', molt2Start: 'ผลัดขน2 เริ่มอาหาร', molt2Vaccine: 'ผลัดขน2 วัคซีน',
-    molt3Stop: 'ผลัดขน3 หยุดอาหาร', molt3Start: 'ผลัดขน3 เริ่มอาหาร', molt3Vaccine: 'ผลัดขน3 วัคซีน'
+    molt3Stop: 'ผลัดขน3 หยุดอาหาร', molt3Start: 'ผลัดขน3 เริ่มอาหาร', molt3Vaccine: 'ผลัดขน3 วัคซีน',
+    historyBatches: 'รุ่นเก่า', noHistoryBatches: 'ยังไม่มีรุ่นเก่า',
+    basicInfo: 'ข้อมูลพื้นฐาน', vaccineBlock: 'วัคซีน', cullInfo: 'การปลด',
+    molt1: 'ผลัดขนครั้งที่ 1', molt2: 'ผลัดขนครั้งที่ 2', molt3: 'ผลัดขนครั้งที่ 3'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -1312,7 +1341,10 @@ const I18N = {
     vaccine3: 'Bakuna ND-IB-EDS', vaccine4: 'Bakuna ND-IB',
     molt1Stop: 'Molt 1 Stop', molt1Start: 'Molt 1 Simula', molt1Vaccine: 'Molt 1 Bakuna',
     molt2Stop: 'Molt 2 Stop', molt2Start: 'Molt 2 Simula', molt2Vaccine: 'Molt 2 Bakuna',
-    molt3Stop: 'Molt 3 Stop', molt3Start: 'Molt 3 Simula', molt3Vaccine: 'Molt 3 Bakuna'
+    molt3Stop: 'Molt 3 Stop', molt3Start: 'Molt 3 Simula', molt3Vaccine: 'Molt 3 Bakuna',
+    historyBatches: 'Nakaraang Batch', noHistoryBatches: 'Wala pang nakaraang batch',
+    basicInfo: 'Pangunahing Info', vaccineBlock: 'Bakuna', cullInfo: 'Cull',
+    molt1: 'Unang Molt', molt2: 'Pangalawang Molt', molt3: 'Pangatlong Molt'
   }
 };
 
@@ -1624,34 +1656,60 @@ function batchAgeWeeks(b) {
   return days >= 0 ? fmt(days / 7, 1) : '';
 }
 
+function batchCardHtml(b) {
+  const remaining = b.entryCount - b.totalLoss - (b.cullCount || 0);
+  const line = (label, value) => value ? label + ' ' + value : '';
+  const lines = [
+    line(t('breed'), b.breed),
+    line(t('entryDate'), b.entryDate),
+    line(t('entryCount'), fmt(b.entryCount)),
+    batchAgeWeeks(b) ? t('ageWeeks') + ' ' + batchAgeWeeks(b) : '',
+    line(t('firstEggDate'), b.firstEggDate),
+    line(t('remainingBirds'), fmt(remaining)),
+    line(t('totalLoss'), fmt(b.totalLoss)),
+    line(t('totalEggs'), fmt(b.totalEggs) + ' ' + t('boxesUnit')),
+    line(t('vaccine1'), b.vaccine1),
+    line(t('vaccine2'), b.vaccine2),
+    line(t('vaccine3'), b.vaccine3),
+    line(t('vaccine4'), b.vaccine4),
+    line(t('molt1Stop'), b.molt1Stop),
+    line(t('molt1Start'), b.molt1Start),
+    line(t('molt1Vaccine'), b.molt1Vaccine),
+    line(t('molt2Stop'), b.molt2Stop),
+    line(t('molt2Start'), b.molt2Start),
+    line(t('molt2Vaccine'), b.molt2Vaccine),
+    line(t('molt3Stop'), b.molt3Stop),
+    line(t('molt3Start'), b.molt3Start),
+    line(t('molt3Vaccine'), b.molt3Vaccine),
+    line(t('cullDate'), b.cullDate),
+    b.cullCount ? t('cullCount') + ' ' + fmt(b.cullCount) : ''
+  ].filter(Boolean);
+  return '<div class="house-card"><div class="house-head">' +
+    '<div><span class="hname">' + b.house + '</span>' +
+    (b.status ? '<span class="status-chip">' + b.status + '</span>' : '') + '</div>' +
+    '<div class="hrate">' + fmt(remaining) + '</div></div>' +
+    '<div class="house-detail">' +
+    lines.map(s => '<span>' + s + '</span>').join('') + '</div></div>';
+}
+
 function buildBatchView() {
   if (!batchContext) return;
   const batches = batchContext.batches;
-  $('batchCards').innerHTML = batches.length ? batches.map(b => {
-    const remaining = b.entryCount - b.totalLoss - (b.cullCount || 0);
-    const lines = [
-      t('breed') + ' ' + (b.breed || '—'),
-      t('entryDate') + ' ' + (b.entryDate || '—'),
-      t('entryCount') + ' ' + fmt(b.entryCount),
-      batchAgeWeeks(b) ? t('ageWeeks') + ' ' + batchAgeWeeks(b) : '',
-      t('remainingBirds') + ' ' + fmt(remaining),
-      t('totalLoss') + ' ' + fmt(b.totalLoss),
-      t('totalEggs') + ' ' + fmt(b.totalEggs) + ' ' + t('boxesUnit'),
-      b.cullDate ? t('cullDate') + ' ' + b.cullDate : ''
-    ].filter(Boolean);
-    return '<div class="house-card"><div class="house-head">' +
-      '<div><span class="hname">' + b.house + '</span>' +
-      (b.status ? '<span class="status-chip">' + b.status + '</span>' : '') + '</div>' +
-      '<div class="hrate">' + fmt(remaining) + '</div></div>' +
-      '<div class="house-detail">' +
-      lines.map(s => '<span>' + s + '</span>').join('') + '</div></div>';
-  }).join('') : '<div style="color:var(--muted)">' + t('noData') + '</div>';
+  const active = batches.filter(b => !b.cullDate);
+  const history = batches.filter(b => b.cullDate);
+  $('batchCards').innerHTML = active.length
+    ? active.map(batchCardHtml).join('')
+    : '<div style="color:var(--muted)">' + t('noData') + '</div>';
+  $('batchHistoryCards').innerHTML = history.length
+    ? history.map(batchCardHtml).join('')
+    : '<div style="color:var(--muted)">' + t('noHistoryBatches') + '</div>';
 
   const sel = $('batchSelect');
   const cur = sel.value;
   sel.innerHTML = '<option value="0">' + t('newBatch') + '</option>' +
     batches.map(b => '<option value="' + b.rowNumber + '">' + b.house + '（' +
-      (b.entryDate || '') + '）</option>').join('');
+      (b.entryDate || '') + (b.cullDate ? '，' + t('cullDate') + ' ' + b.cullDate : '') +
+      '）</option>').join('');
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : '0';
   const breedSel = $('batchBreed');
   breedSel.innerHTML = batchContext.breeds
