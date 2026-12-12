@@ -11,7 +11,7 @@
 <style>
   :root {
     --green: #166534; --green-dark: #14532d; --green-light: #dcfce7;
-    --bg: #f6f7f4; --card: #ffffff; --text: #1a2b1e; --muted: #6b7a6e;
+    --bg: #f6f7f4; --card: #ffffff; --text: #1a2b1e; --muted: #55665a;
     --border: #d9e2da; --warn-bg: #fef9c3; --warn-text: #854d0e;
     --error-bg: #fee2e2; --error-text: #991b1b; --ok-bg: #dcfce7; --ok-text: #166534;
   }
@@ -68,7 +68,7 @@
     border-radius: 12px; background: #fff; color: var(--text); outline: none;
   }
   input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; }
   .house {
     border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
@@ -76,7 +76,7 @@
   }
   .house .name { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
   .house .ref { font-size: 13px; color: var(--muted); min-height: 16px; margin-bottom: 6px; }
-  .house .ref span { display: block; white-space: nowrap; }
+  .house .ref span { display: block; min-width: 0; overflow-wrap: anywhere; }
   .house input {
     width: 100%; font-size: 25px; font-weight: 700; text-align: center;
     padding: 10px 4px; border: 1.5px solid var(--border); border-radius: 12px;
@@ -105,10 +105,16 @@
     background: #fff; color: var(--green-dark); cursor: pointer;
   }
   button.ghost {
-    font-size: 15px; padding: 9px 15px; border: 1px solid var(--border);
+    font-size: 15px; padding: 12px 16px; min-height: 44px; border: 1px solid var(--border);
     background: #fff; border-radius: 10px; cursor: pointer; color: var(--text);
   }
-  .banner { border-radius: 12px; padding: 13px 15px; font-size: 16px; margin-bottom: 14px; display: none; }
+  .banner {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    width: calc(100% - 28px); max-width: 532px; z-index: 100;
+    border-radius: 12px; padding: 13px 15px; font-size: 16px; display: none;
+    box-shadow: 0 6px 22px rgba(26, 43, 30, .28); cursor: pointer;
+  }
   .banner.warn { background: var(--warn-bg); color: var(--warn-text); display: block; }
   .banner.error { background: var(--error-bg); color: var(--error-text); display: block; }
   .banner.ok { background: var(--ok-bg); color: var(--ok-text); display: block; }
@@ -124,8 +130,12 @@
     scrollbar-width: none;
   }
   .tabbar::-webkit-scrollbar { display: none; }
+  .tabbar button svg { flex: none; }
+  .tabbar button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .tabbar button {
-    flex: 1 0 auto; font-size: 17px; font-weight: 700; padding: 11px 14px; white-space: nowrap;
+    flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; min-width: 0;
+    font-size: 17px; font-weight: 700; padding: 11px 14px; white-space: nowrap;
     border: none; border-radius: 11px;
     background: transparent; color: var(--muted); cursor: pointer;
   }
@@ -133,7 +143,7 @@
     background: #fff; color: var(--green-dark);
     box-shadow: 0 1px 5px rgba(26, 43, 30, .15);
   }
-  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .stat.wide { grid-column: span 2; }
   .stat {
     border: 1px solid var(--border); border-top: 3px solid var(--green);
@@ -143,7 +153,7 @@
   .stat .label { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
   .stat .value { font-size: 28px; font-weight: 800; color: var(--green-dark); }
   .stat .sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
-  .stat .sub span { display: block; white-space: nowrap; }
+  .stat .sub span { display: block; min-width: 0; overflow-wrap: anywhere; }
   .up { color: #15803d; } .down { color: #b91c1c; }
   .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .seg button {
@@ -186,17 +196,18 @@
     font-size: 14px; color: var(--muted);
     display: flex; flex-wrap: wrap; gap: 2px 14px;
   }
-  .house-detail span { white-space: nowrap; }
+  .house-detail span { min-width: 0; overflow-wrap: anywhere; }
   .bgroup { margin-top: 12px; }
   .bgroup-title {
     font-size: 15px; font-weight: 700; color: var(--green-dark);
     border-left: 4px solid var(--green); padding-left: 8px; margin-bottom: 8px;
   }
   .batch-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px;
   }
   .bcell .blabel { font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .bcell .bvalue { font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .bcell { min-width: 0; }
+  .bcell .bvalue { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
   .month-card {
     border: 1px solid var(--border); border-top: 3px solid var(--green);
     border-radius: 14px; padding: 14px; margin-bottom: 10px;
@@ -205,7 +216,7 @@
   .month-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
   .month-head .mname { font-size: 18px; font-weight: 700; }
   .month-head .mtotal { font-size: 24px; font-weight: 800; color: var(--green-dark); }
-  .month-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }
+  .month-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
   .month-grid .label { font-size: 13px; color: var(--muted); }
   .month-grid .value { font-size: 18px; font-weight: 700; }
   .alert-item {
@@ -239,13 +250,14 @@
   .sale-row:last-child { border-bottom: none; }
   .sale-row .s-main { font-size: 16px; font-weight: 600; }
   .sale-row .s-sub { font-size: 13px; color: var(--muted); }
-  .sale-row .s-sub span { display: block; white-space: nowrap; }
+  .sale-row .s-sub span { display: block; min-width: 0; overflow-wrap: anywhere; }
   .sale-row .s-amt { font-size: 19px; font-weight: 800; color: var(--green-dark); white-space: nowrap; }
   .donut-wrap { display: flex; align-items: center; gap: 16px; }
   .donut-legend { flex: 1; font-size: 15px; }
   .donut-legend .li { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
   .donut-legend .dot { width: 14px; height: 14px; border-radius: 4px; flex: none; }
   .donut-legend .lv { margin-left: auto; font-weight: 700; white-space: nowrap; }
+  .donut-legend .li > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -1129,7 +1141,7 @@ const I18N = {
     tabLoss: '損耗', todayLoss: '今日損耗', thisWeekLoss: '本週損耗',
     lastWeekLoss: '上週損耗', thisMonthLoss: '本月損耗', lastMonthLoss: '上月損耗',
     lossRate: '損耗率', lossTrend: '每日損耗（近30天）',
-    lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗', submitEgg: '送出產蛋', submitLoss: '送出損耗', lastSubmitted: '最後送出', notSubmittedYet: '尚未送出', applyAccount: '申請帳號', displayName: '顯示名稱', confirmPassword: '確認密碼', submitApply: '送出申請', backToLogin: '返回登入', applySuccess: '申請已送出，請等管理者審核開通', applyFailed: '申請失敗，請確認資料', passwordMismatch: '兩次密碼不一致', changePassword: '變更密碼', currentPassword: '目前密碼', newPassword: '新密碼', cancel: '取消', passwordChanged: '密碼已變更，下次登入請用新密碼', tabSettings: '設定'
+    lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗', submitEgg: '送出產蛋', submitLoss: '送出損耗', lastSubmitted: '最後送出', notSubmittedYet: '尚未送出', applyAccount: '申請帳號', displayName: '顯示名稱', confirmPassword: '確認密碼', submitApply: '送出申請', backToLogin: '返回登入', applySuccess: '申請已送出，請等管理者審核開通', applyFailed: '申請失敗，請確認資料', passwordMismatch: '兩次密碼不一致', changePassword: '變更密碼', currentPassword: '目前密碼', newPassword: '新密碼', cancel: '取消', passwordChanged: '密碼已變更，下次登入請用新密碼', tabSettings: '設定', dashboardLoadFailed: '部分統計資料載入失敗，請檢查連線後重試', errInvalidUsername: '帳號需為 3-20 個英文字母、數字或底線', errAccountExists: '此帳號已被使用，請換一個', errShortPassword: '密碼至少 6 個字元', errMissingName: '請填寫顯示名稱', errSelfGuard: '不能停用、降級或刪除自己的帳號', errLastAdmin: '不能移除最後一個啟用中的管理者', errNotFound: '找不到資料', errBadKey: '未知的代碼清單', errEmptyList: '清單不可為空', errBadMonth: '請選擇年月與廠商', errBadDeduction: '破蛋扣款需為 0 以上數字', errInvalidStatus: '狀態不正確', errForbidden: '此功能僅限管理者使用', errGeneric: '操作失敗，請確認資料後再試'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -1224,7 +1236,7 @@ const I18N = {
     tabLoss: 'Hao hụt', todayLoss: 'Hao hụt hôm nay', thisWeekLoss: 'Tuần này',
     lastWeekLoss: 'Tuần trước', thisMonthLoss: 'Tháng này', lastMonthLoss: 'Tháng trước',
     lossRate: 'Tỷ lệ hao hụt', lossTrend: 'Hao hụt hàng ngày (30 ngày)',
-    lossByHouse: 'Theo chuồng (tháng này)', monthlyLoss: 'Hao hụt theo tháng', submitEgg: 'Gửi trứng', submitLoss: 'Gửi hao hụt', lastSubmitted: 'Gửi lần cuối', notSubmittedYet: 'Chưa gửi', applyAccount: 'Đăng ký tài khoản', displayName: 'Tên hiển thị', confirmPassword: 'Nhập lại mật khẩu', submitApply: 'Gửi đăng ký', backToLogin: 'Về đăng nhập', applySuccess: 'Đã gửi, chờ quản trị duyệt', applyFailed: 'Đăng ký thất bại', passwordMismatch: 'Mật khẩu không khớp', changePassword: 'Đổi mật khẩu', currentPassword: 'Mật khẩu hiện tại', newPassword: 'Mật khẩu mới', cancel: 'Hủy', passwordChanged: 'Đã đổi mật khẩu', tabSettings: 'Cài đặt'
+    lossByHouse: 'Theo chuồng (tháng này)', monthlyLoss: 'Hao hụt theo tháng', submitEgg: 'Gửi trứng', submitLoss: 'Gửi hao hụt', lastSubmitted: 'Gửi lần cuối', notSubmittedYet: 'Chưa gửi', applyAccount: 'Đăng ký tài khoản', displayName: 'Tên hiển thị', confirmPassword: 'Nhập lại mật khẩu', submitApply: 'Gửi đăng ký', backToLogin: 'Về đăng nhập', applySuccess: 'Đã gửi, chờ quản trị duyệt', applyFailed: 'Đăng ký thất bại', passwordMismatch: 'Mật khẩu không khớp', changePassword: 'Đổi mật khẩu', currentPassword: 'Mật khẩu hiện tại', newPassword: 'Mật khẩu mới', cancel: 'Hủy', passwordChanged: 'Đã đổi mật khẩu', tabSettings: 'Cài đặt', dashboardLoadFailed: 'Một số dữ liệu thống kê tải thất bại, kiểm tra kết nối rồi thử lại', errInvalidUsername: 'Tài khoản cần 3-20 chữ, số hoặc gạch dưới', errAccountExists: 'Tài khoản đã được dùng, hãy chọn khác', errShortPassword: 'Mật khẩu ít nhất 6 ký tự', errMissingName: 'Vui lòng nhập tên hiển thị', errSelfGuard: 'Không thể tắt, hạ quyền hoặc xóa tài khoản của mình', errLastAdmin: 'Không thể xóa quản trị viên cuối cùng', errNotFound: 'Không tìm thấy dữ liệu', errBadKey: 'Danh sách mã không hợp lệ', errEmptyList: 'Danh sách không được trống', errBadMonth: 'Chọn tháng và nhà cung cấp', errBadDeduction: 'Khấu trừ trứng vỡ phải từ 0 trở lên', errInvalidStatus: 'Trạng thái không đúng', errForbidden: 'Chỉ quản trị viên mới dùng được', errGeneric: 'Thao tác thất bại, kiểm tra rồi thử lại'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -1320,7 +1332,7 @@ const I18N = {
     tabLoss: 'Kematian', todayLoss: 'Mati Hari Ini', thisWeekLoss: 'Minggu Ini',
     lastWeekLoss: 'Minggu Lalu', thisMonthLoss: 'Bulan Ini', lastMonthLoss: 'Bulan Lalu',
     lossRate: 'Tingkat Kematian', lossTrend: 'Kematian Harian (30 hari)',
-    lossByHouse: 'Per Kandang (Bulan Ini)', monthlyLoss: 'Kematian Bulanan', submitEgg: 'Kirim Telur', submitLoss: 'Kirim Kematian', lastSubmitted: 'Terakhir Dikirim', notSubmittedYet: 'Belum Dikirim', applyAccount: 'Daftar Akun', displayName: 'Nama Tampilan', confirmPassword: 'Konfirmasi Kata Sandi', submitApply: 'Kirim Pendaftaran', backToLogin: 'Kembali Masuk', applySuccess: 'Pendaftaran terkirim, tunggu persetujuan', applyFailed: 'Pendaftaran gagal', passwordMismatch: 'Kata sandi tidak sama', changePassword: 'Ubah Kata Sandi', currentPassword: 'Kata Sandi Saat Ini', newPassword: 'Kata Sandi Baru', cancel: 'Batal', passwordChanged: 'Kata sandi diubah', tabSettings: 'Pengaturan'
+    lossByHouse: 'Per Kandang (Bulan Ini)', monthlyLoss: 'Kematian Bulanan', submitEgg: 'Kirim Telur', submitLoss: 'Kirim Kematian', lastSubmitted: 'Terakhir Dikirim', notSubmittedYet: 'Belum Dikirim', applyAccount: 'Daftar Akun', displayName: 'Nama Tampilan', confirmPassword: 'Konfirmasi Kata Sandi', submitApply: 'Kirim Pendaftaran', backToLogin: 'Kembali Masuk', applySuccess: 'Pendaftaran terkirim, tunggu persetujuan', applyFailed: 'Pendaftaran gagal', passwordMismatch: 'Kata sandi tidak sama', changePassword: 'Ubah Kata Sandi', currentPassword: 'Kata Sandi Saat Ini', newPassword: 'Kata Sandi Baru', cancel: 'Batal', passwordChanged: 'Kata sandi diubah', tabSettings: 'Pengaturan', dashboardLoadFailed: 'Sebagian data statistik gagal dimuat, periksa koneksi lalu coba lagi', errInvalidUsername: 'Akun harus 3-20 huruf, angka, atau garis bawah', errAccountExists: 'Akun sudah dipakai, pilih yang lain', errShortPassword: 'Kata sandi minimal 6 karakter', errMissingName: 'Isi nama tampilan', errSelfGuard: 'Tidak bisa menonaktifkan, menurunkan, atau menghapus akun sendiri', errLastAdmin: 'Tidak bisa menghapus admin aktif terakhir', errNotFound: 'Data tidak ditemukan', errBadKey: 'Daftar kode tidak dikenal', errEmptyList: 'Daftar tidak boleh kosong', errBadMonth: 'Pilih bulan dan pemasok', errBadDeduction: 'Potongan telur pecah harus 0 atau lebih', errInvalidStatus: 'Status tidak benar', errForbidden: 'Hanya untuk admin', errGeneric: 'Gagal, periksa data lalu coba lagi'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -1416,7 +1428,7 @@ const I18N = {
     tabLoss: 'Loss', todayLoss: 'Loss Today', thisWeekLoss: 'Loss This Week',
     lastWeekLoss: 'Loss Last Week', thisMonthLoss: 'Loss This Month', lastMonthLoss: 'Loss Last Month',
     lossRate: 'Loss Rate', lossTrend: 'Daily Loss (30 days)',
-    lossByHouse: 'Loss by House (This Month)', monthlyLoss: 'Monthly Loss', submitEgg: 'Submit Eggs', submitLoss: 'Submit Loss', lastSubmitted: 'Last submitted', notSubmittedYet: 'Not submitted yet', applyAccount: 'Apply for Account', displayName: 'Display Name', confirmPassword: 'Confirm Password', submitApply: 'Submit Application', backToLogin: 'Back to Login', applySuccess: 'Application sent, please wait for approval', applyFailed: 'Application failed, please check your input', passwordMismatch: 'Passwords do not match', changePassword: 'Change Password', currentPassword: 'Current Password', newPassword: 'New Password', cancel: 'Cancel', passwordChanged: 'Password changed. Use the new password next login.', tabSettings: 'Settings'
+    lossByHouse: 'Loss by House (This Month)', monthlyLoss: 'Monthly Loss', submitEgg: 'Submit Eggs', submitLoss: 'Submit Loss', lastSubmitted: 'Last submitted', notSubmittedYet: 'Not submitted yet', applyAccount: 'Apply for Account', displayName: 'Display Name', confirmPassword: 'Confirm Password', submitApply: 'Submit Application', backToLogin: 'Back to Login', applySuccess: 'Application sent, please wait for approval', applyFailed: 'Application failed, please check your input', passwordMismatch: 'Passwords do not match', changePassword: 'Change Password', currentPassword: 'Current Password', newPassword: 'New Password', cancel: 'Cancel', passwordChanged: 'Password changed. Use the new password next login.', tabSettings: 'Settings', dashboardLoadFailed: 'Some statistics failed to load. Check your connection and retry.', errInvalidUsername: 'Username must be 3-20 letters, numbers, or underscores', errAccountExists: 'This username is taken, please choose another', errShortPassword: 'Password must be at least 6 characters', errMissingName: 'Please enter a display name', errSelfGuard: 'You cannot disable, demote, or delete your own account', errLastAdmin: 'Cannot remove the last active admin', errNotFound: 'Data not found', errBadKey: 'Unknown code list', errEmptyList: 'List cannot be empty', errBadMonth: 'Please select month and vendor', errBadDeduction: 'Broken-egg deduction must be 0 or more', errInvalidStatus: 'Invalid status', errForbidden: 'Admin only', errGeneric: 'Failed. Please check and try again.'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -1511,7 +1523,7 @@ const I18N = {
     tabLoss: 'การตาย', todayLoss: 'ตายวันนี้', thisWeekLoss: 'สัปดาห์นี้',
     lastWeekLoss: 'สัปดาห์ก่อน', thisMonthLoss: 'เดือนนี้', lastMonthLoss: 'เดือนก่อน',
     lossRate: 'อัตราตาย', lossTrend: 'ตายรายวัน (30 วัน)',
-    lossByHouse: 'ตามเล้า (เดือนนี้)', monthlyLoss: 'ตายรายเดือน', submitEgg: 'ส่งไข่', submitLoss: 'ส่งการตาย', lastSubmitted: 'ส่งล่าสุด', notSubmittedYet: 'ยังไม่ส่ง', applyAccount: 'สมัครบัญชี', displayName: 'ชื่อที่แสดง', confirmPassword: 'ยืนยันรหัสผ่าน', submitApply: 'ส่งคำขอ', backToLogin: 'กลับไปเข้าสู่ระบบ', applySuccess: 'ส่งคำขอแล้ว รอผู้ดูแลอนุมัติ', applyFailed: 'สมัครไม่สำเร็จ', passwordMismatch: 'รหัสผ่านไม่ตรงกัน', changePassword: 'เปลี่ยนรหัสผ่าน', currentPassword: 'รหัสผ่านปัจจุบัน', newPassword: 'รหัสผ่านใหม่', cancel: 'ยกเลิก', passwordChanged: 'เปลี่ยนรหัสผ่านแล้ว', tabSettings: 'ตั้งค่า'
+    lossByHouse: 'ตามเล้า (เดือนนี้)', monthlyLoss: 'ตายรายเดือน', submitEgg: 'ส่งไข่', submitLoss: 'ส่งการตาย', lastSubmitted: 'ส่งล่าสุด', notSubmittedYet: 'ยังไม่ส่ง', applyAccount: 'สมัครบัญชี', displayName: 'ชื่อที่แสดง', confirmPassword: 'ยืนยันรหัสผ่าน', submitApply: 'ส่งคำขอ', backToLogin: 'กลับไปเข้าสู่ระบบ', applySuccess: 'ส่งคำขอแล้ว รอผู้ดูแลอนุมัติ', applyFailed: 'สมัครไม่สำเร็จ', passwordMismatch: 'รหัสผ่านไม่ตรงกัน', changePassword: 'เปลี่ยนรหัสผ่าน', currentPassword: 'รหัสผ่านปัจจุบัน', newPassword: 'รหัสผ่านใหม่', cancel: 'ยกเลิก', passwordChanged: 'เปลี่ยนรหัสผ่านแล้ว', tabSettings: 'ตั้งค่า', dashboardLoadFailed: 'ข้อมูลสถิติบางส่วนโหลดไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', errInvalidUsername: 'บัญชีต้องมี 3-20 ตัวอักษร ตัวเลข หรือขีดล่าง', errAccountExists: 'บัญชีนี้ถูกใช้แล้ว โปรดเลือกใหม่', errShortPassword: 'รหัสผ่านอย่างน้อย 6 ตัวอักษร', errMissingName: 'โปรดกรอกชื่อที่แสดง', errSelfGuard: 'ไม่สามารถปิด ลดสิทธิ์ หรือลบบัญชีของตนเอง', errLastAdmin: 'ไม่สามารถลบผู้ดูแลคนสุดท้าย', errNotFound: 'ไม่พบข้อมูล', errBadKey: 'รายการรหัสไม่ถูกต้อง', errEmptyList: 'รายการต้องไม่ว่าง', errBadMonth: 'เลือกเดือนและผู้จำหน่าย', errBadDeduction: 'ค่าหักไข่แตกต้องเป็น 0 ขึ้นไป', errInvalidStatus: 'สถานะไม่ถูกต้อง', errForbidden: 'เฉพาะผู้ดูแลเท่านั้น', errGeneric: 'ดำเนินการไม่สำเร็จ โปรดตรวจสอบแล้วลองอีกครั้ง'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -1607,7 +1619,7 @@ const I18N = {
     tabLoss: 'Namatay', todayLoss: 'Namatay Ngayon', thisWeekLoss: 'Ngayong Linggo',
     lastWeekLoss: 'Nakaraang Linggo', thisMonthLoss: 'Ngayong Buwan', lastMonthLoss: 'Nakaraang Buwan',
     lossRate: 'Rate ng Namatay', lossTrend: 'Araw-araw na Namatay (30 araw)',
-    lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay', submitEgg: 'I-submit ang Itlog', submitLoss: 'I-submit ang Namatay', lastSubmitted: 'Huling Ipinasa', notSubmittedYet: 'Hindi pa naipapasa', applyAccount: 'Mag-apply ng Account', displayName: 'Display Name', confirmPassword: 'Kumpirmahin ang Password', submitApply: 'I-submit ang Application', backToLogin: 'Bumalik sa Login', applySuccess: 'Naipasa na, hintayin ang approval', applyFailed: 'Hindi nagtagumpay ang application', passwordMismatch: 'Hindi magkatugma ang password', changePassword: 'Palitan ang Password', currentPassword: 'Kasalukuyang Password', newPassword: 'Bagong Password', cancel: 'Kanselahin', passwordChanged: 'Napalitan na ang password', tabSettings: 'Settings'
+    lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay', submitEgg: 'I-submit ang Itlog', submitLoss: 'I-submit ang Namatay', lastSubmitted: 'Huling Ipinasa', notSubmittedYet: 'Hindi pa naipapasa', applyAccount: 'Mag-apply ng Account', displayName: 'Display Name', confirmPassword: 'Kumpirmahin ang Password', submitApply: 'I-submit ang Application', backToLogin: 'Bumalik sa Login', applySuccess: 'Naipasa na, hintayin ang approval', applyFailed: 'Hindi nagtagumpay ang application', passwordMismatch: 'Hindi magkatugma ang password', changePassword: 'Palitan ang Password', currentPassword: 'Kasalukuyang Password', newPassword: 'Bagong Password', cancel: 'Kanselahin', passwordChanged: 'Napalitan na ang password', tabSettings: 'Settings', dashboardLoadFailed: 'Hindi na-load ang ilang statistics, suriin ang koneksyon at subukan ulit', errInvalidUsername: 'Ang username ay 3-20 letra, numero, o underscore', errAccountExists: 'Ginagamit na ang username, pumili ng iba', errShortPassword: 'Ang password ay hindi bababa sa 6 na karakter', errMissingName: 'Ilagay ang display name', errSelfGuard: 'Hindi maaaring i-disable, ibaba, o burahin ang sariling account', errLastAdmin: 'Hindi maaaring alisin ang huling aktibong admin', errNotFound: 'Hindi makita ang data', errBadKey: 'Hindi kilalang code list', errEmptyList: 'Hindi maaaring walang laman ang listahan', errBadMonth: 'Piliin ang buwan at vendor', errBadDeduction: 'Ang bawas sa basag na itlog ay 0 o higit pa', errInvalidStatus: 'Maling status', errForbidden: 'Para sa admin lamang', errGeneric: 'Nabigo, suriin at subukan ulit'
   }
 };
 
@@ -1634,6 +1646,55 @@ let expenseContext = null;
 let expenseStatsData = null;
 
 const $ = id => document.getElementById(id);
+const escapeHtml = s => String(s === null || s === undefined ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+// 分頁小圖示（inline SVG 線條圖，stroke currentColor）
+const svgIcon = paths =>
+  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  paths + '</svg>';
+const ICONS = {
+  report: svgIcon('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
+  entry: svgIcon('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>'),
+  dashboard: svgIcon('<path d="M3 3v18h18"/><path d="M8 17V9"/><path d="M13 17V5"/><path d="M18 17v-7"/>'),
+  settings: svgIcon('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'),
+  egg: svgIcon('<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7Z"/>'),
+  loss: svgIcon('<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>'),
+  sales: svgIcon('<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>'),
+  feed: svgIcon('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'),
+  expense: svgIcon('<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>'),
+  price: svgIcon('<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.9 0-3.2 1.1-3.2 2.5 0 3.4 6.5 1.8 6.5 4.7 0 1.4-1.4 2.3-3.3 2.3-1.4 0-2.6-.6-3.2-1.6"/><path d="M12 5v14"/>'),
+  batch: svgIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  account: svgIcon('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+  codes: svgIcon('<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>'),
+  discount: svgIcon('<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>'),
+  params: svgIcon('<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>')
+};
+// 按鈕 id -> [圖示, i18n key 或固定文字]
+const TAB_ICONS = {
+  tabReport: ['report', 'tabReport'], tabEntry: ['entry', 'tabEntry'],
+  tabDashboard: ['dashboard', 'tabDashboard'], tabSettings: ['settings', 'tabSettings'],
+  subTabReportEgg: ['egg', 'tabStats'], subTabReportLoss: ['loss', 'tabLoss'],
+  entryTabSales: ['sales', 'tabSales'], entryTabFeed: ['feed', 'tabFeed'],
+  entryTabExpense: ['expense', 'tabExpense'], entryTabPrice: ['price', 'tabPrice'],
+  entryTabBatch: ['batch', 'tabBatch'],
+  subTabStats: ['egg', 'tabStats'], subTabSalesStats: ['sales', 'tabSalesStats'],
+  subTabFeedStats: ['feed', 'tabFeedStats'], subTabLoss: ['loss', 'tabLoss'],
+  subTabExpenseStats: ['expense', 'tabExpenseStats'],
+  modeExpense: ['expense', 'expenseLabel'], modeIncome: ['sales', 'incomeLabel'],
+  setTabAccounts: ['account', null, '帳號'], setTabCodes: ['codes', null, '代碼'],
+  setTabDiscount: ['discount', null, '折讓'], setTabParams: ['params', null, '參數']
+};
+function applyTabIcons() {
+  Object.keys(TAB_ICONS).forEach(id => {
+    const btn = $(id);
+    if (!btn) return;
+    const [icon, key, fixed] = TAB_ICONS[id];
+    btn.innerHTML = ICONS[icon] + '<span>' + escapeHtml(key ? t(key) : fixed) + '</span>';
+  });
+}
 const t = (key, vars) => {
   let s = (I18N[lang] && I18N[lang][key]) || I18N['zh-TW'][key] || key;
   if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
@@ -1645,6 +1706,7 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.dataset.i18n);
   });
+  applyTabIcons();
   $('langSelect').value = lang;
   buildGrids();
   updateTotals();
@@ -1652,11 +1714,16 @@ function applyI18n() {
   if (statusData) renderStatus();
 }
 
+let bannerTimer = null;
 function showBanner(kind, message) {
   const b = $('banner');
   b.className = 'banner' + (kind ? ' ' + kind : '');
   b.textContent = message || '';
-  if (!kind) b.style.display = 'none'; else b.style.display = 'block';
+  if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+  if (!kind) { b.style.display = 'none'; return; }
+  b.style.display = 'block';
+  bannerTimer = setTimeout(() => { b.style.display = 'none'; },
+    kind === 'error' ? 8000 : 4500);
 }
 
 async function api(action, payload) {
@@ -1884,7 +1951,7 @@ function buildPriceForm() {
     '</span>';
   const list = priceContext.recentPrices || [];
   $('recentPrices').innerHTML = list.length ? list.map(p =>
-    '<div class="sale-row"><div><div class="s-main">' + p.date + '</div></div>' +
+    '<div class="sale-row"><div><div class="s-main">' + escapeHtml(p.date) + '</div></div>' +
     '<div class="s-amt">' + fmt(p.price, 1) + ' ' + t('pricePerJin') + '</div></div>').join('')
     : '<div style="color:var(--muted)">' + t('noData') + '</div>';
 }
@@ -1959,8 +2026,8 @@ function batchAgeWeeks(b) {
 function batchCardHtml(b) {
   const remaining = b.entryCount - b.totalLoss - (b.cullCount || 0);
   const cell = (label, value) => value
-    ? '<div class="bcell"><div class="blabel">' + label + '</div>' +
-      '<div class="bvalue">' + value + '</div></div>'
+    ? '<div class="bcell"><div class="blabel">' + escapeHtml(label) + '</div>' +
+      '<div class="bvalue">' + escapeHtml(value) + '</div></div>'
     : '';
   const group = (title, cells) => {
     const inner = cells.filter(Boolean).join('');
@@ -1970,8 +2037,8 @@ function batchCardHtml(b) {
       : '';
   };
   return '<div class="house-card"><div class="house-head">' +
-    '<div><span class="hname">' + b.house + '</span>' +
-    (b.status ? '<span class="status-chip">' + b.status + '</span>' : '') + '</div>' +
+    '<div><span class="hname">' + escapeHtml(b.house) + '</span>' +
+    (b.status ? '<span class="status-chip">' + escapeHtml(b.status) + '</span>' : '') + '</div>' +
     '<div class="hrate">' + fmt(remaining) + '</div></div>' +
     group(t('basicInfo'), [
       cell(t('breed'), b.breed),
@@ -2026,13 +2093,13 @@ function buildBatchView() {
   const sel = $('batchSelect');
   const cur = sel.value;
   sel.innerHTML = '<option value="0">' + t('newBatch') + '</option>' +
-    batches.map(b => '<option value="' + b.rowNumber + '">' + b.house + '（' +
-      (b.entryDate || '') + (b.cullDate ? '，' + t('cullDate') + ' ' + b.cullDate : '') +
+    batches.map(b => '<option value="' + escapeHtml(b.rowNumber) + '">' + escapeHtml(b.house) + '（' +
+      escapeHtml(b.entryDate || '') + (b.cullDate ? '，' + t('cullDate') + ' ' + escapeHtml(b.cullDate) : '') +
       '）</option>').join('');
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : '0';
   const breedSel = $('batchBreed');
   breedSel.innerHTML = batchContext.breeds
-    .map(v => '<option value="' + v + '">' + v + '</option>').join('');
+    .map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('');
   fillBatchForm();
 }
 
@@ -2123,22 +2190,28 @@ async function loadDashboard() {
   switchStatTab(currentStatTab);
   // 總覽需要各模組資料，有權限的才抓（已抓過的用快取）
   const jobs = [];
+  let loadFailed = false;
+  const track = p => p.catch(err => {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else loadFailed = true;
+  });
   if (can('dashboard', 'stats') && !statsData) {
-    jobs.push(api('getEggStats', {}).then(d => { statsData = d; }).catch(() => {}));
+    jobs.push(track(api('getEggStats', {}).then(d => { statsData = d; })));
   }
   if (can('dashboard', 'salesStats') && !salesStatsData) {
-    jobs.push(api('getSalesStats', {}).then(d => { salesStatsData = d; }).catch(() => {}));
+    jobs.push(track(api('getSalesStats', {}).then(d => { salesStatsData = d; })));
   }
   if (can('dashboard', 'feedStats') && !feedStatsData) {
-    jobs.push(api('getFeedStats', {}).then(d => { feedStatsData = d; }).catch(() => {}));
+    jobs.push(track(api('getFeedStats', {}).then(d => { feedStatsData = d; })));
   }
   if (can('dashboard', 'expenseStats') && !expenseStatsData) {
-    jobs.push(api('getExpenseStats', {}).then(d => { expenseStatsData = d; }).catch(() => {}));
+    jobs.push(track(api('getExpenseStats', {}).then(d => { expenseStatsData = d; })));
   }
   if (can('dashboard', 'expenseStats') && !incomeStatsData) {
-    jobs.push(api('getIncomeStats', {}).then(d => { incomeStatsData = d; }).catch(() => {}));
+    jobs.push(track(api('getIncomeStats', {}).then(d => { incomeStatsData = d; })));
   }
   if (jobs.length) await Promise.all(jobs);
+  if (loadFailed) showBanner('error', t('dashboardLoadFailed'));
   renderDashboardOverview();
   // 資料補齊後重繪目前子分頁
   if (currentStatTab === 'stats' && statsData) renderStats();
@@ -2150,7 +2223,7 @@ async function loadDashboard() {
 
 function renderDashboardOverview() {
   const stat = (label, value, sub, wide) =>
-    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
     '<div class="value">' + value + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
       sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
@@ -2259,8 +2332,25 @@ function renderDashboardOverview() {
 }
 
 // ---------- 離線佇列 ----------
+const QUEUE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+function pruneQueue(q) {
+  const now = Date.now();
+  return q.filter(item => {
+    const t = Date.parse(item.queuedAt || '');
+    return !isFinite(t) || now - t <= QUEUE_MAX_AGE_MS;
+  });
+}
 function loadQueue() {
-  try { return JSON.parse(localStorage.getItem('zx_queue') || '[]'); } catch (e) { return []; }
+  try { return pruneQueue(JSON.parse(localStorage.getItem('zx_queue') || '[]')); }
+  catch (e) { return []; }
+}
+function enqueueReport(payload) {
+  // 同帳號同日期同 part 只保留最新一筆
+  const q = loadQueue().filter(item =>
+    !(item.username === currentUsername && item.payload &&
+      item.payload.date === payload.date && item.payload.part === payload.part));
+  q.push({ payload, username: currentUsername, queuedAt: new Date().toISOString() });
+  saveQueue(q);
 }
 function saveQueue(q) {
   localStorage.setItem('zx_queue', JSON.stringify(q));
@@ -2270,9 +2360,13 @@ function updatePendingInfo() {
   const n = loadQueue().length;
   $('pendingInfo').textContent = n > 0 ? t('pendingSync', { n }) : '';
 }
+let flushingQueue = false;
 async function flushQueue() {
-  if (!token) return;
+  if (!token || flushingQueue) return;
+  flushingQueue = true;
+  try {
   let q = loadQueue();
+  saveQueue(q); // 清除超過 7 天的項目
   // 只送出目前登入者自己的佇列，避免操作者名稱寫錯人
   const mine = q.filter(item => !item.username || item.username === currentUsername);
   for (const item of mine) {
@@ -2289,6 +2383,9 @@ async function flushQueue() {
       if (err.code === 'AUTH_REQUIRED') { handleSessionExpired(); }
       break;
     }
+  }
+  } finally {
+    flushingQueue = false;
   }
 }
 
@@ -2341,9 +2438,16 @@ function switchTab(tab) {
   if (tab === 'dashboard') loadDashboard();
   if (tab === 'settings') switchSettingTab(currentSettingTab);
 }
+function clearSessionStorage() {
+  ['zx_token', 'zx_operator', 'zx_role', 'zx_username', 'zx_perms']
+    .forEach(k => localStorage.removeItem(k));
+}
 function handleSessionExpired() {
   token = '';
-  localStorage.removeItem('zx_token');
+  operatorName = '';
+  userRole = '';
+  currentUsername = '';
+  clearSessionStorage();
   showLogin();
   showBanner('error', t('sessionExpired'));
 }
@@ -2457,9 +2561,7 @@ async function doSubmit() {
     } else if (err.code === 'VALIDATION') {
       showBanner('error', localizeValidation(err));
     } else {
-      const q = loadQueue();
-      q.push({ payload, username: currentUsername, queuedAt: new Date().toISOString() });
-      saveQueue(q);
+      enqueueReport(payload);
       showBanner('warn', t('queuedOffline'));
     }
   } finally {
@@ -2468,12 +2570,25 @@ async function doSubmit() {
   }
 }
 
+const VALIDATION_KEYS = {
+  futureDate: 'futureDate', invalidNumber: 'invalidNumber',
+  customerRequired: 'customerRequired', boxesRequired: 'boxesRequired',
+  vendorRequired: 'vendorRequired', weightRequired: 'weightRequired',
+  categoryRequired: 'categoryRequired', amountRequired: 'amountRequired',
+  priceRequired: 'priceRequired', needAdmin: 'needAdmin',
+  invalidUsername: 'errInvalidUsername', accountExists: 'errAccountExists',
+  shortPassword: 'errShortPassword', missingName: 'errMissingName',
+  selfGuard: 'errSelfGuard', lastAdmin: 'errLastAdmin',
+  notFound: 'errNotFound', badKey: 'errBadKey', emptyList: 'errEmptyList',
+  badMonth: 'errBadMonth', badDeduction: 'errBadDeduction',
+  invalidStatus: 'errInvalidStatus', forbidden: 'errForbidden'
+};
 function localizeValidation(err) {
   const d = err.detail || {};
   if (d.kind === 'lossExceeds') return t('lossExceeds', d);
-  if (d.kind === 'futureDate') return t('futureDate');
-  if (d.kind === 'invalidNumber') return t('invalidNumber');
-  return err.message;
+  if (d.kind && VALIDATION_KEYS[d.kind]) return t(VALIDATION_KEYS[d.kind]);
+  if (err.code === 'FORBIDDEN') return t('noPermission');
+  return t('errGeneric');
 }
 
 // ---------- 產蛋統計 ----------
@@ -2561,7 +2676,7 @@ function renderStats() {
   const lastWeek = byDate[shiftDate(todayStr, -7)];
 
   const stat = (label, value, sub, wide) =>
-    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
     '<div class="value">' + value + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
       sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
@@ -2653,7 +2768,7 @@ function renderAlerts(byDate, todayStr, today, yesterday) {
     }
   }
   $('alertList').innerHTML = alerts.length
-    ? alerts.map(a => '<div class="alert-item' + (a.bad ? ' bad' : '') + '">' + a.text + '</div>').join('')
+    ? alerts.map(a => '<div class="alert-item' + (a.bad ? ' bad' : '') + '">' + escapeHtml(a.text) + '</div>').join('')
     : '<div style="color:var(--muted)">' + t('noAlerts') + '</div>';
 }
 
@@ -2724,7 +2839,7 @@ function renderHouseBars(ref) {
     const chipCls = rate < 70 ? 'bad' : (rate < 80 ? 'warn' : '');
     html += '<div class="house-card">' +
       '<div class="house-head"><div><span class="hname">' + t('house', { n: i }) + '</span>' +
-      (info.status ? '<span class="status-chip ' + chipCls + '">' + info.status + '</span>' : '') +
+      (info.status ? '<span class="status-chip ' + chipCls + '">' + escapeHtml(info.status) + '</span>' : '') +
       '</div><div class="hrate' + (rate < 70 ? ' low' : '') + '">' + fmt(rate, 1) + '%</div></div>' +
       '<div class="bar-track"><div class="bar-fill' + (rate < 70 ? ' low' : '') +
       '" style="width:' + width + '%"></div><div class="bar-mark" style="left:70%"></div></div>' +
@@ -2747,14 +2862,14 @@ function renderMonthly(days) {
   const months = Object.keys(byMonth).sort().reverse();
   if (!months.length) { $('monthlyCards').innerHTML = t('noData'); return; }
   const cell = (label, value) =>
-    '<div><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
+    '<div><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
   let html = '';
   months.forEach(m => {
     const r = byMonth[m];
     const avgRate = totalBirds() > 0 && r.days > 0
       ? (r.total / r.days) * 200 / totalBirds() * 100 : 0;
     html += '<div class="month-card">' +
-      '<div class="month-head"><div class="mname">' + m + '</div>' +
+      '<div class="month-head"><div class="mname">' + escapeHtml(m) + '</div>' +
       '<div class="mtotal">' + fmt(r.total) + ' ' + t('boxes') + '</div></div>' +
       '<div class="month-grid">' +
       cell(t('normalEggs'), fmt(r.normal)) +
@@ -2791,13 +2906,13 @@ function buildSaleForm() {
   const custSel = $('saleCustomer');
   const curCust = custSel.value;
   custSel.innerHTML = '<option value="">' + t('selectCustomer') + '</option>' +
-    saleContext.customers.map(c => '<option value="' + c + '">' + c + '</option>').join('') +
+    saleContext.customers.map(c => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('') +
     '<option value="__other">' + t('otherCustomer') + '</option>';
   custSel.value = curCust;
   const statusSel = $('saleStatus');
   const curStatus = statusSel.value || '待對帳';
   statusSel.innerHTML = saleContext.statuses.map(s =>
-    '<option value="' + s + '">' + s + '</option>').join('');
+    '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join('');
   statusSel.value = curStatus;
   $('salePriceInfo').textContent = saleContext.todayPrice > 0
     ? t('todayPrice') + ' ' + saleContext.todayPrice + ' ' + t('pricePerJin') : '';
@@ -2824,11 +2939,11 @@ function renderRecentSales() {
     return;
   }
   $('recentSales').innerHTML = list.map(s =>
-    '<div class="sale-row"><div><div class="s-main">' + s.customer + '</div>' +
-    '<div class="s-sub"><span>' + s.date + '</span>' +
+    '<div class="sale-row"><div><div class="s-main">' + escapeHtml(s.customer) + '</div>' +
+    '<div class="s-sub"><span>' + escapeHtml(s.date) + '</span>' +
     '<span>' + t('normalEggs') + ' ' + fmt(s.normalBoxes) + ' ' + t('boxes') +
     (s.brokenBoxes ? ' / ' + t('brokenEggs') + ' ' + fmt(s.brokenBoxes) + ' ' + t('boxes') : '') +
-    '</span><span>' + s.status + '</span></div></div>' +
+    '</span><span>' + escapeHtml(s.status) + '</span></div></div>' +
     '<div class="s-amt">$' + fmt(s.amount) + '</div></div>').join('');
 }
 
@@ -2881,9 +2996,7 @@ async function doSaveSale() {
         ? t('needAdmin') : t('noPermission'));
     } else if (err.code === 'VALIDATION') {
       const kind = err.detail && err.detail.kind;
-      showBanner('error', kind === 'customerRequired' ? t('customerRequired')
-        : kind === 'boxesRequired' ? t('boxesRequired')
-        : kind === 'futureDate' ? t('futureDate') : err.message);
+      showBanner('error', localizeValidation(err));
     } else {
       showBanner('error', t('networkError'));
     }
@@ -2934,7 +3047,7 @@ function renderSalesStats() {
   const pendingList = sales.filter(s => s.status === '待對帳');
 
   const stat = (label, value, sub, wide) =>
-    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
     '<div class="value">' + value + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
       sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
@@ -3035,7 +3148,7 @@ function renderCustomerDonut(sales) {
   });
   const legend = entries.map((e, i) =>
     '<div class="li"><span class="dot" style="background:' +
-    DONUT_COLORS[i % DONUT_COLORS.length] + '"></span><span>' + e.name + '</span>' +
+    DONUT_COLORS[i % DONUT_COLORS.length] + '"></span><span>' + escapeHtml(e.name) + '</span>' +
     '<span class="lv">$' + fmt(e.amount) + ' · ' + fmt(e.amount / total * 100, 1) + '%</span></div>').join('');
   $('customerDonut').innerHTML = '<div class="donut-wrap">' +
     '<svg width="180" height="180" viewBox="0 0 180 180">' + circles +
@@ -3058,7 +3171,7 @@ function renderStatusBars(sales) {
     const r = byStatus[s] || { amount: 0, count: 0 };
     const low = s === '待對帳' && r.amount > 0;
     return '<div class="house-card"><div class="house-head">' +
-      '<div><span class="hname">' + s + '</span></div>' +
+      '<div><span class="hname">' + escapeHtml(s) + '</span></div>' +
       '<div class="hrate' + (low ? ' low' : '') + '">$' + fmt(r.amount) + '</div></div>' +
       '<div class="bar-track"><div class="bar-fill' + (low ? ' low' : '') +
       '" style="width:' + (r.amount / maxV * 100) + '%"></div></div>' +
@@ -3079,11 +3192,11 @@ function renderSalesMonthly(sales) {
   const months = Object.keys(byMonth).sort().reverse();
   if (!months.length) { $('salesMonthlyCards').innerHTML = t('noData'); return; }
   const cell = (label, value) =>
-    '<div><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
+    '<div><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
   $('salesMonthlyCards').innerHTML = months.map(m => {
     const r = byMonth[m];
     return '<div class="month-card"><div class="month-head">' +
-      '<div class="mname">' + m + '</div>' +
+      '<div class="mname">' + escapeHtml(m) + '</div>' +
       '<div class="mtotal">$' + fmt(r.amount) + '</div></div>' +
       '<div class="month-grid">' +
       cell(t('normalEggs'), fmt(r.normal) + ' ' + t('boxes')) +
@@ -3115,7 +3228,7 @@ function buildFeedForm() {
   const fillSelect = (id, items, preferred) => {
     const sel = $(id);
     const cur = sel.value || preferred || '';
-    sel.innerHTML = items.map(v => '<option value="' + v + '">' + v + '</option>').join('');
+    sel.innerHTML = items.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('');
     if (items.indexOf(cur) !== -1) sel.value = cur;
   };
   fillSelect('feedVendor', feedContext.vendors, feedContext.latestVendor);
@@ -3147,12 +3260,12 @@ function renderRecentFeeds() {
     return;
   }
   $('recentFeeds').innerHTML = list.map(f =>
-    '<div class="sale-row"><div><div class="s-main">' + f.vendor + ' ' + f.product + '</div>' +
-    '<div class="s-sub"><span>' + f.date + '</span>' +
-    '<span>' + fmt(f.weight) + ' kg × ' + f.price + ' ' + t('perKg') + '</span>' +
-    (f.deliveryNo ? '<span>' + t('deliveryNo') + ' ' + f.deliveryNo + '</span>' : '') +
-    (f.specialNo ? '<span>' + t('specialNo').replace(/（.*）|\(.*\)/g, '') + ' ' + f.specialNo + '</span>' : '') +
-    '<span>' + f.status + '</span></div></div>' +
+    '<div class="sale-row"><div><div class="s-main">' + escapeHtml(f.vendor) + ' ' + escapeHtml(f.product) + '</div>' +
+    '<div class="s-sub"><span>' + escapeHtml(f.date) + '</span>' +
+    '<span>' + fmt(f.weight) + ' kg × ' + escapeHtml(f.price) + ' ' + t('perKg') + '</span>' +
+    (f.deliveryNo ? '<span>' + t('deliveryNo') + ' ' + escapeHtml(f.deliveryNo) + '</span>' : '') +
+    (f.specialNo ? '<span>' + t('specialNo').replace(/（.*）|\(.*\)/g, '') + ' ' + escapeHtml(f.specialNo) + '</span>' : '') +
+    '<span>' + escapeHtml(f.status) + '</span></div></div>' +
     '<div class="s-amt">$' + fmt(f.amount) + '</div></div>').join('');
 }
 
@@ -3214,9 +3327,7 @@ async function doSaveFeed() {
         ? t('needAdmin') : t('noPermission'));
     } else if (err.code === 'VALIDATION') {
       const kind = err.detail && err.detail.kind;
-      showBanner('error', kind === 'vendorRequired' ? t('vendorRequired')
-        : kind === 'weightRequired' ? t('weightRequired')
-        : kind === 'futureDate' ? t('futureDate') : err.message);
+      showBanner('error', localizeValidation(err));
     } else {
       showBanner('error', t('networkError'));
     }
@@ -3257,7 +3368,7 @@ function renderFeedStats() {
   const latest = feeds.length ? feeds[feeds.length - 1] : null;
 
   const stat = (label, value, sub, wide) =>
-    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
     '<div class="value">' + value + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
       sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
@@ -3378,7 +3489,7 @@ function renderVendorDonut(feeds) {
   });
   const legend = entries.map((e, i) =>
     '<div class="li"><span class="dot" style="background:' +
-    DONUT_COLORS[i % DONUT_COLORS.length] + '"></span><span>' + e.name + '</span>' +
+    DONUT_COLORS[i % DONUT_COLORS.length] + '"></span><span>' + escapeHtml(e.name) + '</span>' +
     '<span class="lv">$' + fmt(e.amount) + ' · ' + fmt(e.amount / total * 100, 1) + '%</span></div>').join('');
   $('vendorDonut').innerHTML = '<div class="donut-wrap">' +
     '<svg width="180" height="180" viewBox="0 0 180 180">' + circles +
@@ -3401,7 +3512,7 @@ function renderFeedStatusBars(feeds) {
     const r = byStatus[s] || { amount: 0, count: 0 };
     const low = s === '待對帳' && r.amount > 0;
     return '<div class="house-card"><div class="house-head">' +
-      '<div><span class="hname">' + s + '</span></div>' +
+      '<div><span class="hname">' + escapeHtml(s) + '</span></div>' +
       '<div class="hrate' + (low ? ' low' : '') + '">$' + fmt(r.amount) + '</div></div>' +
       '<div class="bar-track"><div class="bar-fill' + (low ? ' low' : '') +
       '" style="width:' + (r.amount / maxV * 100) + '%"></div></div>' +
@@ -3421,11 +3532,11 @@ function renderFeedMonthly(feeds) {
   const months = Object.keys(byMonth).sort().reverse();
   if (!months.length) { $('feedMonthlyCards').innerHTML = t('noData'); return; }
   const cell = (label, value) =>
-    '<div><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
+    '<div><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
   $('feedMonthlyCards').innerHTML = months.map(m => {
     const r = byMonth[m];
     return '<div class="month-card"><div class="month-head">' +
-      '<div class="mname">' + m + '</div>' +
+      '<div class="mname">' + escapeHtml(m) + '</div>' +
       '<div class="mtotal">$' + fmt(r.amount) + '</div></div>' +
       '<div class="month-grid">' +
       cell(t('totalWeight'), fmt(r.weight) + ' kg') +
@@ -3457,7 +3568,7 @@ function buildExpenseForm() {
   const fillSelect = (id, items, preferred) => {
     const sel = $(id);
     const cur = sel.value || preferred || '';
-    sel.innerHTML = items.map(v => '<option value="' + v + '">' + v + '</option>').join('');
+    sel.innerHTML = items.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('');
     if (items.indexOf(cur) !== -1) sel.value = cur;
   };
   fillSelect('expenseCategory', expenseContext.categories, '');
@@ -3474,11 +3585,11 @@ function renderRecentExpenses() {
     return;
   }
   $('recentExpenses').innerHTML = list.map(e =>
-    '<div class="sale-row"><div><div class="s-main">' + e.category +
-    (e.item ? ' ' + e.item : '') + '</div>' +
-    '<div class="s-sub"><span>' + e.date + '</span>' +
-    (e.vendor ? '<span>' + e.vendor + '</span>' : '') +
-    '<span>' + e.house + '</span><span>' + e.status + '</span></div></div>' +
+    '<div class="sale-row"><div><div class="s-main">' + escapeHtml(e.category) +
+    (e.item ? ' ' + escapeHtml(e.item) : '') + '</div>' +
+    '<div class="s-sub"><span>' + escapeHtml(e.date) + '</span>' +
+    (e.vendor ? '<span>' + escapeHtml(e.vendor) + '</span>' : '') +
+    '<span>' + escapeHtml(e.house) + '</span><span>' + escapeHtml(e.status) + '</span></div></div>' +
     '<div class="s-amt">$' + fmt(e.amount) + '</div></div>').join('');
 }
 
@@ -3520,9 +3631,7 @@ async function doSaveExpense() {
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
     else if (err.code === 'VALIDATION') {
       const kind = err.detail && err.detail.kind;
-      showBanner('error', kind === 'categoryRequired' ? t('categoryRequired')
-        : kind === 'amountRequired' ? t('amountRequired')
-        : kind === 'futureDate' ? t('futureDate') : err.message);
+      showBanner('error', localizeValidation(err));
     } else {
       showBanner('error', t('networkError'));
     }
@@ -3565,7 +3674,7 @@ function renderExpenseStats() {
   const net = monthIncome - monthExpense;
 
   const stat = (label, value, sub, wide) =>
-    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
     '<div class="value">' + value + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
       sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
@@ -3657,7 +3766,7 @@ function renderDonutInto(elId, rows) {
   });
   const legend = entries.map((e, i) =>
     '<div class="li"><span class="dot" style="background:' +
-    DONUT_COLORS[i % DONUT_COLORS.length] + '"></span><span>' + e.name + '</span>' +
+    DONUT_COLORS[i % DONUT_COLORS.length] + '"></span><span>' + escapeHtml(e.name) + '</span>' +
     '<span class="lv">$' + fmt(e.amount) + ' · ' + fmt(e.amount / total * 100, 1) + '%</span></div>').join('');
   $(elId).innerHTML = '<div class="donut-wrap">' +
     '<svg width="180" height="180" viewBox="0 0 180 180">' + circles +
@@ -3685,7 +3794,7 @@ function renderStatusBarsInto(elId, rows, pendingStatus) {
     const r = byStatus[s];
     const low = s === pendingStatus && r.amount > 0;
     return '<div class="house-card"><div class="house-head">' +
-      '<div><span class="hname">' + s + '</span></div>' +
+      '<div><span class="hname">' + escapeHtml(s) + '</span></div>' +
       '<div class="hrate' + (low ? ' low' : '') + '">$' + fmt(r.amount) + '</div></div>' +
       '<div class="bar-track"><div class="bar-fill' + (low ? ' low' : '') +
       '" style="width:' + (r.amount / maxV * 100) + '%"></div></div>' +
@@ -3708,12 +3817,12 @@ function renderExpenseMonthly(expenses, incomes) {
   const months = Object.keys(byMonth).sort().reverse();
   if (!months.length) { $('expenseMonthlyCards').innerHTML = t('noData'); return; }
   const cell = (label, value) =>
-    '<div><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
+    '<div><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
   $('expenseMonthlyCards').innerHTML = months.map(m => {
     const r = byMonth[m];
     const net = r.income - r.expense;
     return '<div class="month-card"><div class="month-head">' +
-      '<div class="mname">' + m + '</div>' +
+      '<div class="mname">' + escapeHtml(m) + '</div>' +
       '<div class="mtotal">' + (net < 0 ? '-$' : '$') + fmt(Math.abs(net)) + '</div></div>' +
       '<div class="month-grid">' +
       cell(t('incomeLabel'), '$' + fmt(r.income)) +
@@ -3775,7 +3884,7 @@ function buildIncomeForm() {
   }
   const fillSelect = (id, items, preferred) => {
     const sel = $(id);
-    sel.innerHTML = items.map(v => '<option value="' + v + '">' + v + '</option>').join('');
+    sel.innerHTML = items.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('');
     if (items.indexOf(preferred) !== -1) sel.value = preferred;
   };
   fillSelect('expenseCategory', incomeContext.categories, '');
@@ -3791,11 +3900,11 @@ function renderRecentList(list, emptyKey) {
     return;
   }
   $('recentExpenses').innerHTML = list.map(e =>
-    '<div class="sale-row"><div><div class="s-main">' + e.category +
-    (e.item ? ' ' + e.item : '') + '</div>' +
-    '<div class="s-sub"><span>' + e.date + '</span>' +
-    (e.vendor ? '<span>' + e.vendor + '</span>' : '') +
-    '<span>' + e.house + '</span><span>' + e.status + '</span></div></div>' +
+    '<div class="sale-row"><div><div class="s-main">' + escapeHtml(e.category) +
+    (e.item ? ' ' + escapeHtml(e.item) : '') + '</div>' +
+    '<div class="s-sub"><span>' + escapeHtml(e.date) + '</span>' +
+    (e.vendor ? '<span>' + escapeHtml(e.vendor) + '</span>' : '') +
+    '<span>' + escapeHtml(e.house) + '</span><span>' + escapeHtml(e.status) + '</span></div></div>' +
     '<div class="s-amt">$' + fmt(e.amount) + '</div></div>').join('');
 }
 
@@ -3835,9 +3944,7 @@ async function doSaveIncome() {
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
     else if (err.code === 'VALIDATION') {
       const kind = err.detail && err.detail.kind;
-      showBanner('error', kind === 'categoryRequired' ? t('categoryRequired')
-        : kind === 'amountRequired' ? t('amountRequired')
-        : kind === 'futureDate' ? t('futureDate') : err.message);
+      showBanner('error', localizeValidation(err));
     } else {
       showBanner('error', t('networkError'));
     }
@@ -3896,7 +4003,7 @@ function renderLossStats() {
   for (let i = 1; i <= 7; i++) birds += (statsData.houses[i] || {}).remainingBirds || 0;
 
   const stat = (label, value, sub, wide) =>
-    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
     '<div class="value">' + value + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
       sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
@@ -3996,11 +4103,11 @@ function renderLossMonthly(days) {
   const months = Object.keys(byMonth).sort().reverse();
   if (!months.length) { $('lossMonthlyCards').innerHTML = t('noData'); return; }
   const cell = (label, value) =>
-    '<div><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
+    '<div><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
   $('lossMonthlyCards').innerHTML = months.map(m => {
     const r = byMonth[m];
     return '<div class="month-card"><div class="month-head">' +
-      '<div class="mname">' + m + '</div>' +
+      '<div class="mname">' + escapeHtml(m) + '</div>' +
       '<div class="mtotal">' + fmt(r.loss) + '</div></div>' +
       '<div class="month-grid">' +
       cell(t('recordDays'), r.count) +
@@ -4062,15 +4169,15 @@ function renderAccounts() {
     (a.status === '待審核' ? 0 : 1) - (b.status === '待審核' ? 0 : 1));
   $('accountList').innerHTML = sorted.map(a =>
     '<div class="house-card"><div class="house-head">' +
-    '<div><span class="hname">' + a.operatorName + '</span>' +
-    '<span class="status-chip">' + a.status + '</span>' +
+    '<div><span class="hname">' + escapeHtml(a.operatorName) + '</span>' +
+    '<span class="status-chip">' + escapeHtml(a.status) + '</span>' +
     (a.role === 'admin' ? '<span class="status-chip">admin</span>' : '') + '</div>' +
-    '<button class="ghost" data-edit-account="' + a.rowNumber + '">編輯</button></div>' +
-    '<div class="house-detail"><span>帳號 ' + a.username + '</span></div>' +
+    '<button class="ghost" data-edit-account="' + escapeHtml(a.rowNumber) + '">編輯</button></div>' +
+    '<div class="house-detail"><span>帳號 ' + escapeHtml(a.username) + '</span></div>' +
     (a.status === '待審核'
       ? '<div style="display:flex;gap:8px;margin-top:10px">' +
-        '<button class="ghost" data-approve="' + a.rowNumber + '">核准</button>' +
-        '<button class="ghost" data-reject="' + a.rowNumber + '">拒絕</button></div>'
+        '<button class="ghost" data-approve="' + escapeHtml(a.rowNumber) + '">核准</button>' +
+        '<button class="ghost" data-reject="' + escapeHtml(a.rowNumber) + '">拒絕</button></div>'
       : '') +
     '</div>').join('');
   document.querySelectorAll('[data-edit-account]').forEach(btn =>
@@ -4128,12 +4235,12 @@ function openAccountEditor(rowNumber) {
 
 function renderPermToggles() {
   $('permToggles').innerHTML = PERM_GROUPS.map(g =>
-    '<div class="bgroup"><div class="bgroup-title">' + g.title + '</div>' +
+    '<div class="bgroup"><div class="bgroup-title">' + escapeHtml(g.title) + '</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
     g.items.map(([key, label]) =>
       '<button class="ghost perm-chip' +
       (editingAccount.permissions[key] ? ' on' : '') +
-      '" data-perm="' + key + '">' + label + '</button>').join('') +
+      '" data-perm="' + escapeHtml(key) + '">' + escapeHtml(label) + '</button>').join('') +
     '</div></div>').join('');
   document.querySelectorAll('[data-perm]').forEach(btn =>
     btn.addEventListener('click', () => {
@@ -4193,7 +4300,7 @@ async function loadCodeLists() {
     codeLists = data.lists;
     const sel = $('codeListSelect');
     sel.innerHTML = Object.keys(CODE_LIST_LABELS)
-      .map(k => '<option value="' + k + '">' + CODE_LIST_LABELS[k] + '</option>').join('');
+      .map(k => '<option value="' + escapeHtml(k) + '">' + escapeHtml(CODE_LIST_LABELS[k]) + '</option>').join('');
     sel.value = currentCodeKey;
     renderCodeItems();
   } catch (err) { settingsError(err); }
@@ -4210,7 +4317,7 @@ function renderCodeItems() {
   $('codeDirty').classList.toggle('hidden', !codeDirtyKeys[currentCodeKey]);
   $('codeItems').innerHTML = items.map((v, i) =>
     '<div class="house-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-left:4px solid var(--green)">' +
-    '<span style="font-size:17px"><span style="color:var(--muted)">' + (i + 1) + '.</span> ' + v + '</span>' +
+    '<span style="font-size:17px"><span style="color:var(--muted)">' + (i + 1) + '.</span> ' + escapeHtml(v) + '</span>' +
     '<button class="ghost" data-del-code="' + i + '">刪除</button></div>').join('') ||
     '<div style="color:var(--muted)">尚無項目</div>';
   document.querySelectorAll('[data-del-code]').forEach(btn =>
@@ -4246,7 +4353,7 @@ async function loadDiscount() {
     const vendorSel = $('discountVendor');
     const cur = vendorSel.value;
     vendorSel.innerHTML = data.vendors
-      .map(v => '<option value="' + v + '">' + v + '</option>').join('');
+      .map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('');
     vendorSel.value = data.vendors.indexOf(cur) >= 0 ? cur : (data.vendors[0] || '');
     if (vendorSel.value !== data.vendor) { loadDiscount(); return; }
     const d = data.discount || data.suggested || {};
@@ -4305,7 +4412,7 @@ async function saveParams() {
 
 function settingsError(err) {
   if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-  else showBanner('error', err.message || t('networkError'));
+  else showBanner('error', localizeValidation(err));
 }
 
 // ---------- 初始化 ----------
@@ -4389,7 +4496,7 @@ $('savePwBtn').addEventListener('click', async () => {
     $('newPassword2').value = '';
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else showBanner('error', err.message || t('applyFailed'));
+    else showBanner('error', localizeValidation(err));
   } finally {
     $('savePwBtn').disabled = false;
   }
@@ -4417,7 +4524,7 @@ $('applyBtn').addEventListener('click', async () => {
     $('applyPassword').value = '';
     $('applyPassword2').value = '';
   } catch (err) {
-    showBanner('error', err.message || t('applyFailed'));
+    showBanner('error', localizeValidation(err));
   } finally {
     $('applyBtn').disabled = false;
   }
@@ -4438,9 +4545,9 @@ $('logoutBtn').addEventListener('click', () => {
   incomeStatsData = null;
   priceContext = null;
   batchContext = null;
-  localStorage.removeItem('zx_token');
-  localStorage.removeItem('zx_username');
-  localStorage.removeItem('zx_perms');
+  operatorName = '';
+  userRole = '';
+  clearSessionStorage();
   showBanner('', '');
   showLogin();
 });
@@ -4527,6 +4634,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) flushQueue();
 });
 
+$('banner').addEventListener('click', () => showBanner('', ''));
 applyI18n();
 if (token) {
   showReport();
