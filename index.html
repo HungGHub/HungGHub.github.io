@@ -254,9 +254,7 @@
 
   <nav class="tabbar hidden" id="tabbar">
     <button id="tabReport" data-i18n="tabReport">填報</button>
-    <button id="tabSales" data-i18n="tabSales">銷售登錄</button>
-    <button id="tabFeed" data-i18n="tabFeed">飼料登錄</button>
-    <button id="tabExpense" data-i18n="tabExpense">雜項收支</button>
+    <button id="tabEntry" data-i18n="tabEntry">業務登錄</button>
     <button id="tabDashboard" data-i18n="tabDashboard">綜合統計</button>
   </nav>
 
@@ -307,8 +305,21 @@
   </section>
 
 
+
+
+
+
+
+  <!-- 業務登錄 -->
+  <section id="entryView" class="hidden">
+    <nav class="tabbar" id="entryTabbar">
+      <button id="entryTabSales" data-i18n="tabSales">銷售登錄</button>
+      <button id="entryTabFeed" data-i18n="tabFeed">飼料登錄</button>
+      <button id="entryTabExpense" data-i18n="tabExpense">雜項收支</button>
+      <button id="entryTabPrice" data-i18n="tabPrice">蛋價登錄</button>
+    </nav>
   <!-- 銷售登錄 -->
-  <section id="salesView" class="hidden">
+  <div id="subSales" class="hidden">
     <div class="card">
       <label class="field">
         <span data-i18n="date">日期</span>
@@ -355,11 +366,9 @@
       <h2 data-i18n="recentSales">最近銷售</h2>
       <div id="recentSales"></div>
     </div>
-  </section>
-
-
+  </div>
   <!-- 飼料登錄 -->
-  <section id="feedView" class="hidden">
+  <div id="subFeed" class="hidden">
     <div class="card">
       <label class="field">
         <span data-i18n="feedDate">進貨日期</span>
@@ -433,11 +442,9 @@
       <h2 data-i18n="recentFeeds">最近進貨</h2>
       <div id="recentFeeds"></div>
     </div>
-  </section>
-
-
+  </div>
   <!-- 雜項支出登錄 -->
-  <section id="expenseView" class="hidden">
+  <div id="subExpense" class="hidden">
     <nav class="tabbar" id="expenseModeBar">
       <button id="modeExpense" class="active" data-i18n="expenseLabel">支出</button>
       <button id="modeIncome" data-i18n="incomeLabel">收入</button>
@@ -490,6 +497,26 @@
       <h2 id="recentTitle" data-i18n="recentExpenses">最近支出</h2>
       <div id="recentExpenses"></div>
     </div>
+  </div>
+  <!-- 蛋價登錄 -->
+  <div id="subPrice" class="hidden">
+    <div class="card">
+      <label class="field">
+        <span data-i18n="priceDate">價格日期</span>
+        <input type="date" id="priceDate" />
+      </label>
+      <div class="house">
+        <div class="name" data-i18n="eggPrice">產地價格（元/斤）</div>
+        <div class="ref" id="priceTodayInfo"></div>
+        <input type="number" inputmode="decimal" min="0" step="0.1" id="priceValue" value="0" />
+      </div>
+    </div>
+    <button class="primary" id="savePriceBtn" data-i18n="savePrice">登錄蛋價</button>
+    <div class="card" style="margin-top:14px">
+      <h2 data-i18n="recentPrices">最近蛋價</h2>
+      <div id="recentPrices"></div>
+    </div>
+  </div>
   </section>
 
   <!-- 綜合統計 -->
@@ -706,7 +733,11 @@ const I18N = {
     monthIncome: '本月收入', monthExpense: '本月支出', monthNet: '本月淨額',
     yearIncome: '今年收入', yearExpense: '今年支出', pendingIncome: '待收款金額',
     incomeCategoryShare: '收入大類占比', monthlyIncomeExpense: '每月收入與支出',
-    monthlyFinance: '月度收支'
+    monthlyFinance: '月度收支',
+    tabEntry: '業務登錄', tabPrice: '蛋價登錄', priceDate: '價格日期',
+    eggPrice: '產地價格（元/斤）', savePrice: '登錄蛋價', priceSaved: '蛋價已登錄',
+    recentPrices: '最近蛋價', priceRequired: '價格必須大於 0',
+    priceJumpWarn: '新價格 {price} 與最近價格 {latest} 相差超過 25%，確定要登錄嗎？'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -780,7 +811,11 @@ const I18N = {
     monthIncome: 'Thu tháng này', monthExpense: 'Chi tháng này', monthNet: 'Ròng tháng này',
     yearIncome: 'Thu năm nay', yearExpense: 'Chi năm nay', pendingIncome: 'Chưa thu',
     incomeCategoryShare: 'Theo loại thu', monthlyIncomeExpense: 'Thu chi hàng tháng',
-    monthlyFinance: 'Thu chi theo tháng'
+    monthlyFinance: 'Thu chi theo tháng',
+    tabEntry: 'Nhập liệu', tabPrice: 'Giá trứng', priceDate: 'Ngày giá',
+    eggPrice: 'Giá trứng', savePrice: 'Lưu giá', priceSaved: 'Đã lưu giá',
+    recentPrices: 'Giá gần đây', priceRequired: 'Giá phải lớn hơn 0',
+    priceJumpWarn: 'Giá mới {price} chênh hơn 25% so với {latest}, xác nhận?'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -855,7 +890,11 @@ const I18N = {
     monthIncome: 'Masuk Bulan Ini', monthExpense: 'Keluar Bulan Ini', monthNet: 'Bersih Bulan Ini',
     yearIncome: 'Masuk Tahun Ini', yearExpense: 'Keluar Tahun Ini', pendingIncome: 'Belum Diterima',
     incomeCategoryShare: 'Per Kategori Masuk', monthlyIncomeExpense: 'Masuk & Keluar Bulanan',
-    monthlyFinance: 'Keuangan Bulanan'
+    monthlyFinance: 'Keuangan Bulanan',
+    tabEntry: 'Entri', tabPrice: 'Harga Telur', priceDate: 'Tanggal Harga',
+    eggPrice: 'Harga Telur', savePrice: 'Simpan Harga', priceSaved: 'Harga tersimpan',
+    recentPrices: 'Harga Terakhir', priceRequired: 'Harga harus lebih dari 0',
+    priceJumpWarn: 'Harga baru {price} berbeda lebih dari 25% dari {latest}, yakin?'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -930,7 +969,11 @@ const I18N = {
     monthIncome: 'Income This Month', monthExpense: 'Expense This Month', monthNet: 'Net This Month',
     yearIncome: 'Income This Year', yearExpense: 'Expense This Year', pendingIncome: 'Receivable',
     incomeCategoryShare: 'Income by Category', monthlyIncomeExpense: 'Monthly Income & Expense',
-    monthlyFinance: 'Monthly Finance'
+    monthlyFinance: 'Monthly Finance',
+    tabEntry: 'Entry', tabPrice: 'Egg Price', priceDate: 'Price Date',
+    eggPrice: 'Egg Price', savePrice: 'Save Price', priceSaved: 'Price saved',
+    recentPrices: 'Recent Prices', priceRequired: 'Price must be over 0',
+    priceJumpWarn: 'New price {price} differs over 25% from {latest}. Confirm?'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -1004,7 +1047,11 @@ const I18N = {
     monthIncome: 'รายรับเดือนนี้', monthExpense: 'รายจ่ายเดือนนี้', monthNet: 'สุทธิเดือนนี้',
     yearIncome: 'รายรับปีนี้', yearExpense: 'รายจ่ายปีนี้', pendingIncome: 'รอรับเงิน',
     incomeCategoryShare: 'รายรับตามหมวด', monthlyIncomeExpense: 'รายรับรายจ่ายรายเดือน',
-    monthlyFinance: 'การเงินรายเดือน'
+    monthlyFinance: 'การเงินรายเดือน',
+    tabEntry: 'บันทึก', tabPrice: 'ราคาไข่', priceDate: 'วันที่ราคา',
+    eggPrice: 'ราคาไข่', savePrice: 'บันทึกราคา', priceSaved: 'บันทึกแล้ว',
+    recentPrices: 'ราคาล่าสุด', priceRequired: 'ราคาต้องมากกว่า 0',
+    priceJumpWarn: 'ราคาใหม่ {price} ต่างจาก {latest} เกิน 25% ยืนยัน?'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -1079,7 +1126,11 @@ const I18N = {
     monthIncome: 'Kita Ngayong Buwan', monthExpense: 'Gastos Ngayong Buwan', monthNet: 'Neto Ngayong Buwan',
     yearIncome: 'Kita Ngayong Taon', yearExpense: 'Gastos Ngayong Taon', pendingIncome: 'Sisingilin',
     incomeCategoryShare: 'Kita Ayon sa Kategorya', monthlyIncomeExpense: 'Buwanang Kita at Gastos',
-    monthlyFinance: 'Buwanang Pananalapi'
+    monthlyFinance: 'Buwanang Pananalapi',
+    tabEntry: 'Entry', tabPrice: 'Presyo ng Itlog', priceDate: 'Petsa ng Presyo',
+    eggPrice: 'Presyo ng Itlog', savePrice: 'I-save ang Presyo', priceSaved: 'Na-save na',
+    recentPrices: 'Kamakailang Presyo', priceRequired: 'Dapat higit sa 0 ang presyo',
+    priceJumpWarn: 'Ang bagong presyo {price} ay higit 25% ang layo sa {latest}. Kumpirmahin?'
   }
 };
 
@@ -1088,7 +1139,7 @@ if (!I18N[lang]) lang = 'zh-TW';
 let token = localStorage.getItem('zx_token') || '';
 let operatorName = localStorage.getItem('zx_operator') || '';
 let currentUsername = localStorage.getItem('zx_username') || '';
-let permissions = { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false, expense: false, expenseStats: false };
+let permissions = { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false, expense: false, expenseStats: false, price: false };
 try { permissions = JSON.parse(localStorage.getItem('zx_perms') || '') || permissions; } catch (e) {}
 let statusData = null;
 let statsData = null;
@@ -1251,6 +1302,109 @@ function prefillFromToday() {
   $('washEggs').value = statusData.today.washEggs || 0;
   $('brokenEggs').value = statusData.today.brokenEggs || 0;
   updateTotals();
+}
+
+// ---------- 業務登錄 ----------
+const ENTRY_PAGES = [
+  { key: 'sales', btn: 'entryTabSales', view: 'subSales' },
+  { key: 'feed', btn: 'entryTabFeed', view: 'subFeed' },
+  { key: 'expense', btn: 'entryTabExpense', view: 'subExpense' },
+  { key: 'price', btn: 'entryTabPrice', view: 'subPrice' }
+];
+let currentEntryTab = localStorage.getItem('zx_entry_module') || 'sales';
+
+function hasAnyEntry() {
+  return ENTRY_PAGES.some(p => permissions[p.key]);
+}
+
+function applyEntryPermissions() {
+  ENTRY_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !permissions[p.key]));
+}
+
+function switchEntryTab(key) {
+  if (!permissions[key]) {
+    const first = ENTRY_PAGES.find(p => permissions[p.key]);
+    if (!first) return;
+    key = first.key;
+  }
+  currentEntryTab = key;
+  localStorage.setItem('zx_entry_module', key);
+  ENTRY_PAGES.forEach(p => {
+    $(p.btn).classList.toggle('active', p.key === key);
+    $(p.view).classList.toggle('hidden', p.key !== key);
+  });
+  if (key === 'sales') loadSaleContext();
+  if (key === 'feed') loadFeedContext();
+  if (key === 'expense') setExpenseMode(expenseMode);
+  if (key === 'price') loadPriceContext();
+}
+
+// ---------- 蛋價登錄 ----------
+let priceContext = null;
+
+async function loadPriceContext() {
+  if (priceContext) { buildPriceForm(); return; }
+  try {
+    priceContext = await api('getPriceContext', {});
+    buildPriceForm();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else showBanner('error', t('networkError'));
+  }
+}
+
+function buildPriceForm() {
+  if (!priceContext) return;
+  if (!$('priceDate').value) {
+    $('priceDate').value = priceContext.serverDate.replace(/\//g, '-');
+  }
+  if (Number($('priceValue').value) === 0 && priceContext.todayPrice) {
+    $('priceValue').value = priceContext.todayPrice;
+  }
+  $('priceTodayInfo').innerHTML =
+    '<span>' + t('todayPrice') + ' ' +
+    (priceContext.todayPrice ? fmt(priceContext.todayPrice, 1) + ' ' + t('pricePerJin') : '—') +
+    '</span>';
+  const list = priceContext.recentPrices || [];
+  $('recentPrices').innerHTML = list.length ? list.map(p =>
+    '<div class="sale-row"><div><div class="s-main">' + p.date + '</div></div>' +
+    '<div class="s-amt">' + fmt(p.price, 1) + ' ' + t('pricePerJin') + '</div></div>').join('')
+    : '<div style="color:var(--muted)">' + t('noData') + '</div>';
+}
+
+async function doSavePrice() {
+  const price = num('priceValue');
+  if (price <= 0) { showBanner('error', t('priceRequired')); return; }
+  const payload = {
+    date: $('priceDate').value.replace(/-/g, '/'),
+    price: price
+  };
+  const btn = $('savePriceBtn');
+  btn.disabled = true;
+  showBanner('', '');
+  try {
+    let result = await api('savePrice', payload);
+    if (result.requiresConfirmation) {
+      if (!confirm(t('priceJumpWarn', {
+        price: fmt(price, 1), latest: fmt(result.latestPrice, 1)
+      }))) return;
+      result = await api('savePrice',
+        Object.assign({}, payload, { confirmPriceJump: true }));
+    }
+    showBanner('ok', t('priceSaved') + '（' + result.date + ' ' +
+      fmt(result.price, 1) + ' ' + t('pricePerJin') + '）');
+    priceContext = null;
+    saleContext = null;
+    await loadPriceContext();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else if (err.code === 'VALIDATION') showBanner('error', t('priceRequired'));
+    else showBanner('error', t('networkError'));
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 // ---------- 綜合統計 ----------
@@ -1463,13 +1617,13 @@ async function flushQueue() {
 // ---------- 流程 ----------
 const TAB_PAGES = [
   { key: 'report', btn: 'tabReport', view: 'reportView', subtitle: 'dailyReport' },
-  { key: 'sales', btn: 'tabSales', view: 'salesView', subtitle: 'tabSales' },
-  { key: 'feed', btn: 'tabFeed', view: 'feedView', subtitle: 'tabFeed' },
-  { key: 'expense', btn: 'tabExpense', view: 'expenseView', subtitle: 'tabExpense' },
+  { key: 'entry', btn: 'tabEntry', view: 'entryView', subtitle: 'tabEntry' },
   { key: 'dashboard', btn: 'tabDashboard', view: 'dashboardView', subtitle: 'tabDashboard' }
 ];
 function tabAllowed(key) {
-  return key === 'dashboard' ? hasAnyStats() : !!permissions[key];
+  if (key === 'dashboard') return hasAnyStats();
+  if (key === 'entry') return hasAnyEntry();
+  return !!permissions[key];
 }
 function showLogin() {
   $('loginView').classList.remove('hidden');
@@ -1489,6 +1643,7 @@ function applyPermissions() {
   $('tabbar').classList.toggle('hidden', allowed.length < 2);
   TAB_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !tabAllowed(p.key)));
   applyStatPermissions();
+  applyEntryPermissions();
 }
 let currentTab = 'report';
 function switchTab(tab) {
@@ -1499,9 +1654,7 @@ function switchTab(tab) {
     $(p.btn).classList.toggle('active', p.key === tab);
     $(p.view).classList.toggle('hidden', p.key !== tab);
   });
-  if (tab === 'sales') loadSaleContext();
-  if (tab === 'feed') loadFeedContext();
-  if (tab === 'expense') setExpenseMode(expenseMode);
+  if (tab === 'entry') switchEntryTab(currentEntryTab);
   if (tab === 'dashboard') loadDashboard();
 }
 function handleSessionExpired() {
@@ -1538,7 +1691,7 @@ async function doLogin() {
     token = data.token;
     operatorName = data.operatorName;
     currentUsername = data.username;
-    permissions = data.permissions || { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false, expense: false, expenseStats: false };
+    permissions = data.permissions || { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false, expense: false, expenseStats: false, price: false };
     statsData = null;
     saleContext = null;
     salesStatsData = null;
@@ -1548,6 +1701,7 @@ async function doLogin() {
     expenseStatsData = null;
     incomeContext = null;
     incomeStatsData = null;
+    priceContext = null;
     localStorage.setItem('zx_token', token);
     localStorage.setItem('zx_operator', operatorName);
     localStorage.setItem('zx_username', currentUsername);
@@ -2020,6 +2174,7 @@ async function doSaveSale() {
     expenseStatsData = null;
     incomeContext = null;
     incomeStatsData = null;
+    priceContext = null;
     await loadSaleContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -2350,6 +2505,7 @@ async function doSaveFeed() {
     expenseStatsData = null;
     incomeContext = null;
     incomeStatsData = null;
+    priceContext = null;
     await loadFeedContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -2655,6 +2811,7 @@ async function doSaveExpense() {
     expenseStatsData = null;
     incomeContext = null;
     incomeStatsData = null;
+    priceContext = null;
     await loadExpenseContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -2967,6 +3124,7 @@ async function doSaveIncome() {
     $('expenseNote').value = '';
     incomeContext = null;
     incomeStatsData = null;
+    priceContext = null;
     await loadIncomeContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -3011,6 +3169,7 @@ $('langSelect').addEventListener('change', e => {
   setExpenseModeLabelsOnly();
   if (expenseStatsData) renderExpenseStats();
   renderDashboardOverview();
+  if (priceContext) buildPriceForm();
   if (statsData) renderStats();
 });
 $('loginBtn').addEventListener('click', doLogin);
@@ -3018,7 +3177,7 @@ $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(
 $('logoutBtn').addEventListener('click', () => {
   token = '';
   currentUsername = '';
-  permissions = { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false, expense: false, expenseStats: false };
+  permissions = { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false, expense: false, expenseStats: false, price: false };
   statsData = null;
   saleContext = null;
   salesStatsData = null;
@@ -3028,6 +3187,7 @@ $('logoutBtn').addEventListener('click', () => {
   expenseStatsData = null;
   incomeContext = null;
   incomeStatsData = null;
+  priceContext = null;
   localStorage.removeItem('zx_token');
   localStorage.removeItem('zx_username');
   localStorage.removeItem('zx_perms');
@@ -3035,7 +3195,6 @@ $('logoutBtn').addEventListener('click', () => {
   showLogin();
 });
 $('tabReport').addEventListener('click', () => switchTab('report'));
-$('tabSales').addEventListener('click', () => switchTab('sales'));
 document.querySelectorAll('#salesTrendSeg button[data-range]').forEach(btn => {
   btn.addEventListener('click', () => {
     salesTrendRange = btn.dataset.range;
@@ -3052,14 +3211,19 @@ $('saleCustomer').addEventListener('change', () => {
   $(id).addEventListener('focus', () => $(id).select());
 });
 $('saveSaleBtn').addEventListener('click', doSaveSale);
-$('tabFeed').addEventListener('click', () => switchTab('feed'));
 ['feedPrice', 'feedWeight', 'feedFreight'].forEach(id => {
   $(id).addEventListener('input', updateFeedEst);
   $(id).addEventListener('focus', () => $(id).select());
 });
 $('saveFeedBtn').addEventListener('click', doSaveFeed);
 $('feedSpecialNo').addEventListener('input', toggleSpecialFields);
-$('tabExpense').addEventListener('click', () => switchTab('expense'));
+$('tabEntry').addEventListener('click', () => switchTab('entry'));
+$('entryTabSales').addEventListener('click', () => switchEntryTab('sales'));
+$('entryTabFeed').addEventListener('click', () => switchEntryTab('feed'));
+$('entryTabExpense').addEventListener('click', () => switchEntryTab('expense'));
+$('entryTabPrice').addEventListener('click', () => switchEntryTab('price'));
+$('priceValue').addEventListener('focus', () => $('priceValue').select());
+$('savePriceBtn').addEventListener('click', doSavePrice);
 $('tabDashboard').addEventListener('click', () => switchTab('dashboard'));
 $('subTabStats').addEventListener('click', () => switchStatTab('stats'));
 $('subTabSalesStats').addEventListener('click', () => switchStatTab('salesStats'));
