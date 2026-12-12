@@ -1,10 +1,1 @@
-{
-  "name": "振馨畜牧場營運系統 PWA",
-  "short_name": "畜牧場 PWA",
-  "description": "雞舍每日產蛋/損耗填報與營運管理後台",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0f172a",
-  "icons": []
-}
+{"background_color":"#f6f7f4","description":"振馨畜牧場每日產蛋與損耗填報","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"},{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any maskable","sizes":"512x512","src":"icon-512.png","type":"image/png"}],"lang":"zh-Hant","name":"振馨畜牧場管理系統","orientation":"portrait","scope":"./","short_name":"振馨畜牧場","start_url":"./index.html","theme_color":"#166534"}
