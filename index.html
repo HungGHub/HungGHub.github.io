@@ -284,6 +284,10 @@
 
   <!-- 填報 -->
   <section id="reportView" class="hidden">
+    <nav class="tabbar" id="reportTabbar">
+      <button id="subTabReportEgg" data-i18n="tabStats">產蛋</button>
+      <button id="subTabReportLoss" data-i18n="tabLoss">損耗</button>
+    </nav>
 
     <div class="card">
       <label class="field" style="margin-bottom:0">
@@ -292,7 +296,7 @@
       </label>
     </div>
 
-    <div class="card">
+    <div class="card" id="reportEggCard">
       <h2><span data-i18n="eggsTitle">產蛋紀錄</span>（<span data-i18n="boxes">箱</span>）</h2>
       <div class="grid" id="eggGrid"></div>
       <div class="grid2" id="washBrokenGrid"></div>
@@ -302,7 +306,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card hidden" id="reportLossCard">
       <h2><span data-i18n="lossTitle">損耗紀錄</span>（<span data-i18n="birds">隻</span>）</h2>
       <div class="grid" id="lossGrid"></div>
       <div class="total-row">
@@ -921,7 +925,7 @@ const I18N = {
     tabLoss: '損耗', todayLoss: '今日損耗', thisWeekLoss: '本週損耗',
     lastWeekLoss: '上週損耗', thisMonthLoss: '本月損耗', lastMonthLoss: '上月損耗',
     lossRate: '損耗率', lossTrend: '每日損耗（近30天）',
-    lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗'
+    lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗', submitEgg: '送出產蛋', submitLoss: '送出損耗'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -1016,7 +1020,7 @@ const I18N = {
     tabLoss: 'Hao hụt', todayLoss: 'Hao hụt hôm nay', thisWeekLoss: 'Tuần này',
     lastWeekLoss: 'Tuần trước', thisMonthLoss: 'Tháng này', lastMonthLoss: 'Tháng trước',
     lossRate: 'Tỷ lệ hao hụt', lossTrend: 'Hao hụt hàng ngày (30 ngày)',
-    lossByHouse: 'Theo chuồng (tháng này)', monthlyLoss: 'Hao hụt theo tháng'
+    lossByHouse: 'Theo chuồng (tháng này)', monthlyLoss: 'Hao hụt theo tháng', submitEgg: 'Gửi trứng', submitLoss: 'Gửi hao hụt'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -1112,7 +1116,7 @@ const I18N = {
     tabLoss: 'Kematian', todayLoss: 'Mati Hari Ini', thisWeekLoss: 'Minggu Ini',
     lastWeekLoss: 'Minggu Lalu', thisMonthLoss: 'Bulan Ini', lastMonthLoss: 'Bulan Lalu',
     lossRate: 'Tingkat Kematian', lossTrend: 'Kematian Harian (30 hari)',
-    lossByHouse: 'Per Kandang (Bulan Ini)', monthlyLoss: 'Kematian Bulanan'
+    lossByHouse: 'Per Kandang (Bulan Ini)', monthlyLoss: 'Kematian Bulanan', submitEgg: 'Kirim Telur', submitLoss: 'Kirim Kematian'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -1208,7 +1212,7 @@ const I18N = {
     tabLoss: 'Loss', todayLoss: 'Loss Today', thisWeekLoss: 'Loss This Week',
     lastWeekLoss: 'Loss Last Week', thisMonthLoss: 'Loss This Month', lastMonthLoss: 'Loss Last Month',
     lossRate: 'Loss Rate', lossTrend: 'Daily Loss (30 days)',
-    lossByHouse: 'Loss by House (This Month)', monthlyLoss: 'Monthly Loss'
+    lossByHouse: 'Loss by House (This Month)', monthlyLoss: 'Monthly Loss', submitEgg: 'Submit Eggs', submitLoss: 'Submit Loss'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -1303,7 +1307,7 @@ const I18N = {
     tabLoss: 'การตาย', todayLoss: 'ตายวันนี้', thisWeekLoss: 'สัปดาห์นี้',
     lastWeekLoss: 'สัปดาห์ก่อน', thisMonthLoss: 'เดือนนี้', lastMonthLoss: 'เดือนก่อน',
     lossRate: 'อัตราตาย', lossTrend: 'ตายรายวัน (30 วัน)',
-    lossByHouse: 'ตามเล้า (เดือนนี้)', monthlyLoss: 'ตายรายเดือน'
+    lossByHouse: 'ตามเล้า (เดือนนี้)', monthlyLoss: 'ตายรายเดือน', submitEgg: 'ส่งไข่', submitLoss: 'ส่งการตาย'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -1399,7 +1403,7 @@ const I18N = {
     tabLoss: 'Namatay', todayLoss: 'Namatay Ngayon', thisWeekLoss: 'Ngayong Linggo',
     lastWeekLoss: 'Nakaraang Linggo', thisMonthLoss: 'Ngayong Buwan', lastMonthLoss: 'Nakaraang Buwan',
     lossRate: 'Rate ng Namatay', lossTrend: 'Araw-araw na Namatay (30 araw)',
-    lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay'
+    lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay', submitEgg: 'I-submit ang Itlog', submitLoss: 'I-submit ang Namatay'
   }
 };
 
@@ -1408,8 +1412,10 @@ if (!I18N[lang]) lang = 'zh-TW';
 let token = localStorage.getItem('zx_token') || '';
 let operatorName = localStorage.getItem('zx_operator') || '';
 let currentUsername = localStorage.getItem('zx_username') || '';
-let permissions = { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false, expense: false, expenseStats: false, price: false, batch: false };
-try { permissions = JSON.parse(localStorage.getItem('zx_perms') || '') || permissions; } catch (e) {}
+// 權限：大項與子項各自獨立，兩者都開放才能看到/使用子項
+function can(main, sub) { return !!permissions[main] && !!permissions[sub]; }
+let permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false };
+try { permissions = Object.assign({}, permissions, JSON.parse(localStorage.getItem('zx_perms') || '{}')); } catch (e) {}
 let statusData = null;
 let statsData = null;
 let trendRange = '30';
@@ -1573,6 +1579,33 @@ function prefillFromToday() {
   updateTotals();
 }
 
+// ---------- 每日填報子項（產蛋／損耗） ----------
+const REPORT_PAGES = [
+  { key: 'reportEgg', btn: 'subTabReportEgg', view: 'reportEggCard', part: 'egg' },
+  { key: 'reportLoss', btn: 'subTabReportLoss', view: 'reportLossCard', part: 'loss' }
+];
+let currentReportPart = 'egg';
+
+function applyReportPermissions() {
+  REPORT_PAGES.forEach(p =>
+    $(p.btn).classList.toggle('hidden', !can('report', p.key)));
+}
+
+function switchReportTab(part) {
+  const page = REPORT_PAGES.find(p => p.part === part);
+  if (!page || !can('report', page.key)) {
+    const first = REPORT_PAGES.find(p => can('report', p.key));
+    if (!first) return;
+    part = first.part;
+  }
+  currentReportPart = part;
+  REPORT_PAGES.forEach(p => {
+    $(p.btn).classList.toggle('active', p.part === part);
+    $(p.view).classList.toggle('hidden', p.part !== part);
+  });
+  $('submitBtn').textContent = t(part === 'egg' ? 'submitEgg' : 'submitLoss');
+}
+
 // ---------- 業務登錄 ----------
 const ENTRY_PAGES = [
   { key: 'sales', btn: 'entryTabSales', view: 'subSales' },
@@ -1584,16 +1617,16 @@ const ENTRY_PAGES = [
 let currentEntryTab = localStorage.getItem('zx_entry_module') || 'sales';
 
 function hasAnyEntry() {
-  return ENTRY_PAGES.some(p => permissions[p.key]);
+  return ENTRY_PAGES.some(p => can('entry', p.key));
 }
 
 function applyEntryPermissions() {
-  ENTRY_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !permissions[p.key]));
+  ENTRY_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !can('entry', p.key)));
 }
 
 function switchEntryTab(key) {
-  if (!permissions[key]) {
-    const first = ENTRY_PAGES.find(p => permissions[p.key]);
+  if (!can('entry', key)) {
+    const first = ENTRY_PAGES.find(p => can('entry', p.key));
     if (!first) return;
     key = first.key;
   }
@@ -1847,17 +1880,17 @@ const STAT_PAGES = [
 let currentStatTab = 'stats';
 
 function hasAnyStats() {
-  return STAT_PAGES.some(p => permissions[p.key]);
+  return STAT_PAGES.some(p => can('dashboard', p.key));
 }
 
 function applyStatPermissions() {
-  STAT_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !permissions[p.key]));
+  STAT_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !can('dashboard', p.key)));
 }
 
 function switchStatTab(key) {
   const page = STAT_PAGES.find(p => (p.id || p.key) === key);
-  if (!page || !permissions[page.key]) {
-    const first = STAT_PAGES.find(p => permissions[p.key]);
+  if (!page || !can('dashboard', page.key)) {
+    const first = STAT_PAGES.find(p => can('dashboard', p.key));
     if (!first) return;
     key = first.id || first.key;
   }
@@ -1878,19 +1911,19 @@ async function loadDashboard() {
   switchStatTab(currentStatTab);
   // 總覽需要各模組資料，有權限的才抓（已抓過的用快取）
   const jobs = [];
-  if (permissions.stats && !statsData) {
+  if (can('dashboard', 'stats') && !statsData) {
     jobs.push(api('getEggStats', {}).then(d => { statsData = d; }).catch(() => {}));
   }
-  if (permissions.salesStats && !salesStatsData) {
+  if (can('dashboard', 'salesStats') && !salesStatsData) {
     jobs.push(api('getSalesStats', {}).then(d => { salesStatsData = d; }).catch(() => {}));
   }
-  if (permissions.feedStats && !feedStatsData) {
+  if (can('dashboard', 'feedStats') && !feedStatsData) {
     jobs.push(api('getFeedStats', {}).then(d => { feedStatsData = d; }).catch(() => {}));
   }
-  if (permissions.expenseStats && !expenseStatsData) {
+  if (can('dashboard', 'expenseStats') && !expenseStatsData) {
     jobs.push(api('getExpenseStats', {}).then(d => { expenseStatsData = d; }).catch(() => {}));
   }
-  if (permissions.expenseStats && !incomeStatsData) {
+  if (can('dashboard', 'expenseStats') && !incomeStatsData) {
     jobs.push(api('getIncomeStats', {}).then(d => { incomeStatsData = d; }).catch(() => {}));
   }
   if (jobs.length) await Promise.all(jobs);
@@ -1918,7 +1951,7 @@ function renderDashboardOverview() {
   const monthPrefix = todayStr.slice(0, 7);
 
   // 蛋庫存：累計產蛋（正常含洗蛋／破蛋分開）− 累計銷售，與試算表月銷售統計同口徑
-  if (permissions.stats && permissions.salesStats && statsData && salesStatsData) {
+  if (can('dashboard', 'stats') && can('dashboard', 'salesStats') && statsData && salesStatsData) {
     let prodNormal = 0, prodBroken = 0;
     statsData.days.forEach(d => {
       for (let i = 1; i <= 7; i++) prodNormal += d.eggs[i] || 0;
@@ -1941,7 +1974,7 @@ function renderDashboardOverview() {
   }
 
   // 今日產蛋
-  if (permissions.stats && statsData) {
+  if (can('dashboard', 'stats') && statsData) {
     const today = statsData.days.find(d => d.date === todayStr);
     if (today) {
       let total = (today.washEggs || 0) + (today.brokenEggs || 0);
@@ -1958,7 +1991,7 @@ function renderDashboardOverview() {
 
   // 今日銷售
   let monthSales = null, monthFeed = null, monthExpense = null;
-  if (permissions.salesStats && salesStatsData) {
+  if (can('dashboard', 'salesStats') && salesStatsData) {
     const todaySales = salesStatsData.sales.filter(s => s.date === todayStr);
     html += stat(t('todaySales'), '$' + fmt(todaySales.reduce((s, x) => s + x.amount, 0)),
       [todaySales.length + ' ' + t('recordDays')]);
@@ -1969,12 +2002,12 @@ function renderDashboardOverview() {
 
   // 待對帳（銷售＋飼料）／待請款
   let pending = 0, hasPending = false;
-  if (permissions.salesStats && salesStatsData) {
+  if (can('dashboard', 'salesStats') && salesStatsData) {
     pending += salesStatsData.sales.filter(s => s.status === '待對帳')
       .reduce((s, x) => s + x.amount, 0);
     hasPending = true;
   }
-  if (permissions.feedStats && feedStatsData) {
+  if (can('dashboard', 'feedStats') && feedStatsData) {
     pending += feedStatsData.feeds.filter(f => f.status === '待對帳')
       .reduce((s, x) => s + x.amount, 0);
     hasPending = true;
@@ -1984,7 +2017,7 @@ function renderDashboardOverview() {
   }
   if (hasPending) html += stat(t('pendingTotal'), '$' + fmt(pending), []);
   let monthIncome = null;
-  if (permissions.expenseStats && expenseStatsData) {
+  if (can('dashboard', 'expenseStats') && expenseStatsData) {
     const unpaid = expenseStatsData.expenses.filter(e => e.status === '待請款/未付')
       .reduce((s, x) => s + x.amount, 0);
     html += stat(t('pendingExpense'), '$' + fmt(unpaid), []);
@@ -2054,9 +2087,10 @@ const TAB_PAGES = [
   { key: 'dashboard', btn: 'tabDashboard', view: 'dashboardView', subtitle: 'tabDashboard' }
 ];
 function tabAllowed(key) {
+  if (!permissions[key]) return false;
   if (key === 'dashboard') return hasAnyStats();
   if (key === 'entry') return hasAnyEntry();
-  return !!permissions[key];
+  return REPORT_PAGES.some(p => can('report', p.key));
 }
 function showLogin() {
   $('loginView').classList.remove('hidden');
@@ -2077,6 +2111,8 @@ function applyPermissions() {
   TAB_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !tabAllowed(p.key)));
   applyStatPermissions();
   applyEntryPermissions();
+  applyReportPermissions();
+  switchReportTab(currentReportPart);
 }
 let currentTab = 'report';
 function switchTab(tab) {
@@ -2124,7 +2160,7 @@ async function doLogin() {
     token = data.token;
     operatorName = data.operatorName;
     currentUsername = data.username;
-    permissions = data.permissions || { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false, expense: false, expenseStats: false, price: false, batch: false };
+    permissions = data.permissions || { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false };
     statsData = null;
     saleContext = null;
     salesStatsData = null;
@@ -2155,7 +2191,9 @@ async function doLogin() {
 }
 
 async function doSubmit() {
+  const part = currentReportPart;
   const payload = {
+    part: part,
     date: $('reportDate').value.replace(/-/g, '/'),
     eggs: {}, loss: {},
     washEggs: num('washEggs'),
@@ -2166,9 +2204,9 @@ async function doSubmit() {
     payload.loss[i] = num('loss' + i);
   }
 
-  // 產蛋合計跟昨天差 30% 以上先警示（只提醒，不阻擋）
+  // 產蛋合計跟昨天差 30% 以上先警示（只提醒，不阻擋；僅產蛋填報）
   const y = statusData && statusData.yesterday;
-  if (y) {
+  if (part === 'egg' && y) {
     let yTotal = (y.washEggs || 0) + (y.brokenEggs || 0);
     for (let i = 1; i <= 7; i++) yTotal += y.eggs[i] || 0;
     const todayTotal = Number($('eggTotal').textContent) || 0;
@@ -2205,7 +2243,7 @@ async function doSubmit() {
     }
   } finally {
     btn.disabled = false;
-    btn.textContent = t('submit');
+    btn.textContent = t(part === 'egg' ? 'submitEgg' : 'submitLoss');
   }
 }
 
@@ -3774,7 +3812,7 @@ $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(
 $('logoutBtn').addEventListener('click', () => {
   token = '';
   currentUsername = '';
-  permissions = { report: true, stats: false, sales: false, salesStats: false, feed: false, feedStats: false, expense: false, expenseStats: false, price: false, batch: false };
+  permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false };
   statsData = null;
   saleContext = null;
   salesStatsData = null;
@@ -3854,6 +3892,8 @@ $('trendHouse').addEventListener('change', e => {
   renderTrend();
 });
 $('submitBtn').addEventListener('click', doSubmit);
+$('subTabReportEgg').addEventListener('click', () => switchReportTab('egg'));
+$('subTabReportLoss').addEventListener('click', () => switchReportTab('loss'));
 $('reportDate').addEventListener('change', () => {
   // 切到非今天的日期先清空，避免把今天的數字誤寫到歷史日期
   const isToday = statusData &&
