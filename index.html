@@ -17,6 +17,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
+    font-size: 17px; line-height: 1.55;
     font-family: -apple-system, "Segoe UI", "Noto Sans TC", "Noto Sans", sans-serif;
     background: var(--bg); color: var(--text); min-height: 100vh;
   }
@@ -29,16 +30,16 @@
   }
   .header-user {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-top: 10px; font-size: 15px;
+    margin-top: 10px; font-size: 16px;
   }
   header .pending { color: #fde68a; }
   header button.ghost {
     background: rgba(255,255,255,.18); border: none; color: #fff;
   }
-  header .title { font-size: 18px; font-weight: 700; line-height: 1.25; }
-  header .subtitle { font-size: 12px; opacity: .85; }
+  header .title { font-size: 20px; font-weight: 700; line-height: 1.25; }
+  header .subtitle { font-size: 13px; opacity: .85; }
   header select {
-    font-size: 15px; padding: 8px; border-radius: 8px; border: none;
+    font-size: 16px; padding: 8px; border-radius: 8px; border: none;
     background: rgba(255,255,255,.18); color: #fff; max-width: 130px;
   }
   header select option { color: #111; }
@@ -47,11 +48,11 @@
     background: var(--card); border: 1px solid var(--border);
     border-radius: 14px; padding: 16px; margin-bottom: 14px;
   }
-  .card h2 { font-size: 16px; margin-bottom: 12px; color: var(--green-dark); }
+  .card h2 { font-size: 18px; margin-bottom: 12px; color: var(--green-dark); }
   label.field { display: block; margin-bottom: 12px; }
-  label.field span { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  label.field span { display: block; font-size: 15px; color: var(--muted); margin-bottom: 6px; }
   input[type="text"], input[type="password"], input[type="date"] {
-    width: 100%; font-size: 17px; padding: 12px; border: 1px solid var(--border);
+    width: 100%; font-size: 18px; padding: 13px; border: 1px solid var(--border);
     border-radius: 10px; background: #fff; color: var(--text);
   }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -60,28 +61,28 @@
     border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
     background: #fbfdfb;
   }
-  .house .name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
-  .house .ref { font-size: 12px; color: var(--muted); min-height: 16px; margin-bottom: 6px; }
+  .house .name { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+  .house .ref { font-size: 13px; color: var(--muted); min-height: 16px; margin-bottom: 6px; }
   .house input {
-    width: 100%; font-size: 22px; font-weight: 600; text-align: center;
+    width: 100%; font-size: 25px; font-weight: 600; text-align: center;
     padding: 10px 4px; border: 1px solid var(--border); border-radius: 10px;
   }
-  .house .unit { font-size: 12px; color: var(--muted); text-align: center; margin-top: 4px; }
+  .house .unit { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; }
   .total-row {
-    display: flex; justify-content: space-between; font-size: 16px; font-weight: 700;
+    display: flex; justify-content: space-between; font-size: 18px; font-weight: 700;
     padding-top: 12px; margin-top: 12px; border-top: 1px dashed var(--border);
   }
   button.primary {
-    width: 100%; font-size: 19px; font-weight: 700; padding: 16px;
+    width: 100%; font-size: 20px; font-weight: 700; padding: 16px;
     background: var(--green); color: #fff; border: none; border-radius: 14px;
     cursor: pointer;
   }
   button.primary:disabled { opacity: .55; }
   button.ghost {
-    font-size: 14px; padding: 8px 14px; border: 1px solid var(--border);
+    font-size: 15px; padding: 9px 15px; border: 1px solid var(--border);
     background: #fff; border-radius: 10px; cursor: pointer; color: var(--text);
   }
-  .banner { border-radius: 12px; padding: 12px 14px; font-size: 15px; margin-bottom: 14px; display: none; }
+  .banner { border-radius: 12px; padding: 13px 15px; font-size: 16px; margin-bottom: 14px; display: none; }
   .banner.warn { background: var(--warn-bg); color: var(--warn-text); display: block; }
   .banner.error { background: var(--error-bg); color: var(--error-text); display: block; }
   .banner.ok { background: var(--ok-bg); color: var(--ok-text); display: block; }
@@ -90,12 +91,12 @@
     margin-bottom: 14px; font-size: 15px;
   }
   .hidden { display: none !important; }
-  .pending { font-size: 14px; color: var(--warn-text); }
+  .pending { font-size: 15px; color: var(--warn-text); }
   .tabbar {
     display: flex; gap: 8px; margin-bottom: 14px;
   }
   .tabbar button {
-    flex: 1; font-size: 17px; font-weight: 700; padding: 12px;
+    flex: 1; font-size: 18px; font-weight: 700; padding: 12px;
     border: 1px solid var(--border); border-radius: 12px;
     background: #fff; color: var(--muted); cursor: pointer;
   }
@@ -105,33 +106,33 @@
     border: 1px solid var(--border); border-radius: 12px; padding: 12px;
     background: #fbfdfb;
   }
-  .stat .label { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-  .stat .value { font-size: 24px; font-weight: 700; }
-  .stat .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .stat .label { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .stat .value { font-size: 28px; font-weight: 700; }
+  .stat .sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
   .up { color: #15803d; } .down { color: #b91c1c; }
   .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .seg button {
-    font-size: 14px; padding: 7px 12px; border: 1px solid var(--border);
+    font-size: 15px; padding: 8px 13px; border: 1px solid var(--border);
     border-radius: 999px; background: #fff; color: var(--muted); cursor: pointer;
   }
   .seg button.active { background: var(--green); color: #fff; border-color: var(--green); }
   .seg select {
-    font-size: 14px; padding: 7px 10px; border: 1px solid var(--border);
+    font-size: 15px; padding: 8px 11px; border: 1px solid var(--border);
     border-radius: 999px; background: #fff; color: var(--text);
   }
   .chart { width: 100%; height: auto; display: block; }
-  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
-  .bar-row .bname { width: 52px; flex: none; font-weight: 600; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 15px; }
+  .bar-row .bname { width: 56px; flex: none; font-weight: 600; }
   .bar-track { flex: 1; height: 18px; background: #eef2ee; border-radius: 6px; overflow: hidden; }
   .bar-fill { height: 100%; background: var(--green); border-radius: 6px; }
   .bar-fill.low { background: #dc2626; }
-  .bar-row .bval { width: 118px; flex: none; text-align: right; color: var(--muted); }
+  .bar-row .bval { width: 128px; flex: none; text-align: right; color: var(--muted); }
   .alert-item {
     border-left: 4px solid #f59e0b; background: var(--warn-bg); color: var(--warn-text);
-    border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 15px;
+    border-radius: 8px; padding: 11px 13px; margin-bottom: 8px; font-size: 16px;
   }
   .alert-item.bad { border-left-color: #dc2626; background: var(--error-bg); color: var(--error-text); }
-  table.monthly { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.monthly { width: 100%; border-collapse: collapse; font-size: 15px; }
   table.monthly th, table.monthly td {
     padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--border);
     white-space: nowrap;
@@ -238,7 +239,7 @@
         <select id="trendHouse"></select>
       </div>
       <div id="trendChart"></div>
-      <div class="sub" id="trendNote" style="font-size:13px;color:var(--muted);margin-top:6px"></div>
+      <div class="sub" id="trendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
     </div>
 
     <div class="card">
@@ -981,12 +982,12 @@ function renderTrend() {
   const dots = values.map((v, i) =>
     '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3" fill="#166534"/>' +
     '<text x="' + x(i).toFixed(1) + '" y="' + (y(v) - 7).toFixed(1) +
-    '" font-size="11" text-anchor="middle" fill="#374151">' + fmt(v) + '</text>').join('');
+    '" font-size="13" text-anchor="middle" fill="#374151">' + fmt(v) + '</text>').join('');
   const labelIdx = [0, Math.floor((days.length - 1) / 2), days.length - 1]
     .filter((v, i, a) => a.indexOf(v) === i);
   const labels = labelIdx.map(i =>
     '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) +
-    '" font-size="11" text-anchor="middle" fill="#6b7280">' + days[i].date.slice(5) + '</text>').join('');
+    '" font-size="13" text-anchor="middle" fill="#6b7280">' + days[i].date.slice(5) + '</text>').join('');
   $('trendChart').innerHTML =
     '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' +
     '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) +
