@@ -253,7 +253,7 @@
   <div id="banner" class="banner"></div>
 
   <nav class="tabbar hidden" id="tabbar">
-    <button id="tabReport" data-i18n="tabReport">填報</button>
+    <button id="tabReport" data-i18n="tabReport">每日填報</button>
     <button id="tabEntry" data-i18n="tabEntry">業務登錄</button>
     <button id="tabDashboard" data-i18n="tabDashboard">綜合統計</button>
   </nav>
@@ -313,10 +313,10 @@
   <!-- 業務登錄 -->
   <section id="entryView" class="hidden">
     <nav class="tabbar" id="entryTabbar">
-      <button id="entryTabSales" data-i18n="tabSales">銷售登錄</button>
-      <button id="entryTabFeed" data-i18n="tabFeed">飼料登錄</button>
-      <button id="entryTabExpense" data-i18n="tabExpense">雜項收支</button>
-      <button id="entryTabPrice" data-i18n="tabPrice">蛋價登錄</button>
+      <button id="entryTabSales" data-i18n="tabSales">銷售</button>
+      <button id="entryTabFeed" data-i18n="tabFeed">飼料</button>
+      <button id="entryTabExpense" data-i18n="tabExpense">雜項</button>
+      <button id="entryTabPrice" data-i18n="tabPrice">蛋價</button>
     </nav>
   <!-- 銷售登錄 -->
   <div id="subSales" class="hidden">
@@ -526,10 +526,10 @@
       <div class="stat-grid" id="dashOverview"></div>
     </div>
     <nav class="tabbar" id="statTabbar">
-      <button id="subTabStats" data-i18n="tabStats">產蛋統計</button>
-      <button id="subTabSalesStats" data-i18n="tabSalesStats">銷售統計</button>
-      <button id="subTabFeedStats" data-i18n="tabFeedStats">飼料統計</button>
-      <button id="subTabExpenseStats" data-i18n="tabExpenseStats">收支統計</button>
+      <button id="subTabStats" data-i18n="tabStats">產蛋</button>
+      <button id="subTabSalesStats" data-i18n="tabSalesStats">銷售</button>
+      <button id="subTabFeedStats" data-i18n="tabFeedStats">飼料</button>
+      <button id="subTabExpenseStats" data-i18n="tabExpenseStats">雜項</button>
     </nav>
   <!-- 產蛋統計 -->
   <div id="subStats" class="hidden">
@@ -678,7 +678,7 @@ const I18N = {
     lossExceeds: '第{house}棟損耗 {loss} 隻，超過在養隻數 {remaining} 隻，請確認',
     futureDate: '填報日期不能晚於今天', invalidNumber: '數字格式不正確，請檢查',
     eggChangeWarn: '今天產蛋合計 {today} 箱，跟昨天 {yesterday} 箱差了 {pct}%，確定數字沒填錯嗎？',
-    tabReport: '填報', tabStats: '產蛋統計', overview: '總覽', alerts: '異常提醒',
+    tabReport: '每日填報', tabStats: '產蛋', overview: '總覽', alerts: '異常提醒',
     trend: '產蛋趨勢', houseCompare: '各棟比較', monthly: '月度彙總',
     todayEggs: '今日產蛋', eggRate: '全場產蛋率', brokenRate: '破蛋率',
     thisWeek: '本週累計', thisMonthTotal: '本月累計', dailyAvg: '日均',
@@ -692,7 +692,7 @@ const I18N = {
     month: '月份', recordDays: '天數', totalJin: '總台斤',
     normalEggs: '正常蛋', noPermission: '此帳號沒有使用此頁面的權限',
     lastWeekTotal: '上週累計', lastMonthTotal: '上月累計',
-    tabSales: '銷售登錄', tabSalesStats: '銷售統計', customer: '出貨對象',
+    tabSales: '銷售', tabSalesStats: '銷售', customer: '出貨對象',
     status: '對帳狀態', note: '備註', saveSale: '登錄銷售', saleSaved: '銷售已登錄',
     todayPrice: '今日產地價', pricePerJin: '元/斤', estAmount: '預估金額',
     recentSales: '最近銷售', noSales: '尚無銷售紀錄', pendingAmount: '待對帳金額',
@@ -702,7 +702,7 @@ const I18N = {
     boxesRequired: '正常蛋與破蛋箱數不可同時為 0',
     confirmNoPrice: '該日尚未設定產地價格，金額將以 0 計算。確定要登錄嗎？',
     selectCustomer: '請選擇', otherCustomer: '其他（手動輸入）',
-    tabFeed: '飼料登錄', tabFeedStats: '飼料統計', feedDate: '進貨日期',
+    tabFeed: '飼料', tabFeedStats: '飼料', feedDate: '進貨日期',
     deliveryNo: '提貨單號', specialNo: '特配單號（選填）', vendor: '飼料廠商',
     product: '產品名稱', unitPrice: '單價（元/公斤）', netWeight: '過磅淨重（公斤）',
     freight: '運費/其他（元）', saveFeed: '登錄飼料', feedSaved: '飼料已登錄',
@@ -714,7 +714,7 @@ const I18N = {
     priceTrend: '單價走勢', thisYearTotal: '今年累計', avgPrice: '平均單價',
     totalWeight: '總重量', perKg: '元/公斤',
     specialTotal: '特配總價（元）', specialDeduction: '扣藥重（元）', recipe: '配方內容',
-    tabExpense: '雜項收支', tabExpenseStats: '收支統計', expenseDate: '支出日期',
+    tabExpense: '雜項', tabExpenseStats: '雜項', expenseDate: '支出日期',
     category: '支出大類', itemDetail: '支出項目明細', houseAssign: '歸屬棟別',
     vendorTarget: '廠商／對象', paymentMethod: '付款方式', expenseAmount: '金額（元）',
     saveExpense: '登錄支出', expenseSaved: '支出已登錄', recentExpenses: '最近支出',
@@ -734,7 +734,7 @@ const I18N = {
     yearIncome: '今年收入', yearExpense: '今年支出', pendingIncome: '待收款金額',
     incomeCategoryShare: '收入大類占比', monthlyIncomeExpense: '每月收入與支出',
     monthlyFinance: '月度收支',
-    tabEntry: '業務登錄', tabPrice: '蛋價登錄', priceDate: '價格日期',
+    tabEntry: '業務登錄', tabPrice: '蛋價', priceDate: '價格日期',
     eggPrice: '產地價格（元/斤）', savePrice: '登錄蛋價', priceSaved: '蛋價已登錄',
     recentPrices: '最近蛋價', priceRequired: '價格必須大於 0',
     priceJumpWarn: '新價格 {price} 與最近價格 {latest} 相差超過 25%，確定要登錄嗎？'
@@ -756,7 +756,7 @@ const I18N = {
     futureDate: 'Ngày báo cáo không được sau hôm nay',
     invalidNumber: 'Số không hợp lệ, vui lòng kiểm tra',
     eggChangeWarn: 'Tổng trứng hôm nay {today} thùng, chênh {pct}% so với hôm qua {yesterday} thùng. Số liệu đúng không?',
-    tabReport: 'Báo cáo', tabStats: 'Thống kê trứng', overview: 'Tổng quan', alerts: 'Cảnh báo',
+    tabReport: 'Báo cáo ngày', tabStats: 'Trứng', overview: 'Tổng quan', alerts: 'Cảnh báo',
     trend: 'Xu hướng trứng', houseCompare: 'So sánh chuồng', monthly: 'Tổng hợp tháng',
     todayEggs: 'Trứng hôm nay', eggRate: 'Tỷ lệ đẻ toàn trại', brokenRate: 'Tỷ lệ vỡ',
     thisWeek: 'Tuần này', thisMonthTotal: 'Tháng này', dailyAvg: 'TB/ngày',
@@ -770,7 +770,7 @@ const I18N = {
     month: 'Tháng', recordDays: 'Ngày', totalJin: 'Tổng cân',
     normalEggs: 'Trứng thường', noPermission: 'Tài khoản không có quyền xem trang này',
     lastWeekTotal: 'Tuần trước', lastMonthTotal: 'Tháng trước',
-    tabSales: 'Bán hàng', tabSalesStats: 'Thống kê bán', customer: 'Khách hàng',
+    tabSales: 'Bán hàng', tabSalesStats: 'Bán hàng', customer: 'Khách hàng',
     status: 'Trạng thái', note: 'Ghi chú', saveSale: 'Lưu bán hàng', saleSaved: 'Đã lưu',
     todayPrice: 'Giá hôm nay', pricePerJin: 'đồng/cân', estAmount: 'Ước tính',
     recentSales: 'Bán gần đây', noSales: 'Chưa có bán hàng', pendingAmount: 'Chưa đối soát',
@@ -780,7 +780,7 @@ const I18N = {
     boxesRequired: 'Số thùng không được đều bằng 0',
     confirmNoPrice: 'Ngày này chưa có giá, số tiền sẽ bằng 0. Vẫn lưu?',
     selectCustomer: 'Chọn', otherCustomer: 'Khác (nhập tay)',
-    tabFeed: 'Thức ăn', tabFeedStats: 'Thống kê thức ăn', feedDate: 'Ngày nhập',
+    tabFeed: 'Thức ăn', tabFeedStats: 'Thức ăn', feedDate: 'Ngày nhập',
     deliveryNo: 'Số phiếu giao', specialNo: 'Số đặc biệt (tùy chọn)', vendor: 'Nhà cung cấp',
     product: 'Sản phẩm', unitPrice: 'Đơn giá (/kg)', netWeight: 'Khối lượng (kg)',
     freight: 'Vận chuyển', saveFeed: 'Lưu thức ăn', feedSaved: 'Đã lưu',
@@ -792,7 +792,7 @@ const I18N = {
     priceTrend: 'Đơn giá', thisYearTotal: 'Năm nay', avgPrice: 'Giá TB',
     totalWeight: 'Tổng khối lượng', perKg: '/kg',
     specialTotal: 'Tổng giá đặc biệt', specialDeduction: 'Khấu trừ', recipe: 'Công thức',
-    tabExpense: 'Thu chi', tabExpenseStats: 'Thống kê thu chi', expenseDate: 'Ngày chi',
+    tabExpense: 'Khác', tabExpenseStats: 'Khác', expenseDate: 'Ngày chi',
     category: 'Loại chi', itemDetail: 'Chi tiết', houseAssign: 'Chuồng',
     vendorTarget: 'Nhà cung cấp', paymentMethod: 'Thanh toán', expenseAmount: 'Số tiền',
     saveExpense: 'Lưu chi phí', expenseSaved: 'Đã lưu', recentExpenses: 'Chi gần đây',
@@ -835,7 +835,7 @@ const I18N = {
     futureDate: 'Tanggal laporan tidak boleh melebihi hari ini',
     invalidNumber: 'Angka tidak valid, periksa kembali',
     eggChangeWarn: 'Total telur hari ini {today} kotak, beda {pct}% dari kemarin {yesterday} kotak. Sudah benar?',
-    tabReport: 'Laporan', tabStats: 'Statistik Telur', overview: 'Ringkasan', alerts: 'Peringatan',
+    tabReport: 'Laporan Harian', tabStats: 'Telur', overview: 'Ringkasan', alerts: 'Peringatan',
     trend: 'Tren Telur', houseCompare: 'Perbandingan Kandang', monthly: 'Rekap Bulanan',
     todayEggs: 'Telur Hari Ini', eggRate: 'Produksi Seluruh Peternakan', brokenRate: 'Telur Pecah',
     thisWeek: 'Minggu Ini', thisMonthTotal: 'Bulan Ini', dailyAvg: 'Rata-rata/hari',
@@ -849,7 +849,7 @@ const I18N = {
     month: 'Bulan', recordDays: 'Hari', totalJin: 'Total jin',
     normalEggs: 'Telur normal', noPermission: 'Akun ini tidak punya akses ke halaman ini',
     lastWeekTotal: 'Minggu Lalu', lastMonthTotal: 'Bulan Lalu',
-    tabSales: 'Penjualan', tabSalesStats: 'Statistik Penjualan', customer: 'Pelanggan',
+    tabSales: 'Penjualan', tabSalesStats: 'Penjualan', customer: 'Pelanggan',
     status: 'Status', note: 'Catatan', saveSale: 'Simpan Penjualan', saleSaved: 'Tersimpan',
     todayPrice: 'Harga Hari Ini', pricePerJin: '/jin', estAmount: 'Perkiraan',
     recentSales: 'Penjualan Terakhir', noSales: 'Belum ada penjualan', pendingAmount: 'Belum Rekonsiliasi',
@@ -859,7 +859,7 @@ const I18N = {
     boxesRequired: 'Kotak tidak boleh keduanya 0',
     confirmNoPrice: 'Harga hari itu belum diatur, jumlah akan 0. Tetap simpan?',
     selectCustomer: 'Pilih', otherCustomer: 'Lainnya (ketik)',
-    tabFeed: 'Pakan', tabFeedStats: 'Statistik Pakan', feedDate: 'Tanggal Masuk',
+    tabFeed: 'Pakan', tabFeedStats: 'Pakan', feedDate: 'Tanggal Masuk',
     deliveryNo: 'No. Pengiriman', specialNo: 'No. Khusus (opsional)', vendor: 'Pemasok',
     product: 'Produk', unitPrice: 'Harga Satuan (/kg)', netWeight: 'Berat Bersih (kg)',
     freight: 'Ongkos', saveFeed: 'Simpan Pakan', feedSaved: 'Tersimpan',
@@ -871,7 +871,7 @@ const I18N = {
     priceTrend: 'Harga Satuan', thisYearTotal: 'Tahun Ini', avgPrice: 'Harga Rata-rata',
     totalWeight: 'Total Berat', perKg: '/kg',
     specialTotal: 'Total Khusus', specialDeduction: 'Potongan', recipe: 'Resep',
-    tabExpense: 'Keuangan', tabExpenseStats: 'Statistik Keuangan', expenseDate: 'Tanggal',
+    tabExpense: 'Lainnya', tabExpenseStats: 'Lainnya', expenseDate: 'Tanggal',
     category: 'Kategori', itemDetail: 'Rincian', houseAssign: 'Kandang',
     vendorTarget: 'Pemasok', paymentMethod: 'Pembayaran', expenseAmount: 'Jumlah',
     saveExpense: 'Simpan Pengeluaran', expenseSaved: 'Tersimpan', recentExpenses: 'Terakhir',
@@ -914,7 +914,7 @@ const I18N = {
     futureDate: 'Report date cannot be in the future',
     invalidNumber: 'Invalid number, please check',
     eggChangeWarn: 'Today\'s total is {today} boxes, {pct}% different from yesterday\'s {yesterday}. Are the numbers correct?',
-    tabReport: 'Report', tabStats: 'Egg Stats', overview: 'Overview', alerts: 'Alerts',
+    tabReport: 'Daily Report', tabStats: 'Eggs', overview: 'Overview', alerts: 'Alerts',
     trend: 'Egg Trend', houseCompare: 'House Comparison', monthly: 'Monthly Summary',
     todayEggs: 'Eggs Today', eggRate: 'Farm Egg Rate', brokenRate: 'Broken Rate',
     thisWeek: 'This Week', thisMonthTotal: 'This Month', dailyAvg: 'Daily avg',
@@ -928,7 +928,7 @@ const I18N = {
     month: 'Month', recordDays: 'Days', totalJin: 'Total jin',
     normalEggs: 'Normal eggs', noPermission: 'This account has no access to this page',
     lastWeekTotal: 'Last Week', lastMonthTotal: 'Last Month',
-    tabSales: 'Sales Entry', tabSalesStats: 'Sales Stats', customer: 'Customer',
+    tabSales: 'Sales', tabSalesStats: 'Sales', customer: 'Customer',
     status: 'Status', note: 'Note', saveSale: 'Save Sale', saleSaved: 'Sale saved',
     todayPrice: "Today's Price", pricePerJin: '/jin', estAmount: 'Estimated',
     recentSales: 'Recent Sales', noSales: 'No sales yet', pendingAmount: 'Pending Amount',
@@ -938,7 +938,7 @@ const I18N = {
     boxesRequired: 'Boxes cannot both be 0',
     confirmNoPrice: 'No price set for that date; amount will be 0. Save anyway?',
     selectCustomer: 'Select', otherCustomer: 'Other (type in)',
-    tabFeed: 'Feed Entry', tabFeedStats: 'Feed Stats', feedDate: 'Delivery Date',
+    tabFeed: 'Feed', tabFeedStats: 'Feed', feedDate: 'Delivery Date',
     deliveryNo: 'Delivery No.', specialNo: 'Special-Mix No. (optional)', vendor: 'Vendor',
     product: 'Product', unitPrice: 'Unit Price (/kg)', netWeight: 'Net Weight (kg)',
     freight: 'Freight/Other', saveFeed: 'Save Feed', feedSaved: 'Feed saved',
@@ -950,7 +950,7 @@ const I18N = {
     priceTrend: 'Unit Price Trend', thisYearTotal: 'This Year', avgPrice: 'Avg Price',
     totalWeight: 'Total Weight', perKg: '/kg',
     specialTotal: 'Special-Mix Total', specialDeduction: 'Deduction', recipe: 'Recipe',
-    tabExpense: 'Income & Expenses', tabExpenseStats: 'Finance Stats', expenseDate: 'Expense Date',
+    tabExpense: 'Misc', tabExpenseStats: 'Misc', expenseDate: 'Expense Date',
     category: 'Category', itemDetail: 'Item Detail', houseAssign: 'House',
     vendorTarget: 'Vendor', paymentMethod: 'Payment', expenseAmount: 'Amount',
     saveExpense: 'Save Expense', expenseSaved: 'Expense saved', recentExpenses: 'Recent Expenses',
@@ -992,7 +992,7 @@ const I18N = {
     futureDate: 'วันที่รายงานต้องไม่เกินวันนี้',
     invalidNumber: 'ตัวเลขไม่ถูกต้อง โปรดตรวจสอบ',
     eggChangeWarn: 'ไข่รวมวันนี้ {today} กล่อง ต่างจากเมื่อวาน {yesterday} กล่อง {pct}% ตัวเลขถูกต้องหรือไม่?',
-    tabReport: 'รายงาน', tabStats: 'สถิติไข่', overview: 'ภาพรวม', alerts: 'แจ้งเตือน',
+    tabReport: 'รายงานประจำวัน', tabStats: 'ไข่', overview: 'ภาพรวม', alerts: 'แจ้งเตือน',
     trend: 'แนวโน้มไข่', houseCompare: 'เปรียบเทียบโรงเรือน', monthly: 'สรุปรายเดือน',
     todayEggs: 'ไข่วันนี้', eggRate: 'อัตราการไข่ทั้งฟาร์ม', brokenRate: 'อัตราไข่แตก',
     thisWeek: 'สัปดาห์นี้', thisMonthTotal: 'เดือนนี้', dailyAvg: 'เฉลี่ย/วัน',
@@ -1006,7 +1006,7 @@ const I18N = {
     month: 'เดือน', recordDays: 'วัน', totalJin: 'รวมจิน',
     normalEggs: 'ไข่ปกติ', noPermission: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้',
     lastWeekTotal: 'สัปดาห์ก่อน', lastMonthTotal: 'เดือนก่อน',
-    tabSales: 'บันทึกการขาย', tabSalesStats: 'สถิติการขาย', customer: 'ลูกค้า',
+    tabSales: 'การขาย', tabSalesStats: 'การขาย', customer: 'ลูกค้า',
     status: 'สถานะ', note: 'หมายเหตุ', saveSale: 'บันทึกการขาย', saleSaved: 'บันทึกแล้ว',
     todayPrice: 'ราคาวันนี้', pricePerJin: '/จิน', estAmount: 'ประมาณการ',
     recentSales: 'การขายล่าสุด', noSales: 'ยังไม่มีการขาย', pendingAmount: 'รอตรวจสอบ',
@@ -1016,7 +1016,7 @@ const I18N = {
     boxesRequired: 'จำนวนกล่องต้องไม่เป็น 0 ทั้งคู่',
     confirmNoPrice: 'วันนั้นยังไม่ตั้งราคา จำนวนเงินจะเป็น 0 บันทึกหรือไม่?',
     selectCustomer: 'เลือก', otherCustomer: 'อื่น ๆ (พิมพ์เอง)',
-    tabFeed: 'อาหารสัตว์', tabFeedStats: 'สถิติอาหาร', feedDate: 'วันที่รับ',
+    tabFeed: 'อาหารสัตว์', tabFeedStats: 'อาหารสัตว์', feedDate: 'วันที่รับ',
     deliveryNo: 'เลขที่ใบส่ง', specialNo: 'เลขสูตรพิเศษ (ไม่บังคับ)', vendor: 'ผู้จำหน่าย',
     product: 'สินค้า', unitPrice: 'ราคาต่อหน่วย (/กก.)', netWeight: 'น้ำหนักสุทธิ (กก.)',
     freight: 'ค่าขนส่ง', saveFeed: 'บันทึกอาหาร', feedSaved: 'บันทึกแล้ว',
@@ -1028,7 +1028,7 @@ const I18N = {
     priceTrend: 'แนวโน้มราคา', thisYearTotal: 'ปีนี้', avgPrice: 'ราคาเฉลี่ย',
     totalWeight: 'น้ำหนักรวม', perKg: '/กก.',
     specialTotal: 'ราคารวมสูตรพิเศษ', specialDeduction: 'หักน้ำหนักยา', recipe: 'สูตรอาหาร',
-    tabExpense: 'รายรับรายจ่าย', tabExpenseStats: 'สถิติการเงิน', expenseDate: 'วันที่จ่าย',
+    tabExpense: 'อื่นๆ', tabExpenseStats: 'อื่นๆ', expenseDate: 'วันที่จ่าย',
     category: 'หมวดค่าใช้จ่าย', itemDetail: 'รายละเอียด', houseAssign: 'เล้า',
     vendorTarget: 'ผู้จำหน่าย', paymentMethod: 'การชำระเงิน', expenseAmount: 'จำนวนเงิน',
     saveExpense: 'บันทึกค่าใช้จ่าย', expenseSaved: 'บันทึกแล้ว', recentExpenses: 'ล่าสุด',
@@ -1071,7 +1071,7 @@ const I18N = {
     futureDate: 'Hindi maaaring lumampas sa ngayon ang petsa ng ulat',
     invalidNumber: 'Hindi wastong numero, pakisuri',
     eggChangeWarn: 'Kabuuan ngayon {today} kahon, {pct}% ang pagkakaiba sa kahapon na {yesterday}. Tama ba ang mga numero?',
-    tabReport: 'Ulat', tabStats: 'Estadistika ng Itlog', overview: 'Buod', alerts: 'Mga Alerto',
+    tabReport: 'Araw-araw na Ulat', tabStats: 'Itlog', overview: 'Buod', alerts: 'Mga Alerto',
     trend: 'Trend ng Itlog', houseCompare: 'Paghahambing ng Kulungan', monthly: 'Buwanang Buod',
     todayEggs: 'Itlog Ngayon', eggRate: 'Egg Rate ng Buong Farm', brokenRate: 'Basag na Rate',
     thisWeek: 'Linggong Ito', thisMonthTotal: 'Buwang Ito', dailyAvg: 'Avg/araw',
@@ -1085,7 +1085,7 @@ const I18N = {
     month: 'Buwan', recordDays: 'Araw', totalJin: 'Kabuuang jin',
     normalEggs: 'Normal na itlog', noPermission: 'Walang access ang account na ito sa pahinang ito',
     lastWeekTotal: 'Nakaraang Linggo', lastMonthTotal: 'Nakaraang Buwan',
-    tabSales: 'Pagbebenta', tabSalesStats: 'Estadistika ng Benta', customer: 'Customer',
+    tabSales: 'Pagbebenta', tabSalesStats: 'Pagbebenta', customer: 'Customer',
     status: 'Status', note: 'Tala', saveSale: 'I-save ang Benta', saleSaved: 'Na-save na',
     todayPrice: 'Presyo Ngayon', pricePerJin: '/jin', estAmount: 'Tinataya',
     recentSales: 'Kamakailang Benta', noSales: 'Wala pang benta', pendingAmount: 'Pending na Halaga',
@@ -1095,7 +1095,7 @@ const I18N = {
     boxesRequired: 'Hindi maaaring parehong 0 ang kahon',
     confirmNoPrice: 'Walang presyo sa petsang iyon; magiging 0 ang halaga. I-save pa rin?',
     selectCustomer: 'Pumili', otherCustomer: 'Iba pa (i-type)',
-    tabFeed: 'Feed', tabFeedStats: 'Estadistika ng Feed', feedDate: 'Petsa ng Delivery',
+    tabFeed: 'Feed', tabFeedStats: 'Feed', feedDate: 'Petsa ng Delivery',
     deliveryNo: 'Delivery No.', specialNo: 'Special-Mix No. (opsyonal)', vendor: 'Vendor',
     product: 'Produkto', unitPrice: 'Presyo Bawat Kilo', netWeight: 'Net Weight (kg)',
     freight: 'Freight/Iba pa', saveFeed: 'I-save ang Feed', feedSaved: 'Na-save na',
@@ -1107,7 +1107,7 @@ const I18N = {
     priceTrend: 'Presyo Bawat Kilo', thisYearTotal: 'Ngayong Taon', avgPrice: 'Karaniwang Presyo',
     totalWeight: 'Kabuuang Timbang', perKg: '/kg',
     specialTotal: 'Kabuuang Special-Mix', specialDeduction: 'Bawas', recipe: 'Recipe',
-    tabExpense: 'Kita at Gastos', tabExpenseStats: 'Estadistika ng Pananalapi', expenseDate: 'Petsa',
+    tabExpense: 'Iba pa', tabExpenseStats: 'Iba pa', expenseDate: 'Petsa',
     category: 'Kategorya', itemDetail: 'Detalye', houseAssign: 'Bahay',
     vendorTarget: 'Vendor', paymentMethod: 'Bayad', expenseAmount: 'Halaga',
     saveExpense: 'I-save ang Gastos', expenseSaved: 'Na-save na', recentExpenses: 'Kamakailan',
