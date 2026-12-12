@@ -256,7 +256,7 @@
     <button id="tabReport" data-i18n="tabReport">填報</button>
     <button id="tabSales" data-i18n="tabSales">銷售登錄</button>
     <button id="tabFeed" data-i18n="tabFeed">飼料登錄</button>
-    <button id="tabExpense" data-i18n="tabExpense">雜項開支</button>
+    <button id="tabExpense" data-i18n="tabExpense">雜項收支</button>
     <button id="tabDashboard" data-i18n="tabDashboard">綜合統計</button>
   </nav>
 
@@ -438,13 +438,17 @@
 
   <!-- 雜項開支登錄 -->
   <section id="expenseView" class="hidden">
+    <nav class="tabbar" id="expenseModeBar">
+      <button id="modeExpense" class="active" data-i18n="expenseLabel">支出</button>
+      <button id="modeIncome" data-i18n="incomeLabel">收入</button>
+    </nav>
     <div class="card">
       <label class="field">
-        <span data-i18n="expenseDate">支出日期</span>
+        <span id="expenseDateLabel" data-i18n="expenseDate">支出日期</span>
         <input type="date" id="expenseDate" />
       </label>
       <label class="field">
-        <span data-i18n="category">費用大類</span>
+        <span id="expenseCategoryLabel" data-i18n="category">費用大類</span>
         <select class="field-input" id="expenseCategory"></select>
       </label>
       <label class="field">
@@ -457,17 +461,17 @@
           <select class="field-input" id="expenseHouse"></select>
         </label>
         <label class="field">
-          <span data-i18n="vendorTarget">廠商／對象</span>
+          <span id="expenseVendorLabel" data-i18n="vendorTarget">廠商／對象</span>
           <input type="text" id="expenseVendor" />
         </label>
       </div>
       <div class="grid2" style="margin-top:0">
         <label class="field">
-          <span data-i18n="paymentMethod">付款方式</span>
+          <span id="expensePaymentLabel" data-i18n="paymentMethod">付款方式</span>
           <select class="field-input" id="expensePayment"></select>
         </label>
         <label class="field">
-          <span data-i18n="status">對帳狀態</span>
+          <span id="expenseStatusLabel" data-i18n="status">對帳狀態</span>
           <select class="field-input" id="expenseStatus"></select>
         </label>
       </div>
@@ -483,7 +487,7 @@
     </div>
     <button class="primary" id="saveExpenseBtn" data-i18n="saveExpense">登錄開支</button>
     <div class="card" style="margin-top:14px">
-      <h2 data-i18n="recentExpenses">最近開支</h2>
+      <h2 id="recentTitle" data-i18n="recentExpenses">最近開支</h2>
       <div id="recentExpenses"></div>
     </div>
   </section>
@@ -498,7 +502,7 @@
       <button id="subTabStats" data-i18n="tabStats">產蛋統計</button>
       <button id="subTabSalesStats" data-i18n="tabSalesStats">銷售統計</button>
       <button id="subTabFeedStats" data-i18n="tabFeedStats">飼料統計</button>
-      <button id="subTabExpenseStats" data-i18n="tabExpenseStats">開支統計</button>
+      <button id="subTabExpenseStats" data-i18n="tabExpenseStats">收支統計</button>
     </nav>
   <!-- 產蛋統計 -->
   <div id="subStats" class="hidden">
@@ -598,7 +602,7 @@
       <div class="stat-grid" id="expenseOverview"></div>
     </div>
     <div class="card">
-      <h2 data-i18n="expenseTrend">每月開支金額</h2>
+      <h2 data-i18n="monthlyIncomeExpense">每月收入與支出</h2>
       <div id="expenseTrendChart"></div>
       <div class="sub" id="expenseTrendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
     </div>
@@ -607,11 +611,19 @@
       <div id="categoryDonut"></div>
     </div>
     <div class="card">
+      <h2 data-i18n="incomeCategoryShare">收入大類占比</h2>
+      <div id="incomeDonut"></div>
+    </div>
+    <div class="card">
       <h2 data-i18n="statusBreakdown">對帳狀態</h2>
       <div id="expenseStatusBars"></div>
     </div>
     <div class="card">
-      <h2 data-i18n="monthlyExpense">月度開支</h2>
+      <h2 data-i18n="receiveStatus">收款狀態</h2>
+      <div id="incomeStatusBars"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="monthlyFinance">月度收支</h2>
       <div id="expenseMonthlyCards"></div>
     </div>
   </div>
@@ -675,7 +687,7 @@ const I18N = {
     priceTrend: '單價走勢', thisYearTotal: '今年累計', avgPrice: '平均單價',
     totalWeight: '總重量', perKg: '元/公斤',
     specialTotal: '特配總價（元）', specialDeduction: '扣藥重（元）', recipe: '配方內容',
-    tabExpense: '雜項開支', tabExpenseStats: '開支統計', expenseDate: '支出日期',
+    tabExpense: '雜項收支', tabExpenseStats: '收支統計', expenseDate: '支出日期',
     category: '費用大類', itemDetail: '支出項目明細', houseAssign: '歸屬棟別',
     vendorTarget: '廠商／對象', paymentMethod: '付款方式', expenseAmount: '金額（元）',
     saveExpense: '登錄開支', expenseSaved: '開支已登錄', recentExpenses: '最近開支',
@@ -686,7 +698,15 @@ const I18N = {
     tabDashboard: '綜合統計', dashOverview: '營運總覽', eggInventory: '蛋庫存',
     normalInventory: '正常蛋庫存', brokenInventory: '破蛋庫存',
     inventoryRate: '正常蛋占比', boxesUnit: '箱', todaySales: '今日銷售',
-    pendingTotal: '待對帳總額', monthBalance: '本月收支差'
+    pendingTotal: '待對帳總額', monthBalance: '本月收支差',
+    incomeLabel: '收入', expenseLabel: '支出', incomeDate: '收入日期',
+    incomeCategory: '收入大類', incomeSource: '來源／對象', receiveMethod: '收款方式',
+    receiveStatus: '收款狀態', saveIncome: '登錄收入', incomeSaved: '收入已登錄',
+    recentIncomes: '最近收入', noIncomes: '尚無收入紀錄',
+    monthIncome: '本月收入', monthExpense: '本月支出', monthNet: '本月淨額',
+    yearIncome: '今年收入', yearExpense: '今年支出', pendingIncome: '待收款金額',
+    incomeCategoryShare: '收入大類占比', monthlyIncomeExpense: '每月收入與支出',
+    monthlyFinance: '月度收支'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -741,7 +761,7 @@ const I18N = {
     priceTrend: 'Đơn giá', thisYearTotal: 'Năm nay', avgPrice: 'Giá TB',
     totalWeight: 'Tổng khối lượng', perKg: '/kg',
     specialTotal: 'Tổng giá đặc biệt', specialDeduction: 'Khấu trừ', recipe: 'Công thức',
-    tabExpense: 'Chi phí', tabExpenseStats: 'Thống kê chi', expenseDate: 'Ngày chi',
+    tabExpense: 'Thu chi', tabExpenseStats: 'Thống kê thu chi', expenseDate: 'Ngày chi',
     category: 'Loại chi', itemDetail: 'Chi tiết', houseAssign: 'Chuồng',
     vendorTarget: 'Nhà cung cấp', paymentMethod: 'Thanh toán', expenseAmount: 'Số tiền',
     saveExpense: 'Lưu chi phí', expenseSaved: 'Đã lưu', recentExpenses: 'Chi gần đây',
@@ -752,7 +772,15 @@ const I18N = {
     tabDashboard: 'Thống kê', dashOverview: 'Tổng quan', eggInventory: 'Tồn kho trứng',
     normalInventory: 'Trứng thường', brokenInventory: 'Trứng vỡ',
     inventoryRate: 'Tỷ lệ trứng thường', boxesUnit: 'thùng', todaySales: 'Bán hôm nay',
-    pendingTotal: 'Chưa đối soát', monthBalance: 'Chênh lệch tháng'
+    pendingTotal: 'Chưa đối soát', monthBalance: 'Chênh lệch tháng',
+    incomeLabel: 'Thu', expenseLabel: 'Chi', incomeDate: 'Ngày thu',
+    incomeCategory: 'Loại thu', incomeSource: 'Nguồn', receiveMethod: 'Cách nhận',
+    receiveStatus: 'Trạng thái thu', saveIncome: 'Lưu thu nhập', incomeSaved: 'Đã lưu',
+    recentIncomes: 'Thu gần đây', noIncomes: 'Chưa có dữ liệu',
+    monthIncome: 'Thu tháng này', monthExpense: 'Chi tháng này', monthNet: 'Ròng tháng này',
+    yearIncome: 'Thu năm nay', yearExpense: 'Chi năm nay', pendingIncome: 'Chưa thu',
+    incomeCategoryShare: 'Theo loại thu', monthlyIncomeExpense: 'Thu chi hàng tháng',
+    monthlyFinance: 'Thu chi theo tháng'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -808,7 +836,7 @@ const I18N = {
     priceTrend: 'Harga Satuan', thisYearTotal: 'Tahun Ini', avgPrice: 'Harga Rata-rata',
     totalWeight: 'Total Berat', perKg: '/kg',
     specialTotal: 'Total Khusus', specialDeduction: 'Potongan', recipe: 'Resep',
-    tabExpense: 'Pengeluaran', tabExpenseStats: 'Statistik Pengeluaran', expenseDate: 'Tanggal',
+    tabExpense: 'Keuangan', tabExpenseStats: 'Statistik Keuangan', expenseDate: 'Tanggal',
     category: 'Kategori', itemDetail: 'Rincian', houseAssign: 'Kandang',
     vendorTarget: 'Pemasok', paymentMethod: 'Pembayaran', expenseAmount: 'Jumlah',
     saveExpense: 'Simpan Pengeluaran', expenseSaved: 'Tersimpan', recentExpenses: 'Terakhir',
@@ -819,7 +847,15 @@ const I18N = {
     tabDashboard: 'Statistik', dashOverview: 'Ringkasan', eggInventory: 'Stok Telur',
     normalInventory: 'Telur Normal', brokenInventory: 'Telur Pecah',
     inventoryRate: 'Persentase Normal', boxesUnit: 'kotak', todaySales: 'Penjualan Hari Ini',
-    pendingTotal: 'Belum Rekonsiliasi', monthBalance: 'Selisih Bulan Ini'
+    pendingTotal: 'Belum Rekonsiliasi', monthBalance: 'Selisih Bulan Ini',
+    incomeLabel: 'Pemasukan', expenseLabel: 'Pengeluaran', incomeDate: 'Tanggal Masuk',
+    incomeCategory: 'Kategori Masuk', incomeSource: 'Sumber', receiveMethod: 'Cara Terima',
+    receiveStatus: 'Status Terima', saveIncome: 'Simpan Pemasukan', incomeSaved: 'Tersimpan',
+    recentIncomes: 'Pemasukan Terakhir', noIncomes: 'Belum ada data',
+    monthIncome: 'Masuk Bulan Ini', monthExpense: 'Keluar Bulan Ini', monthNet: 'Bersih Bulan Ini',
+    yearIncome: 'Masuk Tahun Ini', yearExpense: 'Keluar Tahun Ini', pendingIncome: 'Belum Diterima',
+    incomeCategoryShare: 'Per Kategori Masuk', monthlyIncomeExpense: 'Masuk & Keluar Bulanan',
+    monthlyFinance: 'Keuangan Bulanan'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -875,7 +911,7 @@ const I18N = {
     priceTrend: 'Unit Price Trend', thisYearTotal: 'This Year', avgPrice: 'Avg Price',
     totalWeight: 'Total Weight', perKg: '/kg',
     specialTotal: 'Special-Mix Total', specialDeduction: 'Deduction', recipe: 'Recipe',
-    tabExpense: 'Expenses', tabExpenseStats: 'Expense Stats', expenseDate: 'Expense Date',
+    tabExpense: 'Income & Expenses', tabExpenseStats: 'Finance Stats', expenseDate: 'Expense Date',
     category: 'Category', itemDetail: 'Item Detail', houseAssign: 'House',
     vendorTarget: 'Vendor', paymentMethod: 'Payment', expenseAmount: 'Amount',
     saveExpense: 'Save Expense', expenseSaved: 'Expense saved', recentExpenses: 'Recent Expenses',
@@ -886,7 +922,15 @@ const I18N = {
     tabDashboard: 'Statistics', dashOverview: 'Overview', eggInventory: 'Egg Inventory',
     normalInventory: 'Normal Eggs', brokenInventory: 'Broken Eggs',
     inventoryRate: 'Normal Share', boxesUnit: 'boxes', todaySales: 'Sales Today',
-    pendingTotal: 'Pending Total', monthBalance: 'Monthly Balance'
+    pendingTotal: 'Pending Total', monthBalance: 'Monthly Balance',
+    incomeLabel: 'Income', expenseLabel: 'Expense', incomeDate: 'Income Date',
+    incomeCategory: 'Income Category', incomeSource: 'Source', receiveMethod: 'Receive Method',
+    receiveStatus: 'Receive Status', saveIncome: 'Save Income', incomeSaved: 'Income saved',
+    recentIncomes: 'Recent Income', noIncomes: 'No income yet',
+    monthIncome: 'Income This Month', monthExpense: 'Expense This Month', monthNet: 'Net This Month',
+    yearIncome: 'Income This Year', yearExpense: 'Expense This Year', pendingIncome: 'Receivable',
+    incomeCategoryShare: 'Income by Category', monthlyIncomeExpense: 'Monthly Income & Expense',
+    monthlyFinance: 'Monthly Finance'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -941,7 +985,7 @@ const I18N = {
     priceTrend: 'แนวโน้มราคา', thisYearTotal: 'ปีนี้', avgPrice: 'ราคาเฉลี่ย',
     totalWeight: 'น้ำหนักรวม', perKg: '/กก.',
     specialTotal: 'ราคารวมสูตรพิเศษ', specialDeduction: 'หักน้ำหนักยา', recipe: 'สูตรอาหาร',
-    tabExpense: 'ค่าใช้จ่าย', tabExpenseStats: 'สถิติค่าใช้จ่าย', expenseDate: 'วันที่จ่าย',
+    tabExpense: 'รายรับรายจ่าย', tabExpenseStats: 'สถิติการเงิน', expenseDate: 'วันที่จ่าย',
     category: 'หมวดค่าใช้จ่าย', itemDetail: 'รายละเอียด', houseAssign: 'เล้า',
     vendorTarget: 'ผู้จำหน่าย', paymentMethod: 'การชำระเงิน', expenseAmount: 'จำนวนเงิน',
     saveExpense: 'บันทึกค่าใช้จ่าย', expenseSaved: 'บันทึกแล้ว', recentExpenses: 'ล่าสุด',
@@ -952,7 +996,15 @@ const I18N = {
     tabDashboard: 'สถิติรวม', dashOverview: 'ภาพรวม', eggInventory: 'สต็อกไข่',
     normalInventory: 'ไข่ปกติ', brokenInventory: 'ไข่แตก',
     inventoryRate: 'สัดส่วนไข่ปกติ', boxesUnit: 'ลัง', todaySales: 'ขายวันนี้',
-    pendingTotal: 'รอตรวจสอบรวม', monthBalance: 'ส่วนต่างเดือนนี้'
+    pendingTotal: 'รอตรวจสอบรวม', monthBalance: 'ส่วนต่างเดือนนี้',
+    incomeLabel: 'รายรับ', expenseLabel: 'รายจ่าย', incomeDate: 'วันที่รับ',
+    incomeCategory: 'หมวดรายรับ', incomeSource: 'แหล่งที่มา', receiveMethod: 'วิธีรับเงิน',
+    receiveStatus: 'สถานะการรับ', saveIncome: 'บันทึกรายรับ', incomeSaved: 'บันทึกแล้ว',
+    recentIncomes: 'รายรับล่าสุด', noIncomes: 'ยังไม่มีข้อมูล',
+    monthIncome: 'รายรับเดือนนี้', monthExpense: 'รายจ่ายเดือนนี้', monthNet: 'สุทธิเดือนนี้',
+    yearIncome: 'รายรับปีนี้', yearExpense: 'รายจ่ายปีนี้', pendingIncome: 'รอรับเงิน',
+    incomeCategoryShare: 'รายรับตามหมวด', monthlyIncomeExpense: 'รายรับรายจ่ายรายเดือน',
+    monthlyFinance: 'การเงินรายเดือน'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -1008,7 +1060,7 @@ const I18N = {
     priceTrend: 'Presyo Bawat Kilo', thisYearTotal: 'Ngayong Taon', avgPrice: 'Karaniwang Presyo',
     totalWeight: 'Kabuuang Timbang', perKg: '/kg',
     specialTotal: 'Kabuuang Special-Mix', specialDeduction: 'Bawas', recipe: 'Recipe',
-    tabExpense: 'Gastos', tabExpenseStats: 'Estadistika ng Gastos', expenseDate: 'Petsa',
+    tabExpense: 'Kita at Gastos', tabExpenseStats: 'Estadistika ng Pananalapi', expenseDate: 'Petsa',
     category: 'Kategorya', itemDetail: 'Detalye', houseAssign: 'Bahay',
     vendorTarget: 'Vendor', paymentMethod: 'Bayad', expenseAmount: 'Halaga',
     saveExpense: 'I-save ang Gastos', expenseSaved: 'Na-save na', recentExpenses: 'Kamakailan',
@@ -1019,7 +1071,15 @@ const I18N = {
     tabDashboard: 'Estadistika', dashOverview: 'Buod', eggInventory: 'Imbentaryo ng Itlog',
     normalInventory: 'Normal na Itlog', brokenInventory: 'Basag na Itlog',
     inventoryRate: 'Bahagi ng Normal', boxesUnit: 'kahon', todaySales: 'Benta Ngayon',
-    pendingTotal: 'Kabuuang Pending', monthBalance: 'Balanse Ngayong Buwan'
+    pendingTotal: 'Kabuuang Pending', monthBalance: 'Balanse Ngayong Buwan',
+    incomeLabel: 'Kita', expenseLabel: 'Gastos', incomeDate: 'Petsa ng Kita',
+    incomeCategory: 'Kategorya ng Kita', incomeSource: 'Pinagmulan', receiveMethod: 'Paraan ng Tanggap',
+    receiveStatus: 'Katayuan ng Tanggap', saveIncome: 'I-save ang Kita', incomeSaved: 'Na-save na',
+    recentIncomes: 'Kamakailang Kita', noIncomes: 'Wala pang record',
+    monthIncome: 'Kita Ngayong Buwan', monthExpense: 'Gastos Ngayong Buwan', monthNet: 'Neto Ngayong Buwan',
+    yearIncome: 'Kita Ngayong Taon', yearExpense: 'Gastos Ngayong Taon', pendingIncome: 'Sisingilin',
+    incomeCategoryShare: 'Kita Ayon sa Kategorya', monthlyIncomeExpense: 'Buwanang Kita at Gastos',
+    monthlyFinance: 'Buwanang Pananalapi'
   }
 };
 
@@ -1244,6 +1304,9 @@ async function loadDashboard() {
   if (permissions.expenseStats && !expenseStatsData) {
     jobs.push(api('getExpenseStats', {}).then(d => { expenseStatsData = d; }).catch(() => {}));
   }
+  if (permissions.expenseStats && !incomeStatsData) {
+    jobs.push(api('getIncomeStats', {}).then(d => { incomeStatsData = d; }).catch(() => {}));
+  }
   if (jobs.length) await Promise.all(jobs);
   renderDashboardOverview();
   // 資料補齊後重繪目前子分頁
@@ -1333,6 +1396,7 @@ function renderDashboardOverview() {
       .reduce((s, x) => s + x.amount, 0);
   }
   if (hasPending) html += stat(t('pendingTotal'), '$' + fmt(pending), []);
+  let monthIncome = null;
   if (permissions.expenseStats && expenseStatsData) {
     const unpaid = expenseStatsData.expenses.filter(e => e.status === '待請款/未付')
       .reduce((s, x) => s + x.amount, 0);
@@ -1340,16 +1404,22 @@ function renderDashboardOverview() {
     monthExpense = expenseStatsData.expenses
       .filter(e => e.date.startsWith(monthPrefix))
       .reduce((s, x) => s + x.amount, 0);
+    if (incomeStatsData) {
+      monthIncome = incomeStatsData.incomes
+        .filter(e => e.date.startsWith(monthPrefix))
+        .reduce((s, x) => s + x.amount, 0);
+    }
   }
 
   // 本月收支差
   if (monthSales !== null && monthFeed !== null && monthExpense !== null) {
-    const balance = monthSales - monthFeed - monthExpense;
+    const balance = monthSales + (monthIncome || 0) - monthFeed - monthExpense;
     html += stat(t('monthBalance'), (balance < 0 ? '-$' : '$') + fmt(Math.abs(balance)), [
       monthPrefix,
       t('tabSalesStats') + ' $' + fmt(monthSales),
+      monthIncome ? t('incomeLabel') + ' $' + fmt(monthIncome) : '',
       t('tabFeedStats') + ' $' + fmt(monthFeed),
-      t('tabExpenseStats') + ' $' + fmt(monthExpense)
+      t('expenseLabel') + ' $' + fmt(monthExpense)
     ], true);
   }
 
@@ -1431,7 +1501,7 @@ function switchTab(tab) {
   });
   if (tab === 'sales') loadSaleContext();
   if (tab === 'feed') loadFeedContext();
-  if (tab === 'expense') loadExpenseContext();
+  if (tab === 'expense') setExpenseMode(expenseMode);
   if (tab === 'dashboard') loadDashboard();
 }
 function handleSessionExpired() {
@@ -1476,6 +1546,8 @@ async function doLogin() {
     feedStatsData = null;
     expenseContext = null;
     expenseStatsData = null;
+    incomeContext = null;
+    incomeStatsData = null;
     localStorage.setItem('zx_token', token);
     localStorage.setItem('zx_operator', operatorName);
     localStorage.setItem('zx_username', currentUsername);
@@ -1946,6 +2018,8 @@ async function doSaveSale() {
     feedStatsData = null;
     expenseContext = null;
     expenseStatsData = null;
+    incomeContext = null;
+    incomeStatsData = null;
     await loadSaleContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -2274,6 +2348,8 @@ async function doSaveFeed() {
     feedStatsData = null;
     expenseContext = null;
     expenseStatsData = null;
+    incomeContext = null;
+    incomeStatsData = null;
     await loadFeedContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -2518,7 +2594,7 @@ async function loadExpenseContext() {
 }
 
 function buildExpenseForm() {
-  if (!expenseContext) return;
+  if (!expenseContext || expenseMode !== 'expense') return;
   if (!$('expenseDate').value) {
     $('expenseDate').value = expenseContext.serverDate.replace(/\//g, '-');
   }
@@ -2577,6 +2653,8 @@ async function doSaveExpense() {
     $('expenseNote').value = '';
     expenseContext = null;
     expenseStatsData = null;
+    incomeContext = null;
+    incomeStatsData = null;
     await loadExpenseContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -2596,32 +2674,36 @@ async function doSaveExpense() {
 
 // ---------- 雜項開支統計 ----------
 async function loadExpenseStats() {
-  if (expenseStatsData) { renderExpenseStats(); return; }
-  try {
-    expenseStatsData = await api('getExpenseStats', {});
-    renderExpenseStats();
-  } catch (err) {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
-    else showBanner('error', t('networkError'));
+  const jobs = [];
+  if (!expenseStatsData) {
+    jobs.push(api('getExpenseStats', {}).then(d => { expenseStatsData = d; })
+      .catch(err => {
+        if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+        else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+        else showBanner('error', t('networkError'));
+      }));
   }
+  if (!incomeStatsData) jobs.push(loadIncomeStats());
+  if (jobs.length) await Promise.all(jobs);
+  renderExpenseStats();
 }
 
 function renderExpenseStats() {
   if (!expenseStatsData) return;
   const expenses = expenseStatsData.expenses;
+  const incomes = incomeStatsData ? incomeStatsData.incomes : [];
   const todayStr = expenseStatsData.serverDate;
   const monthPrefix = todayStr.slice(0, 7);
-  const mp = monthPrefix.split('/').map(Number);
-  const lastMonthPrefix = mp[1] === 1 ? (mp[0] - 1) + '/12'
-    : mp[0] + '/' + String(mp[1] - 1).padStart(2, '0');
   const yearPrefix = todayStr.slice(0, 4);
-
   const sum = list => list.reduce((s, x) => s + x.amount, 0);
-  const monthList = expenses.filter(e => e.date.startsWith(monthPrefix));
-  const lastMonthList = expenses.filter(e => e.date.startsWith(lastMonthPrefix));
-  const yearList = expenses.filter(e => e.date.startsWith(yearPrefix));
-  const pendingList = expenses.filter(e => e.status === '待請款/未付');
+
+  const monthIncome = sum(incomes.filter(e => e.date.startsWith(monthPrefix)));
+  const monthExpense = sum(expenses.filter(e => e.date.startsWith(monthPrefix)));
+  const yearIncome = sum(incomes.filter(e => e.date.startsWith(yearPrefix)));
+  const yearExpense = sum(expenses.filter(e => e.date.startsWith(yearPrefix)));
+  const pendingIncome = sum(incomes.filter(e => e.status === '待收款'));
+  const pendingExpense = sum(expenses.filter(e => e.status === '待請款/未付'));
+  const net = monthIncome - monthExpense;
 
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
@@ -2630,29 +2712,28 @@ function renderExpenseStats() {
       sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
 
   let html = '';
-  html += stat(t('thisMonthTotal'), '$' + fmt(sum(monthList)),
-    [monthPrefix, monthList.length + ' ' + t('recordDays')]);
-  html += stat(t('lastMonthTotal'), '$' + fmt(sum(lastMonthList)),
-    [lastMonthPrefix, lastMonthList.length + ' ' + t('recordDays'),
-     sum(lastMonthList) ? t('thisMonthTotal') + pctChange(sum(monthList), sum(lastMonthList)) : '']);
-  html += stat(t('thisYearTotal'), '$' + fmt(sum(yearList)),
-    [yearList.length + ' ' + t('recordDays')]);
-  html += stat(t('pendingExpense'), '$' + fmt(sum(pendingList)),
-    [pendingList.length + ' ' + t('recordDays')]);
+  html += stat(t('monthNet'), (net < 0 ? '-$' : '$') + fmt(Math.abs(net)), [monthPrefix], true);
+  html += stat(t('monthIncome'), '$' + fmt(monthIncome), []);
+  html += stat(t('monthExpense'), '$' + fmt(monthExpense), []);
+  html += stat(t('yearIncome'), '$' + fmt(yearIncome), []);
+  html += stat(t('yearExpense'), '$' + fmt(yearExpense), []);
+  html += stat(t('pendingIncome'), '$' + fmt(pendingIncome), []);
+  html += stat(t('pendingExpense'), '$' + fmt(pendingExpense), []);
   $('expenseOverview').innerHTML = html;
 
-  renderExpenseMonthlyChart(expenses);
+  renderExpenseMonthlyChart(expenses, incomes);
   renderCategoryDonut(expenses);
+  renderIncomeDonut(incomes);
   renderExpenseStatusBars(expenses);
-  renderExpenseMonthly(expenses);
+  renderIncomeStatusBars(incomes);
+  renderExpenseMonthly(expenses, incomes);
 }
 
-function renderExpenseMonthlyChart(expenses) {
+function renderExpenseMonthlyChart(expenses, incomes) {
   const byMonth = {};
-  expenses.forEach(e => {
-    const m = e.date.slice(0, 7);
-    byMonth[m] = (byMonth[m] || 0) + e.amount;
-  });
+  const ensure = m => byMonth[m] || (byMonth[m] = { income: 0, expense: 0 });
+  expenses.forEach(e => { ensure(e.date.slice(0, 7)).expense += e.amount; });
+  incomes.forEach(e => { ensure(e.date.slice(0, 7)).income += e.amount; });
   const months = Object.keys(byMonth).sort().slice(-12);
   if (!months.length) {
     $('expenseTrendChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
@@ -2660,41 +2741,48 @@ function renderExpenseMonthlyChart(expenses) {
     return;
   }
   const W = 520, H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
-  const values = months.map(m => byMonth[m]);
-  const maxV = Math.max.apply(null, values) * 1.15 || 1;
+  const maxV = Math.max.apply(null,
+    months.map(m => Math.max(byMonth[m].income, byMonth[m].expense))) * 1.15 || 1;
   const slot = (W - padL - padR) / months.length;
-  const barW = Math.min(slot * 0.62, 52);
+  const barW = Math.min(slot * 0.34, 30);
   let bars = '';
   months.forEach((m, i) => {
-    const v = byMonth[m];
-    const h = (H - padT - padB) * v / maxV;
-    const x = padL + slot * i + (slot - barW) / 2;
-    const y = H - padB - h;
-    bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
-      '" height="' + h.toFixed(1) + '" rx="5" fill="#166534"/>' +
-      '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) +
-      '" font-size="12" text-anchor="middle" fill="#374151">' +
-      (v >= 10000 ? fmt(v / 10000, 1) + '萬' : fmt(v)) + '</text>' +
-      '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
+    const cx = padL + slot * i + slot / 2;
+    [['income', '#22c55e', cx - barW - 1], ['expense', '#166534', cx + 1]].forEach(([k, color, x]) => {
+      const v = byMonth[m][k];
+      const h = (H - padT - padB) * v / maxV;
+      const y = H - padB - h;
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
+        '" height="' + h.toFixed(1) + '" rx="4" fill="' + color + '"/>';
+      if (v > 0) {
+        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) +
+          '" font-size="11" text-anchor="middle" fill="#374151">' +
+          (v >= 10000 ? fmt(v / 10000, 1) + '萬' : fmt(v)) + '</text>';
+      }
+    });
+    bars += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) +
       '" font-size="12" text-anchor="middle" fill="#6b7280">' + m.slice(5) + '</text>';
   });
   $('expenseTrendChart').innerHTML =
     '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + bars + '</svg>';
-  const total = values.reduce((s, v) => s + v, 0);
-  $('expenseTrendNote').innerHTML = '<span style="white-space:nowrap">' + t('total') + ' $' +
-    fmt(total) + '</span>　<span style="white-space:nowrap">' +
-    months[0] + ' ~ ' + months[months.length - 1] + '</span>';
+  const totalIncome = months.reduce((s, m) => s + byMonth[m].income, 0);
+  const totalExpense = months.reduce((s, m) => s + byMonth[m].expense, 0);
+  $('expenseTrendNote').innerHTML =
+    '<span style="white-space:nowrap"><span style="color:#22c55e">■</span> ' +
+    t('incomeLabel') + ' $' + fmt(totalIncome) + '</span>　' +
+    '<span style="white-space:nowrap"><span style="color:#166534">■</span> ' +
+    t('expenseLabel') + ' $' + fmt(totalExpense) + '</span>';
 }
 
-function renderCategoryDonut(expenses) {
+function renderDonutInto(elId, rows) {
   const byCategory = {};
-  expenses.forEach(e => { byCategory[e.category] = (byCategory[e.category] || 0) + e.amount; });
+  rows.forEach(e => { byCategory[e.category] = (byCategory[e.category] || 0) + e.amount; });
   const entries = Object.keys(byCategory)
     .map(k => ({ name: k, amount: byCategory[k] }))
     .sort((a, b) => b.amount - a.amount);
   const total = entries.reduce((s, e) => s + e.amount, 0);
   if (!total) {
-    $('categoryDonut').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $(elId).innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
     return;
   }
   const R = 70, C = 2 * Math.PI * R;
@@ -2712,7 +2800,7 @@ function renderCategoryDonut(expenses) {
     '<div class="li"><span class="dot" style="background:' +
     DONUT_COLORS[i % DONUT_COLORS.length] + '"></span><span>' + e.name + '</span>' +
     '<span class="lv">$' + fmt(e.amount) + ' · ' + fmt(e.amount / total * 100, 1) + '%</span></div>').join('');
-  $('categoryDonut').innerHTML = '<div class="donut-wrap">' +
+  $(elId).innerHTML = '<div class="donut-wrap">' +
     '<svg width="180" height="180" viewBox="0 0 180 180">' + circles +
     '<text x="90" y="86" font-size="15" text-anchor="middle" fill="#6b7a6e">' + t('total') + '</text>' +
     '<text x="90" y="112" font-size="21" font-weight="800" text-anchor="middle" fill="#14532d">$' +
@@ -2720,20 +2808,23 @@ function renderCategoryDonut(expenses) {
     '<div class="donut-legend">' + legend + '</div></div>';
 }
 
-function renderExpenseStatusBars(expenses) {
+function renderCategoryDonut(expenses) { renderDonutInto('categoryDonut', expenses); }
+function renderIncomeDonut(incomes) { renderDonutInto('incomeDonut', incomes); }
+
+function renderStatusBarsInto(elId, rows, pendingStatus) {
   const byStatus = {};
-  expenses.forEach(e => {
+  rows.forEach(e => {
     if (!byStatus[e.status]) byStatus[e.status] = { amount: 0, count: 0 };
     byStatus[e.status].amount += e.amount;
     byStatus[e.status].count++;
   });
   const statuses = Object.keys(byStatus)
     .sort((a, b) => byStatus[b].amount - byStatus[a].amount);
-  if (!statuses.length) { $('expenseStatusBars').innerHTML = t('noData'); return; }
+  if (!statuses.length) { $(elId).innerHTML = t('noData'); return; }
   const maxV = Math.max.apply(null, statuses.map(s => byStatus[s].amount)) || 1;
-  $('expenseStatusBars').innerHTML = statuses.map(s => {
+  $(elId).innerHTML = statuses.map(s => {
     const r = byStatus[s];
-    const low = s === '待請款/未付' && r.amount > 0;
+    const low = s === pendingStatus && r.amount > 0;
     return '<div class="house-card"><div class="house-head">' +
       '<div><span class="hname">' + s + '</span></div>' +
       '<div class="hrate' + (low ? ' low' : '') + '">$' + fmt(r.amount) + '</div></div>' +
@@ -2743,29 +2834,164 @@ function renderExpenseStatusBars(expenses) {
   }).join('');
 }
 
-function renderExpenseMonthly(expenses) {
+function renderExpenseStatusBars(expenses) {
+  renderStatusBarsInto('expenseStatusBars', expenses, '待請款/未付');
+}
+function renderIncomeStatusBars(incomes) {
+  renderStatusBarsInto('incomeStatusBars', incomes, '待收款');
+}
+
+function renderExpenseMonthly(expenses, incomes) {
   const byMonth = {};
-  expenses.forEach(e => {
-    const m = e.date.slice(0, 7);
-    if (!byMonth[m]) byMonth[m] = { count: 0, amount: 0, pending: 0 };
-    const r = byMonth[m];
-    r.count++; r.amount += e.amount;
-    if (e.status === '待請款/未付') r.pending += e.amount;
-  });
+  const ensure = m => byMonth[m] || (byMonth[m] = { income: 0, expense: 0, count: 0 });
+  expenses.forEach(e => { const r = ensure(e.date.slice(0, 7)); r.expense += e.amount; r.count++; });
+  incomes.forEach(e => { const r = ensure(e.date.slice(0, 7)); r.income += e.amount; r.count++; });
   const months = Object.keys(byMonth).sort().reverse();
   if (!months.length) { $('expenseMonthlyCards').innerHTML = t('noData'); return; }
   const cell = (label, value) =>
     '<div><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
   $('expenseMonthlyCards').innerHTML = months.map(m => {
     const r = byMonth[m];
+    const net = r.income - r.expense;
     return '<div class="month-card"><div class="month-head">' +
       '<div class="mname">' + m + '</div>' +
-      '<div class="mtotal">$' + fmt(r.amount) + '</div></div>' +
+      '<div class="mtotal">' + (net < 0 ? '-$' : '$') + fmt(Math.abs(net)) + '</div></div>' +
       '<div class="month-grid">' +
+      cell(t('incomeLabel'), '$' + fmt(r.income)) +
+      cell(t('expenseLabel'), '$' + fmt(r.expense)) +
       cell(t('recordDays'), r.count) +
-      cell(t('pendingExpense'), '$' + fmt(r.pending)) +
       '</div></div>';
   }).join('');
+}
+
+
+// ---------- 雜項收支：收入/支出切換 ----------
+let expenseMode = 'expense';
+let incomeContext = null;
+let incomeStatsData = null;
+
+function setExpenseMode(mode) {
+  expenseMode = mode;
+  $('modeExpense').classList.toggle('active', mode === 'expense');
+  $('modeIncome').classList.toggle('active', mode === 'income');
+  const inc = mode === 'income';
+  $('expenseDateLabel').textContent = t(inc ? 'incomeDate' : 'expenseDate');
+  $('expenseCategoryLabel').textContent = t(inc ? 'incomeCategory' : 'category');
+  $('expenseVendorLabel').textContent = t(inc ? 'incomeSource' : 'vendorTarget');
+  $('expensePaymentLabel').textContent = t(inc ? 'receiveMethod' : 'paymentMethod');
+  $('expenseStatusLabel').textContent = t(inc ? 'receiveStatus' : 'status');
+  $('saveExpenseBtn').textContent = t(inc ? 'saveIncome' : 'saveExpense');
+  $('recentTitle').textContent = t(inc ? 'recentIncomes' : 'recentExpenses');
+  if (inc) loadIncomeContext(); else loadExpenseContext();
+}
+
+
+function setExpenseModeLabelsOnly() {
+  const inc = expenseMode === 'income';
+  $('expenseDateLabel').textContent = t(inc ? 'incomeDate' : 'expenseDate');
+  $('expenseCategoryLabel').textContent = t(inc ? 'incomeCategory' : 'category');
+  $('expenseVendorLabel').textContent = t(inc ? 'incomeSource' : 'vendorTarget');
+  $('expensePaymentLabel').textContent = t(inc ? 'receiveMethod' : 'paymentMethod');
+  $('expenseStatusLabel').textContent = t(inc ? 'receiveStatus' : 'status');
+  $('saveExpenseBtn').textContent = t(inc ? 'saveIncome' : 'saveExpense');
+  $('recentTitle').textContent = t(inc ? 'recentIncomes' : 'recentExpenses');
+}
+
+async function loadIncomeContext() {
+  if (incomeContext) { buildIncomeForm(); return; }
+  try {
+    incomeContext = await api('getIncomeContext', {});
+    buildIncomeForm();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else showBanner('error', t('networkError'));
+  }
+}
+
+function buildIncomeForm() {
+  if (!incomeContext || expenseMode !== 'income') return;
+  if (!$('expenseDate').value) {
+    $('expenseDate').value = incomeContext.serverDate.replace(/\//g, '-');
+  }
+  const fillSelect = (id, items, preferred) => {
+    const sel = $(id);
+    sel.innerHTML = items.map(v => '<option value="' + v + '">' + v + '</option>').join('');
+    if (items.indexOf(preferred) !== -1) sel.value = preferred;
+  };
+  fillSelect('expenseCategory', incomeContext.categories, '');
+  fillSelect('expenseHouse', incomeContext.houses, '全場共用');
+  fillSelect('expensePayment', incomeContext.payments, '');
+  fillSelect('expenseStatus', incomeContext.statuses, '待收款');
+  renderRecentList(incomeContext.recentIncomes, 'noIncomes');
+}
+
+function renderRecentList(list, emptyKey) {
+  if (!list || !list.length) {
+    $('recentExpenses').innerHTML = '<div style="color:var(--muted)">' + t(emptyKey) + '</div>';
+    return;
+  }
+  $('recentExpenses').innerHTML = list.map(e =>
+    '<div class="sale-row"><div><div class="s-main">' + e.category +
+    (e.item ? ' ' + e.item : '') + '</div>' +
+    '<div class="s-sub"><span>' + e.date + '</span>' +
+    (e.vendor ? '<span>' + e.vendor + '</span>' : '') +
+    '<span>' + e.house + '</span><span>' + e.status + '</span></div></div>' +
+    '<div class="s-amt">$' + fmt(e.amount) + '</div></div>').join('');
+}
+
+async function doSaveIncome() {
+  if (!$('expenseCategory').value) { showBanner('error', t('categoryRequired')); return; }
+  if (num('expenseAmount') <= 0) { showBanner('error', t('amountRequired')); return; }
+  const payload = {
+    date: $('expenseDate').value.replace(/-/g, '/'),
+    category: $('expenseCategory').value,
+    item: $('expenseItem').value.trim(),
+    house: $('expenseHouse').value,
+    vendor: $('expenseVendor').value.trim(),
+    payment: $('expensePayment').value,
+    status: $('expenseStatus').value,
+    amount: num('expenseAmount'),
+    note: $('expenseNote').value.trim()
+  };
+  const btn = $('saveExpenseBtn');
+  btn.disabled = true;
+  showBanner('', '');
+  try {
+    const result = await api('saveIncome', payload);
+    showBanner('ok', t('incomeSaved') + '（' + result.date + ' ' + result.category +
+      ' $' + fmt(result.amount) + '）');
+    $('expenseItem').value = '';
+    $('expenseVendor').value = '';
+    $('expenseAmount').value = 0;
+    $('expenseNote').value = '';
+    incomeContext = null;
+    incomeStatsData = null;
+    await loadIncomeContext();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else if (err.code === 'VALIDATION') {
+      const kind = err.detail && err.detail.kind;
+      showBanner('error', kind === 'categoryRequired' ? t('categoryRequired')
+        : kind === 'amountRequired' ? t('amountRequired')
+        : kind === 'futureDate' ? t('futureDate') : err.message);
+    } else {
+      showBanner('error', t('networkError'));
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadIncomeStats() {
+  if (incomeStatsData) return;
+  try {
+    incomeStatsData = await api('getIncomeStats', {});
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+  }
 }
 
 // ---------- 初始化 ----------
@@ -2781,6 +3007,8 @@ $('langSelect').addEventListener('change', e => {
   if (feedContext) buildFeedForm();
   if (feedStatsData) renderFeedStats();
   if (expenseContext) buildExpenseForm();
+  if (incomeContext) buildIncomeForm();
+  setExpenseModeLabelsOnly();
   if (expenseStatsData) renderExpenseStats();
   renderDashboardOverview();
   if (statsData) renderStats();
@@ -2798,6 +3026,8 @@ $('logoutBtn').addEventListener('click', () => {
   feedStatsData = null;
   expenseContext = null;
   expenseStatsData = null;
+  incomeContext = null;
+  incomeStatsData = null;
   localStorage.removeItem('zx_token');
   localStorage.removeItem('zx_username');
   localStorage.removeItem('zx_perms');
@@ -2836,7 +3066,10 @@ $('subTabSalesStats').addEventListener('click', () => switchStatTab('salesStats'
 $('subTabFeedStats').addEventListener('click', () => switchStatTab('feedStats'));
 $('subTabExpenseStats').addEventListener('click', () => switchStatTab('expenseStats'));
 $('expenseAmount').addEventListener('focus', () => $('expenseAmount').select());
-$('saveExpenseBtn').addEventListener('click', doSaveExpense);
+$('saveExpenseBtn').addEventListener('click', () =>
+  expenseMode === 'income' ? doSaveIncome() : doSaveExpense());
+$('modeExpense').addEventListener('click', () => setExpenseMode('expense'));
+$('modeIncome').addEventListener('click', () => setExpenseMode('income'));
 ['feedSpecialTotal', 'feedSpecialDeduction'].forEach(id => {
   $(id).addEventListener('focus', () => $(id).select());
 });
