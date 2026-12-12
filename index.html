@@ -957,13 +957,16 @@
       <div class="card">
         <h2>代碼表</h2>
         <label class="field">
-          <span>清單</span>
-          <select class="field-input" id="codeListSelect"></select>
+          <span>清單類型（先選要編輯哪一類）</span>
+          <select class="field-input" id="codeListSelect"
+            style="background:var(--green-light);font-weight:700;font-size:20px;color:var(--green-dark)"></select>
         </label>
+        <div id="codeItemsTitle" style="font-size:16px;font-weight:700;color:var(--green-dark);margin:14px 0 8px"></div>
         <div id="codeItems"></div>
-        <label class="field" style="margin-top:12px">
+        <div id="codeDirty" class="hidden" style="color:#b45309;font-size:15px;margin-top:8px">● 尚未儲存，按「儲存清單」後才寫入代碼表</div>
+        <label class="field" style="margin-top:14px">
           <span>新增項目</span>
-          <input type="text" id="newCodeItem" />
+          <input type="text" id="newCodeItem" style="border-style:dashed" />
         </label>
         <button class="secondary" id="addCodeItemBtn">加入清單</button>
         <button class="primary" id="saveCodeListBtn" style="margin-top:10px">儲存清單</button>
@@ -4192,20 +4195,29 @@ async function loadCodeLists() {
     sel.innerHTML = Object.keys(CODE_LIST_LABELS)
       .map(k => '<option value="' + k + '">' + CODE_LIST_LABELS[k] + '</option>').join('');
     sel.value = currentCodeKey;
+    codeDirty = false;
     renderCodeItems();
   } catch (err) { settingsError(err); }
 }
 
+let codeDirty = false;
+
 function renderCodeItems() {
   if (!codeLists) return;
   const items = codeLists[currentCodeKey] || [];
+  $('codeItemsTitle').textContent = '「' + CODE_LIST_LABELS[currentCodeKey] +
+    '」目前項目（' + items.length + ' 項）';
+  $('newCodeItem').placeholder = '輸入新的' + CODE_LIST_LABELS[currentCodeKey] + '名稱';
+  $('codeDirty').classList.toggle('hidden', !codeDirty);
   $('codeItems').innerHTML = items.map((v, i) =>
-    '<div class="house-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px">' +
-    '<span style="font-size:17px">' + v + '</span>' +
-    '<button class="ghost" data-del-code="' + i + '">刪除</button></div>').join('');
+    '<div class="house-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-left:4px solid var(--green)">' +
+    '<span style="font-size:17px"><span style="color:var(--muted)">' + (i + 1) + '.</span> ' + v + '</span>' +
+    '<button class="ghost" data-del-code="' + i + '">刪除</button></div>').join('') ||
+    '<div style="color:var(--muted)">尚無項目</div>';
   document.querySelectorAll('[data-del-code]').forEach(btn =>
     btn.addEventListener('click', () => {
       codeLists[currentCodeKey].splice(Number(btn.dataset.delCode), 1);
+      codeDirty = true;
       renderCodeItems();
     }));
 }
@@ -4213,6 +4225,8 @@ function renderCodeItems() {
 async function saveCodeList() {
   try {
     await api('saveCodeList', { key: currentCodeKey, items: codeLists[currentCodeKey] });
+    codeDirty = false;
+    renderCodeItems();
     showBanner('ok', CODE_LIST_LABELS[currentCodeKey] + '已儲存');
     saleContext = null; feedContext = null; expenseContext = null;
     incomeContext = null; batchContext = null;
@@ -4329,6 +4343,7 @@ $('deleteAccountBtn').addEventListener('click', () => {
 $('createAccountBtn').addEventListener('click', createAccount);
 $('codeListSelect').addEventListener('change', () => {
   currentCodeKey = $('codeListSelect').value;
+  codeDirty = false;
   renderCodeItems();
 });
 $('addCodeItemBtn').addEventListener('click', () => {
@@ -4336,6 +4351,7 @@ $('addCodeItemBtn').addEventListener('click', () => {
   if (!v || !codeLists) return;
   codeLists[currentCodeKey].push(v);
   $('newCodeItem').value = '';
+  codeDirty = true;
   renderCodeItems();
 });
 $('saveCodeListBtn').addEventListener('click', saveCodeList);
