@@ -547,8 +547,8 @@
   <!-- 雜項支出登錄 -->
   <div id="subExpense" class="hidden">
     <nav class="tabbar" id="expenseModeBar">
-      <button id="modeExpense" class="active" data-i18n="expenseLabel">支出</button>
       <button id="modeIncome" data-i18n="incomeLabel">收入</button>
+      <button id="modeExpense" class="active" data-i18n="expenseLabel">支出</button>
     </nav>
     <div class="card">
       <label class="field">
@@ -2536,7 +2536,11 @@ function updateSubtitle() {
     feedStats: 'tabFeedStats', loss: 'tabLoss', expenseStats: 'tabExpenseStats' }[currentStatTab];
   if (currentTab === 'settings') subKey = { accounts: 'setAccounts', codes: 'setCodes',
     discount: 'setDiscount', params: 'setParams' }[currentSettingTab];
-  $('pageSubtitle').textContent = t(page.subtitle) + (subKey ? '／' + t(subKey) : '');
+  let text = t(page.subtitle) + (subKey ? '／' + t(subKey) : '');
+  if (currentTab === 'entry' && currentEntryTab === 'expense') {
+    text += '／' + t(expenseMode === 'income' ? 'incomeLabel' : 'expenseLabel');
+  }
+  $('pageSubtitle').textContent = text;
 }
 function switchTab(tab) {
   currentTab = tab;
@@ -3954,6 +3958,7 @@ function setExpenseMode(mode) {
   expenseMode = mode;
   $('modeExpense').classList.toggle('active', mode === 'expense');
   $('modeIncome').classList.toggle('active', mode === 'income');
+  if (typeof updateSubtitle === 'function' && currentTab === 'entry') updateSubtitle();
   const inc = mode === 'income';
   $('expenseDateLabel').textContent = t(inc ? 'incomeDate' : 'expenseDate');
   $('expenseCategoryLabel').textContent = t(inc ? 'incomeCategory' : 'category');
