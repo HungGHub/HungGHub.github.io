@@ -1,6 +1,6 @@
 // 振馨畜牧場管理系統 — Service Worker
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
-const CACHE_NAME = 'zx-farm-v37';
+const CACHE_NAME = 'zx-farm-v38';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {

@@ -93,6 +93,10 @@
   }
   button.primary:active { transform: translateY(1px); }
   button.primary:disabled { opacity: .55; }
+  .perm-chip.on {
+    background: var(--green); color: #fff; border-color: var(--green);
+    font-weight: 700;
+  }
   button.secondary {
     width: 100%; font-size: 18px; font-weight: 600; padding: 14px;
     border: 1px solid var(--green); border-radius: 14px;
@@ -292,6 +296,7 @@
     <button id="tabReport" data-i18n="tabReport">每日填報</button>
     <button id="tabEntry" data-i18n="tabEntry">業務登錄</button>
     <button id="tabDashboard" data-i18n="tabDashboard">綜合統計</button>
+    <button id="tabSettings" data-i18n="tabSettings">設定</button>
   </nav>
 
   <!-- 登入 -->
@@ -877,6 +882,156 @@
     </div>
   </div>
   </section>
+  <!-- 設定 -->
+  <section id="settingsView" class="hidden">
+    <nav class="tabbar" id="settingsTabbar">
+      <button id="setTabAccounts">帳號</button>
+      <button id="setTabCodes">代碼</button>
+      <button id="setTabDiscount">折讓</button>
+      <button id="setTabParams">參數</button>
+    </nav>
+
+    <div id="subSetAccounts">
+      <div class="card">
+        <h2>帳號列表</h2>
+        <div id="accountList"></div>
+      </div>
+      <div class="card hidden" id="accountEditor">
+        <h2 id="editAccountTitle">編輯帳號</h2>
+        <label class="field">
+          <span>顯示名稱</span>
+          <input type="text" id="editOperatorName" />
+        </label>
+        <div class="grid2" style="margin-top:0">
+          <label class="field">
+            <span>角色</span>
+            <select class="field-input" id="editRole">
+              <option value="operator">operator</option>
+              <option value="admin">admin</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>狀態</span>
+            <select class="field-input" id="editStatus">
+              <option>啟用</option>
+              <option>停用</option>
+              <option>待審核</option>
+            </select>
+          </label>
+        </div>
+        <h2 style="margin-top:14px">權限（點選切換）</h2>
+        <div id="permToggles"></div>
+        <button class="primary" id="saveAccountBtn" style="margin-top:14px">儲存帳號</button>
+        <button class="secondary" id="resetPwBtn" style="margin-top:10px">重設密碼</button>
+        <button class="secondary" id="deleteAccountBtn" style="margin-top:10px;color:#dc2626;border-color:#dc2626">刪除帳號</button>
+      </div>
+      <div class="card">
+        <h2>新增帳號</h2>
+        <label class="field">
+          <span>帳號</span>
+          <input type="text" id="newUsername" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>顯示名稱</span>
+          <input type="text" id="newOperatorName" />
+        </label>
+        <label class="field">
+          <span>初始密碼</span>
+          <input type="password" id="newAccountPassword" autocomplete="new-password" />
+        </label>
+        <label class="field">
+          <span>角色</span>
+          <select class="field-input" id="newRole">
+            <option value="operator">operator</option>
+            <option value="admin">admin</option>
+          </select>
+        </label>
+        <button class="primary" id="createAccountBtn">建立帳號</button>
+      </div>
+    </div>
+
+    <div id="subSetCodes" class="hidden">
+      <div class="card">
+        <h2>代碼表</h2>
+        <label class="field">
+          <span>清單</span>
+          <select class="field-input" id="codeListSelect"></select>
+        </label>
+        <div id="codeItems"></div>
+        <label class="field" style="margin-top:12px">
+          <span>新增項目</span>
+          <input type="text" id="newCodeItem" />
+        </label>
+        <button class="secondary" id="addCodeItemBtn">加入清單</button>
+        <button class="primary" id="saveCodeListBtn" style="margin-top:10px">儲存清單</button>
+      </div>
+    </div>
+
+    <div id="subSetDiscount" class="hidden">
+      <div class="card">
+        <h2>飼料折讓</h2>
+        <div class="grid2" style="margin-top:0">
+          <label class="field">
+            <span>年月</span>
+            <input type="month" id="discountMonth" />
+          </label>
+          <label class="field">
+            <span>廠商</span>
+            <select class="field-input" id="discountVendor"></select>
+          </label>
+        </div>
+        <div class="sub" id="discountHint" style="font-size:15px;color:var(--muted);margin-bottom:10px"></div>
+        <div class="grid2" style="margin-top:0">
+          <label class="field"><span>條件折讓（元/公斤）</span>
+            <input type="number" step="0.01" id="discCondition" /></label>
+          <label class="field"><span>運費折讓（元/公斤）</span>
+            <input type="number" step="0.01" id="discFreight" /></label>
+        </div>
+        <div class="grid2" style="margin-top:0">
+          <label class="field"><span>降價折讓（元/公斤）</span>
+            <input type="number" step="0.01" id="discPriceCut" /></label>
+          <label class="field"><span>凍漲折讓（元/公斤）</span>
+            <input type="number" step="0.01" id="discFreeze" /></label>
+        </div>
+        <div class="grid2" style="margin-top:0">
+          <label class="field"><span>特配折數（折）</span>
+            <input type="number" step="0.01" id="discSpecialRate" /></label>
+          <label class="field"><span>鎖定實付單價（元/公斤）</span>
+            <input type="number" step="0.01" id="discLockedPrice" /></label>
+        </div>
+        <div class="grid2" style="margin-top:0">
+          <label class="field"><span>專案折讓（元）</span>
+            <input type="number" step="1" id="discProject" /></label>
+          <label class="field"><span>尾數折讓（元）</span>
+            <input type="number" step="1" id="discTail" /></label>
+        </div>
+        <label class="field">
+          <span>備註</span>
+          <input type="text" id="discNote" />
+        </label>
+        <button class="primary" id="saveDiscountBtn">儲存折讓</button>
+      </div>
+    </div>
+
+    <div id="subSetParams" class="hidden">
+      <div class="card">
+        <h2>參數</h2>
+        <label class="field">
+          <span>破蛋每箱扣款（元）</span>
+          <input type="number" step="1" min="0" id="paramBrokenDeduction" />
+        </label>
+        <div class="sub" style="font-size:15px;color:#dc2626;margin-bottom:12px">
+          注意：修改會影響所有歷史銷售的破蛋金額
+        </div>
+        <label class="field">
+          <span>飼料統計廠商篩選</span>
+          <select class="field-input" id="paramFeedVendor"></select>
+        </label>
+        <button class="primary" id="saveParamsBtn">儲存參數</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <script>
@@ -976,7 +1131,7 @@ const I18N = {
     tabLoss: '損耗', todayLoss: '今日損耗', thisWeekLoss: '本週損耗',
     lastWeekLoss: '上週損耗', thisMonthLoss: '本月損耗', lastMonthLoss: '上月損耗',
     lossRate: '損耗率', lossTrend: '每日損耗（近30天）',
-    lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗', submitEgg: '送出產蛋', submitLoss: '送出損耗', lastSubmitted: '最後送出', notSubmittedYet: '尚未送出', applyAccount: '申請帳號', displayName: '顯示名稱', confirmPassword: '確認密碼', submitApply: '送出申請', backToLogin: '返回登入', applySuccess: '申請已送出，請等管理者審核開通', applyFailed: '申請失敗，請確認資料', passwordMismatch: '兩次密碼不一致', changePassword: '變更密碼', currentPassword: '目前密碼', newPassword: '新密碼', cancel: '取消', passwordChanged: '密碼已變更，下次登入請用新密碼'
+    lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗', submitEgg: '送出產蛋', submitLoss: '送出損耗', lastSubmitted: '最後送出', notSubmittedYet: '尚未送出', applyAccount: '申請帳號', displayName: '顯示名稱', confirmPassword: '確認密碼', submitApply: '送出申請', backToLogin: '返回登入', applySuccess: '申請已送出，請等管理者審核開通', applyFailed: '申請失敗，請確認資料', passwordMismatch: '兩次密碼不一致', changePassword: '變更密碼', currentPassword: '目前密碼', newPassword: '新密碼', cancel: '取消', passwordChanged: '密碼已變更，下次登入請用新密碼', tabSettings: '設定'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -1071,7 +1226,7 @@ const I18N = {
     tabLoss: 'Hao hụt', todayLoss: 'Hao hụt hôm nay', thisWeekLoss: 'Tuần này',
     lastWeekLoss: 'Tuần trước', thisMonthLoss: 'Tháng này', lastMonthLoss: 'Tháng trước',
     lossRate: 'Tỷ lệ hao hụt', lossTrend: 'Hao hụt hàng ngày (30 ngày)',
-    lossByHouse: 'Theo chuồng (tháng này)', monthlyLoss: 'Hao hụt theo tháng', submitEgg: 'Gửi trứng', submitLoss: 'Gửi hao hụt', lastSubmitted: 'Gửi lần cuối', notSubmittedYet: 'Chưa gửi', applyAccount: 'Đăng ký tài khoản', displayName: 'Tên hiển thị', confirmPassword: 'Nhập lại mật khẩu', submitApply: 'Gửi đăng ký', backToLogin: 'Về đăng nhập', applySuccess: 'Đã gửi, chờ quản trị duyệt', applyFailed: 'Đăng ký thất bại', passwordMismatch: 'Mật khẩu không khớp', changePassword: 'Đổi mật khẩu', currentPassword: 'Mật khẩu hiện tại', newPassword: 'Mật khẩu mới', cancel: 'Hủy', passwordChanged: 'Đã đổi mật khẩu'
+    lossByHouse: 'Theo chuồng (tháng này)', monthlyLoss: 'Hao hụt theo tháng', submitEgg: 'Gửi trứng', submitLoss: 'Gửi hao hụt', lastSubmitted: 'Gửi lần cuối', notSubmittedYet: 'Chưa gửi', applyAccount: 'Đăng ký tài khoản', displayName: 'Tên hiển thị', confirmPassword: 'Nhập lại mật khẩu', submitApply: 'Gửi đăng ký', backToLogin: 'Về đăng nhập', applySuccess: 'Đã gửi, chờ quản trị duyệt', applyFailed: 'Đăng ký thất bại', passwordMismatch: 'Mật khẩu không khớp', changePassword: 'Đổi mật khẩu', currentPassword: 'Mật khẩu hiện tại', newPassword: 'Mật khẩu mới', cancel: 'Hủy', passwordChanged: 'Đã đổi mật khẩu', tabSettings: 'Cài đặt'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -1167,7 +1322,7 @@ const I18N = {
     tabLoss: 'Kematian', todayLoss: 'Mati Hari Ini', thisWeekLoss: 'Minggu Ini',
     lastWeekLoss: 'Minggu Lalu', thisMonthLoss: 'Bulan Ini', lastMonthLoss: 'Bulan Lalu',
     lossRate: 'Tingkat Kematian', lossTrend: 'Kematian Harian (30 hari)',
-    lossByHouse: 'Per Kandang (Bulan Ini)', monthlyLoss: 'Kematian Bulanan', submitEgg: 'Kirim Telur', submitLoss: 'Kirim Kematian', lastSubmitted: 'Terakhir Dikirim', notSubmittedYet: 'Belum Dikirim', applyAccount: 'Daftar Akun', displayName: 'Nama Tampilan', confirmPassword: 'Konfirmasi Kata Sandi', submitApply: 'Kirim Pendaftaran', backToLogin: 'Kembali Masuk', applySuccess: 'Pendaftaran terkirim, tunggu persetujuan', applyFailed: 'Pendaftaran gagal', passwordMismatch: 'Kata sandi tidak sama', changePassword: 'Ubah Kata Sandi', currentPassword: 'Kata Sandi Saat Ini', newPassword: 'Kata Sandi Baru', cancel: 'Batal', passwordChanged: 'Kata sandi diubah'
+    lossByHouse: 'Per Kandang (Bulan Ini)', monthlyLoss: 'Kematian Bulanan', submitEgg: 'Kirim Telur', submitLoss: 'Kirim Kematian', lastSubmitted: 'Terakhir Dikirim', notSubmittedYet: 'Belum Dikirim', applyAccount: 'Daftar Akun', displayName: 'Nama Tampilan', confirmPassword: 'Konfirmasi Kata Sandi', submitApply: 'Kirim Pendaftaran', backToLogin: 'Kembali Masuk', applySuccess: 'Pendaftaran terkirim, tunggu persetujuan', applyFailed: 'Pendaftaran gagal', passwordMismatch: 'Kata sandi tidak sama', changePassword: 'Ubah Kata Sandi', currentPassword: 'Kata Sandi Saat Ini', newPassword: 'Kata Sandi Baru', cancel: 'Batal', passwordChanged: 'Kata sandi diubah', tabSettings: 'Pengaturan'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -1263,7 +1418,7 @@ const I18N = {
     tabLoss: 'Loss', todayLoss: 'Loss Today', thisWeekLoss: 'Loss This Week',
     lastWeekLoss: 'Loss Last Week', thisMonthLoss: 'Loss This Month', lastMonthLoss: 'Loss Last Month',
     lossRate: 'Loss Rate', lossTrend: 'Daily Loss (30 days)',
-    lossByHouse: 'Loss by House (This Month)', monthlyLoss: 'Monthly Loss', submitEgg: 'Submit Eggs', submitLoss: 'Submit Loss', lastSubmitted: 'Last submitted', notSubmittedYet: 'Not submitted yet', applyAccount: 'Apply for Account', displayName: 'Display Name', confirmPassword: 'Confirm Password', submitApply: 'Submit Application', backToLogin: 'Back to Login', applySuccess: 'Application sent, please wait for approval', applyFailed: 'Application failed, please check your input', passwordMismatch: 'Passwords do not match', changePassword: 'Change Password', currentPassword: 'Current Password', newPassword: 'New Password', cancel: 'Cancel', passwordChanged: 'Password changed. Use the new password next login.'
+    lossByHouse: 'Loss by House (This Month)', monthlyLoss: 'Monthly Loss', submitEgg: 'Submit Eggs', submitLoss: 'Submit Loss', lastSubmitted: 'Last submitted', notSubmittedYet: 'Not submitted yet', applyAccount: 'Apply for Account', displayName: 'Display Name', confirmPassword: 'Confirm Password', submitApply: 'Submit Application', backToLogin: 'Back to Login', applySuccess: 'Application sent, please wait for approval', applyFailed: 'Application failed, please check your input', passwordMismatch: 'Passwords do not match', changePassword: 'Change Password', currentPassword: 'Current Password', newPassword: 'New Password', cancel: 'Cancel', passwordChanged: 'Password changed. Use the new password next login.', tabSettings: 'Settings'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -1358,7 +1513,7 @@ const I18N = {
     tabLoss: 'การตาย', todayLoss: 'ตายวันนี้', thisWeekLoss: 'สัปดาห์นี้',
     lastWeekLoss: 'สัปดาห์ก่อน', thisMonthLoss: 'เดือนนี้', lastMonthLoss: 'เดือนก่อน',
     lossRate: 'อัตราตาย', lossTrend: 'ตายรายวัน (30 วัน)',
-    lossByHouse: 'ตามเล้า (เดือนนี้)', monthlyLoss: 'ตายรายเดือน', submitEgg: 'ส่งไข่', submitLoss: 'ส่งการตาย', lastSubmitted: 'ส่งล่าสุด', notSubmittedYet: 'ยังไม่ส่ง', applyAccount: 'สมัครบัญชี', displayName: 'ชื่อที่แสดง', confirmPassword: 'ยืนยันรหัสผ่าน', submitApply: 'ส่งคำขอ', backToLogin: 'กลับไปเข้าสู่ระบบ', applySuccess: 'ส่งคำขอแล้ว รอผู้ดูแลอนุมัติ', applyFailed: 'สมัครไม่สำเร็จ', passwordMismatch: 'รหัสผ่านไม่ตรงกัน', changePassword: 'เปลี่ยนรหัสผ่าน', currentPassword: 'รหัสผ่านปัจจุบัน', newPassword: 'รหัสผ่านใหม่', cancel: 'ยกเลิก', passwordChanged: 'เปลี่ยนรหัสผ่านแล้ว'
+    lossByHouse: 'ตามเล้า (เดือนนี้)', monthlyLoss: 'ตายรายเดือน', submitEgg: 'ส่งไข่', submitLoss: 'ส่งการตาย', lastSubmitted: 'ส่งล่าสุด', notSubmittedYet: 'ยังไม่ส่ง', applyAccount: 'สมัครบัญชี', displayName: 'ชื่อที่แสดง', confirmPassword: 'ยืนยันรหัสผ่าน', submitApply: 'ส่งคำขอ', backToLogin: 'กลับไปเข้าสู่ระบบ', applySuccess: 'ส่งคำขอแล้ว รอผู้ดูแลอนุมัติ', applyFailed: 'สมัครไม่สำเร็จ', passwordMismatch: 'รหัสผ่านไม่ตรงกัน', changePassword: 'เปลี่ยนรหัสผ่าน', currentPassword: 'รหัสผ่านปัจจุบัน', newPassword: 'รหัสผ่านใหม่', cancel: 'ยกเลิก', passwordChanged: 'เปลี่ยนรหัสผ่านแล้ว', tabSettings: 'ตั้งค่า'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -1454,7 +1609,7 @@ const I18N = {
     tabLoss: 'Namatay', todayLoss: 'Namatay Ngayon', thisWeekLoss: 'Ngayong Linggo',
     lastWeekLoss: 'Nakaraang Linggo', thisMonthLoss: 'Ngayong Buwan', lastMonthLoss: 'Nakaraang Buwan',
     lossRate: 'Rate ng Namatay', lossTrend: 'Araw-araw na Namatay (30 araw)',
-    lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay', submitEgg: 'I-submit ang Itlog', submitLoss: 'I-submit ang Namatay', lastSubmitted: 'Huling Ipinasa', notSubmittedYet: 'Hindi pa naipapasa', applyAccount: 'Mag-apply ng Account', displayName: 'Display Name', confirmPassword: 'Kumpirmahin ang Password', submitApply: 'I-submit ang Application', backToLogin: 'Bumalik sa Login', applySuccess: 'Naipasa na, hintayin ang approval', applyFailed: 'Hindi nagtagumpay ang application', passwordMismatch: 'Hindi magkatugma ang password', changePassword: 'Palitan ang Password', currentPassword: 'Kasalukuyang Password', newPassword: 'Bagong Password', cancel: 'Kanselahin', passwordChanged: 'Napalitan na ang password'
+    lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay', submitEgg: 'I-submit ang Itlog', submitLoss: 'I-submit ang Namatay', lastSubmitted: 'Huling Ipinasa', notSubmittedYet: 'Hindi pa naipapasa', applyAccount: 'Mag-apply ng Account', displayName: 'Display Name', confirmPassword: 'Kumpirmahin ang Password', submitApply: 'I-submit ang Application', backToLogin: 'Bumalik sa Login', applySuccess: 'Naipasa na, hintayin ang approval', applyFailed: 'Hindi nagtagumpay ang application', passwordMismatch: 'Hindi magkatugma ang password', changePassword: 'Palitan ang Password', currentPassword: 'Kasalukuyang Password', newPassword: 'Bagong Password', cancel: 'Kanselahin', passwordChanged: 'Napalitan na ang password', tabSettings: 'Settings'
   }
 };
 
@@ -1462,6 +1617,7 @@ let lang = localStorage.getItem('zx_lang') || 'zh-TW';
 if (!I18N[lang]) lang = 'zh-TW';
 let token = localStorage.getItem('zx_token') || '';
 let operatorName = localStorage.getItem('zx_operator') || '';
+let userRole = localStorage.getItem('zx_role') || '';
 let currentUsername = localStorage.getItem('zx_username') || '';
 // 權限：大項與子項各自獨立，兩者都開放才能看到/使用子項
 function can(main, sub) { return !!permissions[main] && !!permissions[sub]; }
@@ -2142,9 +2298,11 @@ async function flushQueue() {
 const TAB_PAGES = [
   { key: 'report', btn: 'tabReport', view: 'reportView', subtitle: 'dailyReport' },
   { key: 'entry', btn: 'tabEntry', view: 'entryView', subtitle: 'tabEntry' },
-  { key: 'dashboard', btn: 'tabDashboard', view: 'dashboardView', subtitle: 'tabDashboard' }
+  { key: 'dashboard', btn: 'tabDashboard', view: 'dashboardView', subtitle: 'tabDashboard' },
+  { key: 'settings', btn: 'tabSettings', view: 'settingsView', subtitle: 'tabSettings' }
 ];
 function tabAllowed(key) {
+  if (key === 'settings') return userRole === 'admin';
   if (!permissions[key]) return false;
   if (key === 'dashboard') return hasAnyStats();
   if (key === 'entry') return hasAnyEntry();
@@ -2183,6 +2341,7 @@ function switchTab(tab) {
   });
   if (tab === 'entry') switchEntryTab(currentEntryTab);
   if (tab === 'dashboard') loadDashboard();
+  if (tab === 'settings') switchSettingTab(currentSettingTab);
 }
 function handleSessionExpired() {
   token = '';
@@ -2193,6 +2352,10 @@ function handleSessionExpired() {
 
 async function loadStatus(prefill) {
   statusData = await api('getStatus', {});
+  if (statusData.role) {
+    userRole = statusData.role;
+    localStorage.setItem('zx_role', userRole);
+  }
   if (statusData.permissions) {
     permissions = statusData.permissions;
     localStorage.setItem('zx_perms', JSON.stringify(permissions));
@@ -2217,6 +2380,8 @@ async function doLogin() {
     const data = await api('login', { username, password });
     token = data.token;
     operatorName = data.operatorName;
+    userRole = data.role || '';
+    localStorage.setItem('zx_role', userRole);
     currentUsername = data.username;
     permissions = data.permissions || { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false };
     statsData = null;
@@ -3844,6 +4009,292 @@ function renderLossMonthly(days) {
   }).join('');
 }
 
+// ---------- 設定（admin 專用） ----------
+const SETTING_PAGES = [
+  { key: 'accounts', btn: 'setTabAccounts', view: 'subSetAccounts' },
+  { key: 'codes', btn: 'setTabCodes', view: 'subSetCodes' },
+  { key: 'discount', btn: 'setTabDiscount', view: 'subSetDiscount' },
+  { key: 'params', btn: 'setTabParams', view: 'subSetParams' }
+];
+let currentSettingTab = 'accounts';
+let settingsAccounts = null;
+let editingAccount = null;
+let codeLists = null;
+let currentCodeKey = 'breed';
+
+const PERM_GROUPS = [
+  { title: '每日填報', items: [['report', '每日填報（大項）'], ['reportEgg', '產蛋填報'], ['reportLoss', '損耗填報']] },
+  { title: '業務登錄', items: [['entry', '業務登錄（大項）'], ['sales', '銷售'], ['feed', '飼料'], ['expense', '雜項'], ['price', '蛋價'], ['batch', '批次']] },
+  { title: '綜合統計', items: [['dashboard', '綜合統計（大項）'], ['stats', '產蛋'], ['salesStats', '銷售'], ['feedStats', '飼料'], ['lossStats', '損耗'], ['expenseStats', '雜項']] }
+];
+
+const CODE_LIST_LABELS = {
+  breed: '品種', customer: '出貨對象', vendor: '飼料供應商', product: '飼料品名',
+  expenseCategory: '雜項支出大類', payment: '付款／收款方式',
+  expenseStatus: '報帳狀態', houseAssign: '歸屬棟別',
+  incomeCategory: '雜項收入大類', incomeStatus: '收款狀態'
+};
+
+function switchSettingTab(key) {
+  currentSettingTab = key;
+  SETTING_PAGES.forEach(p => {
+    $(p.btn).classList.toggle('active', p.key === key);
+    $(p.view).classList.toggle('hidden', p.key !== key);
+  });
+  if (key === 'accounts') loadAccounts();
+  if (key === 'codes') loadCodeLists();
+  if (key === 'discount') loadDiscount();
+  if (key === 'params') loadParams();
+}
+
+async function loadAccounts() {
+  try {
+    const data = await api('getAccounts', {});
+    settingsAccounts = data.accounts;
+    renderAccounts();
+  } catch (err) { settingsError(err); }
+}
+
+function renderAccounts() {
+  if (!settingsAccounts) return;
+  const sorted = settingsAccounts.slice().sort((a, b) =>
+    (a.status === '待審核' ? 0 : 1) - (b.status === '待審核' ? 0 : 1));
+  $('accountList').innerHTML = sorted.map(a =>
+    '<div class="house-card"><div class="house-head">' +
+    '<div><span class="hname">' + a.operatorName + '</span>' +
+    '<span class="status-chip">' + a.status + '</span>' +
+    (a.role === 'admin' ? '<span class="status-chip">admin</span>' : '') + '</div>' +
+    '<button class="ghost" data-edit-account="' + a.rowNumber + '">編輯</button></div>' +
+    '<div class="house-detail"><span>帳號 ' + a.username + '</span></div>' +
+    (a.status === '待審核'
+      ? '<div style="display:flex;gap:8px;margin-top:10px">' +
+        '<button class="ghost" data-approve="' + a.rowNumber + '">核准</button>' +
+        '<button class="ghost" data-reject="' + a.rowNumber + '">拒絕</button></div>'
+      : '') +
+    '</div>').join('');
+  document.querySelectorAll('[data-edit-account]').forEach(btn =>
+    btn.addEventListener('click', () => openAccountEditor(Number(btn.dataset.editAccount))));
+  document.querySelectorAll('[data-approve]').forEach(btn =>
+    btn.addEventListener('click', () => approveAccount(Number(btn.dataset.approve))));
+  document.querySelectorAll('[data-reject]').forEach(btn =>
+    btn.addEventListener('click', () => deleteAccount(Number(btn.dataset.reject), true)));
+}
+
+async function approveAccount(rowNumber) {
+  const a = settingsAccounts.find(x => x.rowNumber === rowNumber);
+  if (!a) return;
+  try {
+    await api('saveAccount', {
+      rowNumber, operatorName: a.operatorName, role: a.role,
+      status: '啟用', permissions: a.permissions
+    });
+    showBanner('ok', '已核准，請再編輯開放需要的權限');
+    loadAccounts();
+  } catch (err) { settingsError(err); }
+}
+
+async function deleteAccount(rowNumber, isReject) {
+  const a = settingsAccounts.find(x => x.rowNumber === rowNumber);
+  if (!confirm((isReject ? '拒絕申請' : '刪除帳號') + '「' +
+      (a ? a.operatorName + '（' + a.username + '）' : '') + '」？')) return;
+  try {
+    await api('deleteAccount', { rowNumber });
+    showBanner('ok', isReject ? '已拒絕申請' : '帳號已刪除');
+    $('accountEditor').classList.add('hidden');
+    loadAccounts();
+  } catch (err) { settingsError(err); }
+}
+
+function openAccountEditor(rowNumber) {
+  const a = settingsAccounts.find(x => x.rowNumber === rowNumber);
+  if (!a) return;
+  editingAccount = JSON.parse(JSON.stringify(a));
+  $('accountEditor').classList.remove('hidden');
+  $('editAccountTitle').textContent = '編輯帳號：' + a.username;
+  $('editOperatorName').value = a.operatorName;
+  $('editRole').value = a.role;
+  $('editStatus').value = a.status;
+  renderPermToggles();
+  $('accountEditor').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderPermToggles() {
+  $('permToggles').innerHTML = PERM_GROUPS.map(g =>
+    '<div class="bgroup"><div class="bgroup-title">' + g.title + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+    g.items.map(([key, label]) =>
+      '<button class="ghost perm-chip' +
+      (editingAccount.permissions[key] ? ' on' : '') +
+      '" data-perm="' + key + '">' + label + '</button>').join('') +
+    '</div></div>').join('');
+  document.querySelectorAll('[data-perm]').forEach(btn =>
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.perm;
+      editingAccount.permissions[key] = !editingAccount.permissions[key];
+      btn.classList.toggle('on', editingAccount.permissions[key]);
+    }));
+}
+
+async function saveAccountEditor() {
+  if (!editingAccount) return;
+  try {
+    await api('saveAccount', {
+      rowNumber: editingAccount.rowNumber,
+      operatorName: $('editOperatorName').value.trim(),
+      role: $('editRole').value,
+      status: $('editStatus').value,
+      permissions: editingAccount.permissions
+    });
+    showBanner('ok', '帳號已儲存');
+    $('accountEditor').classList.add('hidden');
+    loadAccounts();
+  } catch (err) { settingsError(err); }
+}
+
+async function resetAccountPassword() {
+  if (!editingAccount) return;
+  const pw = prompt('輸入「' + editingAccount.operatorName + '」的新密碼（至少 6 個字元）');
+  if (!pw) return;
+  try {
+    await api('resetAccountPassword', {
+      rowNumber: editingAccount.rowNumber, newPassword: pw
+    });
+    showBanner('ok', '密碼已重設');
+  } catch (err) { settingsError(err); }
+}
+
+async function createAccount() {
+  try {
+    await api('createAccount', {
+      username: $('newUsername').value.trim(),
+      operatorName: $('newOperatorName').value.trim(),
+      password: $('newAccountPassword').value,
+      role: $('newRole').value
+    });
+    showBanner('ok', '帳號已建立，請編輯開放需要的權限');
+    $('newUsername').value = '';
+    $('newOperatorName').value = '';
+    $('newAccountPassword').value = '';
+    loadAccounts();
+  } catch (err) { settingsError(err); }
+}
+
+async function loadCodeLists() {
+  try {
+    const data = await api('getCodeLists', {});
+    codeLists = data.lists;
+    const sel = $('codeListSelect');
+    sel.innerHTML = Object.keys(CODE_LIST_LABELS)
+      .map(k => '<option value="' + k + '">' + CODE_LIST_LABELS[k] + '</option>').join('');
+    sel.value = currentCodeKey;
+    renderCodeItems();
+  } catch (err) { settingsError(err); }
+}
+
+function renderCodeItems() {
+  if (!codeLists) return;
+  const items = codeLists[currentCodeKey] || [];
+  $('codeItems').innerHTML = items.map((v, i) =>
+    '<div class="house-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px">' +
+    '<span style="font-size:17px">' + v + '</span>' +
+    '<button class="ghost" data-del-code="' + i + '">刪除</button></div>').join('');
+  document.querySelectorAll('[data-del-code]').forEach(btn =>
+    btn.addEventListener('click', () => {
+      codeLists[currentCodeKey].splice(Number(btn.dataset.delCode), 1);
+      renderCodeItems();
+    }));
+}
+
+async function saveCodeList() {
+  try {
+    await api('saveCodeList', { key: currentCodeKey, items: codeLists[currentCodeKey] });
+    showBanner('ok', CODE_LIST_LABELS[currentCodeKey] + '已儲存');
+    saleContext = null; feedContext = null; expenseContext = null;
+    incomeContext = null; batchContext = null;
+  } catch (err) { settingsError(err); }
+}
+
+async function loadDiscount() {
+  const monthInput = $('discountMonth');
+  if (!monthInput.value) {
+    const now = new Date();
+    monthInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  }
+  const month = monthInput.value.replace('-', '/');
+  try {
+    const data = await api('getDiscount', {
+      month, vendor: $('discountVendor').value || ''
+    });
+    const vendorSel = $('discountVendor');
+    const cur = vendorSel.value;
+    vendorSel.innerHTML = data.vendors
+      .map(v => '<option value="' + v + '">' + v + '</option>').join('');
+    vendorSel.value = data.vendors.indexOf(cur) >= 0 ? cur : (data.vendors[0] || '');
+    if (vendorSel.value !== data.vendor) { loadDiscount(); return; }
+    const d = data.discount || {};
+    $('discCondition').value = d.condition !== undefined ? d.condition : '';
+    $('discFreight').value = d.freight !== undefined ? d.freight : '';
+    $('discPriceCut').value = d.priceCut !== undefined ? d.priceCut : '';
+    $('discFreeze').value = d.freeze !== undefined ? d.freeze : '';
+    $('discSpecialRate').value = d.specialRate !== undefined ? d.specialRate : '';
+    $('discProject').value = d.project !== undefined ? d.project : '';
+    $('discTail').value = d.tail !== undefined ? d.tail : '';
+    $('discLockedPrice').value = d.lockedPrice !== undefined ? d.lockedPrice : '';
+    $('discNote').value = d.note || '';
+    $('discountHint').textContent = data.discount
+      ? month + ' ' + data.vendor + ' 已有紀錄'
+      : month + ' ' + data.vendor + ' 尚無紀錄，儲存後新增';
+  } catch (err) { settingsError(err); }
+}
+
+async function saveDiscount() {
+  const month = $('discountMonth').value.replace('-', '/');
+  if (!confirm('儲存 ' + month + ' ' + $('discountVendor').value +
+      ' 的折讓？之後月份的公式會跟隨此月數值。')) return;
+  try {
+    await api('saveDiscount', {
+      month, vendor: $('discountVendor').value,
+      condition: $('discCondition').value, freight: $('discFreight').value,
+      priceCut: $('discPriceCut').value, freeze: $('discFreeze').value,
+      specialRate: $('discSpecialRate').value, project: $('discProject').value,
+      tail: $('discTail').value, lockedPrice: $('discLockedPrice').value,
+      note: $('discNote').value
+    });
+    showBanner('ok', '折讓已儲存');
+    feedStatsData = null;
+    loadDiscount();
+  } catch (err) { settingsError(err); }
+}
+
+async function loadParams() {
+  try {
+    const data = await api('getParams', {});
+    $('paramBrokenDeduction').value = data.brokenDeduction;
+    const sel = $('paramFeedVendor');
+    sel.innerHTML = data.vendors
+      .map(v => '<option value="' + v + '">' + v + '</option>').join('');
+    sel.value = data.feedVendor;
+  } catch (err) { settingsError(err); }
+}
+
+async function saveParams() {
+  if (!confirm('破蛋每箱扣款改為 ' + $('paramBrokenDeduction').value +
+      ' 元？這會影響所有歷史銷售的破蛋金額。')) return;
+  try {
+    await api('saveParams', {
+      brokenDeduction: $('paramBrokenDeduction').value,
+      feedVendor: $('paramFeedVendor').value
+    });
+    showBanner('ok', '參數已儲存');
+    salesStatsData = null; feedStatsData = null;
+  } catch (err) { settingsError(err); }
+}
+
+function settingsError(err) {
+  if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+  else showBanner('error', err.message || t('networkError'));
+}
+
 // ---------- 初始化 ----------
 $('langSelect').addEventListener('change', e => {
   lang = e.target.value;
@@ -3866,6 +4317,31 @@ $('langSelect').addEventListener('change', e => {
   if (statsData) { renderStats(); renderLossStats(); }
 });
 $('loginBtn').addEventListener('click', doLogin);
+$('tabSettings').addEventListener('click', () => switchTab('settings'));
+SETTING_PAGES.forEach(p =>
+  $(p.btn).addEventListener('click', () => switchSettingTab(p.key)));
+$('saveAccountBtn').addEventListener('click', saveAccountEditor);
+$('resetPwBtn').addEventListener('click', resetAccountPassword);
+$('deleteAccountBtn').addEventListener('click', () => {
+  if (editingAccount) deleteAccount(editingAccount.rowNumber, false);
+});
+$('createAccountBtn').addEventListener('click', createAccount);
+$('codeListSelect').addEventListener('change', () => {
+  currentCodeKey = $('codeListSelect').value;
+  renderCodeItems();
+});
+$('addCodeItemBtn').addEventListener('click', () => {
+  const v = $('newCodeItem').value.trim();
+  if (!v || !codeLists) return;
+  codeLists[currentCodeKey].push(v);
+  $('newCodeItem').value = '';
+  renderCodeItems();
+});
+$('saveCodeListBtn').addEventListener('click', saveCodeList);
+$('discountMonth').addEventListener('change', loadDiscount);
+$('discountVendor').addEventListener('change', loadDiscount);
+$('saveDiscountBtn').addEventListener('click', saveDiscount);
+$('saveParamsBtn').addEventListener('click', saveParams);
 function setChangePwMode(on) {
   $('changePwView').classList.toggle('hidden', !on);
   if (on) {
