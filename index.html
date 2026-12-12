@@ -4195,12 +4195,11 @@ async function loadCodeLists() {
     sel.innerHTML = Object.keys(CODE_LIST_LABELS)
       .map(k => '<option value="' + k + '">' + CODE_LIST_LABELS[k] + '</option>').join('');
     sel.value = currentCodeKey;
-    codeDirty = false;
     renderCodeItems();
   } catch (err) { settingsError(err); }
 }
 
-let codeDirty = false;
+const codeDirtyKeys = {};
 
 function renderCodeItems() {
   if (!codeLists) return;
@@ -4208,7 +4207,7 @@ function renderCodeItems() {
   $('codeItemsTitle').textContent = '「' + CODE_LIST_LABELS[currentCodeKey] +
     '」目前項目（' + items.length + ' 項）';
   $('newCodeItem').placeholder = '輸入新的' + CODE_LIST_LABELS[currentCodeKey] + '名稱';
-  $('codeDirty').classList.toggle('hidden', !codeDirty);
+  $('codeDirty').classList.toggle('hidden', !codeDirtyKeys[currentCodeKey]);
   $('codeItems').innerHTML = items.map((v, i) =>
     '<div class="house-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-left:4px solid var(--green)">' +
     '<span style="font-size:17px"><span style="color:var(--muted)">' + (i + 1) + '.</span> ' + v + '</span>' +
@@ -4217,7 +4216,7 @@ function renderCodeItems() {
   document.querySelectorAll('[data-del-code]').forEach(btn =>
     btn.addEventListener('click', () => {
       codeLists[currentCodeKey].splice(Number(btn.dataset.delCode), 1);
-      codeDirty = true;
+      codeDirtyKeys[currentCodeKey] = true;
       renderCodeItems();
     }));
 }
@@ -4225,7 +4224,7 @@ function renderCodeItems() {
 async function saveCodeList() {
   try {
     await api('saveCodeList', { key: currentCodeKey, items: codeLists[currentCodeKey] });
-    codeDirty = false;
+    delete codeDirtyKeys[currentCodeKey];
     renderCodeItems();
     showBanner('ok', CODE_LIST_LABELS[currentCodeKey] + '已儲存');
     saleContext = null; feedContext = null; expenseContext = null;
@@ -4343,7 +4342,6 @@ $('deleteAccountBtn').addEventListener('click', () => {
 $('createAccountBtn').addEventListener('click', createAccount);
 $('codeListSelect').addEventListener('change', () => {
   currentCodeKey = $('codeListSelect').value;
-  codeDirty = false;
   renderCodeItems();
 });
 $('addCodeItemBtn').addEventListener('click', () => {
@@ -4351,7 +4349,7 @@ $('addCodeItemBtn').addEventListener('click', () => {
   if (!v || !codeLists) return;
   codeLists[currentCodeKey].push(v);
   $('newCodeItem').value = '';
-  codeDirty = true;
+  codeDirtyKeys[currentCodeKey] = true;
   renderCodeItems();
 });
 $('saveCodeListBtn').addEventListener('click', saveCodeList);
