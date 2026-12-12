@@ -176,6 +176,16 @@
     display: flex; flex-wrap: wrap; gap: 2px 14px;
   }
   .house-detail span { white-space: nowrap; }
+  .bgroup { margin-top: 12px; }
+  .bgroup-title {
+    font-size: 15px; font-weight: 700; color: var(--green-dark);
+    border-left: 4px solid var(--green); padding-left: 8px; margin-bottom: 8px;
+  }
+  .batch-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px;
+  }
+  .bcell .blabel { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .bcell .bvalue { font-size: 17px; font-weight: 600; white-space: nowrap; }
   .month-card {
     border: 1px solid var(--border); border-top: 3px solid var(--green);
     border-radius: 14px; padding: 14px; margin-bottom: 10px;
@@ -1658,38 +1668,57 @@ function batchAgeWeeks(b) {
 
 function batchCardHtml(b) {
   const remaining = b.entryCount - b.totalLoss - (b.cullCount || 0);
-  const line = (label, value) => value ? label + ' ' + value : '';
-  const lines = [
-    line(t('breed'), b.breed),
-    line(t('entryDate'), b.entryDate),
-    line(t('entryCount'), fmt(b.entryCount)),
-    batchAgeWeeks(b) ? t('ageWeeks') + ' ' + batchAgeWeeks(b) : '',
-    line(t('firstEggDate'), b.firstEggDate),
-    line(t('remainingBirds'), fmt(remaining)),
-    line(t('totalLoss'), fmt(b.totalLoss)),
-    line(t('totalEggs'), fmt(b.totalEggs) + ' ' + t('boxesUnit')),
-    line(t('vaccine1'), b.vaccine1),
-    line(t('vaccine2'), b.vaccine2),
-    line(t('vaccine3'), b.vaccine3),
-    line(t('vaccine4'), b.vaccine4),
-    line(t('molt1Stop'), b.molt1Stop),
-    line(t('molt1Start'), b.molt1Start),
-    line(t('molt1Vaccine'), b.molt1Vaccine),
-    line(t('molt2Stop'), b.molt2Stop),
-    line(t('molt2Start'), b.molt2Start),
-    line(t('molt2Vaccine'), b.molt2Vaccine),
-    line(t('molt3Stop'), b.molt3Stop),
-    line(t('molt3Start'), b.molt3Start),
-    line(t('molt3Vaccine'), b.molt3Vaccine),
-    line(t('cullDate'), b.cullDate),
-    b.cullCount ? t('cullCount') + ' ' + fmt(b.cullCount) : ''
-  ].filter(Boolean);
+  const cell = (label, value) => value
+    ? '<div class="bcell"><div class="blabel">' + label + '</div>' +
+      '<div class="bvalue">' + value + '</div></div>'
+    : '';
+  const group = (title, cells) => {
+    const inner = cells.filter(Boolean).join('');
+    return inner
+      ? '<div class="bgroup"><div class="bgroup-title">' + title + '</div>' +
+        '<div class="batch-grid">' + inner + '</div></div>'
+      : '';
+  };
   return '<div class="house-card"><div class="house-head">' +
     '<div><span class="hname">' + b.house + '</span>' +
     (b.status ? '<span class="status-chip">' + b.status + '</span>' : '') + '</div>' +
     '<div class="hrate">' + fmt(remaining) + '</div></div>' +
-    '<div class="house-detail">' +
-    lines.map(s => '<span>' + s + '</span>').join('') + '</div></div>';
+    group(t('basicInfo'), [
+      cell(t('breed'), b.breed),
+      cell(t('entryDate'), b.entryDate),
+      cell(t('entryCount'), fmt(b.entryCount)),
+      cell(t('ageWeeks'), batchAgeWeeks(b)),
+      cell(t('firstEggDate'), b.firstEggDate),
+      cell(t('remainingBirds'), fmt(remaining)),
+      cell(t('totalLoss'), fmt(b.totalLoss)),
+      cell(t('totalEggs'), fmt(b.totalEggs) + ' ' + t('boxesUnit'))
+    ]) +
+    group(t('vaccineBlock'), [
+      cell('ND-IC-POX', b.vaccine1),
+      cell('ILT', b.vaccine2),
+      cell('ND-IB-EDS', b.vaccine3),
+      cell('ND-IB', b.vaccine4)
+    ]) +
+    group(t('molt1'), [
+      cell(t('molt1Stop'), b.molt1Stop),
+      cell(t('molt1Start'), b.molt1Start),
+      cell(t('molt1Vaccine'), b.molt1Vaccine)
+    ]) +
+    group(t('molt2'), [
+      cell(t('molt2Stop'), b.molt2Stop),
+      cell(t('molt2Start'), b.molt2Start),
+      cell(t('molt2Vaccine'), b.molt2Vaccine)
+    ]) +
+    group(t('molt3'), [
+      cell(t('molt3Stop'), b.molt3Stop),
+      cell(t('molt3Start'), b.molt3Start),
+      cell(t('molt3Vaccine'), b.molt3Vaccine)
+    ]) +
+    group(t('cullInfo'), [
+      cell(t('cullDate'), b.cullDate),
+      cell(t('cullCount'), b.cullCount ? fmt(b.cullCount) : '')
+    ]) +
+    '</div>';
 }
 
 function buildBatchView() {
