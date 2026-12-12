@@ -260,12 +260,33 @@
   </div>
   <div class="header-user hidden" id="headerUser">
     <div><span id="operatorName"></span> <span class="pending" id="pendingInfo"></span></div>
-    <button class="ghost" id="logoutBtn" data-i18n="logout">登出</button>
+    <div style="display:flex;gap:8px">
+      <button class="ghost" id="changePwBtn" data-i18n="changePassword">變更密碼</button>
+      <button class="ghost" id="logoutBtn" data-i18n="logout">登出</button>
+    </div>
   </div>
 </header>
 
 <main>
   <div id="banner" class="banner"></div>
+
+  <section id="changePwView" class="card hidden">
+    <h2 data-i18n="changePassword">變更密碼</h2>
+    <label class="field">
+      <span data-i18n="currentPassword">目前密碼</span>
+      <input type="password" id="currentPassword" autocomplete="current-password" />
+    </label>
+    <label class="field">
+      <span data-i18n="newPassword">新密碼</span>
+      <input type="password" id="newPassword" autocomplete="new-password" />
+    </label>
+    <label class="field">
+      <span data-i18n="confirmPassword">確認密碼</span>
+      <input type="password" id="newPassword2" autocomplete="new-password" />
+    </label>
+    <button class="primary" id="savePwBtn" data-i18n="changePassword">變更密碼</button>
+    <button class="secondary" id="cancelPwBtn" data-i18n="cancel" style="margin-top:10px">取消</button>
+  </section>
 
   <nav class="tabbar hidden" id="tabbar">
     <button id="tabReport" data-i18n="tabReport">每日填報</button>
@@ -955,7 +976,7 @@ const I18N = {
     tabLoss: '損耗', todayLoss: '今日損耗', thisWeekLoss: '本週損耗',
     lastWeekLoss: '上週損耗', thisMonthLoss: '本月損耗', lastMonthLoss: '上月損耗',
     lossRate: '損耗率', lossTrend: '每日損耗（近30天）',
-    lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗', submitEgg: '送出產蛋', submitLoss: '送出損耗', lastSubmitted: '最後送出', notSubmittedYet: '尚未送出', applyAccount: '申請帳號', displayName: '顯示名稱', confirmPassword: '確認密碼', submitApply: '送出申請', backToLogin: '返回登入', applySuccess: '申請已送出，請等管理者審核開通', applyFailed: '申請失敗，請確認資料', passwordMismatch: '兩次密碼不一致'
+    lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗', submitEgg: '送出產蛋', submitLoss: '送出損耗', lastSubmitted: '最後送出', notSubmittedYet: '尚未送出', applyAccount: '申請帳號', displayName: '顯示名稱', confirmPassword: '確認密碼', submitApply: '送出申請', backToLogin: '返回登入', applySuccess: '申請已送出，請等管理者審核開通', applyFailed: '申請失敗，請確認資料', passwordMismatch: '兩次密碼不一致', changePassword: '變更密碼', currentPassword: '目前密碼', newPassword: '新密碼', cancel: '取消', passwordChanged: '密碼已變更，下次登入請用新密碼'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -1050,7 +1071,7 @@ const I18N = {
     tabLoss: 'Hao hụt', todayLoss: 'Hao hụt hôm nay', thisWeekLoss: 'Tuần này',
     lastWeekLoss: 'Tuần trước', thisMonthLoss: 'Tháng này', lastMonthLoss: 'Tháng trước',
     lossRate: 'Tỷ lệ hao hụt', lossTrend: 'Hao hụt hàng ngày (30 ngày)',
-    lossByHouse: 'Theo chuồng (tháng này)', monthlyLoss: 'Hao hụt theo tháng', submitEgg: 'Gửi trứng', submitLoss: 'Gửi hao hụt', lastSubmitted: 'Gửi lần cuối', notSubmittedYet: 'Chưa gửi', applyAccount: 'Đăng ký tài khoản', displayName: 'Tên hiển thị', confirmPassword: 'Nhập lại mật khẩu', submitApply: 'Gửi đăng ký', backToLogin: 'Về đăng nhập', applySuccess: 'Đã gửi, chờ quản trị duyệt', applyFailed: 'Đăng ký thất bại', passwordMismatch: 'Mật khẩu không khớp'
+    lossByHouse: 'Theo chuồng (tháng này)', monthlyLoss: 'Hao hụt theo tháng', submitEgg: 'Gửi trứng', submitLoss: 'Gửi hao hụt', lastSubmitted: 'Gửi lần cuối', notSubmittedYet: 'Chưa gửi', applyAccount: 'Đăng ký tài khoản', displayName: 'Tên hiển thị', confirmPassword: 'Nhập lại mật khẩu', submitApply: 'Gửi đăng ký', backToLogin: 'Về đăng nhập', applySuccess: 'Đã gửi, chờ quản trị duyệt', applyFailed: 'Đăng ký thất bại', passwordMismatch: 'Mật khẩu không khớp', changePassword: 'Đổi mật khẩu', currentPassword: 'Mật khẩu hiện tại', newPassword: 'Mật khẩu mới', cancel: 'Hủy', passwordChanged: 'Đã đổi mật khẩu'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -1146,7 +1167,7 @@ const I18N = {
     tabLoss: 'Kematian', todayLoss: 'Mati Hari Ini', thisWeekLoss: 'Minggu Ini',
     lastWeekLoss: 'Minggu Lalu', thisMonthLoss: 'Bulan Ini', lastMonthLoss: 'Bulan Lalu',
     lossRate: 'Tingkat Kematian', lossTrend: 'Kematian Harian (30 hari)',
-    lossByHouse: 'Per Kandang (Bulan Ini)', monthlyLoss: 'Kematian Bulanan', submitEgg: 'Kirim Telur', submitLoss: 'Kirim Kematian', lastSubmitted: 'Terakhir Dikirim', notSubmittedYet: 'Belum Dikirim', applyAccount: 'Daftar Akun', displayName: 'Nama Tampilan', confirmPassword: 'Konfirmasi Kata Sandi', submitApply: 'Kirim Pendaftaran', backToLogin: 'Kembali Masuk', applySuccess: 'Pendaftaran terkirim, tunggu persetujuan', applyFailed: 'Pendaftaran gagal', passwordMismatch: 'Kata sandi tidak sama'
+    lossByHouse: 'Per Kandang (Bulan Ini)', monthlyLoss: 'Kematian Bulanan', submitEgg: 'Kirim Telur', submitLoss: 'Kirim Kematian', lastSubmitted: 'Terakhir Dikirim', notSubmittedYet: 'Belum Dikirim', applyAccount: 'Daftar Akun', displayName: 'Nama Tampilan', confirmPassword: 'Konfirmasi Kata Sandi', submitApply: 'Kirim Pendaftaran', backToLogin: 'Kembali Masuk', applySuccess: 'Pendaftaran terkirim, tunggu persetujuan', applyFailed: 'Pendaftaran gagal', passwordMismatch: 'Kata sandi tidak sama', changePassword: 'Ubah Kata Sandi', currentPassword: 'Kata Sandi Saat Ini', newPassword: 'Kata Sandi Baru', cancel: 'Batal', passwordChanged: 'Kata sandi diubah'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -1242,7 +1263,7 @@ const I18N = {
     tabLoss: 'Loss', todayLoss: 'Loss Today', thisWeekLoss: 'Loss This Week',
     lastWeekLoss: 'Loss Last Week', thisMonthLoss: 'Loss This Month', lastMonthLoss: 'Loss Last Month',
     lossRate: 'Loss Rate', lossTrend: 'Daily Loss (30 days)',
-    lossByHouse: 'Loss by House (This Month)', monthlyLoss: 'Monthly Loss', submitEgg: 'Submit Eggs', submitLoss: 'Submit Loss', lastSubmitted: 'Last submitted', notSubmittedYet: 'Not submitted yet', applyAccount: 'Apply for Account', displayName: 'Display Name', confirmPassword: 'Confirm Password', submitApply: 'Submit Application', backToLogin: 'Back to Login', applySuccess: 'Application sent, please wait for approval', applyFailed: 'Application failed, please check your input', passwordMismatch: 'Passwords do not match'
+    lossByHouse: 'Loss by House (This Month)', monthlyLoss: 'Monthly Loss', submitEgg: 'Submit Eggs', submitLoss: 'Submit Loss', lastSubmitted: 'Last submitted', notSubmittedYet: 'Not submitted yet', applyAccount: 'Apply for Account', displayName: 'Display Name', confirmPassword: 'Confirm Password', submitApply: 'Submit Application', backToLogin: 'Back to Login', applySuccess: 'Application sent, please wait for approval', applyFailed: 'Application failed, please check your input', passwordMismatch: 'Passwords do not match', changePassword: 'Change Password', currentPassword: 'Current Password', newPassword: 'New Password', cancel: 'Cancel', passwordChanged: 'Password changed. Use the new password next login.'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -1337,7 +1358,7 @@ const I18N = {
     tabLoss: 'การตาย', todayLoss: 'ตายวันนี้', thisWeekLoss: 'สัปดาห์นี้',
     lastWeekLoss: 'สัปดาห์ก่อน', thisMonthLoss: 'เดือนนี้', lastMonthLoss: 'เดือนก่อน',
     lossRate: 'อัตราตาย', lossTrend: 'ตายรายวัน (30 วัน)',
-    lossByHouse: 'ตามเล้า (เดือนนี้)', monthlyLoss: 'ตายรายเดือน', submitEgg: 'ส่งไข่', submitLoss: 'ส่งการตาย', lastSubmitted: 'ส่งล่าสุด', notSubmittedYet: 'ยังไม่ส่ง', applyAccount: 'สมัครบัญชี', displayName: 'ชื่อที่แสดง', confirmPassword: 'ยืนยันรหัสผ่าน', submitApply: 'ส่งคำขอ', backToLogin: 'กลับไปเข้าสู่ระบบ', applySuccess: 'ส่งคำขอแล้ว รอผู้ดูแลอนุมัติ', applyFailed: 'สมัครไม่สำเร็จ', passwordMismatch: 'รหัสผ่านไม่ตรงกัน'
+    lossByHouse: 'ตามเล้า (เดือนนี้)', monthlyLoss: 'ตายรายเดือน', submitEgg: 'ส่งไข่', submitLoss: 'ส่งการตาย', lastSubmitted: 'ส่งล่าสุด', notSubmittedYet: 'ยังไม่ส่ง', applyAccount: 'สมัครบัญชี', displayName: 'ชื่อที่แสดง', confirmPassword: 'ยืนยันรหัสผ่าน', submitApply: 'ส่งคำขอ', backToLogin: 'กลับไปเข้าสู่ระบบ', applySuccess: 'ส่งคำขอแล้ว รอผู้ดูแลอนุมัติ', applyFailed: 'สมัครไม่สำเร็จ', passwordMismatch: 'รหัสผ่านไม่ตรงกัน', changePassword: 'เปลี่ยนรหัสผ่าน', currentPassword: 'รหัสผ่านปัจจุบัน', newPassword: 'รหัสผ่านใหม่', cancel: 'ยกเลิก', passwordChanged: 'เปลี่ยนรหัสผ่านแล้ว'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -1433,7 +1454,7 @@ const I18N = {
     tabLoss: 'Namatay', todayLoss: 'Namatay Ngayon', thisWeekLoss: 'Ngayong Linggo',
     lastWeekLoss: 'Nakaraang Linggo', thisMonthLoss: 'Ngayong Buwan', lastMonthLoss: 'Nakaraang Buwan',
     lossRate: 'Rate ng Namatay', lossTrend: 'Araw-araw na Namatay (30 araw)',
-    lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay', submitEgg: 'I-submit ang Itlog', submitLoss: 'I-submit ang Namatay', lastSubmitted: 'Huling Ipinasa', notSubmittedYet: 'Hindi pa naipapasa', applyAccount: 'Mag-apply ng Account', displayName: 'Display Name', confirmPassword: 'Kumpirmahin ang Password', submitApply: 'I-submit ang Application', backToLogin: 'Bumalik sa Login', applySuccess: 'Naipasa na, hintayin ang approval', applyFailed: 'Hindi nagtagumpay ang application', passwordMismatch: 'Hindi magkatugma ang password'
+    lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay', submitEgg: 'I-submit ang Itlog', submitLoss: 'I-submit ang Namatay', lastSubmitted: 'Huling Ipinasa', notSubmittedYet: 'Hindi pa naipapasa', applyAccount: 'Mag-apply ng Account', displayName: 'Display Name', confirmPassword: 'Kumpirmahin ang Password', submitApply: 'I-submit ang Application', backToLogin: 'Bumalik sa Login', applySuccess: 'Naipasa na, hintayin ang approval', applyFailed: 'Hindi nagtagumpay ang application', passwordMismatch: 'Hindi magkatugma ang password', changePassword: 'Palitan ang Password', currentPassword: 'Kasalukuyang Password', newPassword: 'Bagong Password', cancel: 'Kanselahin', passwordChanged: 'Napalitan na ang password'
   }
 };
 
@@ -3845,6 +3866,37 @@ $('langSelect').addEventListener('change', e => {
   if (statsData) { renderStats(); renderLossStats(); }
 });
 $('loginBtn').addEventListener('click', doLogin);
+$('changePwBtn').addEventListener('click', () => {
+  $('changePwView').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+$('cancelPwBtn').addEventListener('click', () => {
+  $('changePwView').classList.add('hidden');
+});
+$('savePwBtn').addEventListener('click', async () => {
+  const newPassword = $('newPassword').value;
+  if (newPassword !== $('newPassword2').value) {
+    showBanner('error', t('passwordMismatch'));
+    return;
+  }
+  $('savePwBtn').disabled = true;
+  try {
+    await api('changePassword', {
+      currentPassword: $('currentPassword').value,
+      newPassword: newPassword
+    });
+    showBanner('ok', t('passwordChanged'));
+    $('changePwView').classList.add('hidden');
+    $('currentPassword').value = '';
+    $('newPassword').value = '';
+    $('newPassword2').value = '';
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else showBanner('error', err.message || t('applyFailed'));
+  } finally {
+    $('savePwBtn').disabled = false;
+  }
+});
 function setApplyMode(on) {
   $('applyForm').classList.toggle('hidden', !on);
   $('loginForm').classList.toggle('hidden', on);
