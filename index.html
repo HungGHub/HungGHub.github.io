@@ -892,7 +892,7 @@
     </nav>
 
     <div id="subSetAccounts">
-      <div class="card">
+      <div class="card" id="accountListCard">
         <h2>帳號列表</h2>
         <div id="accountList"></div>
       </div>
@@ -924,8 +924,9 @@
         <button class="primary" id="saveAccountBtn" style="margin-top:14px">儲存帳號</button>
         <button class="secondary" id="resetPwBtn" style="margin-top:10px">重設密碼</button>
         <button class="secondary" id="deleteAccountBtn" style="margin-top:10px;color:#dc2626;border-color:#dc2626">刪除帳號</button>
+        <button class="secondary" id="cancelEditAccountBtn" style="margin-top:10px">返回列表</button>
       </div>
-      <div class="card">
+      <div class="card" id="accountCreateCard">
         <h2>新增帳號</h2>
         <label class="field">
           <span>帳號</span>
@@ -1020,13 +1021,9 @@
           <span>破蛋每箱扣款（元）</span>
           <input type="number" step="1" min="0" id="paramBrokenDeduction" />
         </label>
-        <div class="sub" style="font-size:15px;color:#dc2626;margin-bottom:12px">
-          注意：修改會影響所有歷史銷售的破蛋金額
+        <div class="sub" style="font-size:15px;color:var(--muted);margin-bottom:12px">
+          每筆銷售登錄時會記錄當下的扣款值，修改參數只影響之後的新銷售，不影響歷史資料
         </div>
-        <label class="field">
-          <span>飼料統計廠商篩選</span>
-          <select class="field-input" id="paramFeedVendor"></select>
-        </label>
         <button class="primary" id="saveParamsBtn">儲存參數</button>
       </div>
     </div>
@@ -2811,7 +2808,9 @@ function updateSaleEst() {
   const price = saleContext ? saleContext.todayPrice : 0;
   const normal = num('saleNormal'), broken = num('saleBroken');
   if (price > 0 && normal + broken > 0) {
-    $('saleEst').textContent = '$' + fmt(Math.round((normal + broken) * 20 * price));
+    const deduction = saleContext.brokenDeduction || 0;
+    $('saleEst').textContent = '$' + fmt(Math.round(
+      normal * 20 * price + broken * Math.max(0, 20 * price - deduction)));
   } else {
     $('saleEst').textContent = '—';
   }
@@ -4100,16 +4099,23 @@ async function deleteAccount(rowNumber, isReject) {
   try {
     await api('deleteAccount', { rowNumber });
     showBanner('ok', isReject ? '已拒絕申請' : '帳號已刪除');
-    $('accountEditor').classList.add('hidden');
+    setAccountEditMode(false);
     loadAccounts();
   } catch (err) { settingsError(err); }
+}
+
+function setAccountEditMode(on) {
+  $('accountEditor').classList.toggle('hidden', !on);
+  $('accountListCard').classList.toggle('hidden', on);
+  $('accountCreateCard').classList.toggle('hidden', on);
+  if (on) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function openAccountEditor(rowNumber) {
   const a = settingsAccounts.find(x => x.rowNumber === rowNumber);
   if (!a) return;
   editingAccount = JSON.parse(JSON.stringify(a));
-  $('accountEditor').classList.remove('hidden');
+  setAccountEditMode(true);
   $('editAccountTitle').textContent = '編輯帳號：' + a.username;
   $('editOperatorName').value = a.operatorName;
   $('editRole').value = a.role;
@@ -4146,7 +4152,7 @@ async function saveAccountEditor() {
       permissions: editingAccount.permissions
     });
     showBanner('ok', '帳號已儲存');
-    $('accountEditor').classList.add('hidden');
+    setAccountEditMode(false);
     loadAccounts();
   } catch (err) { settingsError(err); }
 }
@@ -4231,7 +4237,7 @@ async function loadDiscount() {
       .map(v => '<option value="' + v + '">' + v + '</option>').join('');
     vendorSel.value = data.vendors.indexOf(cur) >= 0 ? cur : (data.vendors[0] || '');
     if (vendorSel.value !== data.vendor) { loadDiscount(); return; }
-    const d = data.discount || {};
+    const d = data.discount || data.suggested || {};
     $('discCondition').value = d.condition !== undefined ? d.condition : '';
     $('discFreight').value = d.freight !== undefined ? d.freight : '';
     $('discPriceCut').value = d.priceCut !== undefined ? d.priceCut : '';
@@ -4243,7 +4249,7 @@ async function loadDiscount() {
     $('discNote').value = d.note || '';
     $('discountHint').textContent = data.discount
       ? month + ' ' + data.vendor + ' 已有紀錄'
-      : month + ' ' + data.vendor + ' 尚無紀錄，儲存後新增';
+      : month + ' ' + data.vendor + ' 尚無紀錄，已帶入最近折讓值，儲存後新增一列';
   } catch (err) { settingsError(err); }
 }
 
@@ -4270,20 +4276,15 @@ async function loadParams() {
   try {
     const data = await api('getParams', {});
     $('paramBrokenDeduction').value = data.brokenDeduction;
-    const sel = $('paramFeedVendor');
-    sel.innerHTML = data.vendors
-      .map(v => '<option value="' + v + '">' + v + '</option>').join('');
-    sel.value = data.feedVendor;
   } catch (err) { settingsError(err); }
 }
 
 async function saveParams() {
   if (!confirm('破蛋每箱扣款改為 ' + $('paramBrokenDeduction').value +
-      ' 元？這會影響所有歷史銷售的破蛋金額。')) return;
+      ' 元？只影響之後的新銷售，歷史資料不變。')) return;
   try {
     await api('saveParams', {
-      brokenDeduction: $('paramBrokenDeduction').value,
-      feedVendor: $('paramFeedVendor').value
+      brokenDeduction: $('paramBrokenDeduction').value
     });
     showBanner('ok', '參數已儲存');
     salesStatsData = null; feedStatsData = null;
@@ -4321,6 +4322,7 @@ $('tabSettings').addEventListener('click', () => switchTab('settings'));
 SETTING_PAGES.forEach(p =>
   $(p.btn).addEventListener('click', () => switchSettingTab(p.key)));
 $('saveAccountBtn').addEventListener('click', saveAccountEditor);
+$('cancelEditAccountBtn').addEventListener('click', () => setAccountEditMode(false));
 $('resetPwBtn').addEventListener('click', resetAccountPassword);
 $('deleteAccountBtn').addEventListener('click', () => {
   if (editingAccount) deleteAccount(editingAccount.rowNumber, false);
