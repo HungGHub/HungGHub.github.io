@@ -1451,9 +1451,10 @@ async function loadSalesStats() {
 }
 
 function saleWeekRange(todayStr) {
+  // 銷售週定義：週六到週五（產蛋週為週五到週四，兩者不同）
   const tp = todayStr.split('/').map(Number);
   const dow = new Date(tp[0], tp[1] - 1, tp[2]).getDay();
-  const start = shiftDate(todayStr, -((dow - 5 + 7) % 7));
+  const start = shiftDate(todayStr, -((dow + 1) % 7));
   return { start: start, end: shiftDate(start, 6) };
 }
 
