@@ -151,7 +151,7 @@
     background: linear-gradient(180deg, #ffffff, #f4f9f4);
   }
   .stat .label { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
-  .stat .value { font-size: 28px; font-weight: 800; color: var(--green-dark); }
+  .stat .value { font-size: 28px; font-weight: 800; color: var(--green-dark); overflow-wrap: anywhere; }
   .stat .sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
   .stat .sub span { display: block; min-width: 0; overflow-wrap: anywhere; }
   .up { color: #15803d; } .down { color: #b91c1c; }
@@ -355,6 +355,7 @@
   <section id="overviewView" class="hidden">
     <div class="card">
       <h2 data-i18n="dashOverview">營運總覽</h2>
+      <div id="dashOverviewDate" style="font-size:15px;color:var(--muted);margin:-6px 0 10px"></div>
       <div class="stat-grid" id="dashOverview"></div>
     </div>
   </section>
@@ -1081,7 +1082,7 @@ const I18N = {
     alertChange: '{house}產蛋較昨日變動 {pct}%（{yesterday} → {today} 箱）',
     alertLowRate: '{house}產蛋率連續 {days} 天低於 70%（今日 {rate}%）',
     alertBrokenHigh: '今日破蛋率 {rate}%，明顯高於近30天平均 {avg}%',
-    month: '月份', recordDays: '天數', totalJin: '總台斤',
+    month: '月份', recordDays: '天數', recordsUnit: '筆', totalJin: '總台斤',
     normalEggs: '正常蛋', noPermission: '此帳號沒有使用此頁面的權限',
     lastWeekTotal: '上週累計', lastMonthTotal: '上月累計',
     tabSales: '銷售', tabSalesStats: '銷售', customer: '出貨對象',
@@ -1176,7 +1177,7 @@ const I18N = {
     alertChange: '{house}: trứng thay đổi {pct}% so với hôm qua ({yesterday} → {today} thùng)',
     alertLowRate: '{house}: tỷ lệ đẻ dưới 70% trong {days} ngày (hôm nay {rate}%)',
     alertBrokenHigh: 'Tỷ lệ vỡ hôm nay {rate}%, cao hơn TB 30 ngày {avg}%',
-    month: 'Tháng', recordDays: 'Ngày', totalJin: 'Tổng cân',
+    month: 'Tháng', recordDays: 'Ngày', recordsUnit: 'đơn', totalJin: 'Tổng cân',
     normalEggs: 'Trứng thường', noPermission: 'Tài khoản không có quyền xem trang này',
     lastWeekTotal: 'Tuần trước', lastMonthTotal: 'Tháng trước',
     tabSales: 'Bán hàng', tabSalesStats: 'Bán hàng', customer: 'Khách hàng',
@@ -1272,7 +1273,7 @@ const I18N = {
     alertChange: '{house}: telur berubah {pct}% dari kemarin ({yesterday} → {today} kotak)',
     alertLowRate: '{house}: produksi di bawah 70% selama {days} hari (hari ini {rate}%)',
     alertBrokenHigh: 'Telur pecah hari ini {rate}%, jauh di atas rata-rata 30 hari {avg}%',
-    month: 'Bulan', recordDays: 'Hari', totalJin: 'Total jin',
+    month: 'Bulan', recordDays: 'Hari', recordsUnit: 'transaksi', totalJin: 'Total jin',
     normalEggs: 'Telur normal', noPermission: 'Akun ini tidak punya akses ke halaman ini',
     lastWeekTotal: 'Minggu Lalu', lastMonthTotal: 'Bulan Lalu',
     tabSales: 'Penjualan', tabSalesStats: 'Penjualan', customer: 'Pelanggan',
@@ -1368,7 +1369,7 @@ const I18N = {
     alertChange: '{house}: eggs changed {pct}% vs yesterday ({yesterday} → {today} boxes)',
     alertLowRate: '{house}: egg rate below 70% for {days} days (today {rate}%)',
     alertBrokenHigh: 'Broken rate today {rate}%, well above 30-day average {avg}%',
-    month: 'Month', recordDays: 'Days', totalJin: 'Total jin',
+    month: 'Month', recordDays: 'Days', recordsUnit: 'records', totalJin: 'Total jin',
     normalEggs: 'Normal eggs', noPermission: 'This account has no access to this page',
     lastWeekTotal: 'Last Week', lastMonthTotal: 'Last Month',
     tabSales: 'Sales', tabSalesStats: 'Sales', customer: 'Customer',
@@ -1463,7 +1464,7 @@ const I18N = {
     alertChange: '{house}: ไข่เปลี่ยน {pct}% จากเมื่อวาน ({yesterday} → {today} กล่อง)',
     alertLowRate: '{house}: อัตราการไข่ต่ำกว่า 70% มา {days} วัน (วันนี้ {rate}%)',
     alertBrokenHigh: 'อัตราไข่แตกวันนี้ {rate}% สูงกว่าค่าเฉลี่ย 30 วัน {avg}% มาก',
-    month: 'เดือน', recordDays: 'วัน', totalJin: 'รวมจิน',
+    month: 'เดือน', recordDays: 'วัน', recordsUnit: 'รายการ', totalJin: 'รวมจิน',
     normalEggs: 'ไข่ปกติ', noPermission: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้',
     lastWeekTotal: 'สัปดาห์ก่อน', lastMonthTotal: 'เดือนก่อน',
     tabSales: 'การขาย', tabSalesStats: 'การขาย', customer: 'ลูกค้า',
@@ -1559,7 +1560,7 @@ const I18N = {
     alertChange: '{house}: nagbago ang itlog ng {pct}% kumpara kahapon ({yesterday} → {today} kahon)',
     alertLowRate: '{house}: egg rate below 70% sa loob ng {days} araw (ngayon {rate}%)',
     alertBrokenHigh: 'Basag na rate ngayon {rate}%, mas mataas sa 30-araw na avg {avg}%',
-    month: 'Buwan', recordDays: 'Araw', totalJin: 'Kabuuang jin',
+    month: 'Buwan', recordDays: 'Araw', recordsUnit: 'transaksyon', totalJin: 'Kabuuang jin',
     normalEggs: 'Normal na itlog', noPermission: 'Walang access ang account na ito sa pahinang ito',
     lastWeekTotal: 'Nakaraang Linggo', lastMonthTotal: 'Nakaraang Buwan',
     tabSales: 'Pagbebenta', tabSalesStats: 'Pagbebenta', customer: 'Customer',
@@ -2192,6 +2193,10 @@ function switchStatTab(key) {
 }
 
 async function loadOverview() {
+  if (!$('dashOverview').innerHTML) {
+    $('dashOverview').innerHTML =
+      '<div style="color:var(--muted)">' + escapeHtml(t('loading')) + '</div>';
+  }
   await fetchStatsData();
   renderDashboardOverview();
 }
@@ -2294,7 +2299,7 @@ function renderDashboardOverview() {
   if (can('dashboard', 'salesStats') && salesStatsData) {
     const todaySales = salesStatsData.sales.filter(s => s.date === todayStr);
     html += stat(t('todaySales'), '$' + fmt(todaySales.reduce((s, x) => s + x.amount, 0)),
-      [todaySales.length + ' ' + t('recordDays')]);
+      [todaySales.length + ' ' + t('recordsUnit')]);
     monthSales = salesStatsData.sales
       .filter(s => s.date.startsWith(monthPrefix))
       .reduce((s, x) => s + x.amount, 0);
@@ -2343,7 +2348,9 @@ function renderDashboardOverview() {
     ], true);
   }
 
-  $('dashOverview').innerHTML = html;
+  $('dashOverviewDate').textContent = todayStr;
+  $('dashOverview').innerHTML = html ||
+    '<div style="color:var(--muted)">' + escapeHtml(t('loading')) + '</div>';
 }
 
 // ---------- 離線佇列 ----------
@@ -3073,7 +3080,7 @@ function renderSalesStats() {
   let html = '';
   html += stat(t('todaySales'), '$' + fmt(sum(todayList)),
     [fmt(boxes(todayList)) + ' ' + t('boxes'),
-     todayList.length + ' ' + t('recordDays')], true);
+     todayList.length + ' ' + t('recordsUnit')], true);
   html += stat(t('thisWeek'), '$' + fmt(sum(weekList)),
     [week.start.slice(5) + ' ~ ' + week.end.slice(5),
      fmt(boxes(weekList)) + ' ' + t('boxes')]);
@@ -3087,7 +3094,7 @@ function renderSalesStats() {
     [lastMonthPrefix, fmt(boxes(lastMonthList)) + ' ' + t('boxes'),
      sum(lastMonthList) ? t('thisMonthTotal') + pctChange(sum(monthList), sum(lastMonthList)) : '']);
   html += stat(t('pendingAmount'), '$' + fmt(sum(pendingList)),
-    [pendingList.length + ' ' + t('recordDays')], true);
+    [pendingList.length + ' ' + t('recordsUnit')], true);
   $('salesOverview').innerHTML = html;
 
   renderSalesTrend();
@@ -3193,7 +3200,7 @@ function renderStatusBars(sales) {
       '<div class="hrate' + (low ? ' low' : '') + '">$' + fmt(r.amount) + '</div></div>' +
       '<div class="bar-track"><div class="bar-fill' + (low ? ' low' : '') +
       '" style="width:' + (r.amount / maxV * 100) + '%"></div></div>' +
-      '<div class="house-detail"><span>' + r.count + ' ' + t('recordDays') + '</span></div></div>';
+      '<div class="house-detail"><span>' + r.count + ' ' + t('recordsUnit') + '</span></div></div>';
   }).join('');
 }
 
@@ -3402,7 +3409,7 @@ function renderFeedStats() {
   html += stat(t('avgPrice'), latest ? latest.price + ' ' + t('perKg') : '—',
     [latest ? latest.date : '']);
   html += stat(t('pendingAmount'), '$' + fmt(sum(pendingList)),
-    [pendingList.length + ' ' + t('recordDays')], true);
+    [pendingList.length + ' ' + t('recordsUnit')], true);
   $('feedOverview').innerHTML = html;
 
   renderFeedMonthlyChart(feeds);
@@ -3534,7 +3541,7 @@ function renderFeedStatusBars(feeds) {
       '<div class="hrate' + (low ? ' low' : '') + '">$' + fmt(r.amount) + '</div></div>' +
       '<div class="bar-track"><div class="bar-fill' + (low ? ' low' : '') +
       '" style="width:' + (r.amount / maxV * 100) + '%"></div></div>' +
-      '<div class="house-detail"><span>' + r.count + ' ' + t('recordDays') + '</span></div></div>';
+      '<div class="house-detail"><span>' + r.count + ' ' + t('recordsUnit') + '</span></div></div>';
   }).join('');
 }
 
@@ -3816,7 +3823,7 @@ function renderStatusBarsInto(elId, rows, pendingStatus) {
       '<div class="hrate' + (low ? ' low' : '') + '">$' + fmt(r.amount) + '</div></div>' +
       '<div class="bar-track"><div class="bar-fill' + (low ? ' low' : '') +
       '" style="width:' + (r.amount / maxV * 100) + '%"></div></div>' +
-      '<div class="house-detail"><span>' + r.count + ' ' + t('recordDays') + '</span></div></div>';
+      '<div class="house-detail"><span>' + r.count + ' ' + t('recordsUnit') + '</span></div></div>';
   }).join('');
 }
 
