@@ -205,6 +205,12 @@
     border-radius: 12px; background: #fff; color: var(--text); outline: none;
   }
   select.field-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
+  textarea.field-input {
+    width: 100%; font-size: 16px; line-height: 1.5; padding: 12px;
+    border: 1.5px solid var(--border); border-radius: 12px; background: #fff;
+    color: var(--text); outline: none; font-family: inherit; resize: vertical;
+  }
+  textarea.field-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
   .sale-row {
     display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
     padding: 11px 2px; border-bottom: 1px solid var(--border);
@@ -453,6 +459,22 @@
           <input type="number" inputmode="decimal" min="0" step="any" id="feedWeight" value="0" />
         </div>
       </div>
+      <div id="specialFields" class="hidden">
+        <div class="grid2" style="margin-top:0">
+          <label class="field">
+            <span data-i18n="specialTotal">特配總價（元）</span>
+            <input type="number" inputmode="decimal" min="0" step="any" id="feedSpecialTotal" value="0" />
+          </label>
+          <label class="field">
+            <span data-i18n="specialDeduction">扣藥重（元）</span>
+            <input type="number" inputmode="decimal" min="0" step="any" id="feedSpecialDeduction" value="0" />
+          </label>
+        </div>
+        <label class="field">
+          <span data-i18n="recipe">配方內容</span>
+          <textarea class="field-input" id="feedRecipe" rows="5"></textarea>
+        </label>
+      </div>
       <label class="field" style="margin-top:12px">
         <span data-i18n="freight">運費/其他（元）</span>
         <input type="number" inputmode="decimal" min="0" step="any" id="feedFreight" value="0" />
@@ -562,7 +584,8 @@ const I18N = {
     confirmPriceJump: '單價與最近價格差異超過 10%，確定正確嗎？',
     monthlyFeed: '月度飼料', feedTrend: '每月進貨金額', vendorShare: '廠商占比',
     priceTrend: '單價走勢', thisYearTotal: '今年累計', avgPrice: '平均單價',
-    totalWeight: '總重量', perKg: '元/公斤'
+    totalWeight: '總重量', perKg: '元/公斤',
+    specialTotal: '特配總價（元）', specialDeduction: '扣藥重（元）', recipe: '配方內容'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -615,7 +638,8 @@ const I18N = {
     confirmPriceJump: 'Đơn giá lệch trên 10% so với lần trước, đúng không?',
     monthlyFeed: 'Theo tháng', feedTrend: 'Tiền nhập theo tháng', vendorShare: 'Theo nhà cung cấp',
     priceTrend: 'Đơn giá', thisYearTotal: 'Năm nay', avgPrice: 'Giá TB',
-    totalWeight: 'Tổng khối lượng', perKg: '/kg'
+    totalWeight: 'Tổng khối lượng', perKg: '/kg',
+    specialTotal: 'Tổng giá đặc biệt', specialDeduction: 'Khấu trừ', recipe: 'Công thức'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -669,7 +693,8 @@ const I18N = {
     confirmPriceJump: 'Harga beda lebih dari 10% dari terakhir, benar?',
     monthlyFeed: 'Pakan Bulanan', feedTrend: 'Biaya Bulanan', vendorShare: 'Per Pemasok',
     priceTrend: 'Harga Satuan', thisYearTotal: 'Tahun Ini', avgPrice: 'Harga Rata-rata',
-    totalWeight: 'Total Berat', perKg: '/kg'
+    totalWeight: 'Total Berat', perKg: '/kg',
+    specialTotal: 'Total Khusus', specialDeduction: 'Potongan', recipe: 'Resep'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -723,7 +748,8 @@ const I18N = {
     confirmPriceJump: 'Unit price differs from the latest by over 10%. Is it correct?',
     monthlyFeed: 'Monthly Feed', feedTrend: 'Monthly Feed Cost', vendorShare: 'By Vendor',
     priceTrend: 'Unit Price Trend', thisYearTotal: 'This Year', avgPrice: 'Avg Price',
-    totalWeight: 'Total Weight', perKg: '/kg'
+    totalWeight: 'Total Weight', perKg: '/kg',
+    specialTotal: 'Special-Mix Total', specialDeduction: 'Deduction', recipe: 'Recipe'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -776,7 +802,8 @@ const I18N = {
     confirmPriceJump: 'ราคาต่างจากครั้งก่อนเกิน 10% ถูกต้องหรือไม่?',
     monthlyFeed: 'อาหารรายเดือน', feedTrend: 'ค่าใช้จ่ายรายเดือน', vendorShare: 'ตามผู้จำหน่าย',
     priceTrend: 'แนวโน้มราคา', thisYearTotal: 'ปีนี้', avgPrice: 'ราคาเฉลี่ย',
-    totalWeight: 'น้ำหนักรวม', perKg: '/กก.'
+    totalWeight: 'น้ำหนักรวม', perKg: '/กก.',
+    specialTotal: 'ราคารวมสูตรพิเศษ', specialDeduction: 'หักน้ำหนักยา', recipe: 'สูตรอาหาร'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -830,7 +857,8 @@ const I18N = {
     confirmPriceJump: 'Lumampas sa 10% ang pagkakaiba ng presyo. Tama ba?',
     monthlyFeed: 'Buwanang Feed', feedTrend: 'Buwanang Gastos', vendorShare: 'Ayon sa Vendor',
     priceTrend: 'Presyo Bawat Kilo', thisYearTotal: 'Ngayong Taon', avgPrice: 'Karaniwang Presyo',
-    totalWeight: 'Kabuuang Timbang', perKg: '/kg'
+    totalWeight: 'Kabuuang Timbang', perKg: '/kg',
+    specialTotal: 'Kabuuang Special-Mix', specialDeduction: 'Bawas', recipe: 'Recipe'
   }
 };
 
@@ -1837,10 +1865,17 @@ function buildFeedForm() {
   if (Number($('feedPrice').value) === 0 && feedContext.latestPrice > 0) {
     $('feedPrice').value = feedContext.latestPrice;
   }
+  if (!$('feedRecipe').value && feedContext.latestRecipe) {
+    $('feedRecipe').value = feedContext.latestRecipe;
+  }
+  toggleSpecialFields();
   updateFeedEst();
   renderRecentFeeds();
 }
 
+function toggleSpecialFields() {
+  $('specialFields').classList.toggle('hidden', !$('feedSpecialNo').value.trim());
+}
 function updateFeedEst() {
   const amount = Math.round(num('feedPrice') * num('feedWeight') + num('feedFreight'));
   $('feedEst').textContent = amount > 0 ? '$' + fmt(amount) : '—';
@@ -1875,7 +1910,10 @@ async function doSaveFeed() {
     weight: num('feedWeight'),
     freight: num('feedFreight'),
     status: $('feedStatus').value,
-    note: $('feedNote').value.trim()
+    note: $('feedNote').value.trim(),
+    specialTotal: num('feedSpecialTotal'),
+    specialDeduction: num('feedSpecialDeduction'),
+    recipe: $('feedRecipe').value.trim()
   };
   const btn = $('saveFeedBtn');
   btn.disabled = true;
@@ -1895,6 +1933,8 @@ async function doSaveFeed() {
       ' $' + fmt(result.amount) + '）');
     $('feedDeliveryNo').value = '';
     $('feedSpecialNo').value = '';
+    $('feedSpecialTotal').value = 0;
+    $('feedSpecialDeduction').value = 0;
     $('feedWeight').value = 0;
     $('feedFreight').value = 0;
     $('feedNote').value = '';
@@ -2188,6 +2228,10 @@ $('tabFeedStats').addEventListener('click', () => switchTab('feedStats'));
   $(id).addEventListener('focus', () => $(id).select());
 });
 $('saveFeedBtn').addEventListener('click', doSaveFeed);
+$('feedSpecialNo').addEventListener('input', toggleSpecialFields);
+['feedSpecialTotal', 'feedSpecialDeduction'].forEach(id => {
+  $(id).addEventListener('focus', () => $(id).select());
+});
 document.querySelectorAll('#trendSeg button[data-range]').forEach(btn => {
   btn.addEventListener('click', () => {
     trendRange = btn.dataset.range;
