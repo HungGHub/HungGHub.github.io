@@ -91,6 +91,54 @@
   }
   .hidden { display: none !important; }
   .pending { font-size: 14px; color: var(--warn-text); }
+  .tabbar {
+    display: flex; gap: 8px; margin-bottom: 14px;
+  }
+  .tabbar button {
+    flex: 1; font-size: 17px; font-weight: 700; padding: 12px;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: #fff; color: var(--muted); cursor: pointer;
+  }
+  .tabbar button.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat {
+    border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    background: #fbfdfb;
+  }
+  .stat .label { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .stat .value { font-size: 24px; font-weight: 700; }
+  .stat .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .up { color: #15803d; } .down { color: #b91c1c; }
+  .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .seg button {
+    font-size: 14px; padding: 7px 12px; border: 1px solid var(--border);
+    border-radius: 999px; background: #fff; color: var(--muted); cursor: pointer;
+  }
+  .seg button.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .seg select {
+    font-size: 14px; padding: 7px 10px; border: 1px solid var(--border);
+    border-radius: 999px; background: #fff; color: var(--text);
+  }
+  .chart { width: 100%; height: auto; display: block; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+  .bar-row .bname { width: 52px; flex: none; font-weight: 600; }
+  .bar-track { flex: 1; height: 18px; background: #eef2ee; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--green); border-radius: 6px; }
+  .bar-fill.low { background: #dc2626; }
+  .bar-row .bval { width: 118px; flex: none; text-align: right; color: var(--muted); }
+  .alert-item {
+    border-left: 4px solid #f59e0b; background: var(--warn-bg); color: var(--warn-text);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 15px;
+  }
+  .alert-item.bad { border-left-color: #dc2626; background: var(--error-bg); color: var(--error-text); }
+  table.monthly { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.monthly th, table.monthly td {
+    padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table.monthly th { color: var(--muted); font-weight: 600; }
+  table.monthly td:first-child, table.monthly th:first-child { text-align: left; }
+  .table-wrap { overflow-x: auto; }
 </style>
 </head>
 <body>
@@ -117,6 +165,11 @@
 
 <main>
   <div id="banner" class="banner"></div>
+
+  <nav class="tabbar hidden" id="tabbar">
+    <button id="tabReport" data-i18n="tabReport">填報</button>
+    <button id="tabStats" data-i18n="tabStats">產蛋統計</button>
+  </nav>
 
   <!-- 登入 -->
   <section id="loginView" class="card hidden">
@@ -163,6 +216,41 @@
 
     <button class="primary" id="submitBtn" data-i18n="submit">送出</button>
   </section>
+
+  <!-- 產蛋統計 -->
+  <section id="statsView" class="hidden">
+    <div class="card">
+      <h2 data-i18n="overview">總覽</h2>
+      <div class="stat-grid" id="overviewGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="alerts">異常提醒</h2>
+      <div id="alertList"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="trend">產蛋趨勢</h2>
+      <div class="seg" id="trendSeg">
+        <button data-range="7" data-i18n="last7">近7天</button>
+        <button data-range="30" class="active" data-i18n="last30">近30天</button>
+        <button data-range="month" data-i18n="thisMonth">本月</button>
+        <select id="trendHouse"></select>
+      </div>
+      <div id="trendChart"></div>
+      <div class="sub" id="trendNote" style="font-size:13px;color:var(--muted);margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="houseCompare">各棟比較</h2>
+      <div id="houseBars"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="monthly">月度彙總</h2>
+      <div class="table-wrap"><table class="monthly" id="monthlyTable"></table></div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -185,7 +273,20 @@ const I18N = {
     loading: '載入中…',
     lossExceeds: '第{house}棟損耗 {loss} 隻，超過在養隻數 {remaining} 隻，請確認',
     futureDate: '填報日期不能晚於今天', invalidNumber: '數字格式不正確，請檢查',
-    eggChangeWarn: '今天產蛋合計 {today} 箱，跟昨天 {yesterday} 箱差了 {pct}%，確定數字沒填錯嗎？'
+    eggChangeWarn: '今天產蛋合計 {today} 箱，跟昨天 {yesterday} 箱差了 {pct}%，確定數字沒填錯嗎？',
+    tabReport: '填報', tabStats: '產蛋統計', overview: '總覽', alerts: '異常提醒',
+    trend: '產蛋趨勢', houseCompare: '各棟比較', monthly: '月度彙總',
+    todayEggs: '今日產蛋', eggRate: '全場產蛋率', brokenRate: '破蛋率',
+    thisWeek: '本週累計', thisMonthTotal: '本月累計', dailyAvg: '日均',
+    vsYesterday: '較昨日', vsLastWeek: '較上週同日',
+    last7: '近7天', last30: '近30天', thisMonth: '本月', wholeFarm: '全場',
+    ageWeeks: '週齡', noAlerts: '目前沒有異常', noData: '尚無資料',
+    alertNotReported: '今日尚未填報',
+    alertChange: '{house}產蛋較昨日變動 {pct}%（{yesterday} → {today} 箱）',
+    alertLowRate: '{house}產蛋率連續 {days} 天低於 70%（今日 {rate}%）',
+    alertBrokenHigh: '今日破蛋率 {rate}%，明顯高於近30天平均 {avg}%',
+    month: '月份', recordDays: '天數', totalJin: '總台斤',
+    normalEggs: '正常蛋', noPermission: '此帳號沒有使用此頁面的權限'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -203,7 +304,20 @@ const I18N = {
     lossExceeds: 'Chuồng {house}: hao hụt {loss} con, vượt quá số gà hiện có {remaining} con',
     futureDate: 'Ngày báo cáo không được sau hôm nay',
     invalidNumber: 'Số không hợp lệ, vui lòng kiểm tra',
-    eggChangeWarn: 'Tổng trứng hôm nay {today} thùng, chênh {pct}% so với hôm qua {yesterday} thùng. Số liệu đúng không?'
+    eggChangeWarn: 'Tổng trứng hôm nay {today} thùng, chênh {pct}% so với hôm qua {yesterday} thùng. Số liệu đúng không?',
+    tabReport: 'Báo cáo', tabStats: 'Thống kê trứng', overview: 'Tổng quan', alerts: 'Cảnh báo',
+    trend: 'Xu hướng trứng', houseCompare: 'So sánh chuồng', monthly: 'Tổng hợp tháng',
+    todayEggs: 'Trứng hôm nay', eggRate: 'Tỷ lệ đẻ toàn trại', brokenRate: 'Tỷ lệ vỡ',
+    thisWeek: 'Tuần này', thisMonthTotal: 'Tháng này', dailyAvg: 'TB/ngày',
+    vsYesterday: 'so với hôm qua', vsLastWeek: 'so với tuần trước',
+    last7: '7 ngày', last30: '30 ngày', thisMonth: 'Tháng này', wholeFarm: 'Toàn trại',
+    ageWeeks: 'tuần tuổi', noAlerts: 'Không có bất thường', noData: 'Chưa có dữ liệu',
+    alertNotReported: 'Hôm nay chưa báo cáo',
+    alertChange: '{house}: trứng thay đổi {pct}% so với hôm qua ({yesterday} → {today} thùng)',
+    alertLowRate: '{house}: tỷ lệ đẻ dưới 70% trong {days} ngày (hôm nay {rate}%)',
+    alertBrokenHigh: 'Tỷ lệ vỡ hôm nay {rate}%, cao hơn TB 30 ngày {avg}%',
+    month: 'Tháng', recordDays: 'Ngày', totalJin: 'Tổng cân',
+    normalEggs: 'Trứng thường', noPermission: 'Tài khoản không có quyền xem trang này'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -222,7 +336,20 @@ const I18N = {
     lossExceeds: 'Kandang {house}: kematian {loss} ekor melebihi jumlah ayam {remaining} ekor',
     futureDate: 'Tanggal laporan tidak boleh melebihi hari ini',
     invalidNumber: 'Angka tidak valid, periksa kembali',
-    eggChangeWarn: 'Total telur hari ini {today} kotak, beda {pct}% dari kemarin {yesterday} kotak. Sudah benar?'
+    eggChangeWarn: 'Total telur hari ini {today} kotak, beda {pct}% dari kemarin {yesterday} kotak. Sudah benar?',
+    tabReport: 'Laporan', tabStats: 'Statistik Telur', overview: 'Ringkasan', alerts: 'Peringatan',
+    trend: 'Tren Telur', houseCompare: 'Perbandingan Kandang', monthly: 'Rekap Bulanan',
+    todayEggs: 'Telur Hari Ini', eggRate: 'Produksi Seluruh Peternakan', brokenRate: 'Telur Pecah',
+    thisWeek: 'Minggu Ini', thisMonthTotal: 'Bulan Ini', dailyAvg: 'Rata-rata/hari',
+    vsYesterday: 'vs kemarin', vsLastWeek: 'vs minggu lalu',
+    last7: '7 hari', last30: '30 hari', thisMonth: 'Bulan ini', wholeFarm: 'Semua',
+    ageWeeks: 'minggu', noAlerts: 'Tidak ada kelainan', noData: 'Belum ada data',
+    alertNotReported: 'Hari ini belum dilaporkan',
+    alertChange: '{house}: telur berubah {pct}% dari kemarin ({yesterday} → {today} kotak)',
+    alertLowRate: '{house}: produksi di bawah 70% selama {days} hari (hari ini {rate}%)',
+    alertBrokenHigh: 'Telur pecah hari ini {rate}%, jauh di atas rata-rata 30 hari {avg}%',
+    month: 'Bulan', recordDays: 'Hari', totalJin: 'Total jin',
+    normalEggs: 'Telur normal', noPermission: 'Akun ini tidak punya akses ke halaman ini'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -241,7 +368,20 @@ const I18N = {
     lossExceeds: 'House {house}: loss of {loss} exceeds birds on hand ({remaining})',
     futureDate: 'Report date cannot be in the future',
     invalidNumber: 'Invalid number, please check',
-    eggChangeWarn: 'Today\'s total is {today} boxes, {pct}% different from yesterday\'s {yesterday}. Are the numbers correct?'
+    eggChangeWarn: 'Today\'s total is {today} boxes, {pct}% different from yesterday\'s {yesterday}. Are the numbers correct?',
+    tabReport: 'Report', tabStats: 'Egg Stats', overview: 'Overview', alerts: 'Alerts',
+    trend: 'Egg Trend', houseCompare: 'House Comparison', monthly: 'Monthly Summary',
+    todayEggs: 'Eggs Today', eggRate: 'Farm Egg Rate', brokenRate: 'Broken Rate',
+    thisWeek: 'This Week', thisMonthTotal: 'This Month', dailyAvg: 'Daily avg',
+    vsYesterday: 'vs yesterday', vsLastWeek: 'vs last week',
+    last7: '7 days', last30: '30 days', thisMonth: 'This month', wholeFarm: 'Whole farm',
+    ageWeeks: 'weeks old', noAlerts: 'No alerts', noData: 'No data yet',
+    alertNotReported: 'Not reported yet today',
+    alertChange: '{house}: eggs changed {pct}% vs yesterday ({yesterday} → {today} boxes)',
+    alertLowRate: '{house}: egg rate below 70% for {days} days (today {rate}%)',
+    alertBrokenHigh: 'Broken rate today {rate}%, well above 30-day average {avg}%',
+    month: 'Month', recordDays: 'Days', totalJin: 'Total jin',
+    normalEggs: 'Normal eggs', noPermission: 'This account has no access to this page'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -259,7 +399,20 @@ const I18N = {
     lossExceeds: 'โรงเรือน {house}: สูญเสีย {loss} ตัว เกินจำนวนไก่คงเหลือ {remaining} ตัว',
     futureDate: 'วันที่รายงานต้องไม่เกินวันนี้',
     invalidNumber: 'ตัวเลขไม่ถูกต้อง โปรดตรวจสอบ',
-    eggChangeWarn: 'ไข่รวมวันนี้ {today} กล่อง ต่างจากเมื่อวาน {yesterday} กล่อง {pct}% ตัวเลขถูกต้องหรือไม่?'
+    eggChangeWarn: 'ไข่รวมวันนี้ {today} กล่อง ต่างจากเมื่อวาน {yesterday} กล่อง {pct}% ตัวเลขถูกต้องหรือไม่?',
+    tabReport: 'รายงาน', tabStats: 'สถิติไข่', overview: 'ภาพรวม', alerts: 'แจ้งเตือน',
+    trend: 'แนวโน้มไข่', houseCompare: 'เปรียบเทียบโรงเรือน', monthly: 'สรุปรายเดือน',
+    todayEggs: 'ไข่วันนี้', eggRate: 'อัตราการไข่ทั้งฟาร์ม', brokenRate: 'อัตราไข่แตก',
+    thisWeek: 'สัปดาห์นี้', thisMonthTotal: 'เดือนนี้', dailyAvg: 'เฉลี่ย/วัน',
+    vsYesterday: 'เทียบเมื่อวาน', vsLastWeek: 'เทียบสัปดาห์ก่อน',
+    last7: '7 วัน', last30: '30 วัน', thisMonth: 'เดือนนี้', wholeFarm: 'ทั้งฟาร์ม',
+    ageWeeks: 'สัปดาห์', noAlerts: 'ไม่มีความผิดปกติ', noData: 'ยังไม่มีข้อมูล',
+    alertNotReported: 'วันนี้ยังไม่รายงาน',
+    alertChange: '{house}: ไข่เปลี่ยน {pct}% จากเมื่อวาน ({yesterday} → {today} กล่อง)',
+    alertLowRate: '{house}: อัตราการไข่ต่ำกว่า 70% มา {days} วัน (วันนี้ {rate}%)',
+    alertBrokenHigh: 'อัตราไข่แตกวันนี้ {rate}% สูงกว่าค่าเฉลี่ย 30 วัน {avg}% มาก',
+    month: 'เดือน', recordDays: 'วัน', totalJin: 'รวมจิน',
+    normalEggs: 'ไข่ปกติ', noPermission: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -278,7 +431,20 @@ const I18N = {
     lossExceeds: 'Kulungan {house}: ang pagkamatay na {loss} ay lumampas sa bilang ng manok ({remaining})',
     futureDate: 'Hindi maaaring lumampas sa ngayon ang petsa ng ulat',
     invalidNumber: 'Hindi wastong numero, pakisuri',
-    eggChangeWarn: 'Kabuuan ngayon {today} kahon, {pct}% ang pagkakaiba sa kahapon na {yesterday}. Tama ba ang mga numero?'
+    eggChangeWarn: 'Kabuuan ngayon {today} kahon, {pct}% ang pagkakaiba sa kahapon na {yesterday}. Tama ba ang mga numero?',
+    tabReport: 'Ulat', tabStats: 'Estadistika ng Itlog', overview: 'Buod', alerts: 'Mga Alerto',
+    trend: 'Trend ng Itlog', houseCompare: 'Paghahambing ng Kulungan', monthly: 'Buwanang Buod',
+    todayEggs: 'Itlog Ngayon', eggRate: 'Egg Rate ng Buong Farm', brokenRate: 'Basag na Rate',
+    thisWeek: 'Linggong Ito', thisMonthTotal: 'Buwang Ito', dailyAvg: 'Avg/araw',
+    vsYesterday: 'kumpara kahapon', vsLastWeek: 'kumpara nakaraang linggo',
+    last7: '7 araw', last30: '30 araw', thisMonth: 'Buwang ito', wholeFarm: 'Buong farm',
+    ageWeeks: 'linggo', noAlerts: 'Walang alerto', noData: 'Wala pang data',
+    alertNotReported: 'Hindi pa naiulat ngayon',
+    alertChange: '{house}: nagbago ang itlog ng {pct}% kumpara kahapon ({yesterday} → {today} kahon)',
+    alertLowRate: '{house}: egg rate below 70% sa loob ng {days} araw (ngayon {rate}%)',
+    alertBrokenHigh: 'Basag na rate ngayon {rate}%, mas mataas sa 30-araw na avg {avg}%',
+    month: 'Buwan', recordDays: 'Araw', totalJin: 'Kabuuang jin',
+    normalEggs: 'Normal na itlog', noPermission: 'Walang access ang account na ito sa pahinang ito'
   }
 };
 
@@ -287,7 +453,12 @@ if (!I18N[lang]) lang = 'zh-TW';
 let token = localStorage.getItem('zx_token') || '';
 let operatorName = localStorage.getItem('zx_operator') || '';
 let currentUsername = localStorage.getItem('zx_username') || '';
+let permissions = { report: true, stats: false };
+try { permissions = JSON.parse(localStorage.getItem('zx_perms') || '') || permissions; } catch (e) {}
 let statusData = null;
+let statsData = null;
+let trendRange = '30';
+let trendHouse = 'all';
 
 const $ = id => document.getElementById(id);
 const t = (key, vars) => {
@@ -477,12 +648,28 @@ async function flushQueue() {
 function showLogin() {
   $('loginView').classList.remove('hidden');
   $('reportView').classList.add('hidden');
+  $('statsView').classList.add('hidden');
+  $('tabbar').classList.add('hidden');
   $('headerUser').classList.add('hidden');
 }
 function showReport() {
   $('loginView').classList.add('hidden');
-  $('reportView').classList.remove('hidden');
   $('headerUser').classList.remove('hidden');
+  applyPermissions();
+  switchTab(permissions.report ? 'report' : 'stats');
+}
+function applyPermissions() {
+  const showTabs = permissions.report && permissions.stats;
+  $('tabbar').classList.toggle('hidden', !showTabs);
+  $('tabReport').classList.toggle('hidden', !permissions.report);
+  $('tabStats').classList.toggle('hidden', !permissions.stats);
+}
+function switchTab(tab) {
+  $('tabReport').classList.toggle('active', tab === 'report');
+  $('tabStats').classList.toggle('active', tab === 'stats');
+  $('reportView').classList.toggle('hidden', tab !== 'report');
+  $('statsView').classList.toggle('hidden', tab !== 'stats');
+  if (tab === 'stats') loadStats();
 }
 function handleSessionExpired() {
   token = '';
@@ -513,13 +700,18 @@ async function doLogin() {
     token = data.token;
     operatorName = data.operatorName;
     currentUsername = data.username;
+    permissions = data.permissions || { report: true, stats: false };
+    statsData = null;
     localStorage.setItem('zx_token', token);
     localStorage.setItem('zx_operator', operatorName);
     localStorage.setItem('zx_username', currentUsername);
+    localStorage.setItem('zx_perms', JSON.stringify(permissions));
     $('password').value = '';
     showReport();
-    await loadStatus(true);
-    flushQueue();
+    if (permissions.report) {
+      await loadStatus(true);
+      flushQueue();
+    }
   } catch (err) {
     showBanner('error', err.code === 'AUTH_FAILED' ? t('loginFailed') : t('networkError'));
   } finally {
@@ -566,6 +758,8 @@ async function doSubmit() {
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') {
       handleSessionExpired();
+    } else if (err.code === 'FORBIDDEN') {
+      showBanner('error', t('noPermission'));
     } else if (err.code === 'VALIDATION') {
       showBanner('error', localizeValidation(err));
     } else {
@@ -588,21 +782,296 @@ function localizeValidation(err) {
   return err.message;
 }
 
+// ---------- 產蛋統計 ----------
+async function loadStats() {
+  if (statsData) { renderStats(); return; }
+  try {
+    statsData = await api('getEggStats', {});
+    renderStats();
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else showBanner('error', t('networkError'));
+  }
+}
+
+function dayNormal(day) {
+  let s = 0;
+  for (let i = 1; i <= 7; i++) s += day.eggs[i] || 0;
+  return s;
+}
+function dayTotal(day) { return dayNormal(day) + (day.washEggs || 0) + (day.brokenEggs || 0); }
+function totalBirds() {
+  let s = 0;
+  for (let i = 1; i <= 7; i++) s += (statsData.houses[i] || {}).remainingBirds || 0;
+  return s;
+}
+function farmRate(day) {
+  const birds = totalBirds();
+  return birds > 0 ? dayTotal(day) * 200 / birds * 100 : 0;
+}
+function houseRate(day, i) {
+  const birds = (statsData.houses[i] || {}).remainingBirds || 0;
+  return birds > 0 ? (day.eggs[i] || 0) * 200 / birds * 100 : 0;
+}
+function fmt(n, digits) {
+  return Number(n).toLocaleString('en-US', {
+    minimumFractionDigits: digits || 0, maximumFractionDigits: digits || 0
+  });
+}
+function pctChange(now, before) {
+  if (!before) return '';
+  const pct = (now - before) / before * 100;
+  const cls = pct >= 0 ? 'up' : 'down';
+  const arrow = pct >= 0 ? '▲' : '▼';
+  return ' <span class="' + cls + '">' + arrow + ' ' + fmt(Math.abs(pct), 1) + '%</span>';
+}
+function shiftDate(dateStr, delta) {
+  const p = dateStr.split('/').map(Number);
+  const d = new Date(p[0], p[1] - 1, p[2] + delta);
+  return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') +
+    '/' + String(d.getDate()).padStart(2, '0');
+}
+
+function renderStats() {
+  if (!statsData) return;
+  const days = statsData.days;
+  const byDate = {};
+  days.forEach(d => { byDate[d.date] = d; });
+  const todayStr = statsData.serverDate;
+  const today = byDate[todayStr] || null;
+  const latest = days.length ? days[days.length - 1] : null;
+  const ref = today || latest;
+
+  // 總覽
+  const weekStart = shiftDate(todayStr, -6);
+  const monthPrefix = todayStr.slice(0, 7);
+  const weekDays = days.filter(d => d.date >= weekStart && d.date <= todayStr);
+  const monthDays = days.filter(d => d.date.startsWith(monthPrefix));
+  const weekTotal = weekDays.reduce((s, d) => s + dayTotal(d), 0);
+  const monthTotal = monthDays.reduce((s, d) => s + dayTotal(d), 0);
+  const yesterday = byDate[shiftDate(todayStr, -1)];
+  const lastWeek = byDate[shiftDate(todayStr, -7)];
+
+  const stat = (label, value, sub) =>
+    '<div class="stat"><div class="label">' + label + '</div>' +
+    '<div class="value">' + value + '</div>' +
+    (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>';
+
+  let html = '';
+  if (ref) {
+    const brokenRate = dayTotal(ref) > 0 ? ref.brokenEggs / dayTotal(ref) * 100 : 0;
+    html += stat(t('todayEggs') + (today ? '' : ' (' + ref.date.slice(5) + ')'),
+      fmt(dayTotal(ref)) + ' ' + t('boxes'),
+      t('normalEggs') + ' ' + fmt(dayNormal(ref)) + ' · ' + t('washEggs') + ' ' +
+      fmt(ref.washEggs) + ' · ' + t('brokenEggs') + ' ' + fmt(ref.brokenEggs) +
+      (today && yesterday ? '<br>' + t('vsYesterday') + pctChange(dayTotal(today), dayTotal(yesterday)) : '') +
+      (today && lastWeek ? '<br>' + t('vsLastWeek') + pctChange(dayTotal(today), dayTotal(lastWeek)) : ''));
+    html += stat(t('eggRate'), fmt(farmRate(ref), 1) + '%',
+      t('birdsOnHand') + ' ' + fmt(totalBirds()) + ' ' + t('birds'));
+    html += stat(t('brokenRate'), fmt(brokenRate, 1) + '%', '');
+    html += stat(t('thisWeek'), fmt(weekTotal) + ' ' + t('boxes'),
+      t('dailyAvg') + ' ' + fmt(weekDays.length ? weekTotal / weekDays.length : 0, 1));
+    html += stat(t('thisMonthTotal'), fmt(monthTotal) + ' ' + t('boxes'),
+      t('dailyAvg') + ' ' + fmt(monthDays.length ? monthTotal / monthDays.length : 0, 1) +
+      ' · ' + fmt(monthTotal * 20) + ' ' + t('totalJin'));
+  } else {
+    html = stat(t('todayEggs'), t('noData'), '');
+  }
+  $('overviewGrid').innerHTML = html;
+
+  renderAlerts(byDate, todayStr, today, yesterday);
+  buildTrendHouseOptions();
+  renderTrend();
+  renderHouseBars(ref);
+  renderMonthly(days);
+}
+
+function renderAlerts(byDate, todayStr, today, yesterday) {
+  const alerts = [];
+  if (!today) alerts.push({ bad: false, text: t('alertNotReported') });
+  if (today && yesterday) {
+    for (let i = 1; i <= 7; i++) {
+      const y = yesterday.eggs[i] || 0, n = today.eggs[i] || 0;
+      if (y > 0 && Math.abs(n - y) / y >= 0.3) {
+        alerts.push({ bad: n < y, text: t('alertChange', {
+          house: t('house', { n: i }),
+          pct: fmt(Math.abs(n - y) / y * 100),
+          yesterday: fmt(y), today: fmt(n)
+        }) });
+      }
+    }
+  }
+  // 產蛋率連續低於 70%（由最近一天往回數）
+  const days = statsData.days;
+  if (days.length) {
+    for (let i = 1; i <= 7; i++) {
+      let streak = 0;
+      for (let k = days.length - 1; k >= 0; k--) {
+        if (houseRate(days[k], i) < 70) streak++;
+        else break;
+      }
+      if (streak >= 3) {
+        alerts.push({ bad: true, text: t('alertLowRate', {
+          house: t('house', { n: i }), days: streak,
+          rate: fmt(houseRate(days[days.length - 1], i), 1)
+        }) });
+      }
+    }
+  }
+  // 破蛋率異常：今日 > 近30天平均 2 倍（至少 7 天資料）
+  if (today && days.length >= 7) {
+    const recent = days.slice(-31, -1);
+    const rates = recent.filter(d => dayTotal(d) > 0)
+      .map(d => d.brokenEggs / dayTotal(d) * 100);
+    if (rates.length >= 7) {
+      const avg = rates.reduce((s, r) => s + r, 0) / rates.length;
+      const todayRate = dayTotal(today) > 0 ? today.brokenEggs / dayTotal(today) * 100 : 0;
+      if (avg > 0 && todayRate > avg * 2) {
+        alerts.push({ bad: true, text: t('alertBrokenHigh', {
+          rate: fmt(todayRate, 1), avg: fmt(avg, 1)
+        }) });
+      }
+    }
+  }
+  $('alertList').innerHTML = alerts.length
+    ? alerts.map(a => '<div class="alert-item' + (a.bad ? ' bad' : '') + '">' + a.text + '</div>').join('')
+    : '<div style="color:var(--muted)">' + t('noAlerts') + '</div>';
+}
+
+function buildTrendHouseOptions() {
+  const sel = $('trendHouse');
+  const current = sel.value || 'all';
+  let html = '<option value="all">' + t('wholeFarm') + '</option>';
+  for (let i = 1; i <= 7; i++) {
+    html += '<option value="' + i + '">' + t('house', { n: i }) + '</option>';
+  }
+  sel.innerHTML = html;
+  sel.value = current;
+  trendHouse = sel.value;
+}
+
+function renderTrend() {
+  if (!statsData) return;
+  const todayStr = statsData.serverDate;
+  let days = statsData.days;
+  if (trendRange === 'month') {
+    days = days.filter(d => d.date.startsWith(todayStr.slice(0, 7)));
+  } else {
+    days = days.slice(-Number(trendRange));
+  }
+  const valueOf = d => trendHouse === 'all' ? dayTotal(d) : (d.eggs[Number(trendHouse)] || 0);
+
+  if (days.length < 2) {
+    $('trendChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('trendNote').textContent = '';
+    return;
+  }
+  const W = 520, H = 200, padL = 36, padR = 10, padT = 14, padB = 26;
+  const values = days.map(valueOf);
+  const maxV = Math.max.apply(null, values) * 1.15 || 1;
+  const x = i => padL + (W - padL - padR) * (days.length === 1 ? 0.5 : i / (days.length - 1));
+  const y = v => padT + (H - padT - padB) * (1 - v / maxV);
+  const points = values.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ');
+  const dots = values.map((v, i) =>
+    '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3" fill="#166534"/>' +
+    '<text x="' + x(i).toFixed(1) + '" y="' + (y(v) - 7).toFixed(1) +
+    '" font-size="11" text-anchor="middle" fill="#374151">' + fmt(v) + '</text>').join('');
+  const labelIdx = [0, Math.floor((days.length - 1) / 2), days.length - 1]
+    .filter((v, i, a) => a.indexOf(v) === i);
+  const labels = labelIdx.map(i =>
+    '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) +
+    '" font-size="11" text-anchor="middle" fill="#6b7280">' + days[i].date.slice(5) + '</text>').join('');
+  $('trendChart').innerHTML =
+    '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' +
+    '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) +
+    '" stroke="#d1d5db"/>' +
+    '<polyline points="' + points + '" fill="none" stroke="#166534" stroke-width="2.5"/>' +
+    dots + labels + '</svg>';
+  const avg = values.reduce((s, v) => s + v, 0) / values.length;
+  $('trendNote').textContent = t('dailyAvg') + ' ' + fmt(avg, 1) + ' ' + t('boxes') +
+    ' · ' + days[0].date + ' ~ ' + days[days.length - 1].date;
+}
+
+function renderHouseBars(ref) {
+  if (!ref) { $('houseBars').innerHTML = t('noData'); return; }
+  let html = '';
+  for (let i = 1; i <= 7; i++) {
+    const info = statsData.houses[i] || {};
+    const rate = houseRate(ref, i);
+    const width = Math.min(rate, 100);
+    html += '<div class="bar-row">' +
+      '<div class="bname">' + t('house', { n: i }) + '</div>' +
+      '<div class="bar-track"><div class="bar-fill' + (rate < 70 ? ' low' : '') +
+      '" style="width:' + width + '%"></div></div>' +
+      '<div class="bval">' + fmt(rate, 1) + '% · ' + fmt(ref.eggs[i] || 0) + t('boxes') +
+      '<br>' + fmt(info.remainingBirds || 0) + t('birds') + ' · ' +
+      fmt(info.ageWeeks || 0, 1) + ' ' + t('ageWeeks') + '</div></div>';
+  }
+  $('houseBars').innerHTML = html;
+}
+
+function renderMonthly(days) {
+  const byMonth = {};
+  days.forEach(d => {
+    const m = d.date.slice(0, 7);
+    if (!byMonth[m]) byMonth[m] = { days: 0, normal: 0, wash: 0, broken: 0, total: 0 };
+    const r = byMonth[m];
+    r.days++; r.normal += dayNormal(d); r.wash += d.washEggs || 0;
+    r.broken += d.brokenEggs || 0; r.total += dayTotal(d);
+  });
+  const months = Object.keys(byMonth).sort().reverse();
+  if (!months.length) { $('monthlyTable').innerHTML = ''; return; }
+  let html = '<tr><th>' + t('month') + '</th><th>' + t('recordDays') + '</th><th>' +
+    t('normalEggs') + '</th><th>' + t('washEggs') + '</th><th>' + t('brokenEggs') +
+    '</th><th>' + t('total') + '</th><th>' + t('brokenRate') + '</th><th>' +
+    t('dailyAvg') + '</th><th>' + t('eggRate') + '</th></tr>';
+  months.forEach(m => {
+    const r = byMonth[m];
+    const avgRate = totalBirds() > 0 && r.days > 0
+      ? (r.total / r.days) * 200 / totalBirds() * 100 : 0;
+    html += '<tr><td>' + m + '</td><td>' + r.days + '</td><td>' + fmt(r.normal) +
+      '</td><td>' + fmt(r.wash) + '</td><td>' + fmt(r.broken) + '</td><td>' + fmt(r.total) +
+      '</td><td>' + fmt(r.total > 0 ? r.broken / r.total * 100 : 0, 1) + '%</td><td>' +
+      fmt(r.days ? r.total / r.days : 0, 1) + '</td><td>' + fmt(avgRate, 1) + '%</td></tr>';
+  });
+  $('monthlyTable').innerHTML = html;
+}
+
 // ---------- 初始化 ----------
 $('langSelect').addEventListener('change', e => {
   lang = e.target.value;
   localStorage.setItem('zx_lang', lang);
   applyI18n();
+  if (token && permissions.report) { buildGrids(); updateTotals(); renderStatus(); }
+  if (statsData) renderStats();
 });
 $('loginBtn').addEventListener('click', doLogin);
 $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 $('logoutBtn').addEventListener('click', () => {
   token = '';
   currentUsername = '';
+  permissions = { report: true, stats: false };
+  statsData = null;
   localStorage.removeItem('zx_token');
   localStorage.removeItem('zx_username');
+  localStorage.removeItem('zx_perms');
   showBanner('', '');
   showLogin();
+});
+$('tabReport').addEventListener('click', () => switchTab('report'));
+$('tabStats').addEventListener('click', () => switchTab('stats'));
+document.querySelectorAll('#trendSeg button[data-range]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    trendRange = btn.dataset.range;
+    document.querySelectorAll('#trendSeg button[data-range]').forEach(b =>
+      b.classList.toggle('active', b === btn));
+    renderTrend();
+  });
+});
+$('trendHouse').addEventListener('change', e => {
+  trendHouse = e.target.value;
+  renderTrend();
 });
 $('submitBtn').addEventListener('click', doSubmit);
 $('reportDate').addEventListener('change', () => {
@@ -624,10 +1093,13 @@ window.addEventListener('online', flushQueue);
 applyI18n();
 if (token) {
   showReport();
-  loadStatus(true).then(flushQueue).catch(err => {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else showBanner('error', t('networkError'));
-  });
+  if (permissions.report) {
+    loadStatus(true).then(flushQueue).catch(err => {
+      if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+      else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+      else showBanner('error', t('networkError'));
+    });
+  }
 } else {
   showLogin();
 }
