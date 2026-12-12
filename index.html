@@ -168,7 +168,10 @@ const I18N = {
     queuedOffline: '目前沒有網路，已先存在手機，連上網路後會自動送出',
     pendingSync: '有 {n} 筆待送出', networkError: '網路錯誤，請檢查連線後再試',
     sessionExpired: '登入已逾時，請重新登入', loginFailed: '帳號或密碼錯誤',
-    loading: '載入中…'
+    loading: '載入中…',
+    lossExceeds: '第{house}棟損耗 {loss} 隻，超過在養隻數 {remaining} 隻，請確認',
+    futureDate: '填報日期不能晚於今天', invalidNumber: '數字格式不正確，請檢查',
+    eggChangeWarn: '今天產蛋合計 {today} 箱，跟昨天 {yesterday} 箱差了 {pct}%，確定數字沒填錯嗎？'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -182,7 +185,11 @@ const I18N = {
     queuedOffline: 'Không có mạng, đã lưu vào điện thoại, sẽ tự gửi khi có mạng',
     pendingSync: 'Có {n} báo cáo chờ gửi', networkError: 'Lỗi mạng, vui lòng kiểm tra kết nối',
     sessionExpired: 'Phiên đăng nhập hết hạn, vui lòng đăng nhập lại',
-    loginFailed: 'Sai tài khoản hoặc mật khẩu', loading: 'Đang tải…'
+    loginFailed: 'Sai tài khoản hoặc mật khẩu', loading: 'Đang tải…',
+    lossExceeds: 'Chuồng {house}: hao hụt {loss} con, vượt quá số gà hiện có {remaining} con',
+    futureDate: 'Ngày báo cáo không được sau hôm nay',
+    invalidNumber: 'Số không hợp lệ, vui lòng kiểm tra',
+    eggChangeWarn: 'Tổng trứng hôm nay {today} thùng, chênh {pct}% so với hôm qua {yesterday} thùng. Số liệu đúng không?'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -197,7 +204,11 @@ const I18N = {
     pendingSync: 'Ada {n} laporan menunggu terkirim',
     networkError: 'Kesalahan jaringan, periksa koneksi Anda',
     sessionExpired: 'Sesi berakhir, silakan masuk lagi',
-    loginFailed: 'Akun atau kata sandi salah', loading: 'Memuat…'
+    loginFailed: 'Akun atau kata sandi salah', loading: 'Memuat…',
+    lossExceeds: 'Kandang {house}: kematian {loss} ekor melebihi jumlah ayam {remaining} ekor',
+    futureDate: 'Tanggal laporan tidak boleh melebihi hari ini',
+    invalidNumber: 'Angka tidak valid, periksa kembali',
+    eggChangeWarn: 'Total telur hari ini {today} kotak, beda {pct}% dari kemarin {yesterday} kotak. Sudah benar?'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -212,7 +223,11 @@ const I18N = {
     pendingSync: '{n} report(s) waiting to send',
     networkError: 'Network error, please check your connection',
     sessionExpired: 'Session expired, please log in again',
-    loginFailed: 'Wrong username or password', loading: 'Loading…'
+    loginFailed: 'Wrong username or password', loading: 'Loading…',
+    lossExceeds: 'House {house}: loss of {loss} exceeds birds on hand ({remaining})',
+    futureDate: 'Report date cannot be in the future',
+    invalidNumber: 'Invalid number, please check',
+    eggChangeWarn: 'Today\'s total is {today} boxes, {pct}% different from yesterday\'s {yesterday}. Are the numbers correct?'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -226,7 +241,11 @@ const I18N = {
     queuedOffline: 'ไม่มีเครือข่าย บันทึกในโทรศัพท์แล้ว จะส่งอัตโนมัติเมื่อมีสัญญาณ',
     pendingSync: 'มี {n} รายการรอส่ง', networkError: 'ข้อผิดพลาดเครือข่าย โปรดตรวจสอบการเชื่อมต่อ',
     sessionExpired: 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่',
-    loginFailed: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', loading: 'กำลังโหลด…'
+    loginFailed: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', loading: 'กำลังโหลด…',
+    lossExceeds: 'โรงเรือน {house}: สูญเสีย {loss} ตัว เกินจำนวนไก่คงเหลือ {remaining} ตัว',
+    futureDate: 'วันที่รายงานต้องไม่เกินวันนี้',
+    invalidNumber: 'ตัวเลขไม่ถูกต้อง โปรดตรวจสอบ',
+    eggChangeWarn: 'ไข่รวมวันนี้ {today} กล่อง ต่างจากเมื่อวาน {yesterday} กล่อง {pct}% ตัวเลขถูกต้องหรือไม่?'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -241,7 +260,11 @@ const I18N = {
     pendingSync: 'May {n} ulat na naghihintay ipadala',
     networkError: 'Error sa network, pakisuri ang koneksyon',
     sessionExpired: 'Nag-expire ang session, mag-login muli',
-    loginFailed: 'Mali ang username o password', loading: 'Naglo-load…'
+    loginFailed: 'Mali ang username o password', loading: 'Naglo-load…',
+    lossExceeds: 'Kulungan {house}: ang pagkamatay na {loss} ay lumampas sa bilang ng manok ({remaining})',
+    futureDate: 'Hindi maaaring lumampas sa ngayon ang petsa ng ulat',
+    invalidNumber: 'Hindi wastong numero, pakisuri',
+    eggChangeWarn: 'Kabuuan ngayon {today} kahon, {pct}% ang pagkakaiba sa kahapon na {yesterday}. Tama ba ang mga numero?'
   }
 };
 
@@ -249,6 +272,7 @@ let lang = localStorage.getItem('zx_lang') || 'zh-TW';
 if (!I18N[lang]) lang = 'zh-TW';
 let token = localStorage.getItem('zx_token') || '';
 let operatorName = localStorage.getItem('zx_operator') || '';
+let currentUsername = localStorage.getItem('zx_username') || '';
 let statusData = null;
 
 const $ = id => document.getElementById(id);
@@ -291,6 +315,7 @@ async function api(action, payload) {
     if (!data.ok) {
       const err = new Error(data.error || 'ERROR');
       err.code = data.code;
+      err.detail = data.detail || null;
       throw err;
     }
     return data.data;
@@ -300,11 +325,14 @@ async function api(action, payload) {
 }
 
 // ---------- 填報格子 ----------
-function houseCell(id, name, refText, unitKey) {
+function houseCell(id, name, refText, unitKey, integerOnly) {
+  const inputAttrs = integerOnly
+    ? 'inputmode="numeric" min="0" step="1"'
+    : 'inputmode="decimal" min="0" step="any"';
   return '<div class="house">' +
     '<div class="name">' + name + '</div>' +
     '<div class="ref">' + (refText || '') + '</div>' +
-    '<input type="number" inputmode="decimal" min="0" step="any" id="' + id + '" value="0" />' +
+    '<input type="number" ' + inputAttrs + ' id="' + id + '" value="0" />' +
     '<div class="unit">' + t(unitKey) + '</div></div>';
 }
 
@@ -340,7 +368,7 @@ function buildGrids() {
     const refParts = [];
     if (remaining[i]) refParts.push(t('birdsOnHand') + ': ' + remaining[i]);
     if (y) refParts.push(t('yesterday') + ': ' + (y.loss[i] || 0));
-    lossHtml += houseCell('loss' + i, t('house', { n: i }), refParts.join(' · '), 'birds');
+    lossHtml += houseCell('loss' + i, t('house', { n: i }), refParts.join(' · '), 'birds', true);
   }
   $('lossGrid').innerHTML = lossHtml;
 
@@ -411,11 +439,17 @@ function updatePendingInfo() {
 async function flushQueue() {
   if (!token) return;
   let q = loadQueue();
-  while (q.length > 0) {
-    const item = q[0];
+  // 只送出目前登入者自己的佇列，避免操作者名稱寫錯人
+  const mine = q.filter(item => !item.username || item.username === currentUsername);
+  for (const item of mine) {
     try {
-      await api('submitReport', Object.assign({}, item.payload, { confirmOverwrite: true }));
-      q.shift();
+      let result = await api('submitReport', item.payload);
+      if (result.requiresConfirmation) {
+        if (!confirm(t('duplicateConfirm'))) break;
+        result = await api('submitReport',
+          Object.assign({}, item.payload, { confirmOverwrite: true }));
+      }
+      q = q.filter(x => x !== item);
       saveQueue(q);
     } catch (err) {
       if (err.code === 'AUTH_REQUIRED') { handleSessionExpired(); }
@@ -461,8 +495,10 @@ async function doLogin() {
     const data = await api('login', { username, password });
     token = data.token;
     operatorName = data.operatorName;
+    currentUsername = data.username;
     localStorage.setItem('zx_token', token);
     localStorage.setItem('zx_operator', operatorName);
+    localStorage.setItem('zx_username', currentUsername);
     $('password').value = '';
     showReport();
     await loadStatus(true);
@@ -486,6 +522,18 @@ async function doSubmit() {
     payload.loss[i] = num('loss' + i);
   }
 
+  // 產蛋合計跟昨天差 30% 以上先警示（只提醒，不阻擋）
+  const y = statusData && statusData.yesterday;
+  if (y) {
+    let yTotal = (y.washEggs || 0) + (y.brokenEggs || 0);
+    for (let i = 1; i <= 7; i++) yTotal += y.eggs[i] || 0;
+    const todayTotal = Number($('eggTotal').textContent) || 0;
+    if (yTotal > 0 && Math.abs(todayTotal - yTotal) / yTotal >= 0.3) {
+      const pct = Math.round(Math.abs(todayTotal - yTotal) / yTotal * 100);
+      if (!confirm(t('eggChangeWarn', { today: todayTotal, yesterday: yTotal, pct }))) return;
+    }
+  }
+
   const btn = $('submitBtn');
   btn.disabled = true;
   btn.textContent = t('submitting');
@@ -502,10 +550,10 @@ async function doSubmit() {
     if (err.code === 'AUTH_REQUIRED') {
       handleSessionExpired();
     } else if (err.code === 'VALIDATION') {
-      showBanner('error', err.message);
+      showBanner('error', localizeValidation(err));
     } else {
       const q = loadQueue();
-      q.push({ payload, queuedAt: new Date().toISOString() });
+      q.push({ payload, username: currentUsername, queuedAt: new Date().toISOString() });
       saveQueue(q);
       showBanner('warn', t('queuedOffline'));
     }
@@ -513,6 +561,14 @@ async function doSubmit() {
     btn.disabled = false;
     btn.textContent = t('submit');
   }
+}
+
+function localizeValidation(err) {
+  const d = err.detail || {};
+  if (d.kind === 'lossExceeds') return t('lossExceeds', d);
+  if (d.kind === 'futureDate') return t('futureDate');
+  if (d.kind === 'invalidNumber') return t('invalidNumber');
+  return err.message;
 }
 
 // ---------- 初始化 ----------
@@ -525,12 +581,27 @@ $('loginBtn').addEventListener('click', doLogin);
 $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 $('logoutBtn').addEventListener('click', () => {
   token = '';
+  currentUsername = '';
   localStorage.removeItem('zx_token');
+  localStorage.removeItem('zx_username');
   showBanner('', '');
   showLogin();
 });
 $('submitBtn').addEventListener('click', doSubmit);
-$('reportDate').addEventListener('change', renderStatus);
+$('reportDate').addEventListener('change', () => {
+  // 切到非今天的日期先清空，避免把今天的數字誤寫到歷史日期
+  const isToday = statusData &&
+    $('reportDate').value === statusData.serverDate.replace(/\//g, '-');
+  for (let i = 1; i <= 7; i++) {
+    $('egg' + i).value = 0;
+    $('loss' + i).value = 0;
+  }
+  $('washEggs').value = 0;
+  $('brokenEggs').value = 0;
+  if (isToday) prefillFromToday();
+  updateTotals();
+  renderStatus();
+});
 window.addEventListener('online', flushQueue);
 
 applyI18n();
