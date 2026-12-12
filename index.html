@@ -1947,6 +1947,7 @@ function switchReportTab(part) {
     $(p.view).classList.toggle('hidden', p.part !== part);
   });
   $('submitBtn').textContent = t(part === 'egg' ? 'submitEgg' : 'submitLoss');
+  if (typeof updateSubtitle === 'function' && currentTab === 'report') updateSubtitle();
 }
 
 // ---------- 業務登錄 ----------
@@ -1979,6 +1980,7 @@ function switchEntryTab(key) {
     $(p.btn).classList.toggle('active', p.key === key);
     $(p.view).classList.toggle('hidden', p.key !== key);
   });
+  if (typeof updateSubtitle === 'function' && currentTab === 'entry') updateSubtitle();
   if (key === 'sales') loadSaleContext();
   if (key === 'feed') loadFeedContext();
   if (key === 'expense') setExpenseMode(expenseMode);
@@ -2242,6 +2244,7 @@ function switchStatTab(key) {
     $(p.btn).classList.toggle('active', (p.id || p.key) === key);
     $(p.view).classList.toggle('hidden', (p.id || p.key) !== key);
   });
+  if (typeof updateSubtitle === 'function' && currentTab === 'dashboard') updateSubtitle();
   if (key === 'stats') loadStats();
   if (key === 'loss') loadStats().then(() => renderLossStats());
   if (key === 'salesStats') loadSalesStats();
@@ -2523,14 +2526,25 @@ function applyPermissions() {
   switchReportTab(currentReportPart);
 }
 let currentTab = 'report';
+function updateSubtitle() {
+  const page = TAB_PAGES.find(p => p.key === currentTab) || TAB_PAGES[0];
+  let subKey = null;
+  if (currentTab === 'report') subKey = currentReportPart === 'egg' ? 'tabStats' : 'tabLoss';
+  if (currentTab === 'entry') subKey = { sales: 'tabSales', feed: 'tabFeed',
+    expense: 'tabExpense', price: 'tabPrice', batch: 'tabBatch' }[currentEntryTab];
+  if (currentTab === 'dashboard') subKey = { stats: 'tabStats', salesStats: 'tabSalesStats',
+    feedStats: 'tabFeedStats', loss: 'tabLoss', expenseStats: 'tabExpenseStats' }[currentStatTab];
+  if (currentTab === 'settings') subKey = { accounts: 'setAccounts', codes: 'setCodes',
+    discount: 'setDiscount', params: 'setParams' }[currentSettingTab];
+  $('pageSubtitle').textContent = t(page.subtitle) + (subKey ? '／' + t(subKey) : '');
+}
 function switchTab(tab) {
   currentTab = tab;
-  const page = TAB_PAGES.find(p => p.key === tab) || TAB_PAGES[0];
-  $('pageSubtitle').textContent = t(page.subtitle);
   TAB_PAGES.forEach(p => {
     $(p.btn).classList.toggle('active', p.key === tab);
     $(p.view).classList.toggle('hidden', p.key !== tab);
   });
+  updateSubtitle();
   if (tab === 'overview') loadOverview();
   if (tab === 'entry') switchEntryTab(currentEntryTab);
   if (tab === 'dashboard') loadDashboard();
@@ -4247,6 +4261,7 @@ function switchSettingTab(key) {
     $(p.btn).classList.toggle('active', p.key === key);
     $(p.view).classList.toggle('hidden', p.key !== key);
   });
+  if (typeof updateSubtitle === 'function' && currentTab === 'settings') updateSubtitle();
   if (key === 'accounts') loadAccounts();
   if (key === 'codes') loadCodeLists();
   if (key === 'discount') loadDiscount();
@@ -4520,8 +4535,7 @@ $('langSelect').addEventListener('change', e => {
   lang = e.target.value;
   localStorage.setItem('zx_lang', lang);
   applyI18n();
-  const curPage = TAB_PAGES.find(p => p.key === currentTab);
-  $('pageSubtitle').textContent = t(curPage ? curPage.subtitle : 'dailyReport');
+  updateSubtitle();
   if (token && permissions.report) { buildGrids(); updateTotals(); renderStatus(); }
   if (saleContext) buildSaleForm();
   if (salesStatsData) renderSalesStats();
