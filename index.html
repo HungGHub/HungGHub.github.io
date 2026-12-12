@@ -673,6 +673,7 @@
     </div>
     <nav class="tabbar" id="statTabbar">
       <button id="subTabStats" data-i18n="tabStats">產蛋</button>
+      <button id="subTabLoss" data-i18n="tabLoss">損耗</button>
       <button id="subTabSalesStats" data-i18n="tabSalesStats">銷售</button>
       <button id="subTabFeedStats" data-i18n="tabFeedStats">飼料</button>
       <button id="subTabExpenseStats" data-i18n="tabExpenseStats">雜項</button>
@@ -709,6 +710,26 @@
     <div class="card">
       <h2 data-i18n="monthly">月度彙總</h2>
       <div id="monthlyCards"></div>
+    </div>
+  </div>
+  <!-- 損耗統計 -->
+  <div id="subLoss" class="hidden">
+    <div class="card">
+      <h2 data-i18n="overview">總覽</h2>
+      <div class="stat-grid" id="lossOverview"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="lossTrend">每日損耗（近30天）</h2>
+      <div id="lossTrendChart"></div>
+      <div class="sub" id="lossTrendNote" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="lossByHouse">各棟損耗（本月）</h2>
+      <div id="lossHouseCards"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="monthlyLoss">月度損耗</h2>
+      <div id="lossMonthlyCards"></div>
     </div>
   </div>
   <!-- 銷售統計 -->
@@ -896,7 +917,11 @@ const I18N = {
     molt3Stop: '第三次換羽停料日', molt3Start: '第三次換羽開料日', molt3Vaccine: '第三次換羽防疫日',
     historyBatches: '歷史批次', noHistoryBatches: '尚無歷史批次',
     basicInfo: '基本資料', vaccineBlock: '防疫日', cullInfo: '淘汰資料',
-    molt1: '第一次換羽', molt2: '第二次換羽', molt3: '第三次換羽'
+    molt1: '第一次換羽', molt2: '第二次換羽', molt3: '第三次換羽',
+    tabLoss: '損耗', todayLoss: '今日損耗', thisWeekLoss: '本週損耗',
+    lastWeekLoss: '上週損耗', thisMonthLoss: '本月損耗', lastMonthLoss: '上月損耗',
+    lossRate: '損耗率', lossTrend: '每日損耗（近30天）',
+    lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -987,7 +1012,11 @@ const I18N = {
     molt3Stop: 'Thay lông 3 ngừng', molt3Start: 'Thay lông 3 ăn lại', molt3Vaccine: 'Thay lông 3 vắc-xin',
     historyBatches: 'Đàn cũ', noHistoryBatches: 'Chưa có đàn cũ',
     basicInfo: 'Thông tin cơ bản', vaccineBlock: 'Vắc-xin', cullInfo: 'Loại thải',
-    molt1: 'Thay lông 1', molt2: 'Thay lông 2', molt3: 'Thay lông 3'
+    molt1: 'Thay lông 1', molt2: 'Thay lông 2', molt3: 'Thay lông 3',
+    tabLoss: 'Hao hụt', todayLoss: 'Hao hụt hôm nay', thisWeekLoss: 'Tuần này',
+    lastWeekLoss: 'Tuần trước', thisMonthLoss: 'Tháng này', lastMonthLoss: 'Tháng trước',
+    lossRate: 'Tỷ lệ hao hụt', lossTrend: 'Hao hụt hàng ngày (30 ngày)',
+    lossByHouse: 'Theo chuồng (tháng này)', monthlyLoss: 'Hao hụt theo tháng'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -1079,7 +1108,11 @@ const I18N = {
     molt3Stop: 'Rontok 3 Stop', molt3Start: 'Rontok 3 Mulai', molt3Vaccine: 'Rontok 3 Vaksin',
     historyBatches: 'Batch Lama', noHistoryBatches: 'Belum ada batch lama',
     basicInfo: 'Data Dasar', vaccineBlock: 'Vaksin', cullInfo: 'Afkir',
-    molt1: 'Rontok 1', molt2: 'Rontok 2', molt3: 'Rontok 3'
+    molt1: 'Rontok 1', molt2: 'Rontok 2', molt3: 'Rontok 3',
+    tabLoss: 'Kematian', todayLoss: 'Mati Hari Ini', thisWeekLoss: 'Minggu Ini',
+    lastWeekLoss: 'Minggu Lalu', thisMonthLoss: 'Bulan Ini', lastMonthLoss: 'Bulan Lalu',
+    lossRate: 'Tingkat Kematian', lossTrend: 'Kematian Harian (30 hari)',
+    lossByHouse: 'Per Kandang (Bulan Ini)', monthlyLoss: 'Kematian Bulanan'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -1171,7 +1204,11 @@ const I18N = {
     molt3Stop: 'Molt 3 Stop Feed', molt3Start: 'Molt 3 Resume', molt3Vaccine: 'Molt 3 Vaccine',
     historyBatches: 'Past Batches', noHistoryBatches: 'No past batches yet',
     basicInfo: 'Basic Info', vaccineBlock: 'Vaccines', cullInfo: 'Culling',
-    molt1: 'First Molt', molt2: 'Second Molt', molt3: 'Third Molt'
+    molt1: 'First Molt', molt2: 'Second Molt', molt3: 'Third Molt',
+    tabLoss: 'Loss', todayLoss: 'Loss Today', thisWeekLoss: 'Loss This Week',
+    lastWeekLoss: 'Loss Last Week', thisMonthLoss: 'Loss This Month', lastMonthLoss: 'Loss Last Month',
+    lossRate: 'Loss Rate', lossTrend: 'Daily Loss (30 days)',
+    lossByHouse: 'Loss by House (This Month)', monthlyLoss: 'Monthly Loss'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -1262,7 +1299,11 @@ const I18N = {
     molt3Stop: 'ผลัดขน3 หยุดอาหาร', molt3Start: 'ผลัดขน3 เริ่มอาหาร', molt3Vaccine: 'ผลัดขน3 วัคซีน',
     historyBatches: 'รุ่นเก่า', noHistoryBatches: 'ยังไม่มีรุ่นเก่า',
     basicInfo: 'ข้อมูลพื้นฐาน', vaccineBlock: 'วัคซีน', cullInfo: 'การปลด',
-    molt1: 'ผลัดขนครั้งที่ 1', molt2: 'ผลัดขนครั้งที่ 2', molt3: 'ผลัดขนครั้งที่ 3'
+    molt1: 'ผลัดขนครั้งที่ 1', molt2: 'ผลัดขนครั้งที่ 2', molt3: 'ผลัดขนครั้งที่ 3',
+    tabLoss: 'การตาย', todayLoss: 'ตายวันนี้', thisWeekLoss: 'สัปดาห์นี้',
+    lastWeekLoss: 'สัปดาห์ก่อน', thisMonthLoss: 'เดือนนี้', lastMonthLoss: 'เดือนก่อน',
+    lossRate: 'อัตราตาย', lossTrend: 'ตายรายวัน (30 วัน)',
+    lossByHouse: 'ตามเล้า (เดือนนี้)', monthlyLoss: 'ตายรายเดือน'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -1354,7 +1395,11 @@ const I18N = {
     molt3Stop: 'Molt 3 Stop', molt3Start: 'Molt 3 Simula', molt3Vaccine: 'Molt 3 Bakuna',
     historyBatches: 'Nakaraang Batch', noHistoryBatches: 'Wala pang nakaraang batch',
     basicInfo: 'Pangunahing Info', vaccineBlock: 'Bakuna', cullInfo: 'Cull',
-    molt1: 'Unang Molt', molt2: 'Pangalawang Molt', molt3: 'Pangatlong Molt'
+    molt1: 'Unang Molt', molt2: 'Pangalawang Molt', molt3: 'Pangatlong Molt',
+    tabLoss: 'Namatay', todayLoss: 'Namatay Ngayon', thisWeekLoss: 'Ngayong Linggo',
+    lastWeekLoss: 'Nakaraang Linggo', thisMonthLoss: 'Ngayong Buwan', lastMonthLoss: 'Nakaraang Buwan',
+    lossRate: 'Rate ng Namatay', lossTrend: 'Araw-araw na Namatay (30 araw)',
+    lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay'
   }
 };
 
@@ -1794,6 +1839,7 @@ async function doSaveBatch() {
 // ---------- 綜合統計 ----------
 const STAT_PAGES = [
   { key: 'stats', btn: 'subTabStats', view: 'subStats' },
+  { key: 'stats', btn: 'subTabLoss', view: 'subLoss', id: 'loss' },
   { key: 'salesStats', btn: 'subTabSalesStats', view: 'subSalesStats' },
   { key: 'feedStats', btn: 'subTabFeedStats', view: 'subFeedStats' },
   { key: 'expenseStats', btn: 'subTabExpenseStats', view: 'subExpenseStats' }
@@ -1809,17 +1855,19 @@ function applyStatPermissions() {
 }
 
 function switchStatTab(key) {
-  if (!permissions[key]) {
+  const page = STAT_PAGES.find(p => (p.id || p.key) === key);
+  if (!page || !permissions[page.key]) {
     const first = STAT_PAGES.find(p => permissions[p.key]);
     if (!first) return;
-    key = first.key;
+    key = first.id || first.key;
   }
   currentStatTab = key;
   STAT_PAGES.forEach(p => {
-    $(p.btn).classList.toggle('active', p.key === key);
-    $(p.view).classList.toggle('hidden', p.key !== key);
+    $(p.btn).classList.toggle('active', (p.id || p.key) === key);
+    $(p.view).classList.toggle('hidden', (p.id || p.key) !== key);
   });
   if (key === 'stats') loadStats();
+  if (key === 'loss') loadStats().then(() => renderLossStats());
   if (key === 'salesStats') loadSalesStats();
   if (key === 'feedStats') loadFeedStats();
   if (key === 'expenseStats') loadExpenseStats();
@@ -1849,6 +1897,7 @@ async function loadDashboard() {
   renderDashboardOverview();
   // 資料補齊後重繪目前子分頁
   if (currentStatTab === 'stats' && statsData) renderStats();
+  if (currentStatTab === 'loss' && statsData) renderLossStats();
   if (currentStatTab === 'salesStats' && salesStatsData) renderSalesStats();
   if (currentStatTab === 'feedStats' && feedStatsData) renderFeedStats();
   if (currentStatTab === 'expenseStats' && expenseStatsData) renderExpenseStats();
@@ -2170,7 +2219,7 @@ function localizeValidation(err) {
 
 // ---------- 產蛋統計 ----------
 async function loadStats() {
-  if (statsData) { renderStats(); return; }
+  if (statsData) { renderStats(); renderLossStats(); return; }
   try {
     statsData = await api('getEggStats', {});
     renderStats();
@@ -3546,6 +3595,159 @@ async function loadIncomeStats() {
   }
 }
 
+// ---------- 損耗統計 ----------
+function dayLossTotal(d) {
+  let s = 0;
+  for (let i = 1; i <= 7; i++) s += d.loss[i] || 0;
+  return s;
+}
+
+function renderLossStats() {
+  if (!statsData) return;
+  const days = statsData.days;
+  const todayStr = statsData.serverDate;
+  const monthPrefix = todayStr.slice(0, 7);
+  const mp = monthPrefix.split('/').map(Number);
+  const lastMonthPrefix = mp[1] === 1 ? (mp[0] - 1) + '/12'
+    : mp[0] + '/' + String(mp[1] - 1).padStart(2, '0');
+
+  // 週定義與產蛋統計一致：週五到週四
+  const today = new Date(todayStr.replace(/\//g, '-'));
+  const dow = today.getDay();
+  const daysSinceFri = (dow + 2) % 7;
+  const weekStart = new Date(today); weekStart.setDate(today.getDate() - daysSinceFri);
+  const lastWeekStart = new Date(weekStart); lastWeekStart.setDate(weekStart.getDate() - 7);
+  const fmtDate = d => d.getFullYear() + '/' +
+    String(d.getMonth() + 1).padStart(2, '0') + '/' +
+    String(d.getDate()).padStart(2, '0');
+  const weekStartStr = fmtDate(weekStart);
+  const lastWeekStartStr = fmtDate(lastWeekStart);
+
+  const sumLoss = list => list.reduce((s, d) => s + dayLossTotal(d), 0);
+  const todayLoss = sumLoss(days.filter(d => d.date === todayStr));
+  const weekLoss = sumLoss(days.filter(d => d.date >= weekStartStr && d.date <= todayStr));
+  const lastWeekLoss = sumLoss(days.filter(d =>
+    d.date >= lastWeekStartStr && d.date < weekStartStr));
+  const monthLoss = sumLoss(days.filter(d => d.date.startsWith(monthPrefix)));
+  const lastMonthLoss = sumLoss(days.filter(d => d.date.startsWith(lastMonthPrefix)));
+  const totalLoss = sumLoss(days);
+  let birds = 0;
+  for (let i = 1; i <= 7; i++) birds += (statsData.houses[i] || {}).remainingBirds || 0;
+
+  const stat = (label, value, sub, wide) =>
+    '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
+    '<div class="value">' + value + '</div>' +
+    (sub && sub.length ? '<div class="sub">' +
+      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
+
+  let html = '';
+  html += stat(t('todayLoss'), fmt(todayLoss), [todayStr], true);
+  html += stat(t('thisWeekLoss'), fmt(weekLoss),
+    [weekStartStr + ' ~', lastWeekLoss ? t('lastWeekLoss') + pctChange(weekLoss, lastWeekLoss) : '']);
+  html += stat(t('lastWeekLoss'), fmt(lastWeekLoss), [lastWeekStartStr + ' ~']);
+  html += stat(t('thisMonthLoss'), fmt(monthLoss),
+    [monthPrefix, birds > 0 ? t('lossRate') + ' ' + fmt(monthLoss / birds * 100, 2) + '%' : '']);
+  html += stat(t('lastMonthLoss'), fmt(lastMonthLoss),
+    [lastMonthPrefix, lastMonthLoss ? t('thisMonthLoss') + pctChange(monthLoss, lastMonthLoss) : '']);
+  html += stat(t('totalLoss'), fmt(totalLoss), [], true);
+  $('lossOverview').innerHTML = html;
+
+  renderLossTrend(days);
+  renderLossHouses(days, monthPrefix);
+  renderLossMonthly(days);
+}
+
+function renderLossTrend(days) {
+  const recent = days.slice(-30);
+  if (!recent.length) {
+    $('lossTrendChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('lossTrendNote').textContent = '';
+    return;
+  }
+  const W = 520, H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
+  const values = recent.map(dayLossTotal);
+  const maxV = Math.max.apply(null, values) * 1.15 || 1;
+  const slot = (W - padL - padR) / recent.length;
+  const barW = Math.min(slot * 0.62, 40);
+  let bars = '';
+  recent.forEach((d, i) => {
+    const v = values[i];
+    const h = (H - padT - padB) * v / maxV;
+    const x = padL + slot * i + (slot - barW) / 2;
+    const y = H - padB - h;
+    const high = v >= 10;
+    bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
+      '" height="' + Math.max(h, 2).toFixed(1) + '" rx="4" fill="' +
+      (high ? '#dc2626' : '#166534') + '"/>';
+    if (v > 0 && (recent.length <= 14 || v === Math.max.apply(null, values))) {
+      bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) +
+        '" font-size="11" text-anchor="middle" fill="#374151">' + v + '</text>';
+    }
+    if (i % Math.ceil(recent.length / 7) === 0 || i === recent.length - 1) {
+      bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
+        '" font-size="11" text-anchor="middle" fill="#6b7280">' + d.date.slice(5) + '</text>';
+    }
+  });
+  $('lossTrendChart').innerHTML =
+    '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + bars + '</svg>';
+  const total = values.reduce((s, v) => s + v, 0);
+  $('lossTrendNote').innerHTML =
+    '<span style="white-space:nowrap">' + t('total') + ' ' + fmt(total) + '</span>　' +
+    '<span style="white-space:nowrap">' + recent[0].date + ' ~ ' +
+    recent[recent.length - 1].date + '</span>';
+}
+
+function renderLossHouses(days, monthPrefix) {
+  const monthDays = days.filter(d => d.date.startsWith(monthPrefix));
+  const rows = [];
+  for (let i = 1; i <= 7; i++) {
+    const month = monthDays.reduce((s, d) => s + (d.loss[i] || 0), 0);
+    const total = days.reduce((s, d) => s + (d.loss[i] || 0), 0);
+    const birds = (statsData.houses[i] || {}).remainingBirds || 0;
+    rows.push({ house: i, month, total, birds });
+  }
+  const maxV = Math.max.apply(null, rows.map(r => r.month)) || 1;
+  $('lossHouseCards').innerHTML = rows.map(r => {
+    const rate = r.birds > 0 ? r.month / r.birds * 100 : 0;
+    const high = rate >= 2;
+    return '<div class="house-card"><div class="house-head">' +
+      '<div><span class="hname">' + t('house', { n: r.house }) + '</span></div>' +
+      '<div class="hrate' + (high ? ' low' : '') + '">' + fmt(r.month) + '</div></div>' +
+      '<div class="bar-track"><div class="bar-fill' + (high ? ' low' : '') +
+      '" style="width:' + (r.month / maxV * 100) + '%"></div></div>' +
+      '<div class="house-detail">' +
+      '<span>' + t('thisMonthLoss') + ' ' + fmt(r.month) + '</span>' +
+      '<span>' + t('lossRate') + ' ' + fmt(rate, 2) + '%</span>' +
+      '<span>' + t('totalLoss') + ' ' + fmt(r.total) + '</span>' +
+      '<span>' + t('remainingBirds') + ' ' + fmt(r.birds) + '</span>' +
+      '</div></div>';
+  }).join('');
+}
+
+function renderLossMonthly(days) {
+  const byMonth = {};
+  days.forEach(d => {
+    const m = d.date.slice(0, 7);
+    if (!byMonth[m]) byMonth[m] = { count: 0, loss: 0 };
+    byMonth[m].count++;
+    byMonth[m].loss += dayLossTotal(d);
+  });
+  const months = Object.keys(byMonth).sort().reverse();
+  if (!months.length) { $('lossMonthlyCards').innerHTML = t('noData'); return; }
+  const cell = (label, value) =>
+    '<div><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
+  $('lossMonthlyCards').innerHTML = months.map(m => {
+    const r = byMonth[m];
+    return '<div class="month-card"><div class="month-head">' +
+      '<div class="mname">' + m + '</div>' +
+      '<div class="mtotal">' + fmt(r.loss) + '</div></div>' +
+      '<div class="month-grid">' +
+      cell(t('recordDays'), r.count) +
+      cell(t('dailyAvg'), fmt(r.count ? r.loss / r.count : 0, 1)) +
+      '</div></div>';
+  }).join('');
+}
+
 // ---------- 初始化 ----------
 $('langSelect').addEventListener('change', e => {
   lang = e.target.value;
@@ -3565,7 +3767,7 @@ $('langSelect').addEventListener('change', e => {
   renderDashboardOverview();
   if (priceContext) buildPriceForm();
   if (batchContext) buildBatchView();
-  if (statsData) renderStats();
+  if (statsData) { renderStats(); renderLossStats(); }
 });
 $('loginBtn').addEventListener('click', doLogin);
 $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
@@ -3627,6 +3829,7 @@ $('priceValue').addEventListener('focus', () => $('priceValue').select());
 $('savePriceBtn').addEventListener('click', doSavePrice);
 $('tabDashboard').addEventListener('click', () => switchTab('dashboard'));
 $('subTabStats').addEventListener('click', () => switchStatTab('stats'));
+$('subTabLoss').addEventListener('click', () => switchStatTab('loss'));
 $('subTabSalesStats').addEventListener('click', () => switchStatTab('salesStats'));
 $('subTabFeedStats').addEventListener('click', () => switchStatTab('feedStats'));
 $('subTabExpenseStats').addEventListener('click', () => switchStatTab('expenseStats'));
