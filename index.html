@@ -124,7 +124,8 @@
   }
   .stat .label { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
   .stat .value { font-size: 28px; font-weight: 800; color: var(--green-dark); }
-  .stat .sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .stat .sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .stat .sub span { display: block; white-space: nowrap; }
   .up { color: #15803d; } .down { color: #b91c1c; }
   .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .seg button {
@@ -163,7 +164,11 @@
   .bar-mark {
     position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,.35);
   }
-  .house-detail { font-size: 14px; color: var(--muted); }
+  .house-detail {
+    font-size: 14px; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 2px 14px;
+  }
+  .house-detail span { white-space: nowrap; }
   .month-card {
     border: 1px solid var(--border); border-top: 3px solid var(--green);
     border-radius: 14px; padding: 14px; margin-bottom: 10px;
@@ -932,36 +937,38 @@ function renderStats() {
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + label + '</div>' +
     '<div class="value">' + value + '</div>' +
-    (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>';
+    (sub && sub.length ? '<div class="sub">' +
+      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
 
   let html = '';
   if (ref) {
     const brokenRate = dayTotal(ref) > 0 ? ref.brokenEggs / dayTotal(ref) * 100 : 0;
     html += stat(t('todayEggs') + (today ? '' : ' (' + ref.date.slice(5) + ')'),
       fmt(dayTotal(ref)) + ' ' + t('boxes'),
-      t('normalEggs') + ' ' + fmt(dayNormal(ref)) + ' · ' + t('washEggs') + ' ' +
-      fmt(ref.washEggs) + ' · ' + t('brokenEggs') + ' ' + fmt(ref.brokenEggs) +
-      (today && yesterday ? '<br>' + t('vsYesterday') + pctChange(dayTotal(today), dayTotal(yesterday)) : '') +
-      (today && lastWeek ? '<br>' + t('vsLastWeek') + pctChange(dayTotal(today), dayTotal(lastWeek)) : ''), true);
+      [t('normalEggs') + ' ' + fmt(dayNormal(ref)) + ' ' + t('boxes'),
+       t('washEggs') + ' ' + fmt(ref.washEggs) + ' ' + t('boxes'),
+       t('brokenEggs') + ' ' + fmt(ref.brokenEggs) + ' ' + t('boxes'),
+       today && yesterday ? t('vsYesterday') + pctChange(dayTotal(today), dayTotal(yesterday)) : '',
+       today && lastWeek ? t('vsLastWeek') + pctChange(dayTotal(today), dayTotal(lastWeek)) : ''], true);
     html += stat(t('eggRate'), fmt(farmRate(ref), 1) + '%',
-      t('birdsOnHand') + ' ' + fmt(totalBirds()) + ' ' + t('birds'));
-    html += stat(t('brokenRate'), fmt(brokenRate, 1) + '%', '');
+      [t('birdsOnHand') + ' ' + fmt(totalBirds()) + ' ' + t('birds')]);
+    html += stat(t('brokenRate'), fmt(brokenRate, 1) + '%', []);
     html += stat(t('thisWeek'), fmt(weekTotal) + ' ' + t('boxes'),
-      weekStart.slice(5) + ' ~ ' + weekEnd.slice(5) + ' · ' +
-      t('dailyAvg') + ' ' + fmt(weekDays.length ? weekTotal / weekDays.length : 0, 1));
+      [weekStart.slice(5) + ' ~ ' + weekEnd.slice(5),
+       t('dailyAvg') + ' ' + fmt(weekDays.length ? weekTotal / weekDays.length : 0, 1) + ' ' + t('boxes')]);
     html += stat(t('lastWeekTotal'), fmt(lastWeekTotal) + ' ' + t('boxes'),
-      lastWeekStart.slice(5) + ' ~ ' + lastWeekEnd.slice(5) + ' · ' +
-      t('dailyAvg') + ' ' + fmt(lastWeekDays.length ? lastWeekTotal / lastWeekDays.length : 0, 1) +
-      (lastWeekTotal ? '<br>' + t('thisWeek') + pctChange(weekTotal, lastWeekTotal) : ''));
+      [lastWeekStart.slice(5) + ' ~ ' + lastWeekEnd.slice(5),
+       t('dailyAvg') + ' ' + fmt(lastWeekDays.length ? lastWeekTotal / lastWeekDays.length : 0, 1) + ' ' + t('boxes'),
+       lastWeekTotal ? t('thisWeek') + pctChange(weekTotal, lastWeekTotal) : '']);
     html += stat(t('thisMonthTotal'), fmt(monthTotal) + ' ' + t('boxes'),
-      t('dailyAvg') + ' ' + fmt(monthDays.length ? monthTotal / monthDays.length : 0, 1) +
-      ' · ' + fmt(monthTotal * 20) + ' ' + t('totalJin'));
+      [t('dailyAvg') + ' ' + fmt(monthDays.length ? monthTotal / monthDays.length : 0, 1) + ' ' + t('boxes'),
+       fmt(monthTotal * 20) + ' ' + t('totalJin')]);
     html += stat(t('lastMonthTotal'), fmt(lastMonthTotal) + ' ' + t('boxes'),
-      lastMonthPrefix + ' · ' +
-      t('dailyAvg') + ' ' + fmt(lastMonthDays.length ? lastMonthTotal / lastMonthDays.length : 0, 1) +
-      (lastMonthTotal ? '<br>' + t('thisMonthTotal') + pctChange(monthTotal, lastMonthTotal) : ''));
+      [lastMonthPrefix,
+       t('dailyAvg') + ' ' + fmt(lastMonthDays.length ? lastMonthTotal / lastMonthDays.length : 0, 1) + ' ' + t('boxes'),
+       lastMonthTotal ? t('thisMonthTotal') + pctChange(monthTotal, lastMonthTotal) : '']);
   } else {
-    html = stat(t('todayEggs'), t('noData'), '');
+    html = stat(t('todayEggs'), t('noData'), []);
   }
   $('overviewGrid').innerHTML = html;
 
@@ -1076,8 +1083,9 @@ function renderTrend() {
     '<polyline points="' + points + '" fill="none" stroke="#166534" stroke-width="2.5"/>' +
     dots + labels + '</svg>';
   const avg = values.reduce((s, v) => s + v, 0) / values.length;
-  $('trendNote').textContent = t('dailyAvg') + ' ' + fmt(avg, 1) + ' ' + t('boxes') +
-    ' · ' + days[0].date + ' ~ ' + days[days.length - 1].date;
+  $('trendNote').innerHTML = '<span style="white-space:nowrap">' + t('dailyAvg') + ' ' +
+    fmt(avg, 1) + ' ' + t('boxes') + '</span>　<span style="white-space:nowrap">' +
+    days[0].date + ' ~ ' + days[days.length - 1].date + '</span>';
 }
 
 function renderHouseBars(ref) {
@@ -1094,9 +1102,9 @@ function renderHouseBars(ref) {
       '</div><div class="hrate' + (rate < 70 ? ' low' : '') + '">' + fmt(rate, 1) + '%</div></div>' +
       '<div class="bar-track"><div class="bar-fill' + (rate < 70 ? ' low' : '') +
       '" style="width:' + width + '%"></div><div class="bar-mark" style="left:70%"></div></div>' +
-      '<div class="house-detail">' + t('todayEggs') + ' ' + fmt(ref.eggs[i] || 0) + ' ' + t('boxes') +
-      ' · ' + t('birdsOnHand') + ' ' + fmt(info.remainingBirds || 0) + ' ' + t('birds') +
-      ' · ' + fmt(info.ageWeeks || 0, 1) + ' ' + t('ageWeeks') + '</div></div>';
+      '<div class="house-detail"><span>' + t('todayEggs') + ' ' + fmt(ref.eggs[i] || 0) + ' ' + t('boxes') +
+      '</span><span>' + t('birdsOnHand') + ' ' + fmt(info.remainingBirds || 0) + ' ' + t('birds') +
+      '</span><span>' + fmt(info.ageWeeks || 0, 1) + ' ' + t('ageWeeks') + '</span></div></div>';
   }
   $('houseBars').innerHTML = html;
 }
