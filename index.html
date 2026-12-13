@@ -3842,10 +3842,11 @@ function renderEggDeposit() {
     '<label>' + t('depositIn') + '（$）</label>' +
     '<input id="depositAmount" type="number" min="0" inputmode="numeric">' +
     '<label>' + t('depositMethod') + '</label>' +
-    '<select id="depositMethod">' +
+    '<div class="mode-bar" id="depositMethodBar">' +
     [['全現金', 'methodCash'], ['全支票', 'methodCheck'], ['現金＋支票', 'methodMixed']]
-      .map(m => '<option value="' + m[0] + '">' + t(m[1]) + '</option>').join('') +
-    '</select>' +
+      .map((m, i) => '<button type="button" data-method="' + m[0] + '"' +
+        (i === 0 ? ' class="active"' : '') + '>' + t(m[1]) + '</button>').join('') +
+    '</div>' +
     '<div id="depositCheckArea" class="hidden">' +
     '<div id="depositChecks"></div>' +
     '<button class="secondary" id="depositAddCheck" style="margin-top:8px">' +
@@ -3884,10 +3885,16 @@ function renderEggDeposit() {
   };
   addCheckRow();
   $('depositAddCheck').onclick = addCheckRow;
-  $('depositMethod').onchange = () => {
-    $('depositCheckArea').classList.toggle('hidden',
-      $('depositMethod').value === '全現金');
-  };
+  let depositMethod = '全現金';
+  $('depositMethodBar').querySelectorAll('button').forEach(btn => {
+    btn.onclick = () => {
+      depositMethod = btn.dataset.method;
+      $('depositMethodBar').querySelectorAll('button')
+        .forEach(b => b.classList.toggle('active', b === btn));
+      $('depositCheckArea').classList.toggle('hidden',
+        depositMethod === '全現金');
+    };
+  });
   $('depositSaveBtn').onclick = async () => {
     const amount = Number($('depositAmount').value);
     if (!amount || amount <= 0) return;
@@ -3895,7 +3902,7 @@ function renderEggDeposit() {
     try {
       const data = await api('saveDeposit', {
         type: '存入', amount: amount, note: $('depositNote').value.trim(),
-        method: $('depositMethod').value,
+        method: depositMethod,
         checkNo: [...document.querySelectorAll('.deposit-check-row')]
           .map(r => {
             const no = r.querySelector('.dc-no').value.trim();
