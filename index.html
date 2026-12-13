@@ -3846,9 +3846,10 @@ function renderEggDeposit() {
     [['全現金', 'methodCash'], ['全支票', 'methodCheck'], ['現金＋支票', 'methodMixed']]
       .map(m => '<option value="' + m[0] + '">' + t(m[1]) + '</option>').join('') +
     '</select>' +
+    '<div id="depositCheckArea" class="hidden">' +
     '<div id="depositChecks"></div>' +
     '<button class="secondary" id="depositAddCheck" style="margin-top:8px">' +
-    t('addCheck') + '</button>' +
+    t('addCheck') + '</button></div>' +
     '<label>' + t('note') + '</label>' +
     '<input id="depositNote" type="text">' +
     '<button class="primary" id="depositSaveBtn" style="margin-top:10px">' +
@@ -3883,6 +3884,10 @@ function renderEggDeposit() {
   };
   addCheckRow();
   $('depositAddCheck').onclick = addCheckRow;
+  $('depositMethod').onchange = () => {
+    $('depositCheckArea').classList.toggle('hidden',
+      $('depositMethod').value === '全現金');
+  };
   $('depositSaveBtn').onclick = async () => {
     const amount = Number($('depositAmount').value);
     if (!amount || amount <= 0) return;
