@@ -258,6 +258,21 @@
     flex: 1; min-height: 48px; border-radius: 12px; font-size: 16px;
     border: 1px solid var(--border); background: var(--surface); color: var(--text);
   }
+  .add-check-btn {
+    width: 100%; min-height: 52px; margin-top: 10px; border-radius: 12px;
+    border: 2px dashed var(--green); background: #f0fdf4; color: var(--green-dark);
+    font-size: 17px; font-weight: 700;
+  }
+  .deposit-entry { padding: 10px 2px; border-bottom: 1px dashed var(--border); }
+  .deposit-entry .de-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  }
+  .deposit-entry .de-title { font-size: 16px; color: var(--muted); }
+  .deposit-entry .de-amount { font-size: 17px; font-weight: 700; white-space: nowrap; }
+  .deposit-entry .de-detail {
+    font-size: 15px; color: var(--muted); margin-top: 4px; line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
   .mode-bar button.active {
     background: var(--green); color: #fff; border-color: var(--green);
     font-weight: 700;
@@ -3858,20 +3873,26 @@ function renderEggDeposit() {
     '</div>' +
     '<div id="depositCheckArea" class="hidden">' +
     '<div id="depositChecks"></div>' +
-    '<button class="secondary" id="depositAddCheck" style="margin-top:8px">' +
+    '<button type="button" class="add-check-btn" id="depositAddCheck">＋ ' +
     t('addCheck') + '</button></div>' +
     '<label>' + t('note') + '</label>' +
     '<input id="depositNote" type="text">' +
     '<button class="primary" id="depositSaveBtn" style="margin-top:10px">' +
     t('depositIn') + '</button>' +
-    '<div class="settle-rows">' +
-    deposits.slice(0, depositShowCount).map(d =>
-      settleRow(d.date + ' ' + escapeHtml(d.type),
-        [d.method, d.checkNo ? t('checkNo') + ' ' + d.checkNo : '',
-         d.checkDue ? t('checkDue') + ' ' + d.checkDue : '', d.note]
-          .filter(Boolean).map(escapeHtml).join('　'),
-        (d.type === '扣抵' ? '-$' : '+$') + fmt(d.amount))).join('') +
-    '</div>' +
+    deposits.slice(0, depositShowCount).map(d => {
+      const details = [];
+      if (d.method) details.push(escapeHtml(d.method));
+      if (d.checkNo) d.checkNo.split('、').forEach(c =>
+        details.push(escapeHtml(c)));
+      if (d.checkDue) details.push(t('checkDue') + ' ' + d.checkDue);
+      if (d.note) details.push(escapeHtml(d.note));
+      return '<div class="deposit-entry"><div class="de-head">' +
+        '<span class="de-title">' + d.date + '　' + escapeHtml(d.type) + '</span>' +
+        '<span class="de-amount">' + (d.type === '扣抵' ? '-$' : '+$') +
+        fmt(d.amount) + '</span></div>' +
+        (details.length ? '<div class="de-detail">' +
+          details.join('<br>') + '</div>' : '') + '</div>';
+    }).join('') +
     (deposits.length > depositShowCount
       ? '<button class="secondary" id="depositMoreBtn" style="margin-top:10px">' +
         t('showMoreWeeks') + '（' + depositShowCount + ' / ' + deposits.length +
