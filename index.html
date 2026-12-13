@@ -909,7 +909,7 @@
       <div id="customerDonut"></div>
     </div>
     <div class="card">
-      <h2 data-i18n="statusBreakdown">對帳狀態</h2>
+      <h2 data-i18n="statusBreakdown3m">對帳狀態（近三個月）</h2>
       <div id="statusBars"></div>
     </div>
     <div class="card">
@@ -936,7 +936,7 @@
       <div id="vendorDonut"></div>
     </div>
     <div class="card">
-      <h2 data-i18n="statusBreakdown">對帳狀態</h2>
+      <h2 data-i18n="statusBreakdown3m">對帳狀態（近三個月）</h2>
       <div id="feedStatusBars"></div>
     </div>
     <div class="card">
@@ -1175,7 +1175,7 @@ const I18N = {
     todayPrice: '今日產地價', pricePerJin: '元/斤', estAmount: '預估金額',
     recentSales: '最近銷售', noSales: '尚無銷售紀錄', pendingAmount: '待對帳金額',
     todaySales: '今日銷售', salesTrend: '每日銷售額', customerShare: '客戶占比',
-    statusBreakdown: '對帳狀態', monthlySales: '月度銷售', amount: '金額',
+    statusBreakdown: '對帳狀態', statusBreakdown3m: '對帳狀態（近三個月）', monthlySales: '月度銷售', amount: '金額',
     needAdmin: '非「待對帳」狀態需管理者登錄', customerRequired: '請選擇出貨對象',
     boxesRequired: '正常蛋與破蛋箱數不可同時為 0',
     confirmNoPrice: '該日尚未設定產地價格，金額將以 0 計算。確定要登錄嗎？',
@@ -3787,10 +3787,18 @@ function renderCustomerDonut(sales) {
     '<div class="donut-legend">' + legend + '</div></div>';
 }
 
+function inRecent3Months(dateStr, serverDate) {
+  const p = serverDate.split('/').map(Number);
+  let y = p[0], m = p[1] - 2;
+  while (m <= 0) { m += 12; y--; }
+  const from = y + '/' + String(m).padStart(2, '0');
+  return String(dateStr).slice(0, 7) >= from;
+}
+
 function renderStatusBars(sales) {
   const statuses = ['待對帳', '已支票結清', '已匯款結清', '已現金收款'];
   const byStatus = {};
-  sales.forEach(s => {
+  sales.filter(s => inRecent3Months(s.date, salesStatsData.serverDate)).forEach(s => {
     if (!byStatus[s.status]) byStatus[s.status] = { amount: 0, count: 0 };
     byStatus[s.status].amount += s.amount;
     byStatus[s.status].count++;
@@ -4136,7 +4144,7 @@ function renderVendorDonut(feeds) {
 function renderFeedStatusBars(feeds) {
   const statuses = ['待對帳', '已支票結清', '已匯款結清'];
   const byStatus = {};
-  feeds.forEach(f => {
+  feeds.filter(f => inRecent3Months(f.date, feedStatsData.serverDate)).forEach(f => {
     if (!byStatus[f.status]) byStatus[f.status] = { amount: 0, count: 0 };
     byStatus[f.status].amount += f.amount;
     byStatus[f.status].count++;
