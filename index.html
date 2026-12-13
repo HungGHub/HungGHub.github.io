@@ -2455,15 +2455,11 @@ function renderDashboardOverview() {
       .reduce((s, x) => s + x.amount, 0);
   }
 
-  // 上月／本月飼料款
+  // 飼料款（僅供收支差計算，總覽不另設卡）
   if (can('dashboard', 'feedStats') && feedStatsData) {
-    const feedByPrefix = prefix => feedStatsData.feeds
-      .filter(f => f.date.startsWith(prefix))
+    monthFeed = feedStatsData.feeds
+      .filter(f => f.date.startsWith(monthPrefix))
       .reduce((s, x) => s + x.amount, 0);
-    monthFeed = feedByPrefix(monthPrefix);
-    html += stat(t('lastMonthFeedCost'), '$' + fmt(feedByPrefix(prevMonthPrefix)),
-      [prevMonthPrefix]);
-    html += stat(t('thisMonthFeedCost'), '$' + fmt(monthFeed), [monthPrefix]);
   }
 
   // 雜項收支（僅供收支差計算，總覽不另設卡）
