@@ -2449,10 +2449,11 @@ function renderDashboardOverview() {
       (birds > 0 && m.days > 0 ? fmt(m.boxes * 200 / (birds * m.days) * 100, 1) + '%' : '—');
     const sub = [rateLine(t('thisMonth'), cur), rateLine(t('lastMonth'), prev)];
     if (can('dashboard', 'feedStats') && feedStatsData) {
-      const monthFeed = prefix => feedStatsData.feeds
-        .filter(f => f.date.startsWith(prefix))
-        .reduce((s, f) => ({ kg: s.kg + (f.weight || 0), amount: s.amount + (f.amount || 0) }),
-          { kg: 0, amount: 0 });
+      const monthFeed = prefix => {
+        const list = feedStatsData.feeds.filter(f => f.date.startsWith(prefix));
+        return { kg: list.reduce((s, f) => s + (f.weight || 0), 0),
+          amount: feedActualForList(list) };
+      };
       const curFeed = monthFeed(monthPrefix);
       const prevFeed = monthFeed(prevMonthPrefix);
       const ratioLine = (label, feed, m) => t('feedEggRatio') + '（' + label + '）' +
@@ -2540,9 +2541,8 @@ function renderDashboardOverview() {
 
   // 飼料款（僅供收支差計算，總覽不另設卡）
   if (can('dashboard', 'feedStats') && feedStatsData) {
-    monthFeed = feedStatsData.feeds
-      .filter(f => f.date.startsWith(monthPrefix))
-      .reduce((s, x) => s + x.amount, 0);
+    monthFeed = feedActualForList(feedStatsData.feeds
+      .filter(f => f.date.startsWith(monthPrefix)));
   }
 
   // 雜項收支（僅供收支差計算，總覽不另設卡）
@@ -2583,7 +2583,7 @@ function renderDashboardOverview() {
     html += balanceCard(t('lastMonthBalance'), prevPrefix,
       salesByWeekMonth(prevPrefix),
       incomeStatsData ? sumByPrefix(incomeStatsData.incomes, prevPrefix) : 0,
-      sumByPrefix(feedStatsData.feeds, prevPrefix),
+      feedActualForList(feedStatsData.feeds.filter(f => f.date.startsWith(prevPrefix))),
       sumByPrefix(expenseStatsData.expenses, prevPrefix));
     html += balanceCard(t('monthBalance'), monthPrefix,
       salesByWeekMonth(monthPrefix), monthIncome || 0, monthFeed, monthExpense);
