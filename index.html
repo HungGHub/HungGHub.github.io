@@ -3182,7 +3182,8 @@ function renderMonthly(days) {
       cell(t('dailyAvg'), fmt(r.days ? r.total / r.days : 0, 1) + ' ' + t('boxes')) +
       cell(t('eggRate'), fmt(avgRate, 1) + '%') +
       cell(t('recordDays'), r.days + ' ' + t('daysUnit')) +
-      cell(t('feedEggRatio'), fcr ? fmt(fcr, 2) + ' ' + t('fcrUnit') : '—') +
+      '<div style="grid-column: span 2"><div class="label">' + escapeHtml(t('feedEggRatio')) +
+      '</div><div class="value">' + escapeHtml(fcr ? fmt(fcr, 2) + ' ' + t('fcrUnit') : '—') + '</div></div>' +
       '</div></div>';
   });
   $('monthlyCards').innerHTML = html;
