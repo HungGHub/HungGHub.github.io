@@ -253,6 +253,15 @@
   }
   .house-detail span { min-width: 0; overflow-wrap: anywhere; }
   .settle-rows { margin-top: 8px; }
+  .mode-bar { display: flex; gap: 8px; margin: 4px 0 8px; }
+  .mode-bar button {
+    flex: 1; min-height: 48px; border-radius: 12px; font-size: 16px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  }
+  .mode-bar button.active {
+    background: var(--green); color: #fff; border-color: var(--green);
+    font-weight: 700;
+  }
   .settle-row {
     display: flex; justify-content: space-between; align-items: baseline;
     gap: 12px; padding: 7px 2px; border-bottom: 1px dashed var(--border);
