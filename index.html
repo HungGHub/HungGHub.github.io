@@ -2414,7 +2414,7 @@ async function fetchStatsData() {
   if (can('dashboard', 'stats') && !statsData) {
     jobs.push(track(api('getEggStats', {}).then(d => { statsData = d; })));
   }
-  if (can('dashboard', 'salesStats') && !salesStatsData) {
+  if (can('dashboard', 'salesStats') && (!salesStatsData || !salesStatsData.expenses)) {
     jobs.push(track(api('getSalesStats', {}).then(d => { salesStatsData = d; })));
   }
   if (can('dashboard', 'feedStats') && !feedStatsData) {
