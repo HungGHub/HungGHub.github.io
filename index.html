@@ -4819,14 +4819,14 @@ function renderLossHouses(days, monthPrefix) {
     const high = rate >= 2;
     return '<div class="house-card"><div class="house-head">' +
       '<div><span class="hname">' + t('house', { n: r.house }) + '</span></div>' +
-      '<div class="hrate' + (high ? ' low' : '') + '">' + fmt(r.month) + '</div></div>' +
+      '<div class="hrate' + (high ? ' low' : '') + '">' + fmt(r.month) + ' ' + t('birdsUnit') + '</div></div>' +
       '<div class="bar-track"><div class="bar-fill' + (high ? ' low' : '') +
       '" style="width:' + (r.month / maxV * 100) + '%"></div></div>' +
       '<div class="house-detail">' +
-      '<span>' + t('thisMonthLoss') + ' ' + fmt(r.month) + '</span>' +
+      '<span>' + t('thisMonthLoss') + ' ' + fmt(r.month) + ' ' + t('birdsUnit') + '</span>' +
       '<span>' + t('lossRate') + ' ' + fmt(rate, 2) + '%</span>' +
-      '<span>' + t('totalLoss') + ' ' + fmt(r.total) + '</span>' +
-      '<span>' + t('remainingBirds') + ' ' + fmt(r.birds) + '</span>' +
+      '<span>' + t('totalLoss') + ' ' + fmt(r.total) + ' ' + t('birdsUnit') + '</span>' +
+      '<span>' + t('remainingBirds') + ' ' + fmt(r.birds) + ' ' + t('birdsUnit') + '</span>' +
       '</div></div>';
   }).join('');
 }
@@ -4847,10 +4847,10 @@ function renderLossMonthly(days) {
     const r = byMonth[m];
     return '<div class="month-card"><div class="month-head">' +
       '<div class="mname">' + escapeHtml(m) + '</div>' +
-      '<div class="mtotal">' + fmt(r.loss) + '</div></div>' +
+      '<div class="mtotal">' + fmt(r.loss) + ' ' + t('birdsUnit') + '</div></div>' +
       '<div class="month-grid">' +
-      cell(t('recordsCount'), r.count + ' ' + t('recordsUnit')) +
-      cell(t('dailyAvg'), fmt(r.count ? r.loss / r.count : 0, 1)) +
+      cell(t('recordDays'), r.count + ' ' + t('daysUnit')) +
+      cell(t('dailyAvg'), fmt(r.count ? r.loss / r.count : 0, 1) + ' ' + t('birdsUnit')) +
       '</div></div>';
   }).join('');
 }
