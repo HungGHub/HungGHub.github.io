@@ -2963,6 +2963,8 @@ function renderStats() {
   const lastMonthTotal = lastMonthDays.reduce((s, d) => s + dayTotal(d), 0);
   const brokenSum = list => list.reduce((s, d) => s + (d.brokenEggs || 0), 0);
   const brokenLine = list => t('brokenEggs') + ' ' + fmt(brokenSum(list)) + ' ' + t('boxes');
+  const washLine = list => t('washEggs') + ' ' +
+    fmt(list.reduce((s, d) => s + (d.washEggs || 0), 0)) + ' ' + t('boxes');
   const yesterday = byDate[shiftDate(todayStr, -1)];
   const lastWeek = byDate[shiftDate(todayStr, -7)];
 
@@ -2987,19 +2989,24 @@ function renderStats() {
     html += stat(t('brokenRate'), fmt(brokenRate, 1) + '%', []);
     html += stat(t('thisWeek'), fmt(weekTotal) + ' ' + t('boxes'),
       [weekStart.slice(5) + ' ~ ' + weekEnd.slice(5),
+       washLine(weekDays),
        brokenLine(weekDays),
        t('dailyAvg') + ' ' + fmt(weekDays.length ? weekTotal / weekDays.length : 0, 1) + ' ' + t('boxes')]);
     html += stat(t('lastWeekTotal'), fmt(lastWeekTotal) + ' ' + t('boxes'),
       [lastWeekStart.slice(5) + ' ~ ' + lastWeekEnd.slice(5),
+       washLine(lastWeekDays),
        brokenLine(lastWeekDays),
        t('dailyAvg') + ' ' + fmt(lastWeekDays.length ? lastWeekTotal / lastWeekDays.length : 0, 1) + ' ' + t('boxes'),
        '']);
     html += stat(t('thisMonthTotal'), fmt(monthTotal) + ' ' + t('boxes'),
-      [brokenLine(monthDays),
+      [monthPrefix,
+       washLine(monthDays),
+       brokenLine(monthDays),
        t('dailyAvg') + ' ' + fmt(monthDays.length ? monthTotal / monthDays.length : 0, 1) + ' ' + t('boxes'),
        fmt(monthTotal * 20) + ' ' + t('totalJin')]);
     html += stat(t('lastMonthTotal'), fmt(lastMonthTotal) + ' ' + t('boxes'),
       [lastMonthPrefix,
+       washLine(lastMonthDays),
        brokenLine(lastMonthDays),
        t('dailyAvg') + ' ' + fmt(lastMonthDays.length ? lastMonthTotal / lastMonthDays.length : 0, 1) + ' ' + t('boxes'),
        lastMonthTotal ? t('thisMonthTotal') + pctChange(monthTotal, lastMonthTotal) : '']);
