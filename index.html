@@ -3266,7 +3266,9 @@ async function submitRecordEdit() {
       deliveryNo: editVal('efDeliveryNo'), specialNo: editVal('efSpecialNo'),
       price: editNum('efPrice'), weight: editNum('efWeight'),
       freight: editNum('efFreight'), status: editVal('efStatus'),
-      note: editVal('efNote') };
+      specialTotal: editNum('efSpecialTotal'),
+      specialDeduction: editNum('efSpecialDeduction'),
+      recipe: editVal('efRecipe'), note: editVal('efNote') };
     if (!payload.vendor) { showBanner('error', t('vendorRequired')); return; }
     if (payload.weight <= 0) { showBanner('error', t('weightRequired')); return; }
   } else if (type === 'expense' || type === 'income') {
@@ -3361,6 +3363,10 @@ function openFeedEdit(rowNumber) {
     efNum('efPrice', 'unitPrice', f.price) +
     efNum('efWeight', 'netWeight', f.weight) + '</div>' +
     efNum('efFreight', 'freight', f.freight) +
+    '<div class="grid2" style="margin-top:0">' +
+    efNum('efSpecialTotal', 'specialTotal', f.specialTotal || 0) +
+    efNum('efSpecialDeduction', 'specialDeduction', f.specialDeduction || 0) + '</div>' +
+    efNote('efRecipe', 'recipe', f.recipe || '') +
     efSelect('efStatus', 'status', feedContext.statuses, f.status) +
     efNote('efNote', 'note', f.note));
 }
