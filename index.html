@@ -1166,7 +1166,7 @@ const I18N = {
     alertChange: '{house}產蛋較昨日變動 {pct}%（{yesterday} → {today} 箱）',
     alertLowRate: '{house}產蛋率連續 {days} 天低於 70%（今日 {rate}%）',
     alertBrokenHigh: '今日破蛋率 {rate}%，明顯高於近30天平均 {avg}%',
-    month: '月份', recordDays: '天數', daysUnit: '天', recordsUnit: '筆', totalJin: '總台斤',
+    month: '月份', recordDays: '天數', daysUnit: '天', fcrUnit: '公斤/公斤', recordsUnit: '筆', totalJin: '總台斤',
     normalEggs: '正常蛋', noPermission: '此帳號沒有使用此頁面的權限',
     lastWeekTotal: '上週累計', lastMonthTotal: '上月累計',
     tabSales: '銷售', tabSalesStats: '銷售', customer: '出貨對象',
@@ -1263,7 +1263,7 @@ const I18N = {
     alertChange: '{house}: trứng thay đổi {pct}% so với hôm qua ({yesterday} → {today} thùng)',
     alertLowRate: '{house}: tỷ lệ đẻ dưới 70% trong {days} ngày (hôm nay {rate}%)',
     alertBrokenHigh: 'Tỷ lệ vỡ hôm nay {rate}%, cao hơn TB 30 ngày {avg}%',
-    month: 'Tháng', recordDays: 'Ngày', daysUnit: 'ngày', recordsUnit: 'đơn', totalJin: 'Tổng cân',
+    month: 'Tháng', recordDays: 'Ngày', daysUnit: 'ngày', fcrUnit: 'kg/kg', recordsUnit: 'đơn', totalJin: 'Tổng cân',
     normalEggs: 'Trứng thường', noPermission: 'Tài khoản không có quyền xem trang này',
     lastWeekTotal: 'Tuần trước', lastMonthTotal: 'Tháng trước',
     tabSales: 'Bán hàng', tabSalesStats: 'Bán hàng', customer: 'Khách hàng',
@@ -1361,7 +1361,7 @@ const I18N = {
     alertChange: '{house}: telur berubah {pct}% dari kemarin ({yesterday} → {today} kotak)',
     alertLowRate: '{house}: produksi di bawah 70% selama {days} hari (hari ini {rate}%)',
     alertBrokenHigh: 'Telur pecah hari ini {rate}%, jauh di atas rata-rata 30 hari {avg}%',
-    month: 'Bulan', recordDays: 'Hari', daysUnit: 'hari', recordsUnit: 'transaksi', totalJin: 'Total jin',
+    month: 'Bulan', recordDays: 'Hari', daysUnit: 'hari', fcrUnit: 'kg/kg', recordsUnit: 'transaksi', totalJin: 'Total jin',
     normalEggs: 'Telur normal', noPermission: 'Akun ini tidak punya akses ke halaman ini',
     lastWeekTotal: 'Minggu Lalu', lastMonthTotal: 'Bulan Lalu',
     tabSales: 'Penjualan', tabSalesStats: 'Penjualan', customer: 'Pelanggan',
@@ -1459,7 +1459,7 @@ const I18N = {
     alertChange: '{house}: eggs changed {pct}% vs yesterday ({yesterday} → {today} boxes)',
     alertLowRate: '{house}: egg rate below 70% for {days} days (today {rate}%)',
     alertBrokenHigh: 'Broken rate today {rate}%, well above 30-day average {avg}%',
-    month: 'Month', recordDays: 'Days', daysUnit: 'days', recordsUnit: 'records', totalJin: 'Total jin',
+    month: 'Month', recordDays: 'Days', daysUnit: 'days', fcrUnit: 'kg/kg', recordsUnit: 'records', totalJin: 'Total jin',
     normalEggs: 'Normal eggs', noPermission: 'This account has no access to this page',
     lastWeekTotal: 'Last Week', lastMonthTotal: 'Last Month',
     tabSales: 'Sales', tabSalesStats: 'Sales', customer: 'Customer',
@@ -1556,7 +1556,7 @@ const I18N = {
     alertChange: '{house}: ไข่เปลี่ยน {pct}% จากเมื่อวาน ({yesterday} → {today} กล่อง)',
     alertLowRate: '{house}: อัตราการไข่ต่ำกว่า 70% มา {days} วัน (วันนี้ {rate}%)',
     alertBrokenHigh: 'อัตราไข่แตกวันนี้ {rate}% สูงกว่าค่าเฉลี่ย 30 วัน {avg}% มาก',
-    month: 'เดือน', recordDays: 'วัน', daysUnit: 'วัน', recordsUnit: 'รายการ', totalJin: 'รวมจิน',
+    month: 'เดือน', recordDays: 'วัน', daysUnit: 'วัน', fcrUnit: 'kg/kg', recordsUnit: 'รายการ', totalJin: 'รวมจิน',
     normalEggs: 'ไข่ปกติ', noPermission: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้',
     lastWeekTotal: 'สัปดาห์ก่อน', lastMonthTotal: 'เดือนก่อน',
     tabSales: 'การขาย', tabSalesStats: 'การขาย', customer: 'ลูกค้า',
@@ -1654,7 +1654,7 @@ const I18N = {
     alertChange: '{house}: nagbago ang itlog ng {pct}% kumpara kahapon ({yesterday} → {today} kahon)',
     alertLowRate: '{house}: egg rate below 70% sa loob ng {days} araw (ngayon {rate}%)',
     alertBrokenHigh: 'Basag na rate ngayon {rate}%, mas mataas sa 30-araw na avg {avg}%',
-    month: 'Buwan', recordDays: 'Araw', daysUnit: 'araw', recordsUnit: 'transaksyon', totalJin: 'Kabuuang jin',
+    month: 'Buwan', recordDays: 'Araw', daysUnit: 'araw', fcrUnit: 'kg/kg', recordsUnit: 'transaksyon', totalJin: 'Kabuuang jin',
     normalEggs: 'Normal na itlog', noPermission: 'Walang access ang account na ito sa pahinang ito',
     lastWeekTotal: 'Nakaraang Linggo', lastMonthTotal: 'Nakaraang Buwan',
     tabSales: 'Pagbebenta', tabSalesStats: 'Pagbebenta', customer: 'Customer',
@@ -3182,7 +3182,7 @@ function renderMonthly(days) {
       cell(t('dailyAvg'), fmt(r.days ? r.total / r.days : 0, 1) + ' ' + t('boxes')) +
       cell(t('eggRate'), fmt(avgRate, 1) + '%') +
       cell(t('recordDays'), r.days + ' ' + t('daysUnit')) +
-      cell(t('feedEggRatio'), fcr ? fmt(fcr, 2) + ' kg/kg' : '—') +
+      cell(t('feedEggRatio'), fcr ? fmt(fcr, 2) + ' ' + t('fcrUnit') : '—') +
       '</div></div>';
   });
   $('monthlyCards').innerHTML = html;
