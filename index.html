@@ -1166,7 +1166,7 @@ const I18N = {
     alertChange: '{house}產蛋較昨日變動 {pct}%（{yesterday} → {today} 箱）',
     alertLowRate: '{house}產蛋率連續 {days} 天低於 70%（今日 {rate}%）',
     alertBrokenHigh: '今日破蛋率 {rate}%，明顯高於近30天平均 {avg}%',
-    month: '月份', recordDays: '天數', daysUnit: '天', fcrUnit: '公斤/公斤', recordsUnit: '筆', totalJin: '總台斤',
+    month: '月份', recordDays: '天數', daysUnit: '天', fcrUnit: '公斤', recordsUnit: '筆', totalJin: '總台斤',
     normalEggs: '正常蛋', noPermission: '此帳號沒有使用此頁面的權限',
     lastWeekTotal: '上週累計', lastMonthTotal: '上月累計',
     tabSales: '銷售', tabSalesStats: '銷售', customer: '出貨對象',
@@ -3182,8 +3182,7 @@ function renderMonthly(days) {
       cell(t('dailyAvg'), fmt(r.days ? r.total / r.days : 0, 1) + ' ' + t('boxes')) +
       cell(t('eggRate'), fmt(avgRate, 1) + '%') +
       cell(t('recordDays'), r.days + ' ' + t('daysUnit')) +
-      '<div style="grid-column: span 2"><div class="label">' + escapeHtml(t('feedEggRatio')) +
-      '</div><div class="value">' + escapeHtml(fcr ? fmt(fcr, 2) + ' ' + t('fcrUnit') : '—') + '</div></div>' +
+      cell(t('feedEggRatio'), fcr ? fmt(fcr, 2) + ' ' + t('fcrUnit') : '—') +
       '</div></div>';
   });
   $('monthlyCards').innerHTML = html;
