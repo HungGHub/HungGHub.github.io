@@ -4016,15 +4016,15 @@ function renderFeedStats() {
       sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
 
   let html = '';
-  html += stat(t('thisMonthTotal'), '$' + fmt(sum(monthList)),
+  html += stat(t('thisMonthTotal'), '$' + fmt(feedActualForList(monthList)),
     [monthPrefix, fmt(weight(monthList)) + ' kg']);
-  html += stat(t('lastMonthTotal'), '$' + fmt(sum(lastMonthList)),
+  html += stat(t('lastMonthTotal'), '$' + fmt(feedActualForList(lastMonthList)),
     [lastMonthPrefix, fmt(weight(lastMonthList)) + ' kg',
-     sum(lastMonthList) ? t('thisMonthTotal') + pctChange(sum(monthList), sum(lastMonthList)) : '']);
-  html += stat(t('thisYearTotal'), '$' + fmt(sum(yearList)),
+     sum(lastMonthList) ? t('thisMonthTotal') + pctChange(feedActualForList(monthList), feedActualForList(lastMonthList)) : '']);
+  html += stat(t('thisYearTotal'), '$' + fmt(feedActualForList(yearList)),
     [fmt(weight(yearList)) + ' kg']);
   const lastYearList = feeds.filter(f => f.date.startsWith(String(Number(yearPrefix) - 1)));
-  html += stat(t('lastYearTotal'), '$' + fmt(sum(lastYearList)),
+  html += stat(t('lastYearTotal'), '$' + fmt(feedActualForList(lastYearList)),
     [fmt(weight(lastYearList)) + ' kg']);
   const pendingActual = feedPendingActual(feeds);
   html += stat(t('pendingAmount'), '$' + fmt(pendingActual.total),
@@ -4043,9 +4043,8 @@ function renderFeedStats() {
 
 function renderFeedMonthlyChart(feeds) {
   const byMonth = {};
-  feeds.forEach(f => {
-    const m = f.date.slice(0, 7);
-    byMonth[m] = (byMonth[m] || 0) + f.amount;
+  [...new Set(feeds.map(f => f.date.slice(0, 7)))].forEach(m => {
+    byMonth[m] = feedActualPaid(m, feeds.filter(f => f.date.startsWith(m)));
   });
   const months = Object.keys(byMonth).sort().slice(-12);
   if (!months.length) {
@@ -4114,7 +4113,15 @@ function renderFeedPriceChart(feeds) {
 
 function renderVendorDonut(feeds) {
   const byVendor = {};
-  feeds.forEach(f => { byVendor[f.vendor] = (byVendor[f.vendor] || 0) + f.amount; });
+  [...new Set(feeds.map(f => f.date.slice(0, 7)))].forEach(m => {
+    const monthList = feeds.filter(f => f.date.startsWith(m));
+    const monthAmount = monthList.reduce((s, f) => s + f.amount, 0);
+    const actual = feedActualPaid(m, monthList);
+    monthList.forEach(f => {
+      byVendor[f.vendor] = (byVendor[f.vendor] || 0) +
+        (monthAmount ? actual * f.amount / monthAmount : 0);
+    });
+  });
   const entries = Object.keys(byVendor)
     .map(k => ({ name: k, amount: byVendor[k] }))
     .sort((a, b) => b.amount - a.amount);
@@ -4204,6 +4211,12 @@ function feedActualPaid(month, list) {
   return Math.round(total);
 }
 
+function feedActualForList(list) {
+  const months = [...new Set(list.map(f => f.date.slice(0, 7)))];
+  return months.reduce((s, m) =>
+    s + feedActualPaid(m, list.filter(f => f.date.startsWith(m))), 0);
+}
+
 function feedPendingActual(feeds) {
   const pending = feeds.filter(f => f.status === '待對帳');
   const months = [...new Set(pending.map(f => f.date.slice(0, 7)))].sort();
@@ -4241,7 +4254,7 @@ function renderFeedMonthly(feeds) {
       cell(t('listTotal'), '$' + fmt(r.amount)) +
       cell(t('totalWeight'), fmt(r.weight) + ' kg') +
       cell(t('recordsCount'), r.count + ' ' + t('recordsUnit')) +
-      cell(t('pendingAmount'), '$' + fmt(r.pending)) +
+      cell(t('pendingAmount'), '$' + fmt(r.amount ? Math.round(feedActualPaid(m, r.list) * r.pending / r.amount) : 0)) +
       cell(t('avgPrice'), r.weight ? fmt(r.amount / r.weight, 2) + ' ' + t('perKg') : '—') +
       '</div></div>';
   }).join('');
