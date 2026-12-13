@@ -377,6 +377,10 @@
   </nav>
 
   <!-- 登入 -->
+  <section id="noPermView" class="card hidden">
+    <div class="empty-state" data-i18n="noPermission">此帳號尚未開放任何功能，請聯絡管理者。</div>
+  </section>
+
   <section id="loginView" class="card hidden">
     <h2 id="loginTitle" data-i18n="login">登入</h2>
     <div id="loginForm">
@@ -1132,7 +1136,7 @@ const I18N = {
     queuedOffline: '目前沒有網路，已先存在手機，連上網路後會自動送出',
     pendingSync: '有 {n} 筆待送出', networkError: '網路錯誤，請檢查連線後再試',
     sessionExpired: '登入已逾時，請重新登入', loginFailed: '帳號或密碼錯誤',
-    loading: '載入中…',
+    loading: '載入中…', noPermission: '此帳號尚未開放任何功能，請聯絡管理者。',
     lossExceeds: '第{house}棟損耗 {loss} 隻，超過在養隻數 {remaining} 隻，請確認',
     futureDate: '填報日期不能晚於今天', invalidNumber: '數字格式不正確，請檢查',
     eggChangeWarn: '今天產蛋合計 {today} 箱，跟昨天 {yesterday} 箱差了 {pct}%，確定數字沒填錯嗎？',
@@ -1228,7 +1232,7 @@ const I18N = {
     queuedOffline: 'Không có mạng, đã lưu vào điện thoại, sẽ tự gửi khi có mạng',
     pendingSync: 'Có {n} báo cáo chờ gửi', networkError: 'Lỗi mạng, vui lòng kiểm tra kết nối',
     sessionExpired: 'Phiên đăng nhập hết hạn, vui lòng đăng nhập lại',
-    loginFailed: 'Sai tài khoản hoặc mật khẩu', loading: 'Đang tải…',
+    loginFailed: 'Sai tài khoản hoặc mật khẩu', loading: 'Đang tải…', noPermission: 'Tài khoản chưa được mở chức năng nào. Vui lòng liên hệ quản trị viên.',
     lossExceeds: 'Chuồng {house}: hao hụt {loss} con, vượt quá số gà hiện có {remaining} con',
     futureDate: 'Ngày báo cáo không được sau hôm nay',
     invalidNumber: 'Số không hợp lệ, vui lòng kiểm tra',
@@ -1326,7 +1330,7 @@ const I18N = {
     pendingSync: 'Ada {n} laporan menunggu terkirim',
     networkError: 'Kesalahan jaringan, periksa koneksi Anda',
     sessionExpired: 'Sesi berakhir, silakan masuk lagi',
-    loginFailed: 'Akun atau kata sandi salah', loading: 'Memuat…',
+    loginFailed: 'Akun atau kata sandi salah', loading: 'Memuat…', noPermission: 'Akun ini belum diberi akses. Hubungi admin.',
     lossExceeds: 'Kandang {house}: kematian {loss} ekor melebihi jumlah ayam {remaining} ekor',
     futureDate: 'Tanggal laporan tidak boleh melebihi hari ini',
     invalidNumber: 'Angka tidak valid, periksa kembali',
@@ -1424,7 +1428,7 @@ const I18N = {
     pendingSync: '{n} report(s) waiting to send',
     networkError: 'Network error, please check your connection',
     sessionExpired: 'Session expired, please log in again',
-    loginFailed: 'Wrong username or password', loading: 'Loading…',
+    loginFailed: 'Wrong username or password', loading: 'Loading…', noPermission: 'This account has no permissions yet. Please contact the admin.',
     lossExceeds: 'House {house}: loss of {loss} exceeds birds on hand ({remaining})',
     futureDate: 'Report date cannot be in the future',
     invalidNumber: 'Invalid number, please check',
@@ -1521,7 +1525,7 @@ const I18N = {
     queuedOffline: 'ไม่มีเครือข่าย บันทึกในโทรศัพท์แล้ว จะส่งอัตโนมัติเมื่อมีสัญญาณ',
     pendingSync: 'มี {n} รายการรอส่ง', networkError: 'ข้อผิดพลาดเครือข่าย โปรดตรวจสอบการเชื่อมต่อ',
     sessionExpired: 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่',
-    loginFailed: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', loading: 'กำลังโหลด…',
+    loginFailed: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', loading: 'กำลังโหลด…', noPermission: 'บัญชีนี้ยังไม่มีสิทธิ์ กรุณาติดต่อผู้ดูแลระบบ',
     lossExceeds: 'โรงเรือน {house}: สูญเสีย {loss} ตัว เกินจำนวนไก่คงเหลือ {remaining} ตัว',
     futureDate: 'วันที่รายงานต้องไม่เกินวันนี้',
     invalidNumber: 'ตัวเลขไม่ถูกต้อง โปรดตรวจสอบ',
@@ -1619,7 +1623,7 @@ const I18N = {
     pendingSync: 'May {n} ulat na naghihintay ipadala',
     networkError: 'Error sa network, pakisuri ang koneksyon',
     sessionExpired: 'Nag-expire ang session, mag-login muli',
-    loginFailed: 'Mali ang username o password', loading: 'Naglo-load…',
+    loginFailed: 'Mali ang username o password', loading: 'Naglo-load…', noPermission: 'Wala pang permission ang account na ito. Makipag-ugnayan sa admin.',
     lossExceeds: 'Kulungan {house}: ang pagkamatay na {loss} ay lumampas sa bilang ng manok ({remaining})',
     futureDate: 'Hindi maaaring lumampas sa ngayon ang petsa ng ulat',
     invalidNumber: 'Hindi wastong numero, pakisuri',
@@ -2647,6 +2651,7 @@ function tabAllowed(key) {
   return REPORT_PAGES.some(p => can('report', p.key));
 }
 function showLogin() {
+  $('noPermView').classList.add('hidden');
   $('loginView').classList.remove('hidden');
   TAB_PAGES.forEach(p => $(p.view).classList.add('hidden'));
   $('tabbar').classList.add('hidden');
@@ -2657,7 +2662,14 @@ function showReport() {
   $('headerUser').classList.remove('hidden');
   applyPermissions();
   const first = TAB_PAGES.find(p => tabAllowed(p.key));
-  switchTab(first ? first.key : 'report');
+  if (first) {
+    $('noPermView').classList.add('hidden');
+    switchTab(first.key);
+  } else {
+    TAB_PAGES.forEach(p => $(p.view).classList.add('hidden'));
+    $('tabbar').classList.add('hidden');
+    $('noPermView').classList.remove('hidden');
+  }
 }
 function applyPermissions() {
   const allowed = TAB_PAGES.filter(p => tabAllowed(p.key));
@@ -2686,6 +2698,7 @@ function updateSubtitle() {
   $('pageSubtitle').textContent = text;
 }
 function switchTab(tab) {
+  $('noPermView').classList.add('hidden');
   currentTab = tab;
   TAB_PAGES.forEach(p => {
     $(p.btn).classList.toggle('active', p.key === tab);
