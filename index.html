@@ -2931,7 +2931,7 @@ function renderStats() {
     html += stat(t('lastWeekTotal'), fmt(lastWeekTotal) + ' ' + t('boxes'),
       [lastWeekStart.slice(5) + ' ~ ' + lastWeekEnd.slice(5),
        t('dailyAvg') + ' ' + fmt(lastWeekDays.length ? lastWeekTotal / lastWeekDays.length : 0, 1) + ' ' + t('boxes'),
-       lastWeekTotal ? t('thisWeek') + pctChange(weekTotal, lastWeekTotal) : '']);
+       '']);
     html += stat(t('thisMonthTotal'), fmt(monthTotal) + ' ' + t('boxes'),
       [t('dailyAvg') + ' ' + fmt(monthDays.length ? monthTotal / monthDays.length : 0, 1) + ' ' + t('boxes'),
        fmt(monthTotal * 20) + ' ' + t('totalJin')]);
