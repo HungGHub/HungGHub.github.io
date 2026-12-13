@@ -2581,8 +2581,15 @@ function renderDashboardOverview() {
       .filter(r => r.date.startsWith(prefix))
       .reduce((s, x) => s + x.amount, 0);
     // 銷售以週五所在月份歸屬：週五在本月算本月，跨到下月算下月
-    const salesByWeekMonth = prefix => salesStatsData.sales
-      .filter(s => saleWeekRange(s.date).end.startsWith(prefix))
+    const salesByWeekMonth = prefix =>
+      [...new Set(salesStatsData.sales.map(s => saleWeekRange(s.date).start))]
+        .filter(ws => shiftDate(ws, 6).startsWith(prefix))
+        .reduce((sum, ws) => sum + calcWeeklySettlement(
+          { start: ws, end: shiftDate(ws, 6) },
+          salesStatsData.sales.filter(s => saleWeekRange(s.date).start === ws)).amount, 0);
+    const expenseByMonth = prefix => expenseStatsData.expenses
+      .filter(r => r.date.startsWith(prefix) &&
+        r.payment !== '蛋款扣除' && r.status !== '已蛋款扣除')
       .reduce((s, x) => s + x.amount, 0);
     const balanceCard = (label, prefix, sales, income, feed, expense) => {
       const balance = sales + income - feed - expense;
@@ -2602,9 +2609,10 @@ function renderDashboardOverview() {
       salesByWeekMonth(prevPrefix),
       incomeStatsData ? sumByPrefix(incomeStatsData.incomes, prevPrefix) : 0,
       feedActualForList(feedStatsData.feeds.filter(f => f.date.startsWith(prevPrefix))),
-      sumByPrefix(expenseStatsData.expenses, prevPrefix));
+      expenseByMonth(prevPrefix));
     html += balanceCard(t('monthBalance'), monthPrefix,
-      salesByWeekMonth(monthPrefix), monthIncome || 0, monthFeed, monthExpense);
+      salesByWeekMonth(monthPrefix), monthIncome || 0, monthFeed,
+      expenseByMonth(monthPrefix));
   }
 
   $('dashOverviewDate').textContent = todayStr;
