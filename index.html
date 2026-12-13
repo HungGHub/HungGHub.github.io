@@ -49,7 +49,7 @@
     background: rgba(255,255,255,.18); color: #fff; max-width: 130px;
   }
   header select option { color: #111; }
-  main { max-width: 560px; margin: 0 auto; padding: 16px 14px 48px; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); }
   .card {
     background: var(--card); border: 1px solid var(--border);
     border-radius: 16px; padding: 16px; margin-bottom: 14px;
@@ -110,7 +110,7 @@
   }
   .banner {
     position: fixed; left: 50%; transform: translateX(-50%);
-    bottom: calc(18px + env(safe-area-inset-bottom));
+    bottom: calc(86px + env(safe-area-inset-bottom));
     width: calc(100% - 28px); max-width: 532px; z-index: 100;
     border-radius: 12px; padding: 13px 15px; font-size: 16px; display: none;
     box-shadow: 0 6px 22px rgba(26, 43, 30, .28); cursor: pointer;
@@ -142,6 +142,22 @@
   .tabbar button.active {
     background: #fff; color: var(--green-dark);
     box-shadow: 0 1px 5px rgba(26, 43, 30, .15);
+  }
+  /* 大項：底部導覽列 */
+  #tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    margin: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid var(--border); border-radius: 0;
+    box-shadow: 0 -2px 12px rgba(26, 43, 30, .10); overflow: visible;
+  }
+  #tabbar button {
+    flex: 1 1 0; flex-direction: column; gap: 2px;
+    font-size: 13px; font-weight: 700; padding: 7px 2px; min-height: 56px;
+    border-radius: 12px; white-space: normal; line-height: 1.25;
+  }
+  #tabbar button svg { width: 23px; height: 23px; }
+  #tabbar button.active {
+    background: #e3f0e4; color: var(--green-dark); box-shadow: none;
   }
   .stat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .stat.wide { grid-column: span 2; }
