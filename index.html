@@ -3685,7 +3685,7 @@ function renderSalesStats() {
 
   let html = '';
   html += stat(t('todaySales'), '$' + fmt(sum(todayList)),
-    [fmt(boxes(todayList)) + ' ' + t('boxes'),
+    [todayStr.slice(5), fmt(boxes(todayList)) + ' ' + t('boxes'),
      todayList.length + ' ' + t('recordsUnit')], true);
   html += stat(t('thisWeek'), '$' + fmt(sum(weekList)),
     [week.start.slice(5) + ' ~ ' + week.end.slice(5), boxesNote(weekList)]);
@@ -4022,10 +4022,10 @@ function renderFeedStats() {
     [lastMonthPrefix, fmt(weight(lastMonthList)) + ' kg',
      sum(lastMonthList) ? t('thisMonthTotal') + pctChange(feedActualForList(monthList), feedActualForList(lastMonthList)) : '']);
   html += stat(t('thisYearTotal'), '$' + fmt(feedActualForList(yearList)),
-    [fmt(weight(yearList)) + ' kg']);
+    [yearPrefix, fmt(weight(yearList)) + ' kg']);
   const lastYearList = feeds.filter(f => f.date.startsWith(String(Number(yearPrefix) - 1)));
   html += stat(t('lastYearTotal'), '$' + fmt(feedActualForList(lastYearList)),
-    [fmt(weight(lastYearList)) + ' kg']);
+    [String(Number(yearPrefix) - 1), fmt(weight(lastYearList)) + ' kg']);
   const pendingActual = feedPendingActual(feeds);
   html += stat(t('pendingAmount'), '$' + fmt(pendingActual.total),
     [pendingActual.months.join('、'),
@@ -4412,10 +4412,10 @@ function renderExpenseStats() {
 
   let html = '';
   html += stat(t('monthNet'), (net < 0 ? '-$' : '$') + fmt(Math.abs(net)), [monthPrefix], true);
-  html += stat(t('monthIncome'), '$' + fmt(monthIncome), []);
-  html += stat(t('monthExpense'), '$' + fmt(monthExpense), []);
-  html += stat(t('yearIncome'), '$' + fmt(yearIncome), []);
-  html += stat(t('yearExpense'), '$' + fmt(yearExpense), []);
+  html += stat(t('monthIncome'), '$' + fmt(monthIncome), [monthPrefix]);
+  html += stat(t('monthExpense'), '$' + fmt(monthExpense), [monthPrefix]);
+  html += stat(t('yearIncome'), '$' + fmt(yearIncome), [yearPrefix]);
+  html += stat(t('yearExpense'), '$' + fmt(yearExpense), [yearPrefix]);
   html += stat(t('pendingIncome'), '$' + fmt(pendingIncome), []);
   html += stat(t('pendingExpense'), '$' + fmt(pendingExpense), []);
   $('expenseOverview').innerHTML = html;
@@ -4756,7 +4756,6 @@ function renderLossStats() {
   html += stat(t('thisMonthLoss'), lossVal(monthLoss), [monthPrefix]);
   html += stat(t('lastMonthLoss'), lossVal(lastMonthLoss),
     [lastMonthPrefix, lastMonthLoss ? t('thisMonthLoss') + pctChange(monthLoss, lastMonthLoss) : '']);
-  html += stat(t('totalLoss'), lossVal(totalLoss), [], true);
   $('lossOverview').innerHTML = html;
 
   renderLossTrend(days);
