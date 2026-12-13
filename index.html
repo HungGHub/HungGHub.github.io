@@ -2989,11 +2989,11 @@ function renderStats() {
       [t('birdsOnHand') + ' ' + fmt(totalBirds()) + ' ' + t('birds')]);
     html += stat(t('brokenRate'), fmt(brokenRate, 1) + '%', []);
     html += stat(t('thisWeek'), fmt(weekTotal) + ' ' + t('boxes'),
-      [weekStart.slice(5) + ' ~ ' + weekEnd.slice(5),
+      [weekStart + ' ~ ' + weekEnd,
        brokenLine(weekDays),
        t('dailyAvg') + ' ' + fmt(weekDays.length ? weekTotal / weekDays.length : 0, 1) + ' ' + t('boxes')]);
     html += stat(t('lastWeekTotal'), fmt(lastWeekTotal) + ' ' + t('boxes'),
-      [lastWeekStart.slice(5) + ' ~ ' + lastWeekEnd.slice(5),
+      [lastWeekStart + ' ~ ' + lastWeekEnd,
        brokenLine(lastWeekDays),
        t('dailyAvg') + ' ' + fmt(lastWeekDays.length ? lastWeekTotal / lastWeekDays.length : 0, 1) + ' ' + t('boxes'),
        '']);
@@ -3688,9 +3688,9 @@ function renderSalesStats() {
     [todayStr.slice(5), fmt(boxes(todayList)) + ' ' + t('boxes'),
      todayList.length + ' ' + t('recordsUnit')], true);
   html += stat(t('thisWeek'), '$' + fmt(sum(weekList)),
-    [week.start.slice(5) + ' ~ ' + week.end.slice(5), boxesNote(weekList)]);
+    [week.start + ' ~ ' + week.end, boxesNote(weekList)]);
   html += stat(t('lastWeekTotal'), '$' + fmt(sum(lastWeekList)),
-    [lastWeek.start.slice(5) + ' ~ ' + lastWeek.end.slice(5),
+    [lastWeek.start + ' ~ ' + lastWeek.end,
      boxesNote(lastWeekList)]);
   html += stat(t('thisMonthTotal'), '$' + fmt(sum(monthList)),
     [monthPrefix, fmt(boxes(monthList)) + ' ' + t('boxes')]);
