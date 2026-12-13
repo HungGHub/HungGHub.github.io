@@ -4753,8 +4753,7 @@ function renderLossStats() {
     [weekStartStr + ' ~ ' + fmtDate(weekEnd)]);
   html += stat(t('lastWeekLoss'), lossVal(lastWeekLoss),
     [lastWeekStartStr + ' ~ ' + fmtDate(lastWeekEnd)]);
-  html += stat(t('thisMonthLoss'), lossVal(monthLoss),
-    [monthPrefix, birds > 0 ? t('lossRate') + ' ' + fmt(monthLoss / birds * 100, 2) + '%' : '']);
+  html += stat(t('thisMonthLoss'), lossVal(monthLoss), [monthPrefix]);
   html += stat(t('lastMonthLoss'), lossVal(lastMonthLoss),
     [lastMonthPrefix, lastMonthLoss ? t('thisMonthLoss') + pctChange(monthLoss, lastMonthLoss) : '']);
   html += stat(t('totalLoss'), lossVal(totalLoss), [], true);
