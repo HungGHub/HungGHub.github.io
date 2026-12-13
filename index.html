@@ -529,18 +529,6 @@
           <input type="text" id="feedSpecialNo" />
         </label>
       </div>
-      <div class="grid2" style="margin-top:0">
-        <div class="house">
-          <div class="name" data-i18n="unitPrice">單價（元/公斤）</div>
-          <div class="ref"></div>
-          <input type="number" inputmode="decimal" min="0" step="any" id="feedPrice" value="0" />
-        </div>
-        <div class="house">
-          <div class="name" data-i18n="netWeight">過磅淨重（公斤）</div>
-          <div class="ref"></div>
-          <input type="number" inputmode="decimal" min="0" step="any" id="feedWeight" value="0" />
-        </div>
-      </div>
       <div id="specialFields" class="hidden">
         <div class="grid2" style="margin-top:0">
           <label class="field">
@@ -556,6 +544,18 @@
           <span data-i18n="recipe">配方內容</span>
           <textarea class="field-input" id="feedRecipe" rows="5"></textarea>
         </label>
+      </div>
+      <div class="grid2" style="margin-top:0">
+        <div class="house">
+          <div class="name" data-i18n="unitPrice">單價（元/公斤）</div>
+          <div class="ref"></div>
+          <input type="number" inputmode="decimal" min="0" step="any" id="feedPrice" value="0" />
+        </div>
+        <div class="house">
+          <div class="name" data-i18n="netWeight">過磅淨重（公斤）</div>
+          <div class="ref"></div>
+          <input type="number" inputmode="decimal" min="0" step="any" id="feedWeight" value="0" />
+        </div>
       </div>
       <label class="field" style="margin-top:12px">
         <span data-i18n="freight">運費/其他（元）</span>
@@ -3360,13 +3360,13 @@ function openFeedEdit(rowNumber) {
     efText('efDeliveryNo', 'deliveryNo', f.deliveryNo) +
     efText('efSpecialNo', 'specialNo', f.specialNo) + '</div>' +
     '<div class="grid2" style="margin-top:0">' +
-    efNum('efPrice', 'unitPrice', f.price) +
-    efNum('efWeight', 'netWeight', f.weight) + '</div>' +
-    efNum('efFreight', 'freight', f.freight) +
-    '<div class="grid2" style="margin-top:0">' +
     efNum('efSpecialTotal', 'specialTotal', f.specialTotal || 0) +
     efNum('efSpecialDeduction', 'specialDeduction', f.specialDeduction || 0) + '</div>' +
     efNote('efRecipe', 'recipe', f.recipe || '') +
+    '<div class="grid2" style="margin-top:0">' +
+    efNum('efPrice', 'unitPrice', f.price) +
+    efNum('efWeight', 'netWeight', f.weight) + '</div>' +
+    efNum('efFreight', 'freight', f.freight) +
     efSelect('efStatus', 'status', feedContext.statuses, f.status) +
     efNote('efNote', 'note', f.note));
 }
