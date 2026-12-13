@@ -252,6 +252,17 @@
     display: flex; flex-wrap: wrap; gap: 2px 14px;
   }
   .house-detail span { min-width: 0; overflow-wrap: anywhere; }
+  .settle-rows { margin-top: 8px; }
+  .settle-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 12px; padding: 7px 2px; border-bottom: 1px dashed var(--border);
+    font-size: 16px;
+  }
+  .settle-row .sl { color: var(--muted); white-space: nowrap; }
+  .settle-row .sc { color: var(--muted); font-size: 15px; text-align: right; }
+  .settle-row .sv { font-weight: 700; white-space: nowrap; text-align: right; }
+  .settle-row.total { border-bottom: none; font-size: 18px; }
+  .settle-row.total .sl { color: var(--green-dark); font-weight: 700; }
   .bgroup { margin-top: 12px; }
   .bgroup-title {
     font-size: 15px; font-weight: 700; color: var(--green-dark);
@@ -1188,7 +1199,7 @@ const I18N = {
     todayPrice: '今日產地價', pricePerJin: '元/斤', estAmount: '預估金額',
     recentSales: '最近銷售', noSales: '尚無銷售紀錄', pendingAmount: '待對帳金額',
     todaySales: '今日銷售', salesTrend: '每日銷售額', customerShare: '客戶占比',
-    statusBreakdown: '對帳狀態', statusBreakdown3m: '對帳狀態（近三個月）', monthlySales: '月度銷售', weeklySettlement: '週蛋款結算', collectStatus: '收款狀態', eggDeposit: '蛋款預存', depositBalance: '前存餘額', depositIn: '存入', depositDeduct: '前存扣抵', depositRemain: '剩餘前存', settledPaid: '已結清', settleSave: '結算存檔', settledSaved: '已結算存檔', trialCalc: '試算', pendingCollect: '待收款', oldPriceBoxes: '舊價', newPriceBoxes: '新價', brokenDeductLine: '破蛋扣款', eggDeductLine: '蛋款扣抵', receivable: '應收總額', amount: '金額',
+    statusBreakdown: '對帳狀態', statusBreakdown3m: '對帳狀態（近三個月）', monthlySales: '月度銷售', weeklySettlement: '週蛋款結算', collectStatus: '收款狀態', eggDeposit: '蛋款預存', totalBoxesLabel: '總箱數', depositBalance: '前存餘額', depositIn: '存入', depositDeduct: '前存扣抵', depositRemain: '剩餘前存', settledPaid: '已結清', settleSave: '結算存檔', settledSaved: '已結算存檔', trialCalc: '試算', pendingCollect: '待收款', oldPriceBoxes: '舊價', newPriceBoxes: '新價', brokenDeductLine: '破蛋扣款', eggDeductLine: '蛋款扣抵', receivable: '應收總額', amount: '金額',
     needAdmin: '非「待對帳」狀態需管理者登錄', customerRequired: '請選擇出貨對象',
     boxesRequired: '正常蛋與破蛋箱數不可同時為 0',
     confirmNoPrice: '該日尚未設定產地價格，金額將以 0 計算。確定要登錄嗎？',
@@ -1285,7 +1296,7 @@ const I18N = {
     todayPrice: 'Giá hôm nay', pricePerJin: 'đồng/cân', estAmount: 'Ước tính',
     recentSales: 'Bán gần đây', noSales: 'Chưa có bán hàng', pendingAmount: 'Chưa đối soát',
     todaySales: 'Bán hôm nay', salesTrend: 'Doanh thu ngày', customerShare: 'Theo khách',
-    statusBreakdown: 'Trạng thái', statusBreakdown3m: 'Trạng thái (3 tháng gần đây)', monthlySales: 'Bán theo tháng', weeklySettlement: 'Quyết toán tuần', collectStatus: 'Thu tiền', eggDeposit: 'Tiền cọc trứng', depositBalance: 'Số dư', depositIn: 'Nạp', depositDeduct: 'Khấu trừ cọc', depositRemain: 'Còn lại', settledPaid: 'Đã thu', settleSave: 'Lưu quyết toán', settledSaved: 'Đã lưu', trialCalc: 'Tạm tính', pendingCollect: 'Chờ thu', oldPriceBoxes: 'Giá cũ', newPriceBoxes: 'Giá mới', brokenDeductLine: 'Trừ trứng vỡ', eggDeductLine: 'Khấu trừ', receivable: 'Phải thu', amount: 'Số tiền',
+    statusBreakdown: 'Trạng thái', statusBreakdown3m: 'Trạng thái (3 tháng gần đây)', monthlySales: 'Bán theo tháng', weeklySettlement: 'Quyết toán tuần', collectStatus: 'Thu tiền', eggDeposit: 'Tiền cọc trứng', totalBoxesLabel: 'Tổng thùng', depositBalance: 'Số dư', depositIn: 'Nạp', depositDeduct: 'Khấu trừ cọc', depositRemain: 'Còn lại', settledPaid: 'Đã thu', settleSave: 'Lưu quyết toán', settledSaved: 'Đã lưu', trialCalc: 'Tạm tính', pendingCollect: 'Chờ thu', oldPriceBoxes: 'Giá cũ', newPriceBoxes: 'Giá mới', brokenDeductLine: 'Trừ trứng vỡ', eggDeductLine: 'Khấu trừ', receivable: 'Phải thu', amount: 'Số tiền',
     needAdmin: 'Trạng thái khác cần quản trị viên', customerRequired: 'Chọn khách hàng',
     boxesRequired: 'Số thùng không được đều bằng 0',
     confirmNoPrice: 'Ngày này chưa có giá, số tiền sẽ bằng 0. Vẫn lưu?',
@@ -1383,7 +1394,7 @@ const I18N = {
     todayPrice: 'Harga Hari Ini', pricePerJin: '/jin', estAmount: 'Perkiraan',
     recentSales: 'Penjualan Terakhir', noSales: 'Belum ada penjualan', pendingAmount: 'Belum Rekonsiliasi',
     todaySales: 'Penjualan Hari Ini', salesTrend: 'Penjualan Harian', customerShare: 'Per Pelanggan',
-    statusBreakdown: 'Status', statusBreakdown3m: 'Status (3 bulan terakhir)', monthlySales: 'Penjualan Bulanan', weeklySettlement: 'Penyelesaian Mingguan', collectStatus: 'Status Bayar', eggDeposit: 'Deposit Telur', depositBalance: 'Saldo', depositIn: 'Setor', depositDeduct: 'Potong Deposit', depositRemain: 'Sisa', settledPaid: 'Lunas', settleSave: 'Simpan', settledSaved: 'Tersimpan', trialCalc: 'Perkiraan', pendingCollect: 'Belum Diterima', oldPriceBoxes: 'Harga Lama', newPriceBoxes: 'Harga Baru', brokenDeductLine: 'Potongan Pecah', eggDeductLine: 'Potongan Telur', receivable: 'Piutang', amount: 'Jumlah',
+    statusBreakdown: 'Status', statusBreakdown3m: 'Status (3 bulan terakhir)', monthlySales: 'Penjualan Bulanan', weeklySettlement: 'Penyelesaian Mingguan', collectStatus: 'Status Bayar', eggDeposit: 'Deposit Telur', totalBoxesLabel: 'Total Kotak', depositBalance: 'Saldo', depositIn: 'Setor', depositDeduct: 'Potong Deposit', depositRemain: 'Sisa', settledPaid: 'Lunas', settleSave: 'Simpan', settledSaved: 'Tersimpan', trialCalc: 'Perkiraan', pendingCollect: 'Belum Diterima', oldPriceBoxes: 'Harga Lama', newPriceBoxes: 'Harga Baru', brokenDeductLine: 'Potongan Pecah', eggDeductLine: 'Potongan Telur', receivable: 'Piutang', amount: 'Jumlah',
     needAdmin: 'Status selain menunggu perlu admin', customerRequired: 'Pilih pelanggan',
     boxesRequired: 'Kotak tidak boleh keduanya 0',
     confirmNoPrice: 'Harga hari itu belum diatur, jumlah akan 0. Tetap simpan?',
@@ -1481,7 +1492,7 @@ const I18N = {
     todayPrice: "Today's Price", pricePerJin: '/jin', estAmount: 'Estimated',
     recentSales: 'Recent Sales', noSales: 'No sales yet', pendingAmount: 'Pending Amount',
     todaySales: 'Sales Today', salesTrend: 'Daily Sales', customerShare: 'By Customer',
-    statusBreakdown: 'By Status', statusBreakdown3m: 'By Status (last 3 months)', monthlySales: 'Monthly Sales', weeklySettlement: 'Weekly Settlement', collectStatus: 'Collection', eggDeposit: 'Egg Deposit', depositBalance: 'Balance', depositIn: 'Deposit', depositDeduct: 'Deposit Deduction', depositRemain: 'Remaining', settledPaid: 'Paid', settleSave: 'Save Settlement', settledSaved: 'Saved', trialCalc: 'Estimate', pendingCollect: 'Pending', oldPriceBoxes: 'Old Price', newPriceBoxes: 'New Price', brokenDeductLine: 'Broken Deduction', eggDeductLine: 'Egg Deduction', receivable: 'Receivable', amount: 'Amount',
+    statusBreakdown: 'By Status', statusBreakdown3m: 'By Status (last 3 months)', monthlySales: 'Monthly Sales', weeklySettlement: 'Weekly Settlement', collectStatus: 'Collection', eggDeposit: 'Egg Deposit', totalBoxesLabel: 'Total Boxes', depositBalance: 'Balance', depositIn: 'Deposit', depositDeduct: 'Deposit Deduction', depositRemain: 'Remaining', settledPaid: 'Paid', settleSave: 'Save Settlement', settledSaved: 'Saved', trialCalc: 'Estimate', pendingCollect: 'Pending', oldPriceBoxes: 'Old Price', newPriceBoxes: 'New Price', brokenDeductLine: 'Broken Deduction', eggDeductLine: 'Egg Deduction', receivable: 'Receivable', amount: 'Amount',
     needAdmin: 'Non-pending status requires admin', customerRequired: 'Select a customer',
     boxesRequired: 'Boxes cannot both be 0',
     confirmNoPrice: 'No price set for that date; amount will be 0. Save anyway?',
@@ -1578,7 +1589,7 @@ const I18N = {
     todayPrice: 'ราคาวันนี้', pricePerJin: '/จิน', estAmount: 'ประมาณการ',
     recentSales: 'การขายล่าสุด', noSales: 'ยังไม่มีการขาย', pendingAmount: 'รอตรวจสอบ',
     todaySales: 'ขายวันนี้', salesTrend: 'ยอดขายรายวัน', customerShare: 'ตามลูกค้า',
-    statusBreakdown: 'ตามสถานะ', statusBreakdown3m: 'ตามสถานะ (3 เดือนล่าสุด)', monthlySales: 'ยอดขายรายเดือน', weeklySettlement: 'สรุปรายสัปดาห์', collectStatus: 'สถานะรับเงิน', eggDeposit: 'เงินฝากค่าไข่', depositBalance: 'ยอดคงเหลือ', depositIn: 'ฝาก', depositDeduct: 'หักเงินฝาก', depositRemain: 'คงเหลือ', settledPaid: 'ชำระแล้ว', settleSave: 'บันทึก', settledSaved: 'บันทึกแล้ว', trialCalc: 'ประมาณ', pendingCollect: 'รอรับ', oldPriceBoxes: 'ราคาเก่า', newPriceBoxes: 'ราคาใหม่', brokenDeductLine: 'หักไข่แตก', eggDeductLine: 'หักจากค่าไข่', receivable: 'ยอดรับ', amount: 'จำนวนเงิน',
+    statusBreakdown: 'ตามสถานะ', statusBreakdown3m: 'ตามสถานะ (3 เดือนล่าสุด)', monthlySales: 'ยอดขายรายเดือน', weeklySettlement: 'สรุปรายสัปดาห์', collectStatus: 'สถานะรับเงิน', eggDeposit: 'เงินฝากค่าไข่', totalBoxesLabel: 'กล่องรวม', depositBalance: 'ยอดคงเหลือ', depositIn: 'ฝาก', depositDeduct: 'หักเงินฝาก', depositRemain: 'คงเหลือ', settledPaid: 'ชำระแล้ว', settleSave: 'บันทึก', settledSaved: 'บันทึกแล้ว', trialCalc: 'ประมาณ', pendingCollect: 'รอรับ', oldPriceBoxes: 'ราคาเก่า', newPriceBoxes: 'ราคาใหม่', brokenDeductLine: 'หักไข่แตก', eggDeductLine: 'หักจากค่าไข่', receivable: 'ยอดรับ', amount: 'จำนวนเงิน',
     needAdmin: 'สถานะอื่นต้องใช้ผู้ดูแล', customerRequired: 'เลือกลูกค้า',
     boxesRequired: 'จำนวนกล่องต้องไม่เป็น 0 ทั้งคู่',
     confirmNoPrice: 'วันนั้นยังไม่ตั้งราคา จำนวนเงินจะเป็น 0 บันทึกหรือไม่?',
@@ -1676,7 +1687,7 @@ const I18N = {
     todayPrice: 'Presyo Ngayon', pricePerJin: '/jin', estAmount: 'Tinataya',
     recentSales: 'Kamakailang Benta', noSales: 'Wala pang benta', pendingAmount: 'Pending na Halaga',
     todaySales: 'Benta Ngayon', salesTrend: 'Araw-araw na Benta', customerShare: 'Ayon sa Customer',
-    statusBreakdown: 'Ayon sa Status', statusBreakdown3m: 'Ayon sa Status (huling 3 buwan)', monthlySales: 'Buwanang Benta', weeklySettlement: 'Lingguhang Settlement', collectStatus: 'Koleksyon', eggDeposit: 'Deposito ng Itlog', depositBalance: 'Balanse', depositIn: 'Magdeposito', depositDeduct: 'Bawas Deposito', depositRemain: 'Natitira', settledPaid: 'Bayad Na', settleSave: 'I-save', settledSaved: 'Na-save', trialCalc: 'Tantiya', pendingCollect: 'Nakabinbin', oldPriceBoxes: 'Lumang Presyo', newPriceBoxes: 'Bagong Presyo', brokenDeductLine: 'Bawas Basag', eggDeductLine: 'Bawas Itlog', receivable: 'Receivable', amount: 'Halaga',
+    statusBreakdown: 'Ayon sa Status', statusBreakdown3m: 'Ayon sa Status (huling 3 buwan)', monthlySales: 'Buwanang Benta', weeklySettlement: 'Lingguhang Settlement', collectStatus: 'Koleksyon', eggDeposit: 'Deposito ng Itlog', totalBoxesLabel: 'Kabuuang Kahon', depositBalance: 'Balanse', depositIn: 'Magdeposito', depositDeduct: 'Bawas Deposito', depositRemain: 'Natitira', settledPaid: 'Bayad Na', settleSave: 'I-save', settledSaved: 'Na-save', trialCalc: 'Tantiya', pendingCollect: 'Nakabinbin', oldPriceBoxes: 'Lumang Presyo', newPriceBoxes: 'Bagong Presyo', brokenDeductLine: 'Bawas Basag', eggDeductLine: 'Bawas Itlog', receivable: 'Receivable', amount: 'Halaga',
     needAdmin: 'Kailangan ng admin para sa ibang status', customerRequired: 'Pumili ng customer',
     boxesRequired: 'Hindi maaaring parehong 0 ang kahon',
     confirmNoPrice: 'Walang presyo sa petsang iyon; magiging 0 ang halaga. I-save pa rin?',
@@ -3855,6 +3866,13 @@ function renderEggDeposit() {
   };
 }
 
+function settleRow(label, calc, value, total) {
+  return '<div class="settle-row' + (total ? ' total' : '') + '">' +
+    '<span class="sl">' + escapeHtml(label) + '</span>' +
+    '<span class="sc">' + calc + '</span>' +
+    '<span class="sv">' + value + '</span></div>';
+}
+
 function renderWeeklySettlements(sales) {
   const starts = [...new Set(sales.map(s => saleWeekRange(s.date).start))].sort().reverse();
   if (!starts.length) {
@@ -3869,10 +3887,28 @@ function renderWeeklySettlements(sales) {
     return '<div class="month-card"><div class="month-head">' +
       '<div class="mname">' + range.start + ' ~ ' + range.end.slice(5) + '</div>' +
       '<div class="mtotal">$' + fmt(st.amount) + '</div></div>' +
-      '<div class="house-detail" style="margin-top:6px">' +
-      '<span>' + fmt(st.totalBoxes) + ' ' + t('boxesUnit') +
-      '（' + t('brokenBoxesNote').replace('{n}', fmt(st.brokenBoxes)) + '）</span>' +
-      settlementDetailLines(st).map(l => '<span>' + escapeHtml(l) + '</span>').join('') +
+      '<div class="settle-rows">' +
+      settleRow(t('totalBoxesLabel'), fmt(st.totalBoxes) + ' ' + t('boxesUnit') +
+        '（' + t('brokenBoxesNote').replace('{n}', fmt(st.brokenBoxes)) + '）', '') +
+      (st.newBoxes > 0
+        ? settleRow(t('oldPriceBoxes'), fmt(st.oldBoxes) + ' ' + t('boxesUnit') +
+            ' × ' + st.oldPrice + ' × 20',
+            '$' + fmt(st.oldBoxes * st.oldPrice * 20)) +
+          settleRow(t('newPriceBoxes'), fmt(st.newBoxes) + ' ' + t('boxesUnit') +
+            ' × ' + st.newPrice + ' × 20',
+            '$' + fmt(st.newBoxes * st.newPrice * 20))
+        : settleRow(t('oldPriceBoxes'), fmt(st.oldBoxes) + ' ' + t('boxesUnit') +
+            ' × ' + st.oldPrice + ' × 20',
+            '$' + fmt(st.oldBoxes * st.oldPrice * 20))) +
+      (st.brokenBoxes > 0
+        ? settleRow(t('brokenDeductLine'), fmt(st.brokenBoxes) + ' ' +
+            t('boxesUnit') + ' × ' + fmt(st.brokenDeduction),
+            '-$' + fmt(st.brokenBoxes * st.brokenDeduction)) : '') +
+      (st.eggDeductions || []).map(e =>
+        settleRow(t('eggDeductLine'), escapeHtml(e.item),
+          '-$' + fmt(e.amount))).join('') +
+      settleRow(t('receivable'), st.saved ? t('settledSaved') : t('trialCalc'),
+        '$' + fmt(st.amount), true) +
       '</div>' +
       (st.saved
         ? '<label>' + t('collectStatus') + '</label><select data-settle-status="' +
