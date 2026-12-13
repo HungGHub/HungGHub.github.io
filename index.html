@@ -5832,6 +5832,55 @@ if (token) {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+// 長列表分頁：月度卡片 12 張、最近紀錄 20 筆
+const pageLimits = new WeakMap();
+function paginateLists() {
+  document.querySelectorAll('.month-card').forEach(card => {
+    const parent = card.parentElement;
+    if (!parent || parent.dataset.paginated) return;
+    const cards = [...parent.children].filter(el =>
+      el.classList && el.classList.contains('month-card'));
+    if (cards.length <= 12) return;
+    parent.dataset.paginated = '1';
+    let shown = 12;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'add-check-btn';
+    const apply = () => {
+      cards.forEach((c, i) => c.classList.toggle('hidden', i >= shown));
+      btn.textContent = '＋ ' + t('showMoreWeeks') + '（' + shown + ' / ' +
+        cards.length + '）';
+      btn.classList.toggle('hidden', shown >= cards.length);
+    };
+    btn.onclick = () => { shown += 12; apply(); };
+    parent.appendChild(btn);
+    apply();
+  });
+  document.querySelectorAll('.sale-row').forEach(row => {
+    const parent = row.parentElement;
+    if (!parent || parent.dataset.paginated) return;
+    const rows = [...parent.children].filter(el =>
+      el.classList && el.classList.contains('sale-row'));
+    if (rows.length <= 20) return;
+    parent.dataset.paginated = '1';
+    let shown = 20;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'add-check-btn';
+    const apply = () => {
+      rows.forEach((r, i) => r.classList.toggle('hidden', i >= shown));
+      btn.textContent = '＋ ' + t('showMoreWeeks') + '（' + shown + ' / ' +
+        rows.length + '）';
+      btn.classList.toggle('hidden', shown >= rows.length);
+    };
+    btn.onclick = () => { shown += 20; apply(); };
+    parent.appendChild(btn);
+    apply();
+  });
+}
+new MutationObserver(() => paginateLists())
+  .observe(document.body, { childList: true, subtree: true });
 </script>
 </body>
 </html>
