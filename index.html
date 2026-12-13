@@ -43,7 +43,7 @@
     background: rgba(255,255,255,.18); border: none; color: #fff;
   }
   header .title { font-size: 20px; font-weight: 700; line-height: 1.25; }
-  header .subtitle { font-size: 13px; opacity: .85; }
+  header .subtitle { font-size: 14px; opacity: .85; }
   header select {
     font-size: 16px; padding: 8px; border-radius: 8px; border: none;
     background: rgba(255,255,255,.18); color: #fff; max-width: 130px;
@@ -75,7 +75,7 @@
     background: linear-gradient(180deg, #ffffff, #f4f9f4);
   }
   .house .name { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
-  .house .ref { font-size: 13px; color: var(--muted); min-height: 16px; margin-bottom: 6px; }
+  .house .ref { font-size: 14px; color: var(--muted); min-height: 16px; margin-bottom: 6px; }
   .house .ref span { display: block; min-width: 0; overflow-wrap: anywhere; }
   .house input {
     width: 100%; font-size: 25px; font-weight: 700; text-align: center;
@@ -166,6 +166,25 @@
     overflow: visible;
     box-shadow: 0 2px 10px rgba(26, 43, 30, .16);
   }
+  header.compact { padding: 8px 16px; }
+  header.compact .subtitle, header.compact .header-user,
+  header.compact select { display: none; }
+  header.compact .title { font-size: 17px; }
+  .empty-state {
+    text-align: center; color: var(--muted); font-size: 16px;
+    padding: 22px 10px; background: #f4f9f4; border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+  .empty-state::before {
+    content: ''; display: block; width: 34px; height: 34px; margin: 0 auto 8px;
+    border: 2px solid var(--border); border-radius: 50%;
+    background: linear-gradient(135deg, transparent 46%, var(--border) 46%, var(--border) 54%, transparent 54%);
+  }
+  input[type="text"], input[type="password"], input[type="date"],
+  input[type="number"], input[type="month"], select.field-input {
+    min-height: 52px;
+  }
+  button.secondary { margin-top: 14px; }
   #reportTabbar button, #entryTabbar button,
   #statTabbar button, #settingsTabbar button {
     flex: 1 1 0; padding: 10px 2px; font-size: 16px; min-height: 48px;
@@ -177,9 +196,9 @@
     border-radius: 14px; padding: 12px;
     background: linear-gradient(180deg, #ffffff, #f4f9f4);
   }
-  .stat .label { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .stat .label { font-size: 15px; color: var(--muted); margin-bottom: 4px; }
   .stat .value { font-size: clamp(19px, 5.6vw, 28px); font-weight: 800; color: var(--green-dark); white-space: nowrap; }
-  .stat .sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .stat .sub { font-size: 15px; color: var(--muted); margin-top: 4px; }
   .stat .sub span { display: block; min-width: 0; overflow-wrap: anywhere; }
   .up { color: #15803d; } .down { color: #b91c1c; }
   .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -248,7 +267,7 @@
     background: #eef5ee; border: 1px solid #d8e6d8; border-radius: 10px;
     padding: 8px 10px; min-width: 0;
   }
-  .month-grid .label { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .month-grid .label { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
   .month-grid .value { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
   .alert-item {
     border-left: 4px solid #f59e0b; background: var(--warn-bg); color: var(--warn-text);
@@ -817,7 +836,6 @@
     </div>
 
     <div class="card">
-      <h2 data-i18n="overview">總覽</h2>
       <div class="stat-grid" id="overviewGrid"></div>
     </div>
 
@@ -846,7 +864,6 @@
   <!-- 損耗統計 -->
   <div id="subLoss" class="hidden">
     <div class="card">
-      <h2 data-i18n="overview">總覽</h2>
       <div class="stat-grid" id="lossOverview"></div>
     </div>
     <div class="card">
@@ -866,7 +883,6 @@
   <!-- 銷售統計 -->
   <div id="subSalesStats" class="hidden">
     <div class="card">
-      <h2 data-i18n="overview">總覽</h2>
       <div class="stat-grid" id="salesOverview"></div>
     </div>
     <div class="card">
@@ -895,7 +911,6 @@
   <!-- 飼料統計 -->
   <div id="subFeedStats" class="hidden">
     <div class="card">
-      <h2 data-i18n="overview">總覽</h2>
       <div class="stat-grid" id="feedOverview"></div>
     </div>
     <div class="card">
@@ -923,7 +938,6 @@
   <!-- 雜項支出統計 -->
   <div id="subExpenseStats" class="hidden">
     <div class="card">
-      <h2 data-i18n="overview">總覽</h2>
       <div class="stat-grid" id="expenseOverview"></div>
     </div>
     <div class="card">
@@ -1818,6 +1832,15 @@ function syncHeaderHeight() {
   if (h) document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px');
 }
 window.addEventListener('resize', syncHeaderHeight);
+let headerCompact = false;
+window.addEventListener('scroll', () => {
+  const compact = window.scrollY > 90;
+  if (compact !== headerCompact) {
+    headerCompact = compact;
+    document.getElementById('appHeader').classList.toggle('compact', compact);
+    syncHeaderHeight();
+  }
+}, { passive: true });
 function applyI18n() {
   syncHeaderHeight();
   document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant' : lang;
@@ -2217,7 +2240,7 @@ function buildBatchView() {
   const history = batches.filter(b => b.cullDate);
   $('batchCards').innerHTML = active.length
     ? active.map(batchCardHtml).join('')
-    : '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    : '<div class="empty-state">' + t('noData') + '</div>';
   $('batchHistoryCards').innerHTML = history.length
     ? history.map(batchCardHtml).join('')
     : '<div style="color:var(--muted)">' + t('noHistoryBatches') + '</div>';
@@ -3031,7 +3054,7 @@ function renderTrend() {
   const valueOf = d => trendHouse === 'all' ? dayTotal(d) : (d.eggs[Number(trendHouse)] || 0);
 
   if (days.length < 2) {
-    $('trendChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('trendChart').innerHTML = '<div class="empty-state">' + t('noData') + '</div>';
     $('trendNote').textContent = '';
     return;
   }
@@ -3065,7 +3088,7 @@ function renderTrend() {
 }
 
 function renderHouseBars(ref) {
-  if (!ref) { $('houseBars').innerHTML = t('noData'); return; }
+  if (!ref) { $('houseBars').innerHTML = '<div class="empty-state">' + t('noData') + '</div>'; return; }
   let html = '';
   for (let i = 1; i <= 7; i++) {
     const info = statsData.houses[i] || {};
@@ -3095,7 +3118,7 @@ function renderMonthly(days) {
     r.broken += d.brokenEggs || 0; r.total += dayTotal(d);
   });
   const months = Object.keys(byMonth).sort().reverse();
-  if (!months.length) { $('monthlyCards').innerHTML = t('noData'); return; }
+  if (!months.length) { $('monthlyCards').innerHTML = '<div class="empty-state">' + t('noData') + '</div>'; return; }
   const cell = (label, value) =>
     '<div><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
   let html = '';
@@ -3651,7 +3674,7 @@ function renderSalesTrend() {
     dates = dates.filter(d => d >= from && d <= todayStr);
   }
   if (!dates.length) {
-    $('salesTrendChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('salesTrendChart').innerHTML = '<div class="empty-state">' + t('noData') + '</div>';
     $('salesTrendNote').textContent = '';
     return;
   }
@@ -3692,7 +3715,7 @@ function renderCustomerDonut(sales) {
     .sort((a, b) => b.amount - a.amount);
   const total = entries.reduce((s, e) => s + e.amount, 0);
   if (!total) {
-    $('customerDonut').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('customerDonut').innerHTML = '<div class="empty-state">' + t('noData') + '</div>';
     return;
   }
   const R = 70, C = 2 * Math.PI * R;
@@ -3750,7 +3773,7 @@ function renderSalesMonthly(sales) {
     if (s.status === '待對帳') r.pending += s.amount;
   });
   const months = Object.keys(byMonth).sort().reverse();
-  if (!months.length) { $('salesMonthlyCards').innerHTML = t('noData'); return; }
+  if (!months.length) { $('salesMonthlyCards').innerHTML = '<div class="empty-state">' + t('noData') + '</div>'; return; }
   const cell = (label, value) =>
     '<div><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
   $('salesMonthlyCards').innerHTML = months.map(m => {
@@ -3967,7 +3990,7 @@ function renderFeedMonthlyChart(feeds) {
   });
   const months = Object.keys(byMonth).sort().slice(-12);
   if (!months.length) {
-    $('feedTrendChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('feedTrendChart').innerHTML = '<div class="empty-state">' + t('noData') + '</div>';
     $('feedTrendNote').textContent = '';
     return;
   }
@@ -4000,7 +4023,7 @@ function renderFeedMonthlyChart(feeds) {
 function renderFeedPriceChart(feeds) {
   const points0 = feeds.filter(f => f.price > 0).slice(-20);
   if (points0.length < 2) {
-    $('feedPriceChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('feedPriceChart').innerHTML = '<div class="empty-state">' + t('noData') + '</div>';
     return;
   }
   const W = 520, H = 190, padL = 44, padR = 14, padT = 22, padB = 26;
@@ -4038,7 +4061,7 @@ function renderVendorDonut(feeds) {
     .sort((a, b) => b.amount - a.amount);
   const total = entries.reduce((s, e) => s + e.amount, 0);
   if (!total) {
-    $('vendorDonut').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('vendorDonut').innerHTML = '<div class="empty-state">' + t('noData') + '</div>';
     return;
   }
   const R = 70, C = 2 * Math.PI * R;
@@ -4095,7 +4118,7 @@ function renderFeedMonthly(feeds) {
     if (f.status === '待對帳') r.pending += f.amount;
   });
   const months = Object.keys(byMonth).sort().reverse();
-  if (!months.length) { $('feedMonthlyCards').innerHTML = t('noData'); return; }
+  if (!months.length) { $('feedMonthlyCards').innerHTML = '<div class="empty-state">' + t('noData') + '</div>'; return; }
   const cell = (label, value) =>
     '<div><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
   $('feedMonthlyCards').innerHTML = months.map(m => {
@@ -4287,7 +4310,7 @@ function renderExpenseMonthlyChart(expenses, incomes) {
   incomes.forEach(e => { ensure(e.date.slice(0, 7)).income += e.amount; });
   const months = Object.keys(byMonth).sort().slice(-12);
   if (!months.length) {
-    $('expenseTrendChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('expenseTrendChart').innerHTML = '<div class="empty-state">' + t('noData') + '</div>';
     $('expenseTrendNote').textContent = '';
     return;
   }
@@ -4333,7 +4356,7 @@ function renderDonutInto(elId, rows) {
     .sort((a, b) => b.amount - a.amount);
   const total = entries.reduce((s, e) => s + e.amount, 0);
   if (!total) {
-    $(elId).innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $(elId).innerHTML = '<div class="empty-state">' + t('noData') + '</div>';
     return;
   }
   const R = 70, C = 2 * Math.PI * R;
@@ -4371,7 +4394,7 @@ function renderStatusBarsInto(elId, rows, pendingStatus) {
   });
   const statuses = Object.keys(byStatus)
     .sort((a, b) => byStatus[b].amount - byStatus[a].amount);
-  if (!statuses.length) { $(elId).innerHTML = t('noData'); return; }
+  if (!statuses.length) { $(elId).innerHTML = '<div class="empty-state">' + t('noData') + '</div>'; return; }
   const maxV = Math.max.apply(null, statuses.map(s => byStatus[s].amount)) || 1;
   $(elId).innerHTML = statuses.map(s => {
     const r = byStatus[s];
@@ -4398,7 +4421,7 @@ function renderExpenseMonthly(expenses, incomes) {
   expenses.forEach(e => { const r = ensure(e.date.slice(0, 7)); r.expense += e.amount; r.count++; });
   incomes.forEach(e => { const r = ensure(e.date.slice(0, 7)); r.income += e.amount; r.count++; });
   const months = Object.keys(byMonth).sort().reverse();
-  if (!months.length) { $('expenseMonthlyCards').innerHTML = t('noData'); return; }
+  if (!months.length) { $('expenseMonthlyCards').innerHTML = '<div class="empty-state">' + t('noData') + '</div>'; return; }
   const cell = (label, value) =>
     '<div><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
   $('expenseMonthlyCards').innerHTML = months.map(m => {
@@ -4616,7 +4639,7 @@ function renderLossStats() {
 function renderLossTrend(days) {
   const recent = days.slice(-30);
   if (!recent.length) {
-    $('lossTrendChart').innerHTML = '<div style="color:var(--muted)">' + t('noData') + '</div>';
+    $('lossTrendChart').innerHTML = '<div class="empty-state">' + t('noData') + '</div>';
     $('lossTrendNote').textContent = '';
     return;
   }
@@ -4689,7 +4712,7 @@ function renderLossMonthly(days) {
     byMonth[m].loss += dayLossTotal(d);
   });
   const months = Object.keys(byMonth).sort().reverse();
-  if (!months.length) { $('lossMonthlyCards').innerHTML = t('noData'); return; }
+  if (!months.length) { $('lossMonthlyCards').innerHTML = '<div class="empty-state">' + t('noData') + '</div>'; return; }
   const cell = (label, value) =>
     '<div><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
   $('lossMonthlyCards').innerHTML = months.map(m => {
