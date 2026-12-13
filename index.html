@@ -166,10 +166,14 @@
     overflow: visible;
     box-shadow: 0 2px 10px rgba(26, 43, 30, .16);
   }
-  header.compact { padding: 8px 16px; }
-  header.compact .subtitle, header.compact .header-user,
-  header.compact select { display: none; }
+  header.compact { padding: 8px 16px; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; }
+  header.compact .subtitle, header.compact select,
+  header.compact #operatorName, header.compact #changePwBtn { display: none; }
+  header.compact .header-user { margin-top: 0; }
   header.compact .title { font-size: 17px; }
+  header .title { display: flex; align-items: center; gap: 8px; }
+  header .title svg { flex: none; }
   .empty-state {
     text-align: center; color: var(--muted); font-size: 16px;
     padding: 22px 10px; background: #f4f9f4; border: 1px dashed var(--border);
@@ -326,7 +330,7 @@
 <header id="appHeader">
   <div class="header-top">
     <div>
-      <div class="title">振馨畜牧場管理系統</div>
+      <div class="title"><svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#ffffff" fill-opacity="0.18"/><ellipse cx="256" cy="276" rx="128" ry="162" fill="#fff7e6"/><ellipse cx="256" cy="300" rx="64" ry="64" fill="#f59e0b"/></svg><span>振馨畜牧場管理系統</span></div>
       <div class="subtitle" id="pageSubtitle">每日填報</div>
     </div>
     <select id="langSelect" aria-label="Language">
