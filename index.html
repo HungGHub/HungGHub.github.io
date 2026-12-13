@@ -273,7 +273,7 @@
   }
   .month-grid > div { text-align: center; }
   .month-grid .label { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
-  .month-grid .value { font-size: clamp(15px, 4.6vw, 18px); font-weight: 700; white-space: nowrap; }
+  .month-grid .value { font-size: clamp(13px, 4vw, 18px); font-weight: 700; white-space: nowrap; }
   .alert-item {
     border-left: 4px solid #f59e0b; background: var(--warn-bg); color: var(--warn-text);
     border-radius: 8px; padding: 11px 13px; margin-bottom: 8px; font-size: 16px;
@@ -4026,7 +4026,7 @@ function renderFeedStats() {
   const lastYearList = feeds.filter(f => f.date.startsWith(String(Number(yearPrefix) - 1)));
   html += stat(t('lastYearTotal'), '$' + fmt(sum(lastYearList)),
     [fmt(weight(lastYearList)) + ' kg']);
-  html += stat(t('avgPrice'), latest ? fmt(latest.price * 0.6, 2) + ' ' + t('perJin') : '—',
+  html += stat(t('avgPrice'), latest ? fmt(latest.price, 2) + ' ' + t('perKg') : '—',
     [latest ? latest.date : '']);
   html += stat(t('pendingAmount'), '$' + fmt(sum(pendingList)),
     [pendingList.length + ' ' + t('recordsUnit')], true);
@@ -4217,8 +4217,8 @@ function renderFeedMonthly(feeds) {
       cell(t('listTotal'), '$' + fmt(r.amount)) +
       cell(t('totalWeight'), fmt(r.weight) + ' kg') +
       cell(t('recordsCount'), r.count + ' ' + t('recordsUnit')) +
-      cell(t('avgPrice'), r.weight ? fmt(r.amount / r.weight * 0.6, 2) + ' ' + t('perJin') : '—') +
       cell(t('pendingAmount'), '$' + fmt(r.pending)) +
+      cell(t('avgPrice'), r.weight ? fmt(r.amount / r.weight, 2) + ' ' + t('perKg') : '—') +
       '</div></div>';
   }).join('');
 }
