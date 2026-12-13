@@ -4149,11 +4149,19 @@ function renderVendorDonut(feeds) {
 function renderFeedStatusBars(feeds) {
   const statuses = ['待對帳', '已支票結清', '已匯款結清'];
   const byStatus = {};
-  feeds.filter(f => inRecent3Months(f.date, feedStatsData.serverDate)).forEach(f => {
-    if (!byStatus[f.status]) byStatus[f.status] = { amount: 0, count: 0 };
-    byStatus[f.status].amount += f.amount;
-    byStatus[f.status].count++;
+  const recent = feeds.filter(f => inRecent3Months(f.date, feedStatsData.serverDate));
+  const months = [...new Set(recent.map(f => f.date.slice(0, 7)))];
+  months.forEach(m => {
+    const monthList = feeds.filter(f => f.date.startsWith(m));
+    const monthAmount = monthList.reduce((s, f) => s + f.amount, 0);
+    const actual = feedActualPaid(m, monthList);
+    recent.filter(f => f.date.startsWith(m)).forEach(f => {
+      if (!byStatus[f.status]) byStatus[f.status] = { amount: 0, count: 0 };
+      byStatus[f.status].amount += monthAmount ? actual * f.amount / monthAmount : 0;
+      byStatus[f.status].count++;
+    });
   });
+  Object.values(byStatus).forEach(r => { r.amount = Math.round(r.amount); });
   const maxV = Math.max.apply(null, statuses.map(s => (byStatus[s] || {}).amount || 0)) || 1;
   $('feedStatusBars').innerHTML = statuses.map(s => {
     const r = byStatus[s] || { amount: 0, count: 0 };
