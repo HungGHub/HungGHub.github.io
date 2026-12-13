@@ -3886,6 +3886,16 @@ function renderWeeklySettlements(sales) {
     const range = { start: ws, end: shiftDate(ws, 6) };
     const st = calcWeeklySettlement(range,
       sales.filter(s => saleWeekRange(s.date).start === ws));
+    const savedRow = ((salesStatsData && salesStatsData.settlements) || [])
+      .find(x => x.weekStart === ws);
+    const depositDeduct = st.saved
+      ? (savedRow ? savedRow.depositDeduct || 0 : 0)
+      : Math.max(0, Math.min(depositBalanceNow(), st.amount));
+    const depositBefore = st.saved
+      ? depositBalanceNow() + ((salesStatsData.settlements || [])
+          .filter(x => x.weekStart >= ws)
+          .reduce((sum, x) => sum + (x.depositDeduct || 0), 0))
+      : depositBalanceNow();
     return '<div class="month-card"><div class="month-head">' +
       '<div class="mname">' + range.start + ' ~ ' + range.end.slice(5) + '</div>' +
       '<div class="mtotal">$' + fmt(st.amount) + '</div></div>' +
@@ -3911,6 +3921,9 @@ function renderWeeklySettlements(sales) {
           '-$' + fmt(e.amount))).join('') +
       settleRow(t('receivable'), st.saved ? t('settledSaved') : t('trialCalc'),
         '$' + fmt(st.amount), true) +
+      settleRow(t('depositBalance'), '', '$' + fmt(depositBefore)) +
+      settleRow(t('depositDeduct'), '', '-$' + fmt(depositDeduct)) +
+      settleRow(t('depositRemain'), '', '$' + fmt(depositBefore - depositDeduct)) +
       '</div>' +
       (st.saved
         ? '<label>' + t('collectStatus') + '</label><select data-settle-status="' +
