@@ -4726,6 +4726,8 @@ function renderLossStats() {
     String(d.getDate()).padStart(2, '0');
   const weekStartStr = fmtDate(weekStart);
   const lastWeekStartStr = fmtDate(lastWeekStart);
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
+  const lastWeekEnd = new Date(weekStart); lastWeekEnd.setDate(weekStart.getDate() - 1);
 
   const sumLoss = list => list.reduce((s, d) => s + dayLossTotal(d), 0);
   const todayLoss = sumLoss(days.filter(d => d.date === todayStr));
@@ -4745,15 +4747,17 @@ function renderLossStats() {
       sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
 
   let html = '';
-  html += stat(t('todayLoss'), fmt(todayLoss), [todayStr], true);
-  html += stat(t('thisWeekLoss'), fmt(weekLoss),
-    [weekStartStr + ' ~', lastWeekLoss ? t('lastWeekLoss') + pctChange(weekLoss, lastWeekLoss) : '']);
-  html += stat(t('lastWeekLoss'), fmt(lastWeekLoss), [lastWeekStartStr + ' ~']);
-  html += stat(t('thisMonthLoss'), fmt(monthLoss),
+  const lossVal = n => fmt(n) + ' ' + t('birdsUnit');
+  html += stat(t('todayLoss'), lossVal(todayLoss), [todayStr], true);
+  html += stat(t('thisWeekLoss'), lossVal(weekLoss),
+    [weekStartStr + ' ~ ' + fmtDate(weekEnd)]);
+  html += stat(t('lastWeekLoss'), lossVal(lastWeekLoss),
+    [lastWeekStartStr + ' ~ ' + fmtDate(lastWeekEnd)]);
+  html += stat(t('thisMonthLoss'), lossVal(monthLoss),
     [monthPrefix, birds > 0 ? t('lossRate') + ' ' + fmt(monthLoss / birds * 100, 2) + '%' : '']);
-  html += stat(t('lastMonthLoss'), fmt(lastMonthLoss),
+  html += stat(t('lastMonthLoss'), lossVal(lastMonthLoss),
     [lastMonthPrefix, lastMonthLoss ? t('thisMonthLoss') + pctChange(monthLoss, lastMonthLoss) : '']);
-  html += stat(t('totalLoss'), fmt(totalLoss), [], true);
+  html += stat(t('totalLoss'), lossVal(totalLoss), [], true);
   $('lossOverview').innerHTML = html;
 
   renderLossTrend(days);
