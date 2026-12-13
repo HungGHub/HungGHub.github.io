@@ -2483,6 +2483,10 @@ function renderDashboardOverview() {
     const sumByPrefix = (rows, prefix) => rows
       .filter(r => r.date.startsWith(prefix))
       .reduce((s, x) => s + x.amount, 0);
+    // 銷售以週五所在月份歸屬：週五在本月算本月，跨到下月算下月
+    const salesByWeekMonth = prefix => salesStatsData.sales
+      .filter(s => saleWeekRange(s.date).end.startsWith(prefix))
+      .reduce((s, x) => s + x.amount, 0);
     const balanceCard = (label, prefix, sales, income, feed, expense) => {
       const balance = sales + income - feed - expense;
       return stat(label, (balance < 0 ? '-$' : '$') + fmt(Math.abs(balance)), [
@@ -2498,12 +2502,12 @@ function renderDashboardOverview() {
     const prevPrefix = prevDate.getFullYear() + '/' +
       String(prevDate.getMonth() + 1).padStart(2, '0');
     html += balanceCard(t('lastMonthBalance'), prevPrefix,
-      sumByPrefix(salesStatsData.sales, prevPrefix),
+      salesByWeekMonth(prevPrefix),
       incomeStatsData ? sumByPrefix(incomeStatsData.incomes, prevPrefix) : 0,
       sumByPrefix(feedStatsData.feeds, prevPrefix),
       sumByPrefix(expenseStatsData.expenses, prevPrefix));
     html += balanceCard(t('monthBalance'), monthPrefix,
-      monthSales, monthIncome || 0, monthFeed, monthExpense);
+      salesByWeekMonth(monthPrefix), monthIncome || 0, monthFeed, monthExpense);
   }
 
   $('dashOverviewDate').textContent = todayStr;
