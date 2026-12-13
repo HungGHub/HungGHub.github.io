@@ -4172,7 +4172,12 @@ function feedActualPaid(month, list) {
     if (!byVendor[f.vendor]) byVendor[f.vendor] = { weight: 0, amount: 0, freight: 0, special: 0 };
     const v = byVendor[f.vendor];
     v.weight += f.weight; v.amount += f.amount;
-    v.freight += f.freight || 0; v.special += f.specialAmount || 0;
+    v.freight += f.freight || 0;
+  });
+  const specials = (feedStatsData && feedStatsData.specials) || [];
+  specials.filter(s => String(s.date).slice(0, 7) === month).forEach(s => {
+    if (!byVendor[s.vendor]) byVendor[s.vendor] = { weight: 0, amount: 0, freight: 0, special: 0 };
+    byVendor[s.vendor].special += s.amount || 0;
   });
   let total = 0;
   Object.keys(byVendor).forEach(vendor => {
