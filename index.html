@@ -1190,7 +1190,7 @@ const I18N = {
     confirmPriceJump: '單價與最近價格差異超過 10%，確定正確嗎？',
     monthlyFeed: '月度飼料', feedTrend: '每月進貨金額', vendorShare: '廠商占比',
     priceTrend: '單價走勢', thisYearTotal: '今年累計', avgPrice: '平均單價',
-    totalWeight: '總重量', perKg: '元/公斤',
+    totalWeight: '總重量', perKg: '元/公斤', perJin: '元/台斤', lastYearTotal: '去年累計', actualPaid: '實付總額', listTotal: '牌價小計',
     specialTotal: '特配總價（元）', specialDeduction: '扣藥重（元）', recipe: '配方內容',
     tabExpense: '雜項', tabExpenseStats: '雜項', expenseDate: '支出日期',
     category: '支出大類', itemDetail: '支出項目明細', houseAssign: '歸屬棟別',
@@ -1287,7 +1287,7 @@ const I18N = {
     confirmPriceJump: 'Đơn giá lệch trên 10% so với lần trước, đúng không?',
     monthlyFeed: 'Theo tháng', feedTrend: 'Tiền nhập theo tháng', vendorShare: 'Theo nhà cung cấp',
     priceTrend: 'Đơn giá', thisYearTotal: 'Năm nay', avgPrice: 'Giá TB',
-    totalWeight: 'Tổng khối lượng', perKg: '/kg',
+    totalWeight: 'Tổng khối lượng', perKg: '/kg', perJin: '/jin', lastYearTotal: 'Nakaraang Taon', actualPaid: 'Aktwal na Bayad', listTotal: 'Listahan', perJin: '/jin', lastYearTotal: 'Last Year', actualPaid: 'Actual Paid', listTotal: 'List Total', perJin: '/jin', lastYearTotal: 'Tahun Lalu', actualPaid: 'Dibayar', listTotal: 'Harga Daftar', perJin: '/jin', lastYearTotal: 'Năm ngoái', actualPaid: 'Thực trả', listTotal: 'Giá niêm yết',
     specialTotal: 'Tổng giá đặc biệt', specialDeduction: 'Khấu trừ', recipe: 'Công thức',
     tabExpense: 'Khác', tabExpenseStats: 'Khác', expenseDate: 'Ngày chi',
     category: 'Loại chi', itemDetail: 'Chi tiết', houseAssign: 'Chuồng',
@@ -1580,7 +1580,7 @@ const I18N = {
     confirmPriceJump: 'ราคาต่างจากครั้งก่อนเกิน 10% ถูกต้องหรือไม่?',
     monthlyFeed: 'อาหารรายเดือน', feedTrend: 'ค่าใช้จ่ายรายเดือน', vendorShare: 'ตามผู้จำหน่าย',
     priceTrend: 'แนวโน้มราคา', thisYearTotal: 'ปีนี้', avgPrice: 'ราคาเฉลี่ย',
-    totalWeight: 'น้ำหนักรวม', perKg: '/กก.',
+    totalWeight: 'น้ำหนักรวม', perKg: '/กก.', perJin: '/จิน', lastYearTotal: 'ปีที่แล้ว', actualPaid: 'จ่ายจริง', listTotal: 'ราคารวม',
     specialTotal: 'ราคารวมสูตรพิเศษ', specialDeduction: 'หักน้ำหนักยา', recipe: 'สูตรอาหาร',
     tabExpense: 'อื่นๆ', tabExpenseStats: 'อื่นๆ', expenseDate: 'วันที่จ่าย',
     category: 'หมวดค่าใช้จ่าย', itemDetail: 'รายละเอียด', houseAssign: 'เล้า',
@@ -4023,7 +4023,10 @@ function renderFeedStats() {
      sum(lastMonthList) ? t('thisMonthTotal') + pctChange(sum(monthList), sum(lastMonthList)) : '']);
   html += stat(t('thisYearTotal'), '$' + fmt(sum(yearList)),
     [fmt(weight(yearList)) + ' kg']);
-  html += stat(t('avgPrice'), latest ? latest.price + ' ' + t('perKg') : '—',
+  const lastYearList = feeds.filter(f => f.date.startsWith(String(Number(yearPrefix) - 1)));
+  html += stat(t('lastYearTotal'), '$' + fmt(sum(lastYearList)),
+    [fmt(weight(lastYearList)) + ' kg']);
+  html += stat(t('avgPrice'), latest ? fmt(latest.price * 0.6, 2) + ' ' + t('perJin') : '—',
     [latest ? latest.date : '']);
   html += stat(t('pendingAmount'), '$' + fmt(sum(pendingList)),
     [pendingList.length + ' ' + t('recordsUnit')], true);
@@ -4162,13 +4165,37 @@ function renderFeedStatusBars(feeds) {
   }).join('');
 }
 
+function feedActualPaid(month, list) {
+  const discounts = (feedStatsData && feedStatsData.discounts) || [];
+  const byVendor = {};
+  list.forEach(f => {
+    if (!byVendor[f.vendor]) byVendor[f.vendor] = { weight: 0, amount: 0, freight: 0, special: 0 };
+    const v = byVendor[f.vendor];
+    v.weight += f.weight; v.amount += f.amount;
+    v.freight += f.freight || 0; v.special += f.specialAmount || 0;
+  });
+  let total = 0;
+  Object.keys(byVendor).forEach(vendor => {
+    const v = byVendor[vendor];
+    const d = discounts.find(x => x.month === month && x.vendor === vendor);
+    if (!d) { total += v.amount + v.special; return; }
+    const unit = d.lockedPrice !== '' && d.lockedPrice != null
+      ? d.lockedPrice
+      : (v.weight ? (v.amount - v.freight) / v.weight : 0) -
+        (d.condition + d.freight + d.priceCut + d.freeze);
+    total += v.weight * unit + v.freight + v.special * d.specialRate -
+      d.project - d.tail;
+  });
+  return Math.round(total);
+}
+
 function renderFeedMonthly(feeds) {
   const byMonth = {};
   feeds.forEach(f => {
     const m = f.date.slice(0, 7);
-    if (!byMonth[m]) byMonth[m] = { count: 0, weight: 0, amount: 0, pending: 0 };
+    if (!byMonth[m]) byMonth[m] = { count: 0, weight: 0, amount: 0, pending: 0, list: [] };
     const r = byMonth[m];
-    r.count++; r.weight += f.weight; r.amount += f.amount;
+    r.count++; r.weight += f.weight; r.amount += f.amount; r.list.push(f);
     if (f.status === '待對帳') r.pending += f.amount;
   });
   const months = Object.keys(byMonth).sort().reverse();
@@ -4179,11 +4206,13 @@ function renderFeedMonthly(feeds) {
     const r = byMonth[m];
     return '<div class="month-card"><div class="month-head">' +
       '<div class="mname">' + escapeHtml(m) + '</div>' +
-      '<div class="mtotal">$' + fmt(r.amount) + '</div></div>' +
+      '<div class="mtotal">$' + fmt(feedActualPaid(m, r.list)) + '</div></div>' +
       '<div class="month-grid">' +
+      cell(t('actualPaid'), '$' + fmt(feedActualPaid(m, r.list))) +
+      cell(t('listTotal'), '$' + fmt(r.amount)) +
       cell(t('totalWeight'), fmt(r.weight) + ' kg') +
       cell(t('recordsCount'), r.count + ' ' + t('recordsUnit')) +
-      cell(t('avgPrice'), r.weight ? fmt(r.amount / r.weight, 2) : '—') +
+      cell(t('avgPrice'), r.weight ? fmt(r.amount / r.weight * 0.6, 2) + ' ' + t('perJin') : '—') +
       cell(t('pendingAmount'), '$' + fmt(r.pending)) +
       '</div></div>';
   }).join('');
