@@ -3882,9 +3882,11 @@ function renderEggDeposit() {
     deposits.slice(0, depositShowCount).map(d => {
       const details = [];
       if (d.method) details.push(escapeHtml(d.method));
-      if (d.checkNo) d.checkNo.split('、').forEach(c =>
-        details.push(escapeHtml(c)));
-      if (d.checkDue) details.push(t('checkDue') + ' ' + d.checkDue);
+      ((salesStatsData && salesStatsData.checks) || [])
+        .filter(c => c.date === d.date && d.type === '存入')
+        .forEach(c => details.push(escapeHtml(c.no) +
+          (c.due ? '（' + c.due + '）' : '') +
+          (c.amount ? ' $' + fmt(c.amount) : '')));
       if (d.note) details.push(escapeHtml(d.note));
       return '<div class="deposit-entry"><div class="de-head">' +
         '<span class="de-title">' + d.date + '　' + escapeHtml(d.type) + '</span>' +
@@ -3933,15 +3935,12 @@ function renderEggDeposit() {
       const data = await api('saveDeposit', {
         type: '存入', amount: amount, note: $('depositNote').value.trim(),
         method: depositMethod,
-        checkNo: [...document.querySelectorAll('.deposit-check-row')]
-          .map(r => {
-            const no = r.querySelector('.dc-no').value.trim();
-            const due = r.querySelector('.dc-due').value.replace(/-/g, '/');
-            const amt = r.querySelector('.dc-amt').value;
-            return no ? no + (due ? '（' + due + '）' : '') +
-              (amt ? ' $' + Number(amt).toLocaleString() : '') : '';
-          }).filter(Boolean).join('、'),
-        checkDue: ''
+        checks: [...document.querySelectorAll('.deposit-check-row')]
+          .map(r => ({
+            no: r.querySelector('.dc-no').value.trim(),
+            due: r.querySelector('.dc-due').value.replace(/-/g, '/'),
+            amount: Number(r.querySelector('.dc-amt').value) || 0
+          })).filter(c => c.no)
       });
       salesStatsData.deposits = data.deposits;
       renderSalesStats();
