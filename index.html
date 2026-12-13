@@ -2978,16 +2978,18 @@ function renderStats() {
   let html = '';
   if (ref) {
     const brokenRate = dayTotal(ref) > 0 ? ref.brokenEggs / dayTotal(ref) * 100 : 0;
-    html += stat(t('todayEggs') + (today ? '' : ' (' + ref.date.slice(5) + ')'),
+    html += stat(t('todayEggs'),
       fmt(dayTotal(ref)) + ' ' + t('boxes'),
-      [t('normalEggs') + ' ' + fmt(dayNormal(ref)) + ' ' + t('boxes'),
+      [ref.date.slice(5),
+       t('normalEggs') + ' ' + fmt(dayNormal(ref)) + ' ' + t('boxes'),
        t('washEggs') + ' ' + fmt(ref.washEggs) + ' ' + t('boxes'),
        t('brokenEggs') + ' ' + fmt(ref.brokenEggs) + ' ' + t('boxes'),
        today && yesterday ? t('vsYesterday') + pctChange(dayTotal(today), dayTotal(yesterday)) : '',
        today && lastWeek ? t('vsLastWeek') + pctChange(dayTotal(today), dayTotal(lastWeek)) : ''], true);
-    html += stat(t('eggRate') + '（' + (today ? t('today') : ref.date.slice(5)) + '）', fmt(farmRate(ref), 1) + '%',
-      [t('birdsOnHand') + ' ' + fmt(totalBirds()) + ' ' + t('birds')]);
-    html += stat(t('brokenRate'), fmt(brokenRate, 1) + '%', []);
+    html += stat(t('eggRate'), fmt(farmRate(ref), 1) + '%',
+      [ref.date.slice(5),
+       t('birdsOnHand') + ' ' + fmt(totalBirds()) + ' ' + t('birds')]);
+    html += stat(t('brokenRate'), fmt(brokenRate, 1) + '%', [ref.date.slice(5)]);
     html += stat(t('thisWeek'), fmt(weekTotal) + ' ' + t('boxes'),
       [weekStart + ' ~ ' + weekEnd,
        brokenLine(weekDays),
