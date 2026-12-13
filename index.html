@@ -4803,6 +4803,13 @@ async function loadAuditLogs() {
     renderAuditLogs();
   } catch (err) { settingsError(err); }
 }
+function fmtLogTime(s) {
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) +
+    ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
 function renderAuditLogs() {
   if (!auditLogs) return;
   const q = ($('logSearch').value || '').trim().toLowerCase();
@@ -4813,7 +4820,8 @@ function renderAuditLogs() {
     '<div class="house-card"><div class="house-head">' +
     '<div><span class="hname">' + escapeHtml(l.operator) + '</span>' +
     '<span class="status-chip">' + escapeHtml(l.action) + '</span></div>' +
-    '<div class="sub" style="color:var(--muted)">' + escapeHtml(l.time) + '</div></div>' +
+    '<div class="sub" style="color:var(--muted)">' +
+    escapeHtml(fmtLogTime(l.time)) + '</div></div>' +
     '<div style="margin-top:6px">' + escapeHtml(l.summary) + '</div>' +
     '<div class="sub" style="color:var(--muted)">' +
     escapeHtml(l.sheet) + (l.ref ? '／' + escapeHtml(l.ref) : '') + '</div></div>'
