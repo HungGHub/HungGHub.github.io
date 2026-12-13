@@ -488,7 +488,7 @@
       </label>
       <label class="field">
         <span data-i18n="note">備註</span>
-        <input type="text" id="saleNote" />
+        <textarea class="field-input" id="saleNote" rows="3"></textarea>
       </label>
       <div class="total-row">
         <span data-i18n="estAmount">預估金額</span>
@@ -567,7 +567,7 @@
       </label>
       <label class="field">
         <span data-i18n="note">備註</span>
-        <input type="text" id="feedNote" />
+        <textarea class="field-input" id="feedNote" rows="3"></textarea>
       </label>
       <div class="total-row">
         <span data-i18n="estAmount">預估金額</span>
@@ -628,7 +628,7 @@
       </div>
       <label class="field" style="margin-top:12px">
         <span data-i18n="note">備註</span>
-        <input type="text" id="expenseNote" />
+        <textarea class="field-input" id="expenseNote" rows="3"></textarea>
       </label>
     </div>
     <button class="primary" id="saveExpenseBtn" data-i18n="saveExpense">登錄支出</button>
@@ -1074,7 +1074,7 @@
         </div>
         <label class="field">
           <span data-i18n="note">備註</span>
-          <input type="text" id="discNote" />
+          <textarea class="field-input" id="discNote" rows="3"></textarea>
         </label>
         <button class="primary" id="saveDiscountBtn" data-i18n="saveDiscount">儲存折讓</button>
       </div>
@@ -3189,6 +3189,10 @@ function efText(id, labelKey, value) {
   return efField(labelKey, '<input type="text" id="' + id + '" value="' +
     escapeHtml(value || '') + '" />');
 }
+function efNote(id, labelKey, value) {
+  return efField(labelKey, '<textarea class="field-input" id="' + id +
+    '" rows="3">' + escapeHtml(value || '') + '</textarea>');
+}
 function efNum(id, labelKey, value, step) {
   return efField(labelKey, '<input type="number" inputmode="decimal" min="0" step="' +
     (step || 'any') + '" id="' + id + '" value="' + escapeHtml(value == null ? 0 : value) + '" />');
@@ -3340,7 +3344,7 @@ function openSaleEdit(rowNumber) {
     efNum('efNormal', 'normalEggs', s.normalBoxes) +
     efNum('efBroken', 'brokenEggs', s.brokenBoxes) + '</div>' +
     efSelect('efStatus', 'status', saleContext.statuses, s.status) +
-    efText('efNote', 'note', s.note));
+    efNote('efNote', 'note', s.note));
 }
 
 function openFeedEdit(rowNumber) {
@@ -3358,7 +3362,7 @@ function openFeedEdit(rowNumber) {
     efNum('efWeight', 'netWeight', f.weight) + '</div>' +
     efNum('efFreight', 'freight', f.freight) +
     efSelect('efStatus', 'status', feedContext.statuses, f.status) +
-    efText('efNote', 'note', f.note));
+    efNote('efNote', 'note', f.note));
 }
 
 function openMiscEdit(type, rowNumber) {
@@ -3382,7 +3386,7 @@ function openMiscEdit(type, rowNumber) {
     efSelect('efStatus', inc ? 'receiveStatus' : 'status',
       ctx.statuses, e.status) + '</div>' +
     efNum('efAmount', 'expenseAmount', e.amount) +
-    efText('efNote', 'note', e.note));
+    efNote('efNote', 'note', e.note));
 }
 
 function openPriceEdit(rowNumber) {
