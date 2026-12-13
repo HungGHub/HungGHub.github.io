@@ -3964,7 +3964,16 @@ function renderSalesTrend() {
 const DONUT_COLORS = ['#166534', '#22c55e', '#f59e0b', '#0ea5e9', '#a855f7', '#ef4444', '#64748b'];
 function renderCustomerDonut(sales) {
   const byCustomer = {};
-  sales.forEach(s => { byCustomer[s.customer] = (byCustomer[s.customer] || 0) + s.amount; });
+  [...new Set(sales.map(s => saleWeekRange(s.date).start))].forEach(ws => {
+    const weekSales = sales.filter(s => saleWeekRange(s.date).start === ws);
+    const gross = weekSales.reduce((sum, x) => sum + x.amount, 0);
+    const settled = calcWeeklySettlement(
+      { start: ws, end: shiftDate(ws, 6) }, weekSales).amount;
+    const ratio = gross ? settled / gross : 1;
+    weekSales.forEach(s => {
+      byCustomer[s.customer] = (byCustomer[s.customer] || 0) + s.amount * ratio;
+    });
+  });
   const entries = Object.keys(byCustomer)
     .map(k => ({ name: k, amount: byCustomer[k] }))
     .sort((a, b) => b.amount - a.amount);
