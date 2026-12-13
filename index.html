@@ -2493,8 +2493,6 @@ function renderDashboardOverview() {
         t('expenseLabel') + ' $' + fmt(expense)
       ]);
     };
-    html += balanceCard(t('monthBalance'), monthPrefix,
-      monthSales, monthIncome || 0, monthFeed, monthExpense);
     const prevDate = new Date(Number(monthPrefix.slice(0, 4)),
       Number(monthPrefix.slice(5, 7)) - 2, 1);
     const prevPrefix = prevDate.getFullYear() + '/' +
@@ -2504,6 +2502,8 @@ function renderDashboardOverview() {
       incomeStatsData ? sumByPrefix(incomeStatsData.incomes, prevPrefix) : 0,
       sumByPrefix(feedStatsData.feeds, prevPrefix),
       sumByPrefix(expenseStatsData.expenses, prevPrefix));
+    html += balanceCard(t('monthBalance'), monthPrefix,
+      monthSales, monthIncome || 0, monthFeed, monthExpense);
   }
 
   $('dashOverviewDate').textContent = todayStr;
