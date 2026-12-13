@@ -3853,13 +3853,23 @@ function renderEggDeposit() {
     '<input id="depositNote" type="text">' +
     '<button class="primary" id="depositSaveBtn" style="margin-top:10px">' +
     t('depositIn') + '</button>' +
-    deposits.slice(0, 10).map(d =>
-      '<div class="house-detail" style="margin-top:8px"><span>' + d.date +
-      '</span><span>' + escapeHtml(d.type) + ' $' + fmt(d.amount) + '</span>' +
-      (d.method ? '<span>' + escapeHtml(d.method) + '</span>' : '') +
-      (d.checkNo ? '<span>' + t('checkNo') + ' ' + escapeHtml(d.checkNo) + '</span>' : '') +
-      (d.checkDue ? '<span>' + t('checkDue') + ' ' + d.checkDue + '</span>' : '') +
-      (d.note ? '<span>' + escapeHtml(d.note) + '</span>' : '') + '</div>').join('');
+    '<div class="settle-rows">' +
+    deposits.slice(0, depositShowCount).map(d =>
+      settleRow(d.date + ' ' + escapeHtml(d.type),
+        [d.method, d.checkNo ? t('checkNo') + ' ' + d.checkNo : '',
+         d.checkDue ? t('checkDue') + ' ' + d.checkDue : '', d.note]
+          .filter(Boolean).map(escapeHtml).join('　'),
+        (d.type === '扣抵' ? '-$' : '+$') + fmt(d.amount))).join('') +
+    '</div>' +
+    (deposits.length > depositShowCount
+      ? '<button class="secondary" id="depositMoreBtn" style="margin-top:10px">' +
+        t('showMoreWeeks') + '（' + depositShowCount + ' / ' + deposits.length +
+        '）</button>' : '');
+  const depMore = $('depositMoreBtn');
+  if (depMore) depMore.onclick = () => {
+    depositShowCount += 10;
+    renderEggDeposit();
+  };
   const addCheckRow = () => {
     const div = document.createElement('div');
     div.className = 'deposit-check-row';
@@ -3908,6 +3918,7 @@ function settleRow(label, calc, value, total) {
 }
 
 let settlementShowCount = 12;
+let depositShowCount = 10;
 
 function renderWeeklySettlements(sales) {
   const starts = [...new Set(sales.map(s => saleWeekRange(s.date).start))].sort().reverse();
