@@ -1834,7 +1834,8 @@ function syncHeaderHeight() {
 window.addEventListener('resize', syncHeaderHeight);
 let headerCompact = false;
 window.addEventListener('scroll', () => {
-  const compact = window.scrollY > 90;
+  // 遲滯區間避免標題縮放造成捲動位置來回跨越門檻而閃爍
+  const compact = headerCompact ? window.scrollY > 30 : window.scrollY > 160;
   if (compact !== headerCompact) {
     headerCompact = compact;
     document.getElementById('appHeader').classList.toggle('compact', compact);
