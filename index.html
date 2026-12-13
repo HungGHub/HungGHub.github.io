@@ -4026,10 +4026,10 @@ function renderFeedStats() {
   const lastYearList = feeds.filter(f => f.date.startsWith(String(Number(yearPrefix) - 1)));
   html += stat(t('lastYearTotal'), '$' + fmt(sum(lastYearList)),
     [fmt(weight(lastYearList)) + ' kg']);
+  html += stat(t('pendingAmount'), '$' + fmt(sum(pendingList)),
+    [pendingList.length + ' ' + t('recordsUnit')]);
   html += stat(t('avgPrice'), latest ? fmt(latest.price, 2) + ' ' + t('perKg') : '—',
     [latest ? latest.date : '']);
-  html += stat(t('pendingAmount'), '$' + fmt(sum(pendingList)),
-    [pendingList.length + ' ' + t('recordsUnit')], true);
   $('feedOverview').innerHTML = html;
 
   renderFeedMonthlyChart(feeds);
@@ -4188,7 +4188,7 @@ function feedActualPaid(month, list) {
       ? d.lockedPrice
       : (v.weight ? (v.amount - v.freight) / v.weight : 0) -
         (d.condition + d.freight + d.priceCut + d.freeze);
-    total += v.weight * unit + v.freight + v.special * d.specialRate -
+    total += v.weight * unit + v.freight + Math.floor(v.special * d.specialRate) -
       d.project - d.tail;
   });
   return Math.round(total);
