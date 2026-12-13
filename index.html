@@ -2385,6 +2385,22 @@ function renderDashboardOverview() {
     html += stat(t('wholeFarmBirds'), fmt(birds) + ' ' + t('birdsUnit'), sub, true);
   }
 
+  // 今日產蛋
+  if (can('dashboard', 'stats') && statsData) {
+    const today = statsData.days.find(d => d.date === todayStr);
+    if (today) {
+      let total = (today.washEggs || 0) + (today.brokenEggs || 0);
+      for (let i = 1; i <= 7; i++) total += today.eggs[i] || 0;
+      let birds = 0;
+      for (let i = 1; i <= 7; i++) birds += (statsData.houses[i] || {}).remainingBirds || 0;
+      html += stat(t('todayEggs'), fmt(total) + ' ' + t('boxesUnit'), [
+        birds > 0 ? t('eggRate') + ' ' + fmt(total * 200 / birds * 100, 1) + '%' : ''
+      ]);
+    } else {
+      html += stat(t('todayEggs'), '—', [t('alertNotReported')]);
+    }
+  }
+
   // 蛋庫存：累計產蛋（正常含洗蛋／破蛋分開）− 累計銷售，與試算表月銷售統計同口徑
   if (can('dashboard', 'stats') && can('dashboard', 'salesStats') && statsData && salesStatsData) {
     let prodNormal = 0, prodBroken = 0;
@@ -2405,23 +2421,7 @@ function renderDashboardOverview() {
       t('normalInventory') + ' ' + fmt(invNormal) + ' ' + t('boxesUnit'),
       t('brokenInventory') + ' ' + fmt(invBroken) + ' ' + t('boxesUnit'),
       invTotal > 0 ? t('inventoryRate') + ' ' + fmt(invNormal / invTotal * 100, 1) + '%' : ''
-    ], true);
-  }
-
-  // 今日產蛋
-  if (can('dashboard', 'stats') && statsData) {
-    const today = statsData.days.find(d => d.date === todayStr);
-    if (today) {
-      let total = (today.washEggs || 0) + (today.brokenEggs || 0);
-      for (let i = 1; i <= 7; i++) total += today.eggs[i] || 0;
-      let birds = 0;
-      for (let i = 1; i <= 7; i++) birds += (statsData.houses[i] || {}).remainingBirds || 0;
-      html += stat(t('todayEggs'), fmt(total) + ' ' + t('boxesUnit'), [
-        birds > 0 ? t('eggRate') + ' ' + fmt(total * 200 / birds * 100, 1) + '%' : ''
-      ]);
-    } else {
-      html += stat(t('todayEggs'), '—', [t('alertNotReported')]);
-    }
+    ]);
   }
 
   // 上週／本週銷售蛋款（銷售週週六到週五）
