@@ -2535,7 +2535,7 @@ function renderDashboardOverview() {
       : pendingList.length === 0
         ? [t('settledDone') + '（' + list.length + ' ' + t('recordsUnit') + '）']
       : [dispVal('待對帳') + '（' + pendingList.length + ' ' + t('recordsUnit') + '）',
-         '$' + fmt(pendingList.reduce((s, x) => s + x.amount, 0))];
+         '$' + fmt(pendingList.reduce((s, x) => s + settledSaleAmount(x), 0))];
     const st = calcWeeklySettlement(range, list);
     return stat(label, '$' + fmt(st.amount), [
       range.start + '–' + range.end.slice(5),
@@ -3708,6 +3708,19 @@ function calcWeeklySettlement(range, list) {
   };
 }
 
+function settledRatio(weekStart) {
+  const weekSales = salesStatsData.sales
+    .filter(s => saleWeekRange(s.date).start === weekStart);
+  const gross = weekSales.reduce((sum, x) => sum + x.amount, 0);
+  if (!gross) return 1;
+  return calcWeeklySettlement(
+    { start: weekStart, end: shiftDate(weekStart, 6) }, weekSales).amount / gross;
+}
+
+function settledSaleAmount(s) {
+  return s.amount * settledRatio(saleWeekRange(s.date).start);
+}
+
 function settlementDetailLines(st) {
   const lines = [];
   if (st.newBoxes > 0) {
@@ -3920,7 +3933,7 @@ function renderSalesTrend() {
   if (!salesStatsData) return;
   const todayStr = salesStatsData.serverDate;
   const byDate = {};
-  salesStatsData.sales.forEach(s => { byDate[s.date] = (byDate[s.date] || 0) + s.amount; });
+  salesStatsData.sales.forEach(s => { byDate[s.date] = (byDate[s.date] || 0) + settledSaleAmount(s); });
   let dates = Object.keys(byDate).sort();
   if (salesTrendRange === 'month') {
     dates = dates.filter(d => d.startsWith(todayStr.slice(0, 7)));
@@ -4018,7 +4031,7 @@ function renderStatusBars(sales) {
   const byStatus = {};
   sales.filter(s => inRecent3Months(s.date, salesStatsData.serverDate)).forEach(s => {
     if (!byStatus[s.status]) byStatus[s.status] = { amount: 0, count: 0 };
-    byStatus[s.status].amount += s.amount;
+    byStatus[s.status].amount += settledSaleAmount(s);
     byStatus[s.status].count++;
   });
   const maxV = Math.max.apply(null, statuses.map(s => (byStatus[s] || {}).amount || 0)) || 1;
@@ -4041,8 +4054,14 @@ function renderSalesMonthly(sales) {
     if (!byMonth[m]) byMonth[m] = { count: 0, normal: 0, broken: 0, amount: 0, pending: 0 };
     const r = byMonth[m];
     r.count++; r.normal += s.normalBoxes; r.broken += s.brokenBoxes;
-    r.amount += s.amount;
-    if (s.status === '待對帳') r.pending += s.amount;
+    if (s.status === '待對帳') r.pending += settledSaleAmount(s);
+  });
+  [...new Set(sales.map(s => saleWeekRange(s.date).start))].forEach(ws => {
+    const m = shiftDate(ws, 6).slice(0, 7);
+    if (!byMonth[m]) byMonth[m] = { count: 0, normal: 0, broken: 0, amount: 0, pending: 0 };
+    byMonth[m].amount += calcWeeklySettlement(
+      { start: ws, end: shiftDate(ws, 6) },
+      sales.filter(s => saleWeekRange(s.date).start === ws)).amount;
   });
   const months = Object.keys(byMonth).sort().reverse();
   if (!months.length) { $('salesMonthlyCards').innerHTML = '<div class="empty-state">' + t('noData') + '</div>'; return; }
