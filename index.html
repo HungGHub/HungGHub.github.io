@@ -2573,7 +2573,7 @@ function renderDashboardOverview() {
 
   $('dashOverviewDate').textContent = todayStr;
   $('dashOverview').innerHTML = html ||
-    '<div style="color:var(--muted)">' + escapeHtml(t('loading')) + '</div>';
+    '<div class="empty-state">' + escapeHtml(t('noPermission')) + '</div>';
 }
 
 // ---------- 離線佇列 ----------
