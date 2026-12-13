@@ -3685,11 +3685,7 @@ function calcWeeklySettlement(range, list) {
   const eggDeductions = ((salesStatsData && salesStatsData.expenses) || [])
     .filter(e => e.date >= range.start && e.date <= range.end &&
       (e.payment === '蛋款扣除' || e.status === '已蛋款扣除'));
-  const eggIncomes = ((salesStatsData && salesStatsData.incomes) || [])
-    .filter(e => e.date >= range.start && e.date <= range.end &&
-      (e.payment === '蛋款扣除' || e.status === '已蛋款扣除'));
-  const eggDeductTotal = eggDeductions.reduce((sum, e) => sum + (e.amount || 0), 0) -
-    eggIncomes.reduce((sum, e) => sum + (e.amount || 0), 0);
+  const eggDeductTotal = eggDeductions.reduce((sum, e) => sum + (e.amount || 0), 0);
   const amount = Math.round(oldBoxes * oldPrice * 20 + newBoxes * newPrice * 20 -
     brokenBoxes * deduction) - eggDeductTotal;
   const saved = ((salesStatsData && salesStatsData.settlements) || [])
@@ -3698,7 +3694,7 @@ function calcWeeklySettlement(range, list) {
     weekStart: range.start, weekEnd: range.end, totalBoxes: totalBoxes,
     brokenBoxes: brokenBoxes, oldBoxes: oldBoxes, oldPrice: oldPrice,
     newBoxes: newBoxes, newPrice: newPrice, brokenDeduction: deduction,
-    eggDeductTotal: eggDeductTotal, eggDeductions: eggDeductions, eggIncomes: eggIncomes,
+    eggDeductTotal: eggDeductTotal, eggDeductions: eggDeductions,
     amount: saved ? saved.amount : amount, saved: !!saved,
     status: saved ? saved.status : ''
   };
@@ -3716,9 +3712,6 @@ function settlementDetailLines(st) {
     lines.push(t('brokenDeductLine') + ' ' + fmt(st.brokenBoxes) + ' ' +
       t('boxesUnit') + ' × ' + fmt(st.brokenDeduction));
   }
-  (st.eggIncomes || []).forEach(e => {
-    lines.push(t('eggDeductLine') + ' ' + e.item + ' +$' + fmt(e.amount));
-  });
   (st.eggDeductions || []).forEach(e => {
     lines.push(t('eggDeductLine') + ' ' + e.item + ' $' + fmt(e.amount));
   });
@@ -4829,7 +4822,7 @@ function buildIncomeForm() {
   };
   fillSelect('expenseCategory', incomeContext.categories, '');
   fillSelect('expenseHouse', incomeContext.houses, '全場共用');
-  fillSelect('expensePayment', incomeContext.payments, '');
+  fillSelect('expensePayment', incomeContext.payments.filter(v => v !== '蛋款扣除'), '');
   fillSelect('expenseStatus', incomeContext.statuses, '待收款');
   renderRecentList(incomeContext.recentIncomes, 'noIncomes');
 }
