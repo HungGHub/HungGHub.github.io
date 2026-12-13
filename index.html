@@ -2447,14 +2447,14 @@ function renderDashboardOverview() {
     const broken = list.reduce((s, x) => s + (x.brokenBoxes || 0), 0);
     const pendingList = list.filter(s => s.status === '待對帳');
     const settleLines = list.length === 0 ? [noSalesText]
-      : pendingList.length === 0 ? [t('settledDone')]
+      : pendingList.length === 0
+        ? [t('settledDone') + '（' + list.length + ' ' + t('recordsUnit') + '）']
       : [dispVal('待對帳') + '（' + pendingList.length + ' ' + t('recordsUnit') + '）',
          '$' + fmt(pendingList.reduce((s, x) => s + x.amount, 0))];
     return stat(label, '$' + fmt(list.reduce((s, x) => s + x.amount, 0)), [
       range.start + '–' + range.end.slice(5),
       fmt(boxes) + ' ' + t('boxesUnit') +
-        (broken > 0 ? '（' + t('brokenBoxesNote', { n: fmt(broken) }) + '）' : ''),
-      list.length + ' ' + t('recordsUnit')
+        (broken > 0 ? '（' + t('brokenBoxesNote', { n: fmt(broken) }) + '）' : '')
     ].concat(settleLines));
   };
   if (can('dashboard', 'salesStats') && salesStatsData) {
