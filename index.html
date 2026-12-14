@@ -3110,12 +3110,12 @@ function renderDashboardOverview() {
   if (can('dashboard', 'salesStats') && salesStatsData) {
     const week = saleWeekRange(todayStr);
     const lastWeek = { start: shiftDate(week.start, -7), end: shiftDate(week.start, -1) };
-    html += weekSalesCard(t('lastWeekSalesPayment'), lastWeek,
-      salesStatsData.sales.filter(s => s.date >= lastWeek.start && s.date <= lastWeek.end),
-      t('noSalesLastWeek'));
     html += weekSalesCard(t('thisWeekSalesPayment'), week,
       salesStatsData.sales.filter(s => s.date >= week.start && s.date <= todayStr),
       t('noSalesThisWeek'));
+    html += weekSalesCard(t('lastWeekSalesPayment'), lastWeek,
+      salesStatsData.sales.filter(s => s.date >= lastWeek.start && s.date <= lastWeek.end),
+      t('noSalesLastWeek'));
     monthSales = salesStatsData.sales
       .filter(s => s.date.startsWith(monthPrefix))
       .reduce((s, x) => s + x.amount, 0);
@@ -3169,14 +3169,14 @@ function renderDashboardOverview() {
       Number(monthPrefix.slice(5, 7)) - 2, 1);
     const prevPrefix = prevDate.getFullYear() + '/' +
       String(prevDate.getMonth() + 1).padStart(2, '0');
+    html += balanceCard(t('monthBalance'), monthPrefix,
+      salesByWeekMonth(monthPrefix), monthIncome || 0, monthFeed,
+      expenseByMonth(monthPrefix));
     html += balanceCard(t('lastMonthBalance'), prevPrefix,
       salesByWeekMonth(prevPrefix),
       incomeStatsData ? sumByPrefix(incomeStatsData.incomes, prevPrefix) : 0,
       feedActualForList(feedStatsData.feeds.filter(f => f.date.startsWith(prevPrefix))),
       expenseByMonth(prevPrefix));
-    html += balanceCard(t('monthBalance'), monthPrefix,
-      salesByWeekMonth(monthPrefix), monthIncome || 0, monthFeed,
-      expenseByMonth(monthPrefix));
   }
 
   $('dashOverviewDate').textContent = todayStr;
