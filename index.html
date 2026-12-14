@@ -6109,10 +6109,20 @@ function renderPayroll() {
 }
 function clockWithGps(kind) {
   const farm = window.__farmGps || null;
-  const send = (lat, lng, dist) => api('clock', { kind: kind, lat: lat,
-    lng: lng, distance: dist }).then(d => { hrData = d; renderHR();
-    showToast(kind === 'in' ? '上班打卡完成' : '下班打卡完成'); })
-    .catch(e => showToast(e.message));
+  const btn = $(kind === 'in' ? 'clockInBtn' : 'clockOutBtn');
+  const orig = btn.textContent;
+  btn.disabled = true; btn.textContent = '定位中…';
+  showToast('定位中，請稍候');
+  const send = (lat, lng, dist) => {
+    btn.textContent = '打卡中…';
+    api('clock', { kind: kind, lat: lat, lng: lng, distance: dist })
+      .then(d => { hrData = d; renderHR();
+        btn.textContent = '✓ 已打卡';
+        showToast(kind === 'in' ? '上班打卡完成' : '下班打卡完成');
+        setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 2000); })
+      .catch(e => { btn.disabled = false; btn.textContent = orig;
+        showToast(e.message); });
+  };
   if (!navigator.geolocation) return send('', '', 0);
   navigator.geolocation.getCurrentPosition(pos => {
     const lat = pos.coords.latitude, lng = pos.coords.longitude;
