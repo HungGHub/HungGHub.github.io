@@ -5970,6 +5970,7 @@ function renderHR() {
   $('empAddBtn').onclick = () => fillEmployeeForm({});
   $('hrEmployeeList').querySelectorAll('[data-emp]').forEach(b =>
     b.onclick = () => fillEmployeeForm(emps.find(e => e.row == b.dataset.emp)));
+  const batchEmps = emps.filter(e => e.status === '在職');
   $('hrAttendanceForm').innerHTML =
     '<div class="hint" style="text-align:left;line-height:1.9">' +
     '月薪：只登記請假，正常上班不用登錄<br>' +
@@ -5979,9 +5980,9 @@ function renderHR() {
     '時薪／日薪／計件沒上班不用登錄，填了時數或箱數才儲存<br>' +
     '當天現領：只適用時薪／日薪／計件</div>' +
     hrField('attDate', '日期', hrData.serverDate.replace(/\//g, '-'), 'date') +
-    emps.map((e, i) => {
+    batchEmps.map((e, i) => {
       const monthly = e.payType === '月薪';
-      const opts = ['正常上班（不登錄）', '休假', '特休', '病假', '事假'];
+      const opts = ['正常上班（不登錄）', '特休', '病假', '事假'];
       return '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
         escapeHtml(e.name) + '　' + escapeHtml(e.payType) + '</span></div>' +
         (monthly
@@ -5993,7 +5994,7 @@ function renderHR() {
           ? hrField('attHours' + i, '時數', '', 'number') : '') +
         (e.payType === '計件' && e.pieceSource === '手動'
           ? hrField('attBoxes' + i, '箱數', '', 'number') : '') +
-        (monthly ? '' :
+        (monthly || (e.payType === '計件' && e.pieceSource !== '手動') ? '' :
           '<label><input type="checkbox" id="attDaily' + i +
           '" style="width:auto"> 當天現領（日結，月結不重複）</label>') +
         '</div>';
@@ -6002,7 +6003,7 @@ function renderHR() {
   $('attSaveBtn').onclick = async () => {
     const date = $('attDate').value.replace(/-/g, '/');
     let saved = 0;
-    for (let i = 0; i < emps.length; i++) {
+    for (let i = 0; i < batchEmps.length; i++) {
       const statusEl = $('attStatus' + i);
       const status = statusEl ? statusEl.value : '上班';
       if (status.startsWith('正常上班')) continue;
@@ -6010,13 +6011,13 @@ function renderHR() {
       const hours = $('attHours' + i) ? Number($('attHours' + i).value) || 0 : 0;
       const boxes = $('attBoxes' + i) ? Number($('attBoxes' + i).value) || 0 : 0;
       hrData = await api('saveAttendance', { attendance: {
-        date: date, name: emps[i].name, status: status,
+        date: date, name: batchEmps[i].name, status: status,
         hours: hours, boxes: boxes } });
       saved++;
       const dailyEl = $('attDaily' + i);
       if (dailyEl && dailyEl.checked) {
         const att = hrData.attendance[hrData.attendance.length - 1];
-        const emp = emps[i];
+        const emp = batchEmps[i];
         const amt = emp.payType === '日薪' ? (hours >= 6 ? emp.daily : emp.daily / 2)
           : emp.payType === '時薪' ? Math.round(emp.hourly * hours)
           : emp.payType === '計件' ? Math.round(emp.pieceRate * boxes) : 0;
@@ -6045,6 +6046,8 @@ function renderHR() {
       (!settled && emp.payType && emp.payType !== '月薪' && a.status === '上班'
         ? '<button class="secondary" data-daily="' + a.row +
           '">當天現領發薪</button>' : '') +
+      (settled ? '' : '<button class="secondary" data-attdel="' + a.row +
+        '">刪除這筆</button>') +
       '</div>';
   }).join('') : '<div class="empty-state">本月尚無出勤紀錄</div>';
   $('hrAttendanceList').querySelectorAll('[data-daily]').forEach(btn => {
@@ -6061,6 +6064,14 @@ function renderHR() {
       renderHR(); showToast('已現領並寫入雜項支出');
     };
   });
+  $('hrAttendanceList').querySelectorAll('[data-attdel]').forEach(btn => {
+    btn.onclick = async () => {
+      if (!confirm('刪除這筆出勤紀錄？')) return;
+      hrData = await api('deleteAttendance',
+        { row: Number(btn.dataset.attdel) });
+      renderHR(); showToast('出勤紀錄已刪除');
+    };
+  });
   renderPayroll();
 }
 function fillEmployeeForm(e) {
@@ -6070,6 +6081,11 @@ function fillEmployeeForm(e) {
     '<input type="hidden" id="empRow" value="' + (e.row || '') + '">' +
     hrField('empName', '姓名', e.name) + hrField('empAccount', '登入帳號', e.account) +
     hrField('empHire', '到職日', (e.hireDate || '').replace(/\//g, '-'), 'date') +
+    '<label>狀態</label><select id="empStatus" class="field-input">' +
+    ['在職', '離職'].map(x => '<option' +
+      (e.status === x ? ' selected' : '') + '>' + x + '</option>').join('') +
+    '</select>' +
+    hrField('empLeave', '離職日', (e.leaveDate || '').replace(/\//g, '-'), 'date') +
     '<label>薪資方式</label><select id="empPayType" class="field-input">' +
     ['月薪', '時薪', '日薪', '計件'].map(x => '<option' +
       (e.payType === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
@@ -6092,6 +6108,7 @@ function fillEmployeeForm(e) {
     hrField('empAttBonus', '全勤獎金（元，0=停用）', e.attendanceBonus, 'number') +
     hrField('empSenBonus', '久任獎金（元，0=停用）', e.seniorityBonus, 'number') +
     hrField('empIncBonus', '激勵獎金（元，0=停用）', e.incentiveBonus, 'number') +
+    hrField('empNote', '備註', e.note) +
     '<button class="primary" id="empSaveBtn" style="margin-top:10px">儲存員工</button>' +
     '<button class="secondary" id="empCancelBtn">取消</button>';
   const togglePayFields = () => {
@@ -6115,7 +6132,8 @@ function fillEmployeeForm(e) {
       laborSelf: v('empLabor'), healthSelf: v('empHealth'),
       pensionSelf: v('empPension'), employerCost: v('empEmployer'),
       attendanceBonus: v('empAttBonus'), seniorityBonus: v('empSenBonus'),
-      incentiveBonus: v('empIncBonus'), status: '在職' } });
+      incentiveBonus: v('empIncBonus'), status: v('empStatus'),
+      leaveDate: v('empLeave').replace(/-/g, '/'), note: v('empNote') } });
     $('hrEmployeeForm').classList.add('hidden');
     renderHR(); showToast('員工已儲存');
   };
@@ -6124,7 +6142,8 @@ function calcPayrollRows(month) {
   const atts = hrData.attendance.filter(a => a.date.startsWith(month) &&
     a.dailySettled !== '已日結');
   const sales = (salesStatsData && salesStatsData.sales) || [];
-  return hrData.employees.filter(e => e.status === '在職').map(e => {
+  return hrData.employees.filter(e => e.status === '在職' ||
+    atts.some(a => a.name === e.name)).map(e => {
     const mine = atts.filter(a => a.name === e.name);
     const hours = mine.reduce((s, a) => s + a.hours, 0);
     const days = mine.filter(a => a.status === '上班').length;
@@ -6139,10 +6158,15 @@ function calcPayrollRows(month) {
       if (e.pieceSource === '全場' && statsData) {
         boxes = (statsData.days || []).filter(d => d.date.startsWith(month))
           .reduce((s, d) => s + dayTotal(d), 0);
+      } else if (e.pieceSource === '負責棟別' && statsData) {
+        const hs = String(e.houses || '').split(/[,，、\s]+/)
+          .map(x => Number(x)).filter(x => x >= 1 && x <= 7);
+        boxes = (statsData.days || []).filter(d => d.date.startsWith(month))
+          .reduce((s, d) => s + hs.reduce((t, h) => t + (d.eggs[h] || 0), 0), 0);
       }
       base = Math.round(e.pieceRate * boxes);
     }
-    if (e.floorPay) base = Math.max(base, e.floorPay);
+    if (e.payType === '計件' && e.floorPay) base = Math.max(base, e.floorPay);
     const deduction = e.payType === '月薪'
       ? Math.round(e.monthly / 30 * leaveDays) : 0;
     const bonus = (leaveDays === 0 ? e.attendanceBonus : 0) +
