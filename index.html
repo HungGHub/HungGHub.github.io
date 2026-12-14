@@ -6028,33 +6028,39 @@ function renderHR() {
   const today = hrData.serverDate;
   const atts = hrData.attendance.filter(a => a.date >= today.slice(0, 8) + '01')
     .slice().reverse();
-  $('hrAttendanceList').innerHTML = atts.length ? atts.map(a =>
-    '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
-    escapeHtml(a.name) + '</span><span class="de-amount">' + a.hours +
-    ' 小時</span></div><div class="de-detail">' +
-    '日期：' + a.date + '<br>狀態：' + escapeHtml(a.status) +
-    '<br>上班：' + (a.clockIn || '—') + '<br>下班：' + (a.clockOut || '尚未打卡') +
-    (a.boxes ? '<br>箱數：' + a.boxes + ' 箱' : '') +
-    (a.distance ? '<br>距離：' + a.distance + ' 公尺' : '') +
-    (a.abnormal ? '<br>異常：' + escapeHtml(a.abnormal) : '') +
-    '<br>來源：' + escapeHtml(a.source) +
-    (a.dailySettled === '已日結' ? '<br>日結：已發 $' + fmt(a.dailyAmount) : '') +
-    (a.note ? '<br>備註：' + escapeHtml(a.note) : '') +
-    '</div>' + (a.dailySettled === '已日結' ? '' :
-      '<button class="secondary" data-settle="' + a.row + '">當天日結發薪</button>') +
-    '</div>').join('') : '<div class="empty-state">本月尚無出勤</div>';
-  $('hrAttendanceList').querySelectorAll('[data-settle]').forEach(b =>
-    b.onclick = async () => {
-      const a = hrData.attendance.find(x => x.row == b.dataset.settle);
-      const emp = emps.find(e => e.name === a.name) || {};
-      let amt = emp.payType === '日薪' ? (a.hours >= 6 ? emp.daily : emp.daily / 2)
-        : emp.payType === '時薪' ? Math.round(emp.hourly * a.hours)
-        : emp.payType === '計件' ? Math.round(emp.pieceRate * a.boxes) : 0;
-      const input = prompt(a.name + ' 日結金額（元）', amt);
-      if (input == null) return;
-      hrData = await api('dailySettle', { row: a.row, amount: Number(input) });
-      renderHR(); showToast('已日結並寫入雜項支出');
-    });
+  $('hrAttendanceList').innerHTML = atts.length ? atts.map(a => {
+    const emp = emps.find(e => e.name === a.name) || {};
+    const settled = a.dailySettled === '已日結';
+    const right = emp.payType === '月薪' ? escapeHtml(a.status)
+      : a.hours ? a.hours + ' 小時'
+      : a.boxes ? a.boxes + ' 箱' : '';
+    return '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
+      escapeHtml(a.name) + '</span><span class="de-amount">' + right +
+      '</span></div><div class="de-detail">' +
+      '日期：' + a.date +
+      (emp.payType === '月薪' ? '' : '<br>狀態：' + escapeHtml(a.status)) +
+      (settled ? '<br>當天現領：$' + fmt(a.dailyAmount) : '') +
+      (a.note ? '<br>備註：' + escapeHtml(a.note) : '') +
+      '</div>' +
+      (!settled && emp.payType && emp.payType !== '月薪' && a.status === '上班'
+        ? '<button class="secondary" data-daily="' + a.row +
+          '">當天現領發薪</button>' : '') +
+      '</div>';
+  }).join('') : '<div class="empty-state">本月尚無出勤紀錄</div>';
+  $('hrAttendanceList').querySelectorAll('[data-daily]').forEach(btn => {
+    btn.onclick = async () => {
+      const att = atts.find(a => a.row === Number(btn.dataset.daily));
+      const emp = emps.find(e => e.name === att.name) || {};
+      const auto = emp.payType === '日薪'
+        ? (att.hours >= 6 ? emp.daily : emp.daily / 2)
+        : emp.payType === '時薪' ? Math.round(emp.hourly * att.hours)
+        : emp.payType === '計件' ? Math.round(emp.pieceRate * att.boxes) : 0;
+      const amt = prompt('現領金額（元）', auto);
+      if (amt === null) return;
+      hrData = await api('dailySettle', { row: att.row, amount: Number(amt) || 0 });
+      renderHR(); showToast('已現領並寫入雜項支出');
+    };
+  });
   renderPayroll();
 }
 function fillEmployeeForm(e) {
