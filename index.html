@@ -5972,42 +5972,42 @@ function renderHR() {
     b.onclick = () => fillEmployeeForm(emps.find(e => e.row == b.dataset.emp)));
   $('hrAttendanceForm').innerHTML =
     hrField('attDate', '日期', hrData.serverDate.replace(/\//g, '-'), 'date') +
-    '<label>員工</label><select id="attName" class="field-input">' +
-    emps.map(e => '<option>' + escapeHtml(e.name) + '</option>').join('') + '</select>' +
-    '<label>狀態</label><select id="attStatus" class="field-input">' +
-    ['上班', '休假', '特休', '病假', '事假'].map(x =>
-      '<option>' + x + '</option>').join('') + '</select>' +
-    '<div id="attHoursWrap">' + hrField('attHours', '時數', '', 'number') + '</div>' +
-    '<div id="attBoxesWrap">' + hrField('attBoxes', '箱數', '', 'number') + '</div>' +
-    '<label><input type="checkbox" id="attDailyPay" style="width:auto"> 當天現領（日結）</label>' +
-    hrField('attDailyAmount', '現領金額（元，留空自動計算）', '', 'number') +
-    '<button class="primary" id="attSaveBtn" style="margin-top:10px">儲存出勤</button>';
-  const toggleAttFields = () => {
-    const emp = emps.find(e => e.name === $('attName').value) || {};
-    $('attHoursWrap').classList.toggle('hidden',
-      !['時薪', '日薪'].includes(emp.payType));
-    $('attBoxesWrap').classList.toggle('hidden',
-      !(emp.payType === '計件' && emp.pieceSource === '手動'));
-  };
-  $('attName').onchange = toggleAttFields;
-  toggleAttFields();
+    emps.map((e, i) =>
+      '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
+      escapeHtml(e.name) + '　' + escapeHtml(e.payType) + '</span></div>' +
+      '<label>狀態</label><select id="attStatus' + i + '" class="field-input">' +
+      ['上班', '休假', '特休', '病假', '事假', '未登錄'].map(x =>
+        '<option' + (x === '未登錄' ? ' selected' : '') + '>' + x +
+        '</option>').join('') + '</select>' +
+      (['時薪', '日薪'].includes(e.payType)
+        ? hrField('attHours' + i, '時數', '', 'number') : '') +
+      (e.payType === '計件' && e.pieceSource === '手動'
+        ? hrField('attBoxes' + i, '箱數', '', 'number') : '') +
+      '<label><input type="checkbox" id="attDaily' + i +
+      '" style="width:auto"> 當天現領</label></div>').join('') +
+    '<button class="primary" id="attSaveBtn" style="margin-top:10px">全部儲存</button>';
   $('attSaveBtn').onclick = async () => {
-    hrData = await api('saveAttendance', { attendance: {
-      date: $('attDate').value.replace(/-/g, '/'), name: $('attName').value,
-      status: $('attStatus').value, hours: $('attHours').value,
-      boxes: $('attBoxes').value } });
-    if ($('attDailyPay').checked) {
-      const att = hrData.attendance[hrData.attendance.length - 1];
-      const emp = emps.find(e => e.name === att.name) || {};
-      const hours = Number($('attHours').value) || 0;
-      let amt = Number($('attDailyAmount').value) || 0;
-      if (!amt) amt = emp.payType === '日薪' ? (hours >= 6 ? emp.daily : emp.daily / 2)
-        : emp.payType === '時薪' ? Math.round(emp.hourly * hours)
-        : emp.payType === '計件' ? Math.round(emp.pieceRate * (Number($('attBoxes').value) || 0)) : 0;
-      hrData = await api('dailySettle', { row: att.row, amount: amt });
-      showToast('已現領 $' + fmt(amt) + ' 並寫入雜項支出');
-    } else showToast('出勤已儲存');
-    renderHR();
+    const date = $('attDate').value.replace(/-/g, '/');
+    let saved = 0;
+    for (let i = 0; i < emps.length; i++) {
+      const status = $('attStatus' + i).value;
+      if (status === '未登錄') continue;
+      const hours = $('attHours' + i) ? Number($('attHours' + i).value) || 0 : 0;
+      const boxes = $('attBoxes' + i) ? Number($('attBoxes' + i).value) || 0 : 0;
+      hrData = await api('saveAttendance', { attendance: {
+        date: date, name: emps[i].name, status: status,
+        hours: hours, boxes: boxes } });
+      saved++;
+      if ($('attDaily' + i).checked) {
+        const att = hrData.attendance[hrData.attendance.length - 1];
+        const emp = emps[i];
+        const amt = emp.payType === '日薪' ? (hours >= 6 ? emp.daily : emp.daily / 2)
+          : emp.payType === '時薪' ? Math.round(emp.hourly * hours)
+          : emp.payType === '計件' ? Math.round(emp.pieceRate * boxes) : 0;
+        hrData = await api('dailySettle', { row: att.row, amount: amt });
+      }
+    }
+    renderHR(); showToast('已儲存 ' + saved + ' 人出勤');
   };
   const today = hrData.serverDate;
   const atts = hrData.attendance.filter(a => a.date >= today.slice(0, 8) + '01')
