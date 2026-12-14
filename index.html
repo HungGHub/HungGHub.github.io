@@ -5989,8 +5989,8 @@ function renderHR() {
     (a.distance ? '<br>距離 ' + a.distance + ' 公尺' : '') +
     (a.abnormal ? '<br>' + escapeHtml(a.abnormal) : '') +
     '<br>' + escapeHtml(a.source) +
-    (a.dailySettled ? '<br>已日結 $' + fmt(a.dailyAmount) : '') +
-    '</div>' + (a.dailySettled ? '' :
+    (a.dailySettled === '已日結' ? '<br>已日結 $' + fmt(a.dailyAmount) : '') +
+    '</div>' + (a.dailySettled === '已日結' ? '' :
       '<button class="secondary" data-settle="' + a.row + '">當天日結發薪</button>') +
     '</div>').join('') : '<div class="empty-state">本月尚無出勤</div>';
   $('hrAttendanceList').querySelectorAll('[data-settle]').forEach(b =>
