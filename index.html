@@ -3602,8 +3602,7 @@ function renderStats() {
       [lastMonthPrefix,
        washLine(lastMonthDays),
        brokenLine(lastMonthDays),
-       t('dailyAvg') + ' ' + fmt(lastMonthDays.length ? lastMonthTotal / lastMonthDays.length : 0, 1) + ' ' + t('boxes'),
-       lastMonthTotal ? t('thisMonthTotal') + pctChange(monthTotal, lastMonthTotal) : '']);
+       t('dailyAvg') + ' ' + fmt(lastMonthDays.length ? lastMonthTotal / lastMonthDays.length : 0, 1) + ' ' + t('boxes')]);
   } else {
     html = stat(t('todayEggs'), t('noData'), []);
   }
@@ -5682,7 +5681,7 @@ function renderLossStats() {
     [lastWeekStartStr + ' ~ ' + fmtDate(lastWeekEnd)]);
   html += stat(t('thisMonthLoss'), lossVal(monthLoss), [monthPrefix]);
   html += stat(t('lastMonthLoss'), lossVal(lastMonthLoss),
-    [lastMonthPrefix, lastMonthLoss ? t('thisMonthLoss') + pctChange(monthLoss, lastMonthLoss) : '']);
+    [lastMonthPrefix]);
   $('lossOverview').innerHTML = html;
 
   renderLossTrend(days);
