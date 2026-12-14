@@ -5971,13 +5971,18 @@ function renderHR() {
   $('hrEmployeeList').querySelectorAll('[data-emp]').forEach(b =>
     b.onclick = () => fillEmployeeForm(emps.find(e => e.row == b.dataset.emp)));
   $('hrAttendanceForm').innerHTML =
-    '<div class="hint">月薪只登記請假（正常上班不用登）；時薪填時數；日薪填時數判全天／半天；計件手動填箱數。當天現領只適用時薪／日薪／計件。</div>' +
+    '<div class="hint" style="text-align:left;line-height:1.9">' +
+    '月薪：只登記請假，正常上班不用登錄<br>' +
+    '時薪：填時數計薪<br>' +
+    '日薪：填時數判全天／半天<br>' +
+    '計件：手動來源填箱數<br>' +
+    '當天現領：只適用時薪／日薪／計件</div>' +
     hrField('attDate', '日期', hrData.serverDate.replace(/\//g, '-'), 'date') +
     emps.map((e, i) => {
       const monthly = e.payType === '月薪';
       const opts = monthly
         ? ['正常上班（不登錄）', '休假', '特休', '病假', '事假']
-        : ['未登錄', '上班', '休假', '特休', '病假', '事假'];
+        : ['未登錄', '上班', '休假'];
       return '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
         escapeHtml(e.name) + '　' + escapeHtml(e.payType) + '</span></div>' +
         '<label>' + (monthly ? '請假登記' : '狀態') +
