@@ -4028,16 +4028,21 @@ function openFeedEdit(rowNumber) {
     '<div class="grid2" style="margin-top:0">' +
     efText('efDeliveryNo', 'deliveryNo', f.deliveryNo) +
     efText('efSpecialNo', 'specialNo', f.specialNo) + '</div>' +
+    '<div id="efSpecialFields" class="' + (f.specialNo ? '' : 'hidden') + '">' +
     '<div class="grid2" style="margin-top:0">' +
     efNum('efSpecialTotal', 'specialTotal', f.specialTotal || 0) +
     efNum('efSpecialDeduction', 'specialDeduction', f.specialDeduction || 0) + '</div>' +
-    efNote('efRecipe', 'recipe', f.recipe || '') +
+    efNote('efRecipe', 'recipe', f.recipe || '') + '</div>' +
     '<div class="grid2" style="margin-top:0">' +
     efNum('efPrice', 'unitPrice', f.price) +
     efNum('efWeight', 'netWeight', f.weight) + '</div>' +
     efNum('efFreight', 'freight', f.freight) +
     efSelect('efStatus', 'status', feedContext.statuses, f.status) +
     efNote('efNote', 'note', f.note));
+  $('efSpecialNo').addEventListener('input', () => {
+    $('efSpecialFields').classList.toggle('hidden',
+      !$('efSpecialNo').value.trim());
+  });
 }
 
 function openMiscEdit(type, rowNumber) {
