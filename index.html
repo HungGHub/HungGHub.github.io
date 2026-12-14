@@ -5971,34 +5971,42 @@ function renderHR() {
   $('hrEmployeeList').querySelectorAll('[data-emp]').forEach(b =>
     b.onclick = () => fillEmployeeForm(emps.find(e => e.row == b.dataset.emp)));
   $('hrAttendanceForm').innerHTML =
+    '<div class="hint">月薪只登記請假（正常上班不用登）；時薪填時數；日薪填時數判全天／半天；計件手動填箱數。當天現領只適用時薪／日薪／計件。</div>' +
     hrField('attDate', '日期', hrData.serverDate.replace(/\//g, '-'), 'date') +
-    emps.map((e, i) =>
-      '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
-      escapeHtml(e.name) + '　' + escapeHtml(e.payType) + '</span></div>' +
-      '<label>狀態</label><select id="attStatus' + i + '" class="field-input">' +
-      ['上班', '休假', '特休', '病假', '事假', '未登錄'].map(x =>
-        '<option' + (x === '未登錄' ? ' selected' : '') + '>' + x +
-        '</option>').join('') + '</select>' +
-      (['時薪', '日薪'].includes(e.payType)
-        ? hrField('attHours' + i, '時數', '', 'number') : '') +
-      (e.payType === '計件' && e.pieceSource === '手動'
-        ? hrField('attBoxes' + i, '箱數', '', 'number') : '') +
-      '<label><input type="checkbox" id="attDaily' + i +
-      '" style="width:auto"> 當天現領</label></div>').join('') +
+    emps.map((e, i) => {
+      const monthly = e.payType === '月薪';
+      const opts = monthly
+        ? ['正常上班（不登錄）', '休假', '特休', '病假', '事假']
+        : ['未登錄', '上班', '休假', '特休', '病假', '事假'];
+      return '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
+        escapeHtml(e.name) + '　' + escapeHtml(e.payType) + '</span></div>' +
+        '<label>' + (monthly ? '請假登記' : '狀態') +
+        '</label><select id="attStatus' + i + '" class="field-input">' +
+        opts.map(x => '<option>' + x + '</option>').join('') + '</select>' +
+        (['時薪', '日薪'].includes(e.payType)
+          ? hrField('attHours' + i, '時數', '', 'number') : '') +
+        (e.payType === '計件' && e.pieceSource === '手動'
+          ? hrField('attBoxes' + i, '箱數', '', 'number') : '') +
+        (monthly ? '' :
+          '<label><input type="checkbox" id="attDaily' + i +
+          '" style="width:auto"> 當天現領（日結，月結不重複）</label>') +
+        '</div>';
+    }).join('') +
     '<button class="primary" id="attSaveBtn" style="margin-top:10px">全部儲存</button>';
   $('attSaveBtn').onclick = async () => {
     const date = $('attDate').value.replace(/-/g, '/');
     let saved = 0;
     for (let i = 0; i < emps.length; i++) {
       const status = $('attStatus' + i).value;
-      if (status === '未登錄') continue;
+      if (status === '未登錄' || status.startsWith('正常上班')) continue;
       const hours = $('attHours' + i) ? Number($('attHours' + i).value) || 0 : 0;
       const boxes = $('attBoxes' + i) ? Number($('attBoxes' + i).value) || 0 : 0;
       hrData = await api('saveAttendance', { attendance: {
         date: date, name: emps[i].name, status: status,
         hours: hours, boxes: boxes } });
       saved++;
-      if ($('attDaily' + i).checked) {
+      const dailyEl = $('attDaily' + i);
+      if (dailyEl && dailyEl.checked) {
         const att = hrData.attendance[hrData.attendance.length - 1];
         const emp = emps[i];
         const amt = emp.payType === '日薪' ? (hours >= 6 ? emp.daily : emp.daily / 2)
@@ -6007,7 +6015,7 @@ function renderHR() {
         hrData = await api('dailySettle', { row: att.row, amount: amt });
       }
     }
-    renderHR(); showToast('已儲存 ' + saved + ' 人出勤');
+    renderHR(); showToast(saved ? '已儲存 ' + saved + ' 筆' : '沒有需要登錄的項目');
   };
   const today = hrData.serverDate;
   const atts = hrData.attendance.filter(a => a.date >= today.slice(0, 8) + '01')
