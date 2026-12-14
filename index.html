@@ -5983,13 +5983,16 @@ function renderHR() {
     .slice().reverse();
   $('hrAttendanceList').innerHTML = atts.length ? atts.map(a =>
     '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
-    a.date + '　' + escapeHtml(a.name) + '</span><span class="de-amount">' +
-    a.hours + ' 小時</span></div><div class="de-detail">' +
-    escapeHtml(a.status) + '　' + (a.clockIn || '') + ' ~ ' + (a.clockOut || '') +
-    (a.distance ? '<br>距離 ' + a.distance + ' 公尺' : '') +
-    (a.abnormal ? '<br>' + escapeHtml(a.abnormal) : '') +
-    '<br>' + escapeHtml(a.source) +
-    (a.dailySettled === '已日結' ? '<br>已日結 $' + fmt(a.dailyAmount) : '') +
+    escapeHtml(a.name) + '</span><span class="de-amount">' + a.hours +
+    ' 小時</span></div><div class="de-detail">' +
+    '日期：' + a.date + '<br>狀態：' + escapeHtml(a.status) +
+    '<br>上班：' + (a.clockIn || '—') + '<br>下班：' + (a.clockOut || '尚未打卡') +
+    (a.boxes ? '<br>箱數：' + a.boxes + ' 箱' : '') +
+    (a.distance ? '<br>距離：' + a.distance + ' 公尺' : '') +
+    (a.abnormal ? '<br>異常：' + escapeHtml(a.abnormal) : '') +
+    '<br>來源：' + escapeHtml(a.source) +
+    (a.dailySettled === '已日結' ? '<br>日結：已發 $' + fmt(a.dailyAmount) : '') +
+    (a.note ? '<br>備註：' + escapeHtml(a.note) : '') +
     '</div>' + (a.dailySettled === '已日結' ? '' :
       '<button class="secondary" data-settle="' + a.row + '">當天日結發薪</button>') +
     '</div>').join('') : '<div class="empty-state">本月尚無出勤</div>';
