@@ -1037,18 +1037,11 @@
       </div>
     </div>
     <div id="finHRView" class="hidden">
-      <div class="card"><h2>打卡</h2>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <button type="button" id="clockInBtn" class="primary"
-            style="font-size:22px;padding:20px 8px;margin:0">上班打卡</button>
-          <button type="button" id="clockOutBtn"
-            style="font-size:22px;padding:20px 8px;border:0;border-radius:12px;background:#ea580c;color:#fff;font-weight:800">下班打卡</button>
-        </div>
-        <button class="secondary" id="setFarmGpsBtn">設定牧場位置（目前 GPS）</button>
-      </div>
       <div class="card" id="hrEmployeeCard"><h2>員工</h2><div id="hrEmployeeList"></div>
         <div id="hrEmployeeForm"></div></div>
-      <div class="card"><h2>出勤（本月）</h2><div id="hrAttendanceList"></div></div>
+      <div class="card"><h2>出勤登錄（管理者）</h2>
+        <div id="hrAttendanceForm"></div>
+        <h2>出勤（本月）</h2><div id="hrAttendanceList"></div></div>
       <div class="card" id="hrPayrollCard"><h2>薪資結算</h2>
         <label>結算年月</label><input id="payrollMonth" type="month">
         <div id="hrPayrollList"></div>
@@ -2758,7 +2751,7 @@ const TAB_PAGES = [
 function tabAllowed(key) {
   if (key === 'settings') return userRole === 'admin';
   if (key === 'overview') return !!permissions.dashboard && hasAnyStats();
-  if (key === 'finance') return can('finance', 'settle') || can('finance', 'deposit') || can('finance', 'hr') || can('finance', 'clock');
+  if (key === 'finance') return can('finance', 'settle') || can('finance', 'deposit') || can('finance', 'hr');
   if (!permissions[key]) return false;
   if (key === 'dashboard') return hasAnyStats();
   if (key === 'entry') return hasAnyEntry();
@@ -5297,7 +5290,7 @@ const PERM_GROUPS = [
   { title: 'permReport', items: [['report', 'permReportMain'], ['reportEgg', 'permReportEgg'], ['reportLoss', 'permReportLoss']] },
   { title: 'permEntry', items: [['entry', 'permEntryMain'], ['sales', 'permSales'], ['feed', 'permFeed'], ['expense', 'permExpense'], ['price', 'permPrice'], ['batch', 'permBatch']] },
   { title: 'permDash', items: [['dashboard', 'permDashMain'], ['stats', 'permStatsEgg'], ['salesStats', 'permStatsSales'], ['feedStats', 'permStatsFeed'], ['lossStats', 'permStatsLoss'], ['expenseStats', 'permStatsExpense']] },
-  { title: 'permFinance', items: [['finance', 'permFinanceMain'], ['settle', 'permSettle'], ['deposit', 'permDeposit'], ['hr', 'permHR'], ['clock', 'permClock']] }
+  { title: 'permFinance', items: [['finance', 'permFinanceMain'], ['settle', 'permSettle'], ['deposit', 'permDeposit'], ['hr', 'permHR']] }
 ];
 
 const CODE_LIST_LABELS = {
@@ -5667,7 +5660,7 @@ function switchFinanceTab(key) {
   }
   $('finTabSettle').classList.toggle('hidden', !can('finance', 'settle'));
   $('finTabDeposit').classList.toggle('hidden', !can('finance', 'deposit'));
-  $('finTabHR').classList.toggle('hidden', !can('finance', 'hr') && !can('finance', 'clock'));
+  $('finTabHR').classList.toggle('hidden', !can('finance', 'hr'));
   currentFinanceTab = key;
   $('finTabSettle').classList.toggle('active', key === 'settle');
   $('finTabDeposit').classList.toggle('active', key === 'deposit');
@@ -5680,22 +5673,12 @@ function switchFinanceTab(key) {
     $('hrEmployeeCard').classList.toggle('hidden', !mgr);
     $('hrPayrollCard').classList.toggle('hidden', !mgr);
     if (mgr) { loadHR(); fillEmployeeForm({}); }
-    $('setFarmGpsBtn').classList.toggle('hidden', userRole !== 'admin');
-    api('getFarmGps', {}).then(g => { window.__farmGps = g; }).catch(() => {}); }
+}
   updateSubtitle();
 }
 $('finTabSettle').addEventListener('click', () => switchFinanceTab('settle'));
 $('finTabDeposit').addEventListener('click', () => switchFinanceTab('deposit'));
 $('finTabHR').addEventListener('click', () => switchFinanceTab('hr'));
-$('clockInBtn').addEventListener('click', () => clockWithGps('in'));
-$('clockOutBtn').addEventListener('click', () => clockWithGps('out'));
-$('setFarmGpsBtn').addEventListener('click', () => {
-  navigator.geolocation.getCurrentPosition(async pos => {
-    window.__farmGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    await api('setFarmGps', window.__farmGps);
-    showToast('牧場位置已設定');
-  }, () => showToast('無法取得 GPS'));
-});
 $('payrollMonth').addEventListener('change', () => { if (hrData) renderPayroll(); });
 $('tabSettings').addEventListener('click', () => switchTab('settings'));
 SETTING_PAGES.forEach(p =>
@@ -5986,6 +5969,23 @@ function renderHR() {
     : '<div class="empty-state">尚無員工</div>';
   $('hrEmployeeList').querySelectorAll('[data-emp]').forEach(b =>
     b.onclick = () => fillEmployeeForm(emps.find(e => e.row == b.dataset.emp)));
+  $('hrAttendanceForm').innerHTML =
+    hrField('attDate', '日期', hrData.serverDate.replace(/\//g, '-'), 'date') +
+    '<label>員工</label><select id="attName" class="field-input">' +
+    emps.map(e => '<option>' + escapeHtml(e.name) + '</option>').join('') + '</select>' +
+    '<label>狀態</label><select id="attStatus" class="field-input">' +
+    ['上班', '休假', '特休', '病假', '事假'].map(x =>
+      '<option>' + x + '</option>').join('') + '</select>' +
+    hrField('attHours', '時數（時薪／日薪半天用）', '', 'number') +
+    hrField('attBoxes', '箱數（計件手動用）', '', 'number') +
+    '<button class="primary" id="attSaveBtn" style="margin-top:10px">儲存出勤</button>';
+  $('attSaveBtn').onclick = async () => {
+    hrData = await api('saveAttendance', { attendance: {
+      date: $('attDate').value.replace(/-/g, '/'), name: $('attName').value,
+      status: $('attStatus').value, hours: $('attHours').value,
+      boxes: $('attBoxes').value } });
+    renderHR(); showToast('出勤已儲存');
+  };
   const today = hrData.serverDate;
   const atts = hrData.attendance.filter(a => a.date >= today.slice(0, 8) + '01')
     .slice().reverse();
@@ -6027,15 +6027,17 @@ function fillEmployeeForm(e) {
     '<label>薪資方式</label><select id="empPayType" class="field-input">' +
     ['月薪', '時薪', '日薪', '計件'].map(x => '<option' +
       (e.payType === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
-    hrField('empMonthly', '月薪（元）', e.monthly, 'number') +
-    hrField('empHourly', '時薪（元）', e.hourly, 'number') +
-    hrField('empDaily', '日薪（元，半天自動半額）', e.daily, 'number') +
+    '<div class="pay-monthly">' + hrField('empMonthly', '月薪（元）', e.monthly, 'number') + '</div>' +
+    '<div class="pay-hourly">' + hrField('empHourly', '時薪（元）', e.hourly, 'number') + '</div>' +
+    '<div class="pay-daily">' + hrField('empDaily', '日薪（元，半天自動半額）', e.daily, 'number') + '</div>' +
+    '<div class="pay-piece">' +
     hrField('empPiece', '計件費率（元/箱）', e.pieceRate, 'number') +
     '<label>計件來源</label><select id="empPieceSource" class="field-input">' +
     ['全場', '負責棟別', '手動'].map(x => '<option' +
       (e.pieceSource === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
     hrField('empHouses', '負責棟別（如 1,2）', e.houses) +
-    hrField('empFloor', '保底金額（元）', e.floorPay, 'number') +
+    hrField('empFloor', '保底金額（元，計件不足時以保底計）', e.floorPay, 'number') +
+    '</div>' +
     hrField('empPayDay', '發薪日（每月幾日）', e.payDay || 5, 'number') +
     hrField('empLabor', '勞保自付（元/月）', e.laborSelf, 'number') +
     hrField('empHealth', '健保自付（元/月）', e.healthSelf, 'number') +
@@ -6044,7 +6046,18 @@ function fillEmployeeForm(e) {
     hrField('empAttBonus', '全勤獎金（元，0=停用）', e.attendanceBonus, 'number') +
     hrField('empSenBonus', '久任獎金（元，0=停用）', e.seniorityBonus, 'number') +
     hrField('empIncBonus', '激勵獎金（元，0=停用）', e.incentiveBonus, 'number') +
-    '<button class="primary" id="empSaveBtn" style="margin-top:10px">儲存員工</button>';
+    '<button class="primary" id="empSaveBtn" style="margin-top:10px">儲存員工</button>' +
+    '<button class="secondary" id="empCancelBtn">取消</button>';
+  const togglePayFields = () => {
+    const t = $('empPayType').value;
+    document.querySelector('.pay-monthly').classList.toggle('hidden', t !== '月薪');
+    document.querySelector('.pay-hourly').classList.toggle('hidden', t !== '時薪');
+    document.querySelector('.pay-daily').classList.toggle('hidden', t !== '日薪');
+    document.querySelector('.pay-piece').classList.toggle('hidden', t !== '計件');
+  };
+  $('empPayType').onchange = togglePayFields;
+  togglePayFields();
+  $('empCancelBtn').onclick = () => fillEmployeeForm({});
   $('empSaveBtn').onclick = async () => {
     const v = id => $(id).value;
     hrData = await api('saveEmployee', { employee: {
@@ -6090,7 +6103,7 @@ function calcPayrollRows(month) {
     const insurance = e.laborSelf + e.healthSelf + e.pensionSelf;
     return { name: e.name, base: base, bonus: bonus, deduction: deduction,
       insurance: insurance, employer: e.employerCost,
-      net: base + bonus - deduction - insurance, days: days, hours: hours };
+      net: base + bonus - deduction - insurance, days: days, hours: hours, payType: e.payType };
   });
 }
 function renderPayroll() {
@@ -6103,51 +6116,14 @@ function renderPayroll() {
     '</span></div><div class="de-detail">基本 $' + fmt(r.base) +
     '<br>獎金 $' + fmt(r.bonus) + '<br>請假扣款 $' + fmt(r.deduction) +
     '<br>勞健保自付 $' + fmt(r.insurance) + '<br>雇主負擔 $' +
-    fmt(r.employer) + '<br>出勤 ' + r.days + ' 天／' + r.hours +
-    ' 小時</div></div>').join('') : '<div class="empty-state">尚無員工</div>';
+    fmt(r.employer) + '<br>出勤 ' + r.days + ' 天' +
+    (['時薪', '日薪'].includes(r.payType) ? '／' + r.hours + ' 小時' : '') +
+    '</div></div>').join('') : '<div class="empty-state">尚無員工</div>';
   $('payrollSaveBtn').onclick = async () => {
     if (!confirm(month + ' 薪資結算存檔並寫入雜項支出？')) return;
     hrData = await api('savePayroll', { month: month, rows: rows });
     renderHR(); showToast('薪資已結算');
   };
-}
-function clockWithGps(kind) {
-  const farm = window.__farmGps || null;
-  const btn = $(kind === 'in' ? 'clockInBtn' : 'clockOutBtn');
-  const orig = btn.textContent;
-  btn.disabled = true; btn.textContent = '定位中…';
-  showToast('定位中，請稍候');
-  const send = (lat, lng, dist) => {
-    btn.textContent = '打卡中…';
-    api('clock', { kind: kind, lat: lat, lng: lng, distance: dist })
-      .then(d => { hrData = d; renderHR();
-        btn.textContent = '✓ 已打卡';
-        showToast(kind === 'in' ? '上班打卡完成' : '下班打卡完成');
-        setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 2000); })
-      .catch(e => { btn.disabled = false; btn.textContent = orig;
-        showToast(e.message); });
-  };
-  if (!navigator.geolocation) return send('', '', 0);
-  let sent = false;
-  const sendOnce = (lat, lng, dist) => { if (!sent) { sent = true; send(lat, lng, dist); } };
-  setTimeout(() => { if (!sent) { sent = true;
-    btn.disabled = false; btn.textContent = orig;
-    showToast('抓不到 GPS，請允許定位後再打卡'); } }, 8000);
-  navigator.geolocation.getCurrentPosition(pos => {
-    const lat = pos.coords.latitude, lng = pos.coords.longitude;
-    let dist = 0;
-    if (farm) {
-      const R = 6371000, rad = x => x * Math.PI / 180;
-      const dLat = rad(lat - farm.lat), dLng = rad(lng - farm.lng);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(farm.lat)) *
-        Math.cos(rad(lat)) * Math.sin(dLng / 2) ** 2;
-      dist = Math.round(2 * R * Math.asin(Math.sqrt(a)));
-    }
-    sendOnce(lat, lng, dist);
-  }, () => { if (!sent) { sent = true;
-    btn.disabled = false; btn.textContent = orig;
-    showToast('定位被拒絕，請允許定位後再打卡'); } },
-    { timeout: 8000, maximumAge: 60000 });
 }
 </script>
 </body>
