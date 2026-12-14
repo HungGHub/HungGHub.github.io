@@ -5976,18 +5976,19 @@ function renderHR() {
     '時薪：填時數計薪<br>' +
     '日薪：填時數判全天／半天<br>' +
     '計件：手動來源填箱數<br>' +
+    '時薪／日薪／計件沒上班不用登錄，填了時數或箱數才儲存<br>' +
     '當天現領：只適用時薪／日薪／計件</div>' +
     hrField('attDate', '日期', hrData.serverDate.replace(/\//g, '-'), 'date') +
     emps.map((e, i) => {
       const monthly = e.payType === '月薪';
-      const opts = monthly
-        ? ['正常上班（不登錄）', '休假', '特休', '病假', '事假']
-        : ['未登錄', '上班', '休假'];
+      const opts = ['正常上班（不登錄）', '休假', '特休', '病假', '事假'];
       return '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
         escapeHtml(e.name) + '　' + escapeHtml(e.payType) + '</span></div>' +
-        '<label>' + (monthly ? '請假登記' : '狀態') +
-        '</label><select id="attStatus' + i + '" class="field-input">' +
-        opts.map(x => '<option>' + x + '</option>').join('') + '</select>' +
+        (monthly
+          ? '<label>請假登記</label><select id="attStatus' + i +
+            '" class="field-input">' +
+            opts.map(x => '<option>' + x + '</option>').join('') + '</select>'
+          : '') +
         (['時薪', '日薪'].includes(e.payType)
           ? hrField('attHours' + i, '時數', '', 'number') : '') +
         (e.payType === '計件' && e.pieceSource === '手動'
@@ -6002,8 +6003,10 @@ function renderHR() {
     const date = $('attDate').value.replace(/-/g, '/');
     let saved = 0;
     for (let i = 0; i < emps.length; i++) {
-      const status = $('attStatus' + i).value;
-      if (status === '未登錄' || status.startsWith('正常上班')) continue;
+      const statusEl = $('attStatus' + i);
+      const status = statusEl ? statusEl.value : '上班';
+      if (status.startsWith('正常上班')) continue;
+      if (!statusEl && !$('attHours' + i)?.value && !$('attBoxes' + i)?.value) continue;
       const hours = $('attHours' + i) ? Number($('attHours' + i).value) || 0 : 0;
       const boxes = $('attBoxes' + i) ? Number($('attBoxes' + i).value) || 0 : 0;
       hrData = await api('saveAttendance', { attendance: {
