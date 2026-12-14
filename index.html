@@ -4946,8 +4946,7 @@ function renderFeedStats() {
   html += stat(t('thisMonthTotal'), '$' + fmt(feedActualForList(monthList)),
     [monthPrefix, fmt(weight(monthList)) + ' kg']);
   html += stat(t('lastMonthTotal'), '$' + fmt(feedActualForList(lastMonthList)),
-    [lastMonthPrefix, fmt(weight(lastMonthList)) + ' kg',
-     sum(lastMonthList) ? t('thisMonthTotal') + pctChange(feedActualForList(monthList), feedActualForList(lastMonthList)) : '']);
+    [lastMonthPrefix, fmt(weight(lastMonthList)) + ' kg']);
   html += stat(t('thisYearTotal'), '$' + fmt(feedActualForList(yearList)),
     [yearPrefix, fmt(weight(yearList)) + ' kg']);
   const lastYearList = feeds.filter(f => f.date.startsWith(String(Number(yearPrefix) - 1)));
