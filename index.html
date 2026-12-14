@@ -1038,9 +1038,11 @@
     </div>
     <div id="finHRView" class="hidden">
       <div class="card"><h2>打卡</h2>
-        <div class="mode-bar">
-          <button type="button" id="clockInBtn">上班打卡</button>
-          <button type="button" id="clockOutBtn">下班打卡</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button type="button" id="clockInBtn" class="primary"
+            style="font-size:22px;padding:20px 8px;margin:0">上班打卡</button>
+          <button type="button" id="clockOutBtn"
+            style="font-size:22px;padding:20px 8px;border:0;border-radius:12px;background:#ea580c;color:#fff;font-weight:800">下班打卡</button>
         </div>
         <button class="secondary" id="setFarmGpsBtn">設定牧場位置（目前 GPS）</button>
       </div>
