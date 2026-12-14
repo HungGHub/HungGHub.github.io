@@ -1046,10 +1046,10 @@
         </div>
         <button class="secondary" id="setFarmGpsBtn">設定牧場位置（目前 GPS）</button>
       </div>
-      <div class="card"><h2>員工</h2><div id="hrEmployeeList"></div>
+      <div class="card" id="hrEmployeeCard"><h2>員工</h2><div id="hrEmployeeList"></div>
         <div id="hrEmployeeForm"></div></div>
       <div class="card"><h2>出勤（本月）</h2><div id="hrAttendanceList"></div></div>
-      <div class="card"><h2>薪資結算</h2>
+      <div class="card" id="hrPayrollCard"><h2>薪資結算</h2>
         <label>結算年月</label><input id="payrollMonth" type="month">
         <div id="hrPayrollList"></div>
         <button class="primary" id="payrollSaveBtn" style="margin-top:10px">結算存檔</button>
@@ -1255,7 +1255,7 @@ const I18N = {
     todayPrice: '今日產地價', pricePerJin: '元/斤', estAmount: '預估金額',
     recentSales: '最近銷售', noSales: '尚無銷售紀錄', pendingAmount: '待對帳金額',
     todaySales: '今日銷售', salesTrend: '每日銷售額', customerShare: '客戶占比',
-    statusBreakdown: '對帳狀態', statusBreakdown3m: '對帳狀態（近三個月）', monthlySales: '月度銷售', weeklySettlement: '週蛋款結算', collectStatus: '收款狀態', eggDeposit: '蛋款預存', totalBoxesLabel: '總箱數', showMoreWeeks: '顯示更多週', depositMethod: '預付方式', methodCash: '全現金', methodCheck: '全支票', methodMixed: '現金＋支票', checkNo: '支票號碼', checkDue: '支票到期日', addCheck: '新增支票', weekEggAmount: '當週蛋款', actSaveDeposit: '預存存入', tabFinance: '財務', finDeposit: '預存', finHR: '人事', permHR: '人事', cashAmount: '現金金額', finSettle: '結算', actSaveWeeklySettlement: '週結算存檔', checkAmount: '支票金額', depositBalance: '前存餘額', depositIn: '存入', depositDeduct: '前存扣抵', depositRemain: '剩餘前存', settledPaid: '已結清', settleSave: '結算存檔', settledSaved: '已結算存檔', trialCalc: '試算', pendingCollect: '待收款', oldPriceBoxes: '舊價', newPriceBoxes: '新價', brokenDeductLine: '破蛋扣款', eggDeductLine: '蛋款扣抵', receivable: '應收總額', amount: '金額',
+    statusBreakdown: '對帳狀態', statusBreakdown3m: '對帳狀態（近三個月）', monthlySales: '月度銷售', weeklySettlement: '週蛋款結算', collectStatus: '收款狀態', eggDeposit: '蛋款預存', totalBoxesLabel: '總箱數', showMoreWeeks: '顯示更多週', depositMethod: '預付方式', methodCash: '全現金', methodCheck: '全支票', methodMixed: '現金＋支票', checkNo: '支票號碼', checkDue: '支票到期日', addCheck: '新增支票', weekEggAmount: '當週蛋款', actSaveDeposit: '預存存入', tabFinance: '財務', finDeposit: '預存', finHR: '人事', permHR: '人事', permClock: '打卡', cashAmount: '現金金額', finSettle: '結算', actSaveWeeklySettlement: '週結算存檔', checkAmount: '支票金額', depositBalance: '前存餘額', depositIn: '存入', depositDeduct: '前存扣抵', depositRemain: '剩餘前存', settledPaid: '已結清', settleSave: '結算存檔', settledSaved: '已結算存檔', trialCalc: '試算', pendingCollect: '待收款', oldPriceBoxes: '舊價', newPriceBoxes: '新價', brokenDeductLine: '破蛋扣款', eggDeductLine: '蛋款扣抵', receivable: '應收總額', amount: '金額',
     needAdmin: '非「待對帳」狀態需管理者登錄', customerRequired: '請選擇出貨對象',
     boxesRequired: '正常蛋與破蛋箱數不可同時為 0',
     confirmNoPrice: '該日尚未設定產地價格，金額將以 0 計算。確定要登錄嗎？',
@@ -2758,7 +2758,7 @@ const TAB_PAGES = [
 function tabAllowed(key) {
   if (key === 'settings') return userRole === 'admin';
   if (key === 'overview') return !!permissions.dashboard && hasAnyStats();
-  if (key === 'finance') return can('finance', 'settle') || can('finance', 'deposit') || can('finance', 'hr');
+  if (key === 'finance') return can('finance', 'settle') || can('finance', 'deposit') || can('finance', 'hr') || can('finance', 'clock');
   if (!permissions[key]) return false;
   if (key === 'dashboard') return hasAnyStats();
   if (key === 'entry') return hasAnyEntry();
@@ -5297,7 +5297,7 @@ const PERM_GROUPS = [
   { title: 'permReport', items: [['report', 'permReportMain'], ['reportEgg', 'permReportEgg'], ['reportLoss', 'permReportLoss']] },
   { title: 'permEntry', items: [['entry', 'permEntryMain'], ['sales', 'permSales'], ['feed', 'permFeed'], ['expense', 'permExpense'], ['price', 'permPrice'], ['batch', 'permBatch']] },
   { title: 'permDash', items: [['dashboard', 'permDashMain'], ['stats', 'permStatsEgg'], ['salesStats', 'permStatsSales'], ['feedStats', 'permStatsFeed'], ['lossStats', 'permStatsLoss'], ['expenseStats', 'permStatsExpense']] },
-  { title: 'permFinance', items: [['finance', 'permFinanceMain'], ['settle', 'permSettle'], ['deposit', 'permDeposit'], ['hr', 'permHR']] }
+  { title: 'permFinance', items: [['finance', 'permFinanceMain'], ['settle', 'permSettle'], ['deposit', 'permDeposit'], ['hr', 'permHR'], ['clock', 'permClock']] }
 ];
 
 const CODE_LIST_LABELS = {
@@ -5667,7 +5667,7 @@ function switchFinanceTab(key) {
   }
   $('finTabSettle').classList.toggle('hidden', !can('finance', 'settle'));
   $('finTabDeposit').classList.toggle('hidden', !can('finance', 'deposit'));
-  $('finTabHR').classList.toggle('hidden', !can('finance', 'hr'));
+  $('finTabHR').classList.toggle('hidden', !can('finance', 'hr') && !can('finance', 'clock'));
   currentFinanceTab = key;
   $('finTabSettle').classList.toggle('active', key === 'settle');
   $('finTabDeposit').classList.toggle('active', key === 'deposit');
@@ -5675,7 +5675,11 @@ function switchFinanceTab(key) {
   $('finSettleView').classList.toggle('hidden', key !== 'settle');
   $('finDepositView').classList.toggle('hidden', key !== 'deposit');
   $('finHRView').classList.toggle('hidden', key !== 'hr');
-  if (key === 'hr') { loadHR(); fillEmployeeForm({});
+  if (key === 'hr') {
+    const mgr = can('finance', 'hr');
+    $('hrEmployeeCard').classList.toggle('hidden', !mgr);
+    $('hrPayrollCard').classList.toggle('hidden', !mgr);
+    if (mgr) { loadHR(); fillEmployeeForm({}); }
     $('setFarmGpsBtn').classList.toggle('hidden', userRole !== 'admin');
     api('getFarmGps', {}).then(g => { window.__farmGps = g; }).catch(() => {}); }
   updateSubtitle();
