@@ -2446,6 +2446,7 @@ async function loadDashboard() {
   if (currentStatTab === 'stats' && statsData) renderStats();
   if (currentStatTab === 'loss' && statsData) renderLossStats();
   if (currentStatTab === 'salesStats' && salesStatsData) renderSalesStats();
+  if (salesStatsData) { renderEggDeposit(); renderWeeklySettlements(salesStatsData.sales || []); }
   if (currentStatTab === 'feedStats' && feedStatsData) renderFeedStats();
   if (currentStatTab === 'expenseStats' && expenseStatsData) renderExpenseStats();
 }
