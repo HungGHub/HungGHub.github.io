@@ -6126,7 +6126,9 @@ function clockWithGps(kind) {
   if (!navigator.geolocation) return send('', '', 0);
   let sent = false;
   const sendOnce = (lat, lng, dist) => { if (!sent) { sent = true; send(lat, lng, dist); } };
-  setTimeout(() => sendOnce('', '', 0), 5000);
+  setTimeout(() => { if (!sent) { sent = true;
+    btn.disabled = false; btn.textContent = orig;
+    showToast('抓不到 GPS，請允許定位後再打卡'); } }, 8000);
   navigator.geolocation.getCurrentPosition(pos => {
     const lat = pos.coords.latitude, lng = pos.coords.longitude;
     let dist = 0;
@@ -6138,7 +6140,10 @@ function clockWithGps(kind) {
       dist = Math.round(2 * R * Math.asin(Math.sqrt(a)));
     }
     sendOnce(lat, lng, dist);
-  }, () => sendOnce('', '', 0), { timeout: 5000, maximumAge: 60000 });
+  }, () => { if (!sent) { sent = true;
+    btn.disabled = false; btn.textContent = orig;
+    showToast('定位被拒絕，請允許定位後再打卡'); } },
+    { timeout: 8000, maximumAge: 60000 });
 }
 </script>
 </body>
