@@ -1038,7 +1038,7 @@
     </div>
     <div id="finHRView" class="hidden">
       <div class="card" id="hrEmployeeCard"><h2>員工</h2><div id="hrEmployeeList"></div>
-        <div id="hrEmployeeForm"></div></div>
+        <button class="secondary" id="empAddBtn">＋ 新增員工</button><div id="hrEmployeeForm" class="hidden"></div></div>
       <div class="card"><h2>出勤登錄（管理者）</h2>
         <div id="hrAttendanceForm"></div>
         <h2>出勤（本月）</h2><div id="hrAttendanceList"></div></div>
@@ -5672,7 +5672,7 @@ function switchFinanceTab(key) {
     const mgr = can('finance', 'hr');
     $('hrEmployeeCard').classList.toggle('hidden', !mgr);
     $('hrPayrollCard').classList.toggle('hidden', !mgr);
-    if (mgr) { loadHR(); fillEmployeeForm({}); }
+    if (mgr) loadHR();
 }
   updateSubtitle();
 }
@@ -5967,6 +5967,7 @@ function renderHR() {
     '<div class="de-detail">到職 ' + (e.hireDate || '—') + '<br>發薪日 每月 ' +
     e.payDay + ' 日<br>狀態 ' + escapeHtml(e.status) + '</div></div>').join('')
     : '<div class="empty-state">尚無員工</div>';
+  $('empAddBtn').onclick = () => fillEmployeeForm({});
   $('hrEmployeeList').querySelectorAll('[data-emp]').forEach(b =>
     b.onclick = () => fillEmployeeForm(emps.find(e => e.row == b.dataset.emp)));
   $('hrAttendanceForm').innerHTML =
@@ -5978,13 +5979,26 @@ function renderHR() {
       '<option>' + x + '</option>').join('') + '</select>' +
     hrField('attHours', '時數（時薪／日薪半天用）', '', 'number') +
     hrField('attBoxes', '箱數（計件手動用）', '', 'number') +
+    '<label><input type="checkbox" id="attDailyPay" style="width:auto"> 當天現領（日結）</label>' +
+    hrField('attDailyAmount', '現領金額（元，留空自動計算）', '', 'number') +
     '<button class="primary" id="attSaveBtn" style="margin-top:10px">儲存出勤</button>';
   $('attSaveBtn').onclick = async () => {
     hrData = await api('saveAttendance', { attendance: {
       date: $('attDate').value.replace(/-/g, '/'), name: $('attName').value,
       status: $('attStatus').value, hours: $('attHours').value,
       boxes: $('attBoxes').value } });
-    renderHR(); showToast('出勤已儲存');
+    if ($('attDailyPay').checked) {
+      const att = hrData.attendance[hrData.attendance.length - 1];
+      const emp = emps.find(e => e.name === att.name) || {};
+      const hours = Number($('attHours').value) || 0;
+      let amt = Number($('attDailyAmount').value) || 0;
+      if (!amt) amt = emp.payType === '日薪' ? (hours >= 6 ? emp.daily : emp.daily / 2)
+        : emp.payType === '時薪' ? Math.round(emp.hourly * hours)
+        : emp.payType === '計件' ? Math.round(emp.pieceRate * (Number($('attBoxes').value) || 0)) : 0;
+      hrData = await api('dailySettle', { row: att.row, amount: amt });
+      showToast('已現領 $' + fmt(amt) + ' 並寫入雜項支出');
+    } else showToast('出勤已儲存');
+    renderHR();
   };
   const today = hrData.serverDate;
   const atts = hrData.attendance.filter(a => a.date >= today.slice(0, 8) + '01')
@@ -6020,6 +6034,7 @@ function renderHR() {
 }
 function fillEmployeeForm(e) {
   if (!e) e = {};
+  $('hrEmployeeForm').classList.remove('hidden');
   $('hrEmployeeForm').innerHTML =
     '<input type="hidden" id="empRow" value="' + (e.row || '') + '">' +
     hrField('empName', '姓名', e.name) + hrField('empAccount', '登入帳號', e.account) +
@@ -6057,7 +6072,7 @@ function fillEmployeeForm(e) {
   };
   $('empPayType').onchange = togglePayFields;
   togglePayFields();
-  $('empCancelBtn').onclick = () => fillEmployeeForm({});
+  $('empCancelBtn').onclick = () => $('hrEmployeeForm').classList.add('hidden');
   $('empSaveBtn').onclick = async () => {
     const v = id => $(id).value;
     hrData = await api('saveEmployee', { employee: {
@@ -6070,7 +6085,8 @@ function fillEmployeeForm(e) {
       pensionSelf: v('empPension'), employerCost: v('empEmployer'),
       attendanceBonus: v('empAttBonus'), seniorityBonus: v('empSenBonus'),
       incentiveBonus: v('empIncBonus'), status: '在職' } });
-    renderHR(); fillEmployeeForm({}); showToast('員工已儲存');
+    $('hrEmployeeForm').classList.add('hidden');
+    renderHR(); showToast('員工已儲存');
   };
 }
 function calcPayrollRows(month) {
