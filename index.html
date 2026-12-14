@@ -5675,7 +5675,9 @@ function switchFinanceTab(key) {
   $('finSettleView').classList.toggle('hidden', key !== 'settle');
   $('finDepositView').classList.toggle('hidden', key !== 'deposit');
   $('finHRView').classList.toggle('hidden', key !== 'hr');
-  if (key === 'hr') { loadHR(); fillEmployeeForm({}); }
+  if (key === 'hr') { loadHR(); fillEmployeeForm({});
+    $('setFarmGpsBtn').classList.toggle('hidden', userRole !== 'admin');
+    api('getFarmGps', {}).then(g => { window.__farmGps = g; }).catch(() => {}); }
   updateSubtitle();
 }
 $('finTabSettle').addEventListener('click', () => switchFinanceTab('settle'));
@@ -5684,9 +5686,9 @@ $('finTabHR').addEventListener('click', () => switchFinanceTab('hr'));
 $('clockInBtn').addEventListener('click', () => clockWithGps('in'));
 $('clockOutBtn').addEventListener('click', () => clockWithGps('out'));
 $('setFarmGpsBtn').addEventListener('click', () => {
-  navigator.geolocation.getCurrentPosition(pos => {
-    localStorage.setItem('zx_farm_gps', JSON.stringify(
-      { lat: pos.coords.latitude, lng: pos.coords.longitude }));
+  navigator.geolocation.getCurrentPosition(async pos => {
+    window.__farmGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    await api('setFarmGps', window.__farmGps);
     showToast('牧場位置已設定');
   }, () => showToast('無法取得 GPS'));
 });
@@ -6106,7 +6108,7 @@ function renderPayroll() {
   };
 }
 function clockWithGps(kind) {
-  const farm = JSON.parse(localStorage.getItem('zx_farm_gps') || 'null');
+  const farm = window.__farmGps || null;
   const send = (lat, lng, dist) => api('clock', { kind: kind, lat: lat,
     lng: lng, distance: dist }).then(d => { hrData = d; renderHR();
     showToast(kind === 'in' ? '上班打卡完成' : '下班打卡完成'); })
