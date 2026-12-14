@@ -384,7 +384,7 @@
     </select>
   </div>
   <div class="header-user hidden" id="headerUser">
-    <div><span id="operatorName"></span> <span class="pending" id="pendingInfo"></span></div>
+    <div><span id="operatorName"></span> <span class="pending" id="pendingInfo"></span> <button class="ghost hidden" id="pendingManageBtn" type="button"></button></div>
     <div style="display:flex;gap:8px">
       <button class="ghost" id="changePwBtn" data-i18n="changePassword">變更密碼</button>
       <button class="ghost" id="logoutBtn" data-i18n="logout">登出</button>
@@ -1331,7 +1331,7 @@ const I18N = {
     hrBoxes: '箱數',
     hrDailyPayNote: '當天現領（日結，月結不重複）',
     hrSaveAll: '全部儲存',
-    hrSavedCount: '已儲存 {n} 筆',
+    hrSavedCount: '已儲存 {n} 筆', hrPartialSaved: '已儲存 {ok} 筆，失敗 {fail} 筆', queueManage: '待送出管理', queueDeleteConfirm: '刪除這筆待送出填報？{date} {part}', queueExpired: '（含 {n} 筆超過 7 天）', valDepositDeduct: '扣抵', valDepositAdjust: '調整',
     hrNothingToSave: '沒有需要登錄的項目',
     hrDailyPay: '當天現領',
     hrDailyPayBtn: '當天現領發薪',
@@ -1511,7 +1511,7 @@ const I18N = {
     hrBoxes: 'Số thùng',
     hrDailyPayNote: 'Nhận tiền trong ngày (kết toán ngày, không tính lại cuối tháng)',
     hrSaveAll: 'Lưu tất cả',
-    hrSavedCount: 'Đã lưu {n} mục',
+    hrSavedCount: 'Đã lưu {n} mục', hrPartialSaved: 'Đã lưu {ok} mục, thất bại {fail} mục', queueManage: 'Quản lý chờ gửi', queueDeleteConfirm: 'Xóa báo cáo chờ gửi này? {date} {part}', queueExpired: '(gồm {n} mục quá 7 ngày)', valDepositDeduct: 'Khấu trừ', valDepositAdjust: 'Điều chỉnh',
     hrNothingToSave: 'Không có mục nào cần ghi',
     hrDailyPay: 'Nhận tiền trong ngày',
     hrDailyPayBtn: 'Trả lương trong ngày',
@@ -1692,7 +1692,7 @@ const I18N = {
     hrBoxes: 'Kotak',
     hrDailyPayNote: 'Bayar hari itu juga (harian, tidak dihitung lagi di akhir bulan)',
     hrSaveAll: 'Simpan Semua',
-    hrSavedCount: '{n} catatan tersimpan',
+    hrSavedCount: '{n} catatan tersimpan', hrPartialSaved: '{ok} catatan tersimpan, {fail} gagal', queueManage: 'Kelola antrean', queueDeleteConfirm: 'Hapus laporan menunggu ini? {date} {part}', queueExpired: '(termasuk {n} lebih dari 7 hari)', valDepositDeduct: 'Potongan', valDepositAdjust: 'Penyesuaian',
     hrNothingToSave: 'Tidak ada yang perlu dicatat',
     hrDailyPay: 'Bayar Hari Itu',
     hrDailyPayBtn: 'Bayar Hari Ini',
@@ -1873,7 +1873,7 @@ const I18N = {
     hrBoxes: 'Boxes',
     hrDailyPayNote: 'Same-day pay (daily settled, not counted again monthly)',
     hrSaveAll: 'Save All',
-    hrSavedCount: 'Saved {n} records',
+    hrSavedCount: 'Saved {n} records', hrPartialSaved: 'Saved {ok}, failed {fail}', queueManage: 'Manage queue', queueDeleteConfirm: 'Delete this queued report? {date} {part}', queueExpired: '(incl. {n} over 7 days)', valDepositDeduct: 'Deduction', valDepositAdjust: 'Adjustment',
     hrNothingToSave: 'Nothing to record',
     hrDailyPay: 'Same-day Pay',
     hrDailyPayBtn: 'Pay Same Day',
@@ -2053,7 +2053,7 @@ const I18N = {
     hrBoxes: 'จำนวนกล่อง',
     hrDailyPayNote: 'รับเงินวันนั้น (สรุปรายวัน ไม่คิดซ้ำสิ้นเดือน)',
     hrSaveAll: 'บันทึกทั้งหมด',
-    hrSavedCount: 'บันทึกแล้ว {n} รายการ',
+    hrSavedCount: 'บันทึกแล้ว {n} รายการ', hrPartialSaved: 'บันทึกแล้ว {ok} รายการ ไม่สำเร็จ {fail} รายการ', queueManage: 'จัดการคิว', queueDeleteConfirm: 'ลบบันทึกที่รอส่งนี้หรือไม่? {date} {part}', queueExpired: '(รวม {n} รายการเกิน 7 วัน)', valDepositDeduct: 'หัก', valDepositAdjust: 'ปรับปรุง',
     hrNothingToSave: 'ไม่มีรายการที่ต้องบันทึก',
     hrDailyPay: 'รับเงินวันนั้น',
     hrDailyPayBtn: 'จ่ายเงินวันนั้น',
@@ -2234,7 +2234,7 @@ const I18N = {
     hrBoxes: 'Kahon',
     hrDailyPayNote: 'Bayad sa araw ding iyon (daily, hindi na uulitin sa buwanan)',
     hrSaveAll: 'I-save Lahat',
-    hrSavedCount: 'Na-save ang {n} record',
+    hrSavedCount: 'Na-save ang {n} record', hrPartialSaved: 'Na-save ang {ok}, nabigo ang {fail}', queueManage: 'Pamahalaan ang pila', queueDeleteConfirm: 'Burahin ang nakapilang ulat na ito? {date} {part}', queueExpired: '(kasama ang {n} lampas 7 araw)', valDepositDeduct: 'Bawas', valDepositAdjust: 'Pagsasaayos',
     hrNothingToSave: 'Walang kailangang itala',
     hrDailyPay: 'Bayad sa Araw na Iyon',
     hrDailyPayBtn: 'Magbayad Ngayon',
@@ -2305,7 +2305,7 @@ let userRole = localStorage.getItem('zx_role') || '';
 let currentUsername = localStorage.getItem('zx_username') || '';
 // 權限：大項與子項各自獨立，兩者都開放才能看到/使用子項
 function can(main, sub) { return !!permissions[main] && !!permissions[sub]; }
-let permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false };
+let permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
 try { permissions = Object.assign({}, permissions, JSON.parse(localStorage.getItem('zx_perms') || '{}')); } catch (e) {}
 let statusData = null;
 let statsData = null;
@@ -2369,7 +2369,10 @@ const DATA_VALUE_KEYS = {
   '已匯款結清': 'valTransferSettled', '已現金收款': 'valCashReceived',
   '已對帳(未付款)': 'valReconUnpaid', '待請款/未付': 'valPendingPay',
   '已現金付款': 'valCashPaid', '已蛋款扣除': 'valEggDeducted',
-  '待收款': 'valPendingCollect', '已匯款入帳': 'valTransferIn',
+  '待收款': 'valPendingCollect', '已結清': 'settledPaid',
+  '存入': 'depositIn', '扣抵': 'valDepositDeduct', '調整': 'valDepositAdjust',
+  '全現金': 'methodCash', '全支票': 'methodCheck', '現金＋支票': 'methodMixed',
+  '已匯款入帳': 'valTransferIn',
   '已支票入帳': 'valCheckIn', '全場': 'valWholeFarm',
   '全場共用': 'valWholeShared', '全場合計': 'valWholeTotal',
   '啟用': 'statusActive', '停用': 'statusDisabled', '待審核': 'statusPending',
@@ -2472,6 +2475,7 @@ function showBanner(kind, message) {
   bannerTimer = setTimeout(() => { b.style.display = 'none'; },
     kind === 'error' ? 8000 : 4500);
 }
+function showToast(message, kind) { showBanner(kind || 'ok', message); }
 
 async function api(action, payload) {
   const controller = new AbortController();
@@ -2494,6 +2498,72 @@ async function api(action, payload) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// 後端依權限過濾欄位時，缺欄位一律補空陣列，避免渲染崩潰
+function normArr(o, k) { if (o && !Array.isArray(o[k])) o[k] = []; return o; }
+function normalizeSalesStats(d) {
+  d = d || {};
+  ['sales', 'prices', 'settlements', 'expenses', 'deposits', 'checks']
+    .forEach(k => normArr(d, k));
+  return d;
+}
+let salesStatsLoading = null;
+function loadSalesStatsData() {
+  if (salesStatsData) return Promise.resolve(salesStatsData);
+  if (!salesStatsLoading) {
+    salesStatsLoading = api('getSalesStats', {})
+      .then(d => { salesStatsData = normalizeSalesStats(d); return salesStatsData; })
+      .finally(() => { salesStatsLoading = null; });
+  }
+  return salesStatsLoading;
+}
+// 結算存檔/預存存入後重抓，確保預存餘額與封存明細為伺服器最新值
+async function refreshSalesStats() {
+  const prev = salesStatsData;
+  salesStatsData = null;
+  try {
+    await loadSalesStatsData();
+  } catch (err) {
+    salesStatsData = prev;
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else showBanner('error', t('networkError'));
+    return false;
+  }
+  if (salesStatsData) renderFinanceSections();
+  if (can('dashboard', 'salesStats') && salesStatsData) renderSalesStats();
+  if (tabAllowed('overview')) renderDashboardOverview();
+  return true;
+}
+function renderFinanceSections() {
+  if (!salesStatsData) return;
+  renderEggDeposit();
+  renderWeeklySettlements(salesStatsData.sales || []);
+}
+// 快取失效後依權限重抓統計並重繪可見區塊（不阻擋原操作流程）
+async function refreshStatsCaches() {
+  await fetchStatsData();
+  if (tabAllowed('overview')) renderDashboardOverview();
+  if (salesStatsData) renderFinanceSections();
+  if (currentTab === 'dashboard') {
+    if (currentStatTab === 'stats' && statsData) renderStats();
+    if (currentStatTab === 'loss' && statsData) renderLossStats();
+    if (currentStatTab === 'salesStats' && salesStatsData) renderSalesStats();
+    if (currentStatTab === 'feedStats' && feedStatsData) renderFeedStats();
+    if (currentStatTab === 'expenseStats' && expenseStatsData) renderExpenseStats();
+  }
+}
+function clearCachedData() {
+  statusData = null; statsData = null;
+  saleContext = null; salesStatsData = null;
+  feedContext = null; feedStatsData = null;
+  expenseContext = null; expenseStatsData = null;
+  incomeContext = null; incomeStatsData = null;
+  priceContext = null; batchContext = null;
+  hrData = null; settingsAccounts = null; editingAccount = null;
+  codeLists = null; auditLogs = null; discountLockedPrice = '';
+  editingRecord = null;
+  Object.keys(codeDirtyKeys).forEach(k => delete codeDirtyKeys[k]);
 }
 
 // ---------- 填報格子 ----------
@@ -2736,10 +2806,10 @@ async function doSavePrice() {
     showBanner('ok', t('priceSaved') + '（' + result.date + ' ' +
       fmt(result.price, 1) + ' ' + t('pricePerJin') + '）');
     priceContext = null;
-    batchContext = null;
-  batchContext = null;
     saleContext = null;
+    salesStatsData = null;
     await loadPriceContext();
+    refreshStatsCaches().catch(() => {});
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
@@ -2976,19 +3046,31 @@ async function fetchStatsData() {
     else loadFailed = true;
   });
   if (can('dashboard', 'stats') && !statsData) {
-    jobs.push(track(api('getEggStats', {}).then(d => { statsData = d; })));
+    jobs.push(track(api('getEggStats', {}).then(d => {
+      statsData = normArr(d || {}, 'days');
+      if (!statsData.houses) statsData.houses = {};
+    })));
   }
-  if (can('dashboard', 'salesStats') && (!salesStatsData || !salesStatsData.expenses)) {
-    jobs.push(track(api('getSalesStats', {}).then(d => { salesStatsData = d; })));
+  // 財務結算/預存與銷售統計共用 getSalesStats：只有財務權限也要抓
+  if ((can('dashboard', 'salesStats') || can('finance', 'settle') ||
+      can('finance', 'deposit')) && !salesStatsData) {
+    jobs.push(track(loadSalesStatsData()));
   }
   if (can('dashboard', 'feedStats') && !feedStatsData) {
-    jobs.push(track(api('getFeedStats', {}).then(d => { feedStatsData = d; })));
+    jobs.push(track(api('getFeedStats', {}).then(d => {
+      feedStatsData = d || {};
+      ['feeds', 'discounts', 'specials'].forEach(k => normArr(feedStatsData, k));
+    })));
   }
   if (can('dashboard', 'expenseStats') && !expenseStatsData) {
-    jobs.push(track(api('getExpenseStats', {}).then(d => { expenseStatsData = d; })));
+    jobs.push(track(api('getExpenseStats', {}).then(d => {
+      expenseStatsData = normArr(d || {}, 'expenses');
+    })));
   }
   if (can('dashboard', 'expenseStats') && !incomeStatsData) {
-    jobs.push(track(api('getIncomeStats', {}).then(d => { incomeStatsData = d; })));
+    jobs.push(track(api('getIncomeStats', {}).then(d => {
+      incomeStatsData = normArr(d || {}, 'incomes');
+    })));
   }
   if (jobs.length) await Promise.all(jobs);
   if (loadFailed) showBanner('error', t('dashboardLoadFailed'));
@@ -3075,7 +3157,7 @@ function renderDashboardOverview() {
       prodBroken += d.brokenEggs || 0;
     });
     let soldNormal = 0, soldBroken = 0;
-    salesStatsData.sales.forEach(s => {
+    (salesStatsData.sales || []).forEach(s => {
       soldNormal += s.normalBoxes || 0;
       soldBroken += s.brokenBoxes || 0;
     });
@@ -3090,7 +3172,7 @@ function renderDashboardOverview() {
   }
 
   // 上週／本週銷售蛋款（銷售週週六到週五）
-  let monthSales = null, monthFeed = null, monthExpense = null, monthIncome = null;
+  let monthFeed = null, monthExpense = null, monthIncome = null;
   const weekSalesCard = (label, range, list, noSalesText) => {
     const boxes = list.reduce((s, x) => s + (x.normalBoxes || 0) + (x.brokenBoxes || 0), 0);
     const broken = list.reduce((s, x) => s + (x.brokenBoxes || 0), 0);
@@ -3111,51 +3193,59 @@ function renderDashboardOverview() {
     const week = saleWeekRange(todayStr);
     const lastWeek = { start: shiftDate(week.start, -7), end: shiftDate(week.start, -1) };
     html += weekSalesCard(t('thisWeekSalesPayment'), week,
-      salesStatsData.sales.filter(s => s.date >= week.start && s.date <= todayStr),
+      (salesStatsData.sales || []).filter(s => s.date >= week.start && s.date <= todayStr),
       t('noSalesThisWeek'));
     html += weekSalesCard(t('lastWeekSalesPayment'), lastWeek,
-      salesStatsData.sales.filter(s => s.date >= lastWeek.start && s.date <= lastWeek.end),
+      (salesStatsData.sales || []).filter(s => s.date >= lastWeek.start && s.date <= lastWeek.end),
       t('noSalesLastWeek'));
-    monthSales = salesStatsData.sales
-      .filter(s => s.date.startsWith(monthPrefix))
-      .reduce((s, x) => s + x.amount, 0);
   }
 
   // 飼料款（僅供收支差計算，總覽不另設卡）
   if (can('dashboard', 'feedStats') && feedStatsData) {
-    monthFeed = feedActualForList(feedStatsData.feeds
+    monthFeed = feedActualForList((feedStatsData.feeds || [])
       .filter(f => f.date.startsWith(monthPrefix)));
   }
 
   // 雜項收支（僅供收支差計算，總覽不另設卡）
   if (can('dashboard', 'expenseStats') && expenseStatsData) {
-    monthExpense = expenseStatsData.expenses
+    monthExpense = (expenseStatsData.expenses || [])
       .filter(e => e.date.startsWith(monthPrefix))
       .reduce((s, x) => s + x.amount, 0);
     if (incomeStatsData) {
-      monthIncome = incomeStatsData.incomes
+      monthIncome = (incomeStatsData.incomes || [])
         .filter(e => e.date.startsWith(monthPrefix))
         .reduce((s, x) => s + x.amount, 0);
     }
   }
 
   // 本月／上月收支差（成對比對，含收入）
-  if (monthSales !== null && monthFeed !== null && monthExpense !== null) {
+  if (can('dashboard', 'salesStats') && salesStatsData &&
+      monthFeed !== null && monthExpense !== null) {
     const sumByPrefix = (rows, prefix) => rows
       .filter(r => r.date.startsWith(prefix))
       .reduce((s, x) => s + x.amount, 0);
     // 銷售以週五所在月份歸屬：週五在本月算本月，跨到下月算下月
     const salesByWeekMonth = prefix =>
-      [...new Set(salesStatsData.sales.map(s => saleWeekRange(s.date).start))]
+      [...new Set((salesStatsData.sales || []).map(s => saleWeekRange(s.date).start))]
         .filter(ws => shiftDate(ws, 6).startsWith(prefix))
         .reduce((sum, ws) => sum + calcWeeklySettlement(
           { start: ws, end: shiftDate(ws, 6) },
-          salesStatsData.sales.filter(s => saleWeekRange(s.date).start === ws)).amount, 0);
-    const expenseByMonth = prefix => expenseStatsData.expenses
+          (salesStatsData.sales || []).filter(s => saleWeekRange(s.date).start === ws)).amount, 0);
+    const expenseByMonth = prefix => (expenseStatsData.expenses || [])
       .filter(r => r.date.startsWith(prefix) &&
         r.payment !== '蛋款扣除' && r.status !== '已蛋款扣除')
       .reduce((s, x) => s + x.amount, 0);
     const balanceCard = (label, prefix, sales, income, feed, expense) => {
+      // 收入抓取失敗/未載入時顯示 —，不當 0 計算收支差
+      if (income === null) {
+        return stat(label, '—', [
+          prefix,
+          t('tabSalesStats') + ' $' + fmt(sales),
+          t('incomeLabel') + ' —',
+          t('tabFeedStats') + ' $' + fmt(feed),
+          t('expenseLabel') + ' $' + fmt(expense)
+        ]);
+      }
       const balance = sales + income - feed - expense;
       return stat(label, (balance < 0 ? '-$' : '$') + fmt(Math.abs(balance)), [
         prefix,
@@ -3170,12 +3260,12 @@ function renderDashboardOverview() {
     const prevPrefix = prevDate.getFullYear() + '/' +
       String(prevDate.getMonth() + 1).padStart(2, '0');
     html += balanceCard(t('monthBalance'), monthPrefix,
-      salesByWeekMonth(monthPrefix), monthIncome || 0, monthFeed,
+      salesByWeekMonth(monthPrefix), monthIncome, monthFeed,
       expenseByMonth(monthPrefix));
     html += balanceCard(t('lastMonthBalance'), prevPrefix,
       salesByWeekMonth(prevPrefix),
-      incomeStatsData ? sumByPrefix(incomeStatsData.incomes, prevPrefix) : 0,
-      feedActualForList(feedStatsData.feeds.filter(f => f.date.startsWith(prevPrefix))),
+      incomeStatsData ? sumByPrefix(incomeStatsData.incomes || [], prevPrefix) : null,
+      feedActualForList((feedStatsData.feeds || []).filter(f => f.date.startsWith(prevPrefix))),
       expenseByMonth(prevPrefix));
   }
 
@@ -3186,16 +3276,19 @@ function renderDashboardOverview() {
 
 // ---------- 離線佇列 ----------
 const QUEUE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-function pruneQueue(q) {
+function queueExpiredCount(q) {
   const now = Date.now();
   return q.filter(item => {
     const t = Date.parse(item.queuedAt || '');
-    return !isFinite(t) || now - t <= QUEUE_MAX_AGE_MS;
-  });
+    return isFinite(t) && now - t > QUEUE_MAX_AGE_MS;
+  }).length;
 }
 function loadQueue() {
-  try { return pruneQueue(JSON.parse(localStorage.getItem('zx_queue') || '[]')); }
-  catch (e) { return []; }
+  // 過期項目不靜默刪除：保留並在待送出提示警告，由使用者決定刪除
+  try {
+    const q = JSON.parse(localStorage.getItem('zx_queue') || '[]');
+    return Array.isArray(q) ? q : [];
+  } catch (e) { return []; }
 }
 function enqueueReport(payload) {
   // 同帳號同日期同 part 只保留最新一筆
@@ -3210,8 +3303,32 @@ function saveQueue(q) {
   updatePendingInfo();
 }
 function updatePendingInfo() {
-  const n = loadQueue().length;
-  $('pendingInfo').textContent = n > 0 ? t('pendingSync', { n }) : '';
+  const q = loadQueue();
+  const expired = queueExpiredCount(q);
+  $('pendingInfo').textContent = q.length > 0
+    ? t('pendingSync', { n: q.length }) +
+      (expired > 0 ? t('queueExpired', { n: expired }) : '')
+    : '';
+  const btn = $('pendingManageBtn');
+  if (btn) {
+    btn.textContent = t('queueManage');
+    btn.classList.toggle('hidden', q.length === 0);
+  }
+}
+function manageQueue() {
+  // 逐筆詢問：確定刪除、取消保留並跳到下一筆（可跳過失敗項目）
+  loadQueue().forEach(item => {
+    const part = item.payload && item.payload.part === 'loss'
+      ? t('tabLoss') : t('tabStats');
+    const date = (item.payload && item.payload.date) || '';
+    if (!confirm(t('queueDeleteConfirm', { date: date, part: part }))) return;
+    saveQueue(loadQueue().filter(x => !(
+      x.queuedAt === item.queuedAt && x.username === item.username &&
+      x.payload && item.payload &&
+      x.payload.date === item.payload.date &&
+      x.payload.part === item.payload.part)));
+  });
+  updatePendingInfo();
 }
 let flushingQueue = false;
 async function flushQueue() {
@@ -3219,24 +3336,29 @@ async function flushQueue() {
   flushingQueue = true;
   try {
   let q = loadQueue();
-  saveQueue(q); // 清除超過 7 天的項目
+  updatePendingInfo(); // 過期項目保留並警告，不自動刪除
   // 只送出目前登入者自己的佇列，避免操作者名稱寫錯人
   const mine = q.filter(item => !item.username || item.username === currentUsername);
+  let sentAny = false;
   for (const item of mine) {
     try {
       let result = await api('submitReport', item.payload);
       if (result.requiresConfirmation) {
-        if (!confirm(t('duplicateConfirm'))) break;
+        if (!confirm(t('duplicateConfirm'))) continue; // 跳過此筆，不堵後續
         result = await api('submitReport',
           Object.assign({}, item.payload, { confirmOverwrite: true }));
       }
       q = q.filter(x => x !== item);
       saveQueue(q);
+      sentAny = true;
     } catch (err) {
-      if (err.code === 'AUTH_REQUIRED') { handleSessionExpired(); }
+      if (err.code === 'AUTH_REQUIRED') { handleSessionExpired(); break; }
+      // 永久性錯誤（驗證/權限）跳過此筆繼續送後續；網路錯誤才停下等連線
+      if (err.code === 'VALIDATION' || err.code === 'FORBIDDEN') continue;
       break;
     }
   }
+  if (sentAny) { statsData = null; refreshStatsCaches().catch(() => {}); }
   } finally {
     flushingQueue = false;
   }
@@ -3331,6 +3453,7 @@ function handleSessionExpired() {
   operatorName = '';
   userRole = '';
   currentUsername = '';
+  clearCachedData();
   clearSessionStorage();
   showLogin();
   showBanner('error', t('sessionExpired'));
@@ -3369,19 +3492,8 @@ async function doLogin() {
     userRole = data.role || '';
     localStorage.setItem('zx_role', userRole);
     currentUsername = data.username;
-    permissions = data.permissions || { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false };
-    statsData = null;
-    saleContext = null;
-    salesStatsData = null;
-    feedContext = null;
-    feedStatsData = null;
-    expenseContext = null;
-    expenseStatsData = null;
-    incomeContext = null;
-    incomeStatsData = null;
-    priceContext = null;
-    batchContext = null;
-  batchContext = null;
+    permissions = data.permissions || { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
+    clearCachedData();
     localStorage.setItem('zx_token', token);
     localStorage.setItem('zx_operator', operatorName);
     localStorage.setItem('zx_username', currentUsername);
@@ -3436,7 +3548,9 @@ async function doSubmit() {
       result = await api('submitReport', Object.assign({}, payload, { confirmOverwrite: true }));
     }
     showBanner('ok', t('submitSuccess') + '（' + result.date + '）');
+    statsData = null;
     await loadStatus(false);
+    refreshStatsCaches().catch(() => {});
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') {
       handleSessionExpired();
@@ -3479,7 +3593,8 @@ function localizeValidation(err) {
 async function loadStats() {
   if (statsData) { renderStats(); renderLossStats(); return; }
   try {
-    statsData = await api('getEggStats', {});
+    statsData = normArr(await api('getEggStats', {}) || {}, 'days');
+    if (!statsData.houses) statsData.houses = {};
     renderStats();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -3983,12 +4098,16 @@ async function submitRecordEdit() {
     } else if (type === 'feed') {
       feedContext = null; feedStatsData = null; await loadFeedContext();
     } else if (type === 'expense') {
-      expenseContext = null; expenseStatsData = null; await loadExpenseContext();
+      // 雜項支出可能含蛋款扣抵，結算快取也要清
+      expenseContext = null; expenseStatsData = null; salesStatsData = null;
+      await loadExpenseContext();
     } else if (type === 'income') {
       incomeContext = null; incomeStatsData = null; await loadIncomeContext();
     } else if (type === 'price') {
-      priceContext = null; saleContext = null; await loadPriceContext();
+      priceContext = null; saleContext = null; salesStatsData = null;
+      await loadPriceContext();
     }
+    refreshStatsCaches().catch(() => {});
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') {
@@ -4210,16 +4329,8 @@ async function doSaveSale() {
     $('saleNote').value = '';
     saleContext = null;
     salesStatsData = null;
-    feedContext = null;
-    feedStatsData = null;
-    expenseContext = null;
-    expenseStatsData = null;
-    incomeContext = null;
-    incomeStatsData = null;
-    priceContext = null;
-    batchContext = null;
-  batchContext = null;
     await loadSaleContext();
+    refreshStatsCaches().catch(() => {});
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') {
@@ -4240,7 +4351,7 @@ async function doSaveSale() {
 async function loadSalesStats() {
   if (salesStatsData) { renderSalesStats(); return; }
   try {
-    salesStatsData = await api('getSalesStats', {});
+    await loadSalesStatsData();
     renderSalesStats();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -4250,40 +4361,93 @@ async function loadSalesStats() {
 }
 
 function calcWeeklySettlement(range, list) {
+  list = list || [];
   const totalBoxes = list.reduce((s, x) => s + (x.normalBoxes || 0) + (x.brokenBoxes || 0), 0);
   const brokenBoxes = list.reduce((s, x) => s + (x.brokenBoxes || 0), 0);
+  // 價格口徑：舊價=週六當日或之前最近產地價、新價=週五當日或之前最近價
   const prices = ((salesStatsData && salesStatsData.prices) || [])
-    .filter(p => p.date >= range.start && p.date <= range.end && p.price > 0)
-    .sort((a, b) => a.date < b.date ? -1 : 1);
-  let oldPrice = prices.length ? prices[0].price : 0;
-  let newPrice = prices.length ? prices[prices.length - 1].price : 0;
-  if (!oldPrice && list.length) oldPrice = newPrice = list[0].price || 0;
+    .filter(p => p.date && p.price > 0)
+    .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  const priceOnOrBefore = date => {
+    let found = 0;
+    prices.forEach(p => { if (p.date <= date) found = p.price; });
+    return found;
+  };
+  let oldPrice = priceOnOrBefore(range.start);
+  let newPrice = priceOnOrBefore(range.end);
+  if (!oldPrice) {
+    // 週六前無價格紀錄：以該週內最早價格為舊價（無則用銷售列價格）
+    const inWeek = prices.filter(p => p.date >= range.start && p.date <= range.end);
+    oldPrice = inWeek.length ? inWeek[0].price : (list[0] && list[0].price) || 0;
+  }
+  if (!newPrice) newPrice = oldPrice;
   let oldBoxes = totalBoxes, newBoxes = 0;
   if (newPrice !== oldPrice) {
     oldBoxes = Math.round(totalBoxes / 7 * 3);
     newBoxes = totalBoxes - oldBoxes;
   }
-  const deduction = (salesStatsData && salesStatsData.brokenDeduction) || 300;
+  // 破蛋扣款逐筆用銷售紀錄快照欄位加總；缺快照才用目前參數
+  const topDeduction = salesStatsData && salesStatsData.brokenDeduction !== '' &&
+    salesStatsData.brokenDeduction != null &&
+    isFinite(Number(salesStatsData.brokenDeduction))
+    ? Number(salesStatsData.brokenDeduction) : 300;
+  const saleDeduction = x => {
+    const fields = ['brokenDeductionSnapshot', 'brokenDeduction', 'brokenDeduct',
+      'brokenDeductionPerBox', 'brokenDeductPerBox', 'deductionPerBox'];
+    for (const f of fields) {
+      if (x[f] !== '' && x[f] != null && isFinite(Number(x[f]))) {
+        return Number(x[f]);
+      }
+    }
+    return topDeduction;
+  };
+  let brokenDeductTotal = list.reduce((sum, x) =>
+    sum + (x.brokenBoxes || 0) * saleDeduction(x), 0);
+  let deduction = brokenBoxes > 0 ? brokenDeductTotal / brokenBoxes : topDeduction;
   const eggDeductions = ((salesStatsData && salesStatsData.expenses) || [])
     .filter(e => e.date >= range.start && e.date <= range.end &&
       (e.payment === '蛋款扣除' || e.status === '已蛋款扣除'));
-  const eggDeductTotal = eggDeductions.reduce((sum, e) => sum + (e.amount || 0), 0);
-  const amount = Math.round(oldBoxes * oldPrice * 20 + newBoxes * newPrice * 20 -
-    brokenBoxes * deduction) - eggDeductTotal;
+  let eggDeductTotal = eggDeductions.reduce((sum, e) => sum + (e.amount || 0), 0);
+  let amount = Math.round(oldBoxes * oldPrice * 20 + newBoxes * newPrice * 20 -
+    brokenDeductTotal) - eggDeductTotal;
   const saved = ((salesStatsData && salesStatsData.settlements) || [])
-    .find(s => s.weekStart === range.start);
+    .find(x => x.weekStart === range.start);
+  if (saved) {
+    // 已封存週明細顯示封存值，不以目前價格/參數重算覆蓋
+    amount = saved.amount;
+    if (saved.eggDeductTotal !== '' && saved.eggDeductTotal != null &&
+        isFinite(Number(saved.eggDeductTotal))) {
+      eggDeductTotal = Number(saved.eggDeductTotal);
+    }
+    if (saved.brokenDeductTotal !== '' && saved.brokenDeductTotal != null &&
+        isFinite(Number(saved.brokenDeductTotal))) {
+      brokenDeductTotal = Number(saved.brokenDeductTotal);
+    } else if (saved.brokenDeduction != null) {
+      brokenDeductTotal = (saved.brokenBoxes || 0) * (saved.brokenDeduction || 0);
+    }
+    return {
+      weekStart: range.start, weekEnd: saved.weekEnd || range.end,
+      totalBoxes: saved.totalBoxes, brokenBoxes: saved.brokenBoxes,
+      oldBoxes: saved.oldBoxes, oldPrice: saved.oldPrice,
+      newBoxes: saved.newBoxes, newPrice: saved.newPrice,
+      brokenDeduction: saved.brokenDeduction,
+      brokenDeductTotal: brokenDeductTotal,
+      eggDeductTotal: eggDeductTotal, eggDeductions: eggDeductions,
+      amount: amount, saved: true, status: saved.status || ''
+    };
+  }
   return {
     weekStart: range.start, weekEnd: range.end, totalBoxes: totalBoxes,
     brokenBoxes: brokenBoxes, oldBoxes: oldBoxes, oldPrice: oldPrice,
     newBoxes: newBoxes, newPrice: newPrice, brokenDeduction: deduction,
+    brokenDeductTotal: brokenDeductTotal,
     eggDeductTotal: eggDeductTotal, eggDeductions: eggDeductions,
-    amount: saved ? saved.amount : amount, saved: !!saved,
-    status: saved ? saved.status : ''
+    amount: amount, saved: false, status: ''
   };
 }
 
 function settledRatio(weekStart) {
-  const weekSales = salesStatsData.sales
+  const weekSales = ((salesStatsData && salesStatsData.sales) || [])
     .filter(s => saleWeekRange(s.date).start === weekStart);
   const gross = weekSales.reduce((sum, x) => sum + x.amount, 0);
   if (!gross) return 1;
@@ -4304,11 +4468,14 @@ function settlementDetailLines(st) {
       ' × ' + st.newPrice);
   }
   if (st.brokenBoxes > 0) {
+    const total = st.brokenDeductTotal != null
+      ? st.brokenDeductTotal : st.brokenBoxes * st.brokenDeduction;
     lines.push(t('brokenDeductLine') + ' ' + fmt(st.brokenBoxes) + ' ' +
-      t('boxesUnit') + ' × ' + fmt(st.brokenDeduction));
+      t('boxesUnit') + ' -$' + fmt(total));
   }
   (st.eggDeductions || []).forEach(e => {
-    lines.push(t('eggDeductLine') + ' ' + e.item + ' $' + fmt(e.amount));
+    lines.push(t('eggDeductLine') + ' ' + escapeHtml(e.item) +
+      ' -$' + fmt(e.amount));
   });
   lines.push(st.saved ? t('settledSaved') : t('trialCalc'));
   return lines;
@@ -4324,8 +4491,8 @@ function saleWeekRange(todayStr) {
 
 function renderSalesStats() {
   if (!salesStatsData) return;
-  const sales = salesStatsData.sales;
-  const todayStr = salesStatsData.serverDate;
+  const sales = salesStatsData.sales || [];
+  const todayStr = salesStatsData.serverDate || '';
   const week = saleWeekRange(todayStr);
   const lastWeek = { start: shiftDate(week.start, -7), end: shiftDate(week.start, -1) };
   const monthPrefix = todayStr.slice(0, 7);
@@ -4393,9 +4560,11 @@ function renderSalesStats() {
 
 function depositBalanceNow() {
   return ((salesStatsData && salesStatsData.deposits) || [])
-    .reduce((sum, d) => sum + (d.type === '扣抵' ? -d.amount : d.amount), 0);
+    .reduce((sum, d) => sum +
+      (d.type === '扣抵' ? -(Number(d.amount) || 0) : (Number(d.amount) || 0)), 0);
 }
 
+let depositSaving = false;
 function renderEggDeposit() {
   const deposits = ((salesStatsData && salesStatsData.deposits) || []).slice().reverse();
   $('eggDepositSection').innerHTML =
@@ -4420,15 +4589,16 @@ function renderEggDeposit() {
     t('depositIn') + '</button>' +
     deposits.slice(0, depositShowCount).map(d => {
       const details = [];
-      if (d.method) details.push(escapeHtml(d.method));
+      if (d.method) details.push(escapeHtml(dispVal(d.method)));
       ((salesStatsData && salesStatsData.checks) || [])
         .filter(c => c.date === d.date && d.type === '存入')
         .forEach(c => details.push(escapeHtml(c.no) +
-          (c.due ? '（' + c.due + '）' : '') +
+          (c.due ? '（' + escapeHtml(c.due) + '）' : '') +
           (c.amount ? ' $' + fmt(c.amount) : '')));
       if (d.note) details.push(escapeHtml(d.note));
       return '<div class="deposit-entry"><div class="de-head">' +
-        '<span class="de-title">' + d.date + '　' + escapeHtml(d.type) + '</span>' +
+        '<span class="de-title">' + escapeHtml(d.date) + '　' +
+        escapeHtml(dispVal(d.type)) + '</span>' +
         '<span class="de-amount">' + (d.type === '扣抵' ? '-$' : '+$') +
         fmt(d.amount) + '</span></div>' +
         (details.length ? '<div class="de-detail">' +
@@ -4469,6 +4639,7 @@ function renderEggDeposit() {
     };
   });
   $('depositSaveBtn').onclick = async () => {
+    if (!can('finance', 'deposit') || depositSaving) return;
     const checks = [...document.querySelectorAll('.deposit-check-row')]
       .map(r => ({
         no: r.querySelector('.dc-no').value.trim(),
@@ -4479,6 +4650,7 @@ function renderEggDeposit() {
       ? 0 : Number($('depositAmount').value) || 0;
     const amount = cash + checks.reduce((sum, c) => sum + c.amount, 0);
     if (!amount || amount <= 0) return;
+    depositSaving = true;
     $('depositSaveBtn').disabled = true;
     try {
       const data = await api('saveDeposit', {
@@ -4486,11 +4658,18 @@ function renderEggDeposit() {
         method: depositMethod,
         checks: checks
       });
-      salesStatsData.deposits = data.deposits;
-      renderSalesStats();
+      if (!(await refreshSalesStats())) {
+        if (data && data.deposits) salesStatsData.deposits = data.deposits;
+        renderFinanceSections();
+      }
     } catch (err) {
-      $('depositSaveBtn').disabled = false;
-      showBanner('error', t('networkError'));
+      if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+      else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+      else showBanner('error', t('networkError'));
+      const btn = $('depositSaveBtn');
+      if (btn) btn.disabled = false;
+    } finally {
+      depositSaving = false;
     }
   };
 }
@@ -4506,6 +4685,7 @@ let settlementShowCount = 12;
 let depositShowCount = 10;
 
 function renderWeeklySettlements(sales) {
+  sales = sales || [];
   const starts = [...new Set(sales.map(s => saleWeekRange(s.date).start))].sort().reverse();
   if (!starts.length) {
     $('weeklySettlementCards').innerHTML =
@@ -4544,8 +4724,12 @@ function renderWeeklySettlements(sales) {
             '$' + fmt(st.oldBoxes * st.oldPrice * 20))) +
       (st.brokenBoxes > 0
         ? settleRow(t('brokenDeductLine'), fmt(st.brokenBoxes) + ' ' +
-            t('boxesUnit') + ' × ' + fmt(st.brokenDeduction),
-            '-$' + fmt(st.brokenBoxes * st.brokenDeduction)) : '') +
+            t('boxesUnit') +
+            (st.brokenDeductTotal === st.brokenBoxes * st.brokenDeduction
+              ? ' × ' + fmt(st.brokenDeduction) : ''),
+            '-$' + fmt(st.brokenDeductTotal != null
+              ? st.brokenDeductTotal
+              : st.brokenBoxes * st.brokenDeduction)) : '') +
       (st.eggDeductions || []).map(e =>
         settleRow(t('eggDeductLine'), escapeHtml(e.item),
           '-$' + fmt(e.amount))).join('') +
@@ -4572,49 +4756,70 @@ function renderWeeklySettlements(sales) {
   const moreBtn = $('settlementMoreBtn');
   if (moreBtn) moreBtn.onclick = () => {
     settlementShowCount += 12;
-    renderWeeklySettlements(salesStatsData.sales);
+    renderWeeklySettlements(salesStatsData.sales || []);
   };
 }
 
 document.addEventListener('change', async e => {
   const sel = e.target.closest('[data-settle-status]');
   if (!sel || !salesStatsData) return;
+  if (!can('finance', 'settle')) { showBanner('error', t('noPermission')); return; }
   const ws = sel.dataset.settleStatus;
-  const range = { start: ws, end: shiftDate(ws, 6) };
-  const st = calcWeeklySettlement(range,
-    salesStatsData.sales.filter(s => saleWeekRange(s.date).start === ws));
   sel.disabled = true;
   try {
-    const data = await api('saveWeeklySettlement', Object.assign({}, st, {
-      status: sel.value
-    }));
-    salesStatsData.settlements = data.settlements;
-    renderSalesStats();
-    renderDashboardOverview();
+    // 只送 weekStart+status，不覆寫封存明細（後端保留/重算）
+    const data = await api('saveWeeklySettlement', {
+      weekStart: ws, status: sel.value
+    });
+    if (!(await refreshSalesStats())) {
+      if (data && data.settlements) salesStatsData.settlements = data.settlements;
+      renderFinanceSections();
+      if (tabAllowed('overview')) renderDashboardOverview();
+    }
   } catch (err) {
     sel.disabled = false;
-    showBanner('error', t('networkError'));
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else showBanner('error', t('networkError'));
   }
 });
 
+let settleSaving = false;
 document.addEventListener('click', async e => {
   const btn = e.target.closest('[data-settle-week]');
-  if (!btn || !salesStatsData) return;
+  if (!btn || !salesStatsData || settleSaving) return;
+  if (!can('finance', 'settle')) { showBanner('error', t('noPermission')); return; }
   const ws = btn.dataset.settleWeek;
   const range = { start: ws, end: shiftDate(ws, 6) };
   const st = calcWeeklySettlement(range,
-    salesStatsData.sales.filter(s => saleWeekRange(s.date).start === ws));
+    (salesStatsData.sales || []).filter(s => saleWeekRange(s.date).start === ws));
+  settleSaving = true;
   btn.disabled = true;
   try {
-    const data = await api('saveWeeklySettlement', Object.assign({}, st, {
-      status: '待收款'
-    }));
-    salesStatsData.settlements = data.settlements;
-    renderSalesStats();
-    renderDashboardOverview();
+    const data = await api('saveWeeklySettlement', {
+      weekStart: st.weekStart, weekEnd: st.weekEnd,
+      totalBoxes: st.totalBoxes, brokenBoxes: st.brokenBoxes,
+      oldBoxes: st.oldBoxes, oldPrice: st.oldPrice,
+      newBoxes: st.newBoxes, newPrice: st.newPrice,
+      brokenDeduction: st.brokenDeduction,
+      brokenDeductTotal: st.brokenDeductTotal,
+      eggDeductTotal: st.eggDeductTotal,
+      amount: st.amount, status: '待收款'
+    });
+    // 重抓後預存餘額（扣抵後）與封存明細同步更新顯示
+    if (!(await refreshSalesStats())) {
+      if (data && data.settlements) salesStatsData.settlements = data.settlements;
+      if (data && data.deposits) salesStatsData.deposits = data.deposits;
+      renderFinanceSections();
+      if (tabAllowed('overview')) renderDashboardOverview();
+    }
   } catch (err) {
     btn.disabled = false;
-    showBanner('error', t('networkError'));
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+    else showBanner('error', t('networkError'));
+  } finally {
+    settleSaving = false;
   }
 });
 
@@ -4622,7 +4827,7 @@ function renderSalesTrend() {
   if (!salesStatsData) return;
   const todayStr = salesStatsData.serverDate;
   const byDate = {};
-  salesStatsData.sales.forEach(s => { byDate[s.date] = (byDate[s.date] || 0) + settledSaleAmount(s); });
+  (salesStatsData.sales || []).forEach(s => { byDate[s.date] = (byDate[s.date] || 0) + settledSaleAmount(s); });
   let dates = Object.keys(byDate).sort();
   if (salesTrendRange === 'month') {
     dates = dates.filter(d => d.startsWith(todayStr.slice(0, 7)));
@@ -4880,14 +5085,8 @@ async function doSaveFeed() {
     $('feedNote').value = '';
     feedContext = null;
     feedStatsData = null;
-    expenseContext = null;
-    expenseStatsData = null;
-    incomeContext = null;
-    incomeStatsData = null;
-    priceContext = null;
-    batchContext = null;
-  batchContext = null;
     await loadFeedContext();
+    refreshStatsCaches().catch(() => {});
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') {
@@ -4908,7 +5107,8 @@ async function doSaveFeed() {
 async function loadFeedStats() {
   if (feedStatsData) { renderFeedStats(); return; }
   try {
-    feedStatsData = await api('getFeedStats', {});
+    feedStatsData = await api('getFeedStats', {}) || {};
+    ['feeds', 'discounts', 'specials'].forEach(k => normArr(feedStatsData, k));
     renderFeedStats();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -5110,31 +5310,46 @@ function renderFeedStatusBars(feeds) {
 function feedActualPaid(month, list) {
   const discounts = (feedStatsData && feedStatsData.discounts) || [];
   const byVendor = {};
-  list.forEach(f => {
-    if (!byVendor[f.vendor]) byVendor[f.vendor] = { weight: 0, amount: 0, freight: 0, special: 0, other: 0 };
-    const v = byVendor[f.vendor];
+  const vendorOf = name => {
+    if (!byVendor[name]) {
+      byVendor[name] = { weight: 0, amount: 0, freight: 0, special: 0,
+        other: 0, hasMain: false };
+    }
+    return byVendor[name];
+  };
+  (list || []).forEach(f => {
+    const v = vendorOf(f.vendor);
     if (f.product && f.product !== '蛋雞嘉J殼好') { v.other += f.amount; return; }
+    v.hasMain = true;
     v.weight += f.weight; v.amount += f.amount;
     v.freight += f.freight || 0;
   });
   const specials = (feedStatsData && feedStatsData.specials) || [];
-  specials.filter(s => String(s.date).slice(0, 7) === month).forEach(s => {
-    if (!byVendor[s.vendor]) byVendor[s.vendor] = { weight: 0, amount: 0, freight: 0, special: 0, other: 0 };
-    byVendor[s.vendor].special += s.amount || 0;
+  specials.filter(x => String(x.date).slice(0, 7) === month).forEach(x => {
+    vendorOf(x.vendor).special += x.amount || 0;
   });
   let total = 0;
   Object.keys(byVendor).forEach(vendor => {
     const v = byVendor[vendor];
     const d = discounts.find(x => x.month === month && x.vendor === vendor);
     if (!d) { total += v.amount + v.special + (v.other || 0); return; }
+    // 特配折數空白/缺值（後端轉 0）視為 0.5
+    const specialRate = Number(d.specialRate) || 0.5;
+    const specialPaid = Math.floor(v.special * specialRate);
+    if (!v.hasMain) {
+      // 該月無主產品：不扣專案/尾數折讓
+      total += specialPaid + (v.other || 0);
+      return;
+    }
     const unit = d.lockedPrice !== '' && d.lockedPrice != null
       ? d.lockedPrice
-      : (v.weight ? (v.amount - v.freight) / v.weight : 0) -
-        (d.condition + d.freight + d.priceCut + d.freeze);
-    total += v.weight * unit + v.freight + Math.floor(v.special * d.specialRate) -
-      d.project - d.tail + (v.other || 0);
+      : Math.max(0, (v.weight ? (v.amount - v.freight) / v.weight : 0) -
+        ((d.condition || 0) + (d.freight || 0) + (d.priceCut || 0) +
+          (d.freeze || 0)));
+    total += v.weight * unit + v.freight + specialPaid -
+      (d.project || 0) - (d.tail || 0) + (v.other || 0);
   });
-  return Math.round(total);
+  return Math.max(0, Math.round(total));
 }
 
 function feedActualForList(list) {
@@ -5277,12 +5492,9 @@ async function doSaveExpense() {
     $('expenseNote').value = '';
     expenseContext = null;
     expenseStatsData = null;
-    incomeContext = null;
-    incomeStatsData = null;
-    priceContext = null;
-    batchContext = null;
-  batchContext = null;
+    salesStatsData = null;
     await loadExpenseContext();
+    refreshStatsCaches().catch(() => {});
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
@@ -5301,7 +5513,7 @@ async function doSaveExpense() {
 async function loadExpenseStats() {
   const jobs = [];
   if (!expenseStatsData) {
-    jobs.push(api('getExpenseStats', {}).then(d => { expenseStatsData = d; })
+    jobs.push(api('getExpenseStats', {}).then(d => { expenseStatsData = normArr(d || {}, 'expenses'); })
       .catch(err => {
         if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
         else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
@@ -5597,10 +5809,8 @@ async function doSaveIncome() {
     $('expenseNote').value = '';
     incomeContext = null;
     incomeStatsData = null;
-    priceContext = null;
-    batchContext = null;
-  batchContext = null;
     await loadIncomeContext();
+    refreshStatsCaches().catch(() => {});
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
@@ -5618,7 +5828,7 @@ async function doSaveIncome() {
 async function loadIncomeStats() {
   if (incomeStatsData) return;
   try {
-    incomeStatsData = await api('getIncomeStats', {});
+    incomeStatsData = normArr(await api('getIncomeStats', {}) || {}, 'incomes');
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
@@ -6110,6 +6320,7 @@ async function saveDiscount() {
     });
     showBanner('ok', t('discountSaved'));
     feedStatsData = null;
+    refreshStatsCaches().catch(() => {});
     loadDiscount();
   } catch (err) { settingsError(err); }
 }
@@ -6129,7 +6340,8 @@ async function saveParams() {
       brokenDeduction: $('paramBrokenDeduction').value
     });
     showBanner('ok', t('paramsSaved'));
-    salesStatsData = null; feedStatsData = null;
+    salesStatsData = null; feedStatsData = null; saleContext = null;
+    refreshStatsCaches().catch(() => {});
   } catch (err) { settingsError(err); }
 }
 
@@ -6183,7 +6395,17 @@ function switchFinanceTab(key) {
     $('hrEmployeeCard').classList.toggle('hidden', !mgr);
     $('hrPayrollCard').classList.toggle('hidden', !mgr);
     if (mgr) loadHR();
-}
+  }
+  if ((key === 'settle' && can('finance', 'settle')) ||
+      (key === 'deposit' && can('finance', 'deposit'))) {
+    if (salesStatsData) renderFinanceSections();
+    else loadSalesStatsData().then(() => renderFinanceSections())
+      .catch(err => {
+        if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+        else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
+        else showBanner('error', t('networkError'));
+      });
+  }
   updateSubtitle();
 }
 $('finTabSettle').addEventListener('click', () => switchFinanceTab('settle'));
@@ -6284,27 +6506,22 @@ $('applyBtn').addEventListener('click', async () => {
   }
 });
 $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
-$('logoutBtn').addEventListener('click', () => {
+$('logoutBtn').addEventListener('click', async () => {
+  const btn = $('logoutBtn');
+  btn.disabled = true;
+  try { await api('logout', {}); } catch (e) { /* 失敗不擋登出 */ }
   token = '';
   currentUsername = '';
-  permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false };
-  statsData = null;
-  saleContext = null;
-  salesStatsData = null;
-  feedContext = null;
-  feedStatsData = null;
-  expenseContext = null;
-  expenseStatsData = null;
-  incomeContext = null;
-  incomeStatsData = null;
-  priceContext = null;
-  batchContext = null;
   operatorName = '';
   userRole = '';
+  permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
+  clearCachedData();
   clearSessionStorage();
   showBanner('', '');
   showLogin();
+  btn.disabled = false;
 });
+$('pendingManageBtn').addEventListener('click', manageQueue);
 $('tabOverview').addEventListener('click', () => switchTab('overview'));
 $('tabReport').addEventListener('click', () => switchTab('report'));
 document.querySelectorAll('#salesTrendSeg button[data-range]').forEach(btn => {
@@ -6459,9 +6676,42 @@ new MutationObserver(() => paginateLists())
 
 // ===== 人事薪資 =====
 let hrData = null;
+function hrErrMsg(err) {
+  if (err && err.code === 'FORBIDDEN') return t('noPermission');
+  if (err && err.code === 'VALIDATION') return localizeValidation(err);
+  if (err && err.code && err.message && err.code !== 'ERROR') return err.message;
+  return t('networkError');
+}
+function hrNormalize(d) {
+  d = d || {};
+  ['employees', 'attendance', 'payrolls'].forEach(k => normArr(d, k));
+  return d;
+}
+// 計件（全場/負責棟別）結算前確保產蛋資料已載入
+async function ensureStatsForPayroll() {
+  const need = hrData && (hrData.employees || []).some(e =>
+    e.payType === '計件' && e.pieceSource !== '手動');
+  if (!need || statsData) return true;
+  try {
+    statsData = normArr(await api('getEggStats', {}) || {}, 'days');
+    if (!statsData.houses) statsData.houses = {};
+    return true;
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else showToast(hrErrMsg(err), 'error');
+    return false;
+  }
+}
 async function loadHR() {
   if (!can('finance', 'hr')) return;
-  try { hrData = await api('getHR', {}); renderHR(); } catch (e) { showToast(e.message); }
+  try {
+    hrData = hrNormalize(await api('getHR', {}));
+    renderHR();
+    if (await ensureStatsForPayroll()) renderPayroll();
+  } catch (e) {
+    if (e.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else showToast(hrErrMsg(e), 'error');
+  }
 }
 function hrField(id, label, val, type) {
   return '<label>' + label + '</label><input id="' + id + '" type="' +
@@ -6473,9 +6723,9 @@ function renderHR() {
   $('hrEmployeeList').innerHTML = emps.length ? emps.map(e =>
     '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
     escapeHtml(e.name) + '　' + escapeHtml(dispVal(e.payType)) + '</span>' +
-    '<button class="secondary" data-emp="' + e.row + '" style="width:auto;padding:6px 18px;margin:0">' + t('edit') + '</button></div>' +
-    '<div class="de-detail">' + t('hrHireDate') + ' ' + (e.hireDate || '—') +
-    '<br>' + t('hrPayDayLabel') + ' ' + t('hrPayDayValue', { n: e.payDay }) +
+    '<button class="secondary" data-emp="' + escapeHtml(e.row) + '" style="width:auto;padding:6px 18px;margin:0">' + t('edit') + '</button></div>' +
+    '<div class="de-detail">' + t('hrHireDate') + ' ' + escapeHtml(e.hireDate || '—') +
+    '<br>' + t('hrPayDayLabel') + ' ' + escapeHtml(t('hrPayDayValue', { n: e.payDay })) +
     '<br>' + t('hrStatus') + ' ' + escapeHtml(dispVal(e.status)) +
     '</div></div>').join('')
     : '<div class="empty-state">' + t('hrNoEmployees') + '</div>';
@@ -6497,8 +6747,8 @@ function renderHR() {
         (monthly
           ? '<label>' + t('hrLeaveEntry') + '</label><select id="attStatus' + i +
             '" class="field-input">' +
-            opts.map(x => '<option value="' + x + '">' + dispVal(x) +
-              '</option>').join('') + '</select>'
+            opts.map(x => '<option value="' + escapeHtml(x) + '">' +
+              escapeHtml(dispVal(x)) + '</option>').join('') + '</select>'
           : '') +
         (['時薪', '日薪'].includes(e.payType)
           ? hrField('attHours' + i, t('hrHours'), '', 'number') : '') +
@@ -6512,30 +6762,53 @@ function renderHR() {
     '<button class="primary" id="attSaveBtn" style="margin-top:10px">' +
     t('hrSaveAll') + '</button>';
   $('attSaveBtn').onclick = async () => {
+    const btn = $('attSaveBtn');
+    if (btn.disabled) return;
+    btn.disabled = true;
     const date = $('attDate').value.replace(/-/g, '/');
-    let saved = 0;
-    for (let i = 0; i < batchEmps.length; i++) {
-      const statusEl = $('attStatus' + i);
-      const status = statusEl ? statusEl.value : '上班';
-      if (status.startsWith('正常上班')) continue;
-      if (!statusEl && !$('attHours' + i)?.value && !$('attBoxes' + i)?.value) continue;
-      const hours = $('attHours' + i) ? Number($('attHours' + i).value) || 0 : 0;
-      const boxes = $('attBoxes' + i) ? Number($('attBoxes' + i).value) || 0 : 0;
-      hrData = await api('saveAttendance', { attendance: {
-        date: date, name: batchEmps[i].name, status: status,
-        hours: hours, boxes: boxes } });
-      saved++;
-      const dailyEl = $('attDaily' + i);
-      if (dailyEl && dailyEl.checked) {
-        const att = hrData.attendance[hrData.attendance.length - 1];
-        const emp = batchEmps[i];
-        const amt = emp.payType === '日薪' ? (hours >= 6 ? emp.daily : emp.daily / 2)
-          : emp.payType === '時薪' ? Math.round(emp.hourly * hours)
-          : emp.payType === '計件' ? Math.round(emp.pieceRate * boxes) : 0;
-        hrData = await api('dailySettle', { row: att.row, amount: amt });
+    let saved = 0, failed = 0;
+    try {
+      for (let i = 0; i < batchEmps.length; i++) {
+        const statusEl = $('attStatus' + i);
+        const status = statusEl ? statusEl.value : '上班';
+        if (status.startsWith('正常上班')) continue;
+        if (!statusEl && !$('attHours' + i)?.value && !$('attBoxes' + i)?.value) continue;
+        const hours = $('attHours' + i) ? Number($('attHours' + i).value) || 0 : 0;
+        const boxes = $('attBoxes' + i) ? Number($('attBoxes' + i).value) || 0 : 0;
+        try {
+          hrData = hrNormalize(await api('saveAttendance', { attendance: {
+            date: date, name: batchEmps[i].name, status: status,
+            hours: hours, boxes: boxes } }));
+          const dailyEl = $('attDaily' + i);
+          if (dailyEl && dailyEl.checked) {
+            // 以日期+姓名在回傳 attendance 找列，不假設最後一列
+            const att = (hrData.attendance || []).filter(a =>
+              a.date === date && a.name === batchEmps[i].name).pop();
+            if (!att) throw new Error('ATT_NOT_FOUND');
+            const emp = batchEmps[i];
+            const amt = emp.payType === '日薪' ? (hours >= 6 ? emp.daily : emp.daily / 2)
+              : emp.payType === '時薪' ? Math.round(emp.hourly * hours)
+              : emp.payType === '計件' ? Math.round(emp.pieceRate * boxes) : 0;
+            hrData = hrNormalize(await api('dailySettle',
+              { row: att.row, amount: amt }));
+            expenseStatsData = null; salesStatsData = null;
+          }
+          saved++;
+        } catch (err) {
+          if (err.code === 'AUTH_REQUIRED') { handleSessionExpired(); return; }
+          failed++;
+        }
       }
+    } finally {
+      btn.disabled = false;
     }
-    renderHR(); showToast(saved ? t('hrSavedCount', { n: saved }) : t('hrNothingToSave'));
+    renderHR();
+    if (failed > 0) {
+      showToast(t('hrPartialSaved', { ok: saved, fail: failed }), 'error');
+    } else {
+      showToast(saved ? t('hrSavedCount', { n: saved }) : t('hrNothingToSave'));
+    }
+    if (saved > 0) refreshStatsCaches().catch(() => {});
   };
   const today = hrData.serverDate;
   const atts = hrData.attendance.filter(a => a.date >= today.slice(0, 8) + '01')
@@ -6544,27 +6817,29 @@ function renderHR() {
     const emp = emps.find(e => e.name === a.name) || {};
     const settled = a.dailySettled === '已日結';
     const right = emp.payType === '月薪' ? escapeHtml(dispVal(a.status))
-      : a.hours ? a.hours + ' ' + t('hrHoursUnit')
-      : a.boxes ? a.boxes + ' ' + t('boxesUnit') : '';
+      : a.hours ? escapeHtml(a.hours) + ' ' + t('hrHoursUnit')
+      : a.boxes ? escapeHtml(a.boxes) + ' ' + t('boxesUnit') : '';
     return '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
       escapeHtml(a.name) + '</span><span class="de-amount">' + right +
       '</span></div><div class="de-detail">' +
-      t('date') + '：' + a.date +
+      t('date') + '：' + escapeHtml(a.date) +
       (emp.payType === '月薪' ? '' :
         '<br>' + t('hrStatus') + '：' + escapeHtml(dispVal(a.status))) +
       (settled ? '<br>' + t('hrDailyPay') + '：$' + fmt(a.dailyAmount) : '') +
       (a.note ? '<br>' + t('note') + '：' + escapeHtml(a.note) : '') +
       '</div>' +
       (!settled && emp.payType && emp.payType !== '月薪' && a.status === '上班'
-        ? '<button class="secondary" data-daily="' + a.row +
+        ? '<button class="secondary" data-daily="' + escapeHtml(a.row) +
           '">' + t('hrDailyPayBtn') + '</button>' : '') +
-      (settled ? '' : '<button class="secondary" data-attdel="' + a.row +
+      (settled ? '' : '<button class="secondary" data-attdel="' + escapeHtml(a.row) +
         '">' + t('hrDeleteRecord') + '</button>') +
       '</div>';
   }).join('') : '<div class="empty-state">' + t('hrNoAttendance') + '</div>';
   $('hrAttendanceList').querySelectorAll('[data-daily]').forEach(btn => {
     btn.onclick = async () => {
+      if (btn.disabled) return;
       const att = atts.find(a => a.row === Number(btn.dataset.daily));
+      if (!att) return;
       const emp = emps.find(e => e.name === att.name) || {};
       const auto = emp.payType === '日薪'
         ? (att.hours >= 6 ? emp.daily : emp.daily / 2)
@@ -6572,16 +6847,34 @@ function renderHR() {
         : emp.payType === '計件' ? Math.round(emp.pieceRate * att.boxes) : 0;
       const amt = prompt(t('hrDailyAmountPrompt'), auto);
       if (amt === null) return;
-      hrData = await api('dailySettle', { row: att.row, amount: Number(amt) || 0 });
-      renderHR(); showToast(t('hrDailyPaidToast'));
+      btn.disabled = true;
+      try {
+        hrData = hrNormalize(await api('dailySettle',
+          { row: att.row, amount: Number(amt) || 0 }));
+        expenseStatsData = null; salesStatsData = null;
+        renderHR(); showToast(t('hrDailyPaidToast'));
+        refreshStatsCaches().catch(() => {});
+      } catch (err) {
+        btn.disabled = false;
+        if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+        else showToast(hrErrMsg(err), 'error');
+      }
     };
   });
   $('hrAttendanceList').querySelectorAll('[data-attdel]').forEach(btn => {
     btn.onclick = async () => {
+      if (btn.disabled) return;
       if (!confirm(t('hrConfirmDeleteAtt'))) return;
-      hrData = await api('deleteAttendance',
-        { row: Number(btn.dataset.attdel) });
-      renderHR(); showToast(t('hrAttDeleted'));
+      btn.disabled = true;
+      try {
+        hrData = hrNormalize(await api('deleteAttendance',
+          { row: Number(btn.dataset.attdel) }));
+        renderHR(); showToast(t('hrAttDeleted'));
+      } catch (err) {
+        btn.disabled = false;
+        if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+        else showToast(hrErrMsg(err), 'error');
+      }
     };
   });
   renderPayroll();
@@ -6590,25 +6883,25 @@ function fillEmployeeForm(e) {
   if (!e) e = {};
   $('hrEmployeeForm').classList.remove('hidden');
   $('hrEmployeeForm').innerHTML =
-    '<input type="hidden" id="empRow" value="' + (e.row || '') + '">' +
+    '<input type="hidden" id="empRow" value="' + escapeHtml(e.row || '') + '">' +
     hrField('empName', t('hrName'), e.name) + hrField('empAccount', t('hrAccount'), e.account) +
     hrField('empHire', t('hrHire'), (e.hireDate || '').replace(/\//g, '-'), 'date') +
     '<label>' + t('hrStatus') + '</label><select id="empStatus" class="field-input">' +
-    ['在職', '離職'].map(x => '<option value="' + x + '"' +
-      (e.status === x ? ' selected' : '') + '>' + dispVal(x) + '</option>').join('') +
+    ['在職', '離職'].map(x => '<option value="' + escapeHtml(x) + '"' +
+      (e.status === x ? ' selected' : '') + '>' + escapeHtml(dispVal(x)) + '</option>').join('') +
     '</select>' +
     hrField('empLeave', t('hrLeaveDate'), (e.leaveDate || '').replace(/\//g, '-'), 'date') +
     '<label>' + t('hrPayType') + '</label><select id="empPayType" class="field-input">' +
-    ['月薪', '時薪', '日薪', '計件'].map(x => '<option value="' + x + '"' +
-      (e.payType === x ? ' selected' : '') + '>' + dispVal(x) + '</option>').join('') + '</select>' +
+    ['月薪', '時薪', '日薪', '計件'].map(x => '<option value="' + escapeHtml(x) + '"' +
+      (e.payType === x ? ' selected' : '') + '>' + escapeHtml(dispVal(x)) + '</option>').join('') + '</select>' +
     '<div class="pay-monthly">' + hrField('empMonthly', t('hrMonthlyAmt'), e.monthly, 'number') + '</div>' +
     '<div class="pay-hourly">' + hrField('empHourly', t('hrHourlyAmt'), e.hourly, 'number') + '</div>' +
     '<div class="pay-daily">' + hrField('empDaily', t('hrDailyAmt'), e.daily, 'number') + '</div>' +
     '<div class="pay-piece">' +
     hrField('empPiece', t('hrPieceRate'), e.pieceRate, 'number') +
     '<label>' + t('hrPieceSource') + '</label><select id="empPieceSource" class="field-input">' +
-    ['全場', '負責棟別', '手動'].map(x => '<option value="' + x + '"' +
-      (e.pieceSource === x ? ' selected' : '') + '>' + dispVal(x) + '</option>').join('') + '</select>' +
+    ['全場', '負責棟別', '手動'].map(x => '<option value="' + escapeHtml(x) + '"' +
+      (e.pieceSource === x ? ' selected' : '') + '>' + escapeHtml(dispVal(x)) + '</option>').join('') + '</select>' +
     hrField('empHouses', t('hrHouses'), e.houses) +
     hrField('empFloor', t('hrFloor'), e.floorPay, 'number') +
     '</div>' +
@@ -6635,39 +6928,65 @@ function fillEmployeeForm(e) {
   togglePayFields();
   $('empCancelBtn').onclick = () => $('hrEmployeeForm').classList.add('hidden');
   $('empSaveBtn').onclick = async () => {
+    const btn = $('empSaveBtn');
+    if (btn.disabled) return;
+    btn.disabled = true;
     const v = id => $(id).value;
-    hrData = await api('saveEmployee', { employee: {
-      row: v('empRow'), name: v('empName'), account: v('empAccount'),
-      hireDate: v('empHire').replace(/-/g, '/'), payType: v('empPayType'),
-      monthly: v('empMonthly'), hourly: v('empHourly'), daily: v('empDaily'),
-      pieceRate: v('empPiece'), pieceSource: v('empPieceSource'),
-      houses: v('empHouses'), floorPay: v('empFloor'), payDay: v('empPayDay'),
-      laborSelf: v('empLabor'), healthSelf: v('empHealth'),
-      pensionSelf: v('empPension'), employerCost: v('empEmployer'),
-      attendanceBonus: v('empAttBonus'), seniorityBonus: v('empSenBonus'),
-      incentiveBonus: v('empIncBonus'), status: v('empStatus'),
-      leaveDate: v('empLeave').replace(/-/g, '/'), note: v('empNote') } });
-    $('hrEmployeeForm').classList.add('hidden');
-    renderHR(); showToast(t('hrEmployeeSaved'));
+    try {
+      hrData = hrNormalize(await api('saveEmployee', { employee: {
+        row: v('empRow'), name: v('empName'), account: v('empAccount'),
+        hireDate: v('empHire').replace(/-/g, '/'), payType: v('empPayType'),
+        monthly: v('empMonthly'), hourly: v('empHourly'), daily: v('empDaily'),
+        pieceRate: v('empPiece'), pieceSource: v('empPieceSource'),
+        houses: v('empHouses'), floorPay: v('empFloor'), payDay: v('empPayDay'),
+        laborSelf: v('empLabor'), healthSelf: v('empHealth'),
+        pensionSelf: v('empPension'), employerCost: v('empEmployer'),
+        attendanceBonus: v('empAttBonus'), seniorityBonus: v('empSenBonus'),
+        incentiveBonus: v('empIncBonus'), status: v('empStatus'),
+        leaveDate: v('empLeave').replace(/-/g, '/'), note: v('empNote') } }));
+      $('hrEmployeeForm').classList.add('hidden');
+      renderHR(); showToast(t('hrEmployeeSaved'));
+    } catch (err) {
+      btn.disabled = false;
+      if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+      else showToast(hrErrMsg(err), 'error');
+    }
   };
 }
 function calcPayrollRows(month) {
-  const atts = hrData.attendance.filter(a => a.date.startsWith(month) &&
-    a.dailySettled !== '已日結');
-  const sales = (salesStatsData && salesStatsData.sales) || [];
-  return hrData.employees.filter(e => e.status === '在職' ||
-    atts.some(a => a.name === e.name)).map(e => {
+  const allAtts = (hrData.attendance || [])
+    .filter(a => a.date && a.date.startsWith(month));
+  const atts = allAtts.filter(a => a.dailySettled !== '已日結');
+  const mp = month.split('/').map(Number);
+  const daysInMonth = new Date(mp[0], mp[1], 0).getDate();
+  return (hrData.employees || []).filter(e => {
+    if (e.status === '在職') return true;
+    if (allAtts.some(a => a.name === e.name)) return true;
+    // 離職日在結算月內（或之後）仍要結算該月
+    return !!(e.leaveDate && e.leaveDate.slice(0, 7) >= month);
+  }).map(e => {
     const mine = atts.filter(a => a.name === e.name);
-    const hours = mine.reduce((s, a) => s + a.hours, 0);
+    const hasAttendance = allAtts.some(a => a.name === e.name);
+    const hours = mine.reduce((s, a) => s + (a.hours || 0), 0);
     const days = mine.filter(a => a.status === '上班').length;
     const leaveDays = mine.filter(a => ['事假', '病假'].includes(a.status)).length;
     let base = 0;
-    if (e.payType === '月薪') base = e.monthly;
-    else if (e.payType === '時薪') base = Math.round(e.hourly * hours);
+    if (e.payType === '月薪') {
+      base = e.monthly;
+      if (e.leaveDate && e.leaveDate.startsWith(month)) {
+        // 離職日在結算月內：按在職天數比例計算（離職日含當日）
+        const startDay = e.hireDate && e.hireDate.startsWith(month)
+          ? Number(e.hireDate.slice(8, 10)) : 1;
+        const endDay = Number(e.leaveDate.slice(8, 10));
+        const employedDays = Math.max(0,
+          Math.min(endDay, daysInMonth) - startDay + 1);
+        base = Math.round(e.monthly * employedDays / daysInMonth);
+      }
+    } else if (e.payType === '時薪') base = Math.round(e.hourly * hours);
     else if (e.payType === '日薪') base = mine.reduce((s, a) =>
       s + (a.status === '上班' ? (a.hours >= 6 ? e.daily : e.daily / 2) : 0), 0);
     else if (e.payType === '計件') {
-      let boxes = mine.reduce((s, a) => s + a.boxes, 0);
+      let boxes = mine.reduce((s, a) => s + (a.boxes || 0), 0);
       if (e.pieceSource === '全場' && statsData) {
         boxes = (statsData.days || []).filter(d => d.date.startsWith(month))
           .reduce((s, d) => s + dayTotal(d), 0);
@@ -6682,11 +7001,16 @@ function calcPayrollRows(month) {
     if (e.payType === '計件' && e.floorPay) base = Math.max(base, e.floorPay);
     const deduction = e.payType === '月薪'
       ? Math.round(e.monthly / 30 * leaveDays) : 0;
-    const bonus = (leaveDays === 0 ? e.attendanceBonus : 0) +
-      e.seniorityBonus + e.incentiveBonus;
-    const insurance = e.laborSelf + e.healthSelf + e.pensionSelf;
+    // 該月無任何出勤且非月薪：不發獎金、不扣保險（月薪照常）
+    const noWork = !hasAttendance && e.payType !== '月薪';
+    const bonus = noWork ? 0
+      : (leaveDays === 0 ? e.attendanceBonus : 0) +
+        e.seniorityBonus + e.incentiveBonus;
+    const insurance = noWork ? 0
+      : e.laborSelf + e.healthSelf + e.pensionSelf;
+    const employer = noWork ? 0 : e.employerCost;
     return { name: e.name, base: base, bonus: bonus, deduction: deduction,
-      insurance: insurance, employer: e.employerCost,
+      insurance: insurance, employer: employer,
       net: base + bonus - deduction - insurance, days: days, hours: hours, payType: e.payType };
   });
 }
@@ -6704,13 +7028,28 @@ function renderPayroll() {
     '<br>' + t('hrEmployerCost') + ' $' + fmt(r.employer) +
     '<br>' + t('hrAttendanceDays', { n: r.days }) +
     (['時薪', '日薪'].includes(r.payType) ?
-      '／' + r.hours + ' ' + t('hrHoursUnit') : '') +
+      '／' + escapeHtml(r.hours) + ' ' + t('hrHoursUnit') : '') +
     '</div></div>').join('') :
     '<div class="empty-state">' + t('hrNoEmployees') + '</div>';
   $('payrollSaveBtn').onclick = async () => {
+    const btn = $('payrollSaveBtn');
+    if (btn.disabled) return;
     if (!confirm(t('hrConfirmPayroll', { month: month }))) return;
-    hrData = await api('savePayroll', { month: month, rows: rows });
-    renderHR(); showToast(t('hrPayrollSaved'));
+    btn.disabled = true;
+    try {
+      // 計件結算前確保產蛋資料已載入，載入失敗不以 0 箱結算
+      if (!(await ensureStatsForPayroll())) { btn.disabled = false; return; }
+      const freshRows = calcPayrollRows(month);
+      hrData = hrNormalize(await api('savePayroll',
+        { month: month, rows: freshRows }));
+      expenseStatsData = null; salesStatsData = null;
+      renderHR(); showToast(t('hrPayrollSaved'));
+      refreshStatsCaches().catch(() => {});
+    } catch (err) {
+      btn.disabled = false;
+      if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+      else showToast(hrErrMsg(err), 'error');
+    }
   };
 }
 </script>
