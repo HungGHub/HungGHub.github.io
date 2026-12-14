@@ -5106,27 +5106,28 @@ function feedActualPaid(month, list) {
   const discounts = (feedStatsData && feedStatsData.discounts) || [];
   const byVendor = {};
   list.forEach(f => {
-    if (!byVendor[f.vendor]) byVendor[f.vendor] = { weight: 0, amount: 0, freight: 0, special: 0 };
+    if (!byVendor[f.vendor]) byVendor[f.vendor] = { weight: 0, amount: 0, freight: 0, special: 0, other: 0 };
     const v = byVendor[f.vendor];
+    if (f.product && f.product !== '蛋雞嘉J殼好') { v.other += f.amount; return; }
     v.weight += f.weight; v.amount += f.amount;
     v.freight += f.freight || 0;
   });
   const specials = (feedStatsData && feedStatsData.specials) || [];
   specials.filter(s => String(s.date).slice(0, 7) === month).forEach(s => {
-    if (!byVendor[s.vendor]) byVendor[s.vendor] = { weight: 0, amount: 0, freight: 0, special: 0 };
+    if (!byVendor[s.vendor]) byVendor[s.vendor] = { weight: 0, amount: 0, freight: 0, special: 0, other: 0 };
     byVendor[s.vendor].special += s.amount || 0;
   });
   let total = 0;
   Object.keys(byVendor).forEach(vendor => {
     const v = byVendor[vendor];
     const d = discounts.find(x => x.month === month && x.vendor === vendor);
-    if (!d) { total += v.amount + v.special; return; }
+    if (!d) { total += v.amount + v.special + (v.other || 0); return; }
     const unit = d.lockedPrice !== '' && d.lockedPrice != null
       ? d.lockedPrice
       : (v.weight ? (v.amount - v.freight) / v.weight : 0) -
         (d.condition + d.freight + d.priceCut + d.freeze);
     total += v.weight * unit + v.freight + Math.floor(v.special * d.specialRate) -
-      d.project - d.tail;
+      d.project - d.tail + (v.other || 0);
   });
   return Math.round(total);
 }
