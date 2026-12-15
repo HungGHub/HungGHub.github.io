@@ -338,6 +338,16 @@
     color: var(--text); outline: none; font-family: inherit; resize: vertical;
   }
   textarea.field-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
+  .code-item-row { display: flex; gap: 8px; align-items: center; }
+  .code-item-row .code-item-no { color: var(--muted); font-size: 16px; flex: none; }
+  input.code-item-input {
+    flex: 1; min-width: 0; font-size: 17px; padding: 11px 12px;
+    border: 1.5px solid var(--border); border-radius: 12px;
+    background: #fff; color: var(--text); outline: none; font-family: inherit;
+  }
+  input.code-item-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
+  input.code-item-input[readonly] { background: #f1f5f1; color: var(--muted); }
+  .code-protected-tag { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .sale-row {
     display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
     padding: 11px 2px; border-bottom: 1px solid var(--border);
@@ -1128,6 +1138,7 @@
             style="background:var(--green-light);font-weight:700;font-size:20px;color:var(--green-dark)"></select>
         </label>
         <div id="codeItemsTitle" style="font-size:16px;font-weight:700;color:var(--green-dark);margin:14px 0 8px"></div>
+        <div style="font-size:15px;color:var(--muted);margin-bottom:10px;line-height:1.6" data-i18n="codeRenameHint">可直接修改名稱，儲存後會連動修正既有紀錄；標示「系統關鍵值」的項目不可改名</div>
         <div id="codeItems"></div>
         <div id="codeDirty" class="hidden" style="color:#b45309;font-size:15px;margin-top:8px" data-i18n="codeDirtyHint">● 尚未儲存，按「儲存清單」後才寫入代碼表</div>
         <label class="field" style="margin-top:14px">
@@ -1307,7 +1318,7 @@ const I18N = {
     lastWeekLoss: '上週損耗', thisMonthLoss: '本月損耗', lastMonthLoss: '上月損耗',
     lossRate: '損耗率', lossTrend: '每日損耗（近30天）',
     lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗', submitEgg: '送出產蛋', submitLoss: '送出損耗', lastSubmitted: '最後送出', notSubmittedYet: '尚未送出', applyAccount: '申請帳號', displayName: '顯示名稱', confirmPassword: '確認密碼', submitApply: '送出申請', backToLogin: '返回登入', applySuccess: '申請已送出，請等管理者審核開通', applyFailed: '申請失敗，請確認資料', passwordMismatch: '兩次密碼不一致', changePassword: '變更密碼', currentPassword: '目前密碼', newPassword: '新密碼', cancel: '取消', passwordChanged: '密碼已變更，下次登入請用新密碼', tabSettings: '設定', dashboardLoadFailed: '部分統計資料載入失敗，請檢查連線後重試', errInvalidUsername: '帳號需為 3-20 個英文字母、數字或底線', errAccountExists: '此帳號已被使用，請換一個', errShortPassword: '密碼至少 6 個字元', errMissingName: '請填寫顯示名稱', errSelfGuard: '不能停用、降級或刪除自己的帳號', errLastAdmin: '不能移除最後一個啟用中的管理者', errNotFound: '找不到資料', errBadKey: '未知的代碼清單', errEmptyList: '清單不可為空', errBadMonth: '請選擇年月與廠商', errBadDeduction: '破蛋扣款需為 0 以上數字', errInvalidStatus: '狀態不正確', errForbidden: '此功能僅限管理者使用', errGeneric: '操作失敗，請確認資料後再試',
-    setAccounts: '帳號', setCodes: '代碼', setDiscount: '折讓', setParams: '參數', actSaveAccount: '帳號編輯', actCreateAccount: '帳號建立', actDeleteAccount: '帳號刪除', actResetPassword: '密碼重設', actSaveCodeList: '代碼儲存', actSaveDiscount: '折讓儲存', actSaveParams: '參數儲存', actSubmitReport: '每日填報', actSaveSale: '銷售登錄', actUpdateSale: '銷售編輯', actSaveFeed: '飼料登錄', actUpdateFeed: '飼料編輯', actSaveExpense: '支出登錄', actUpdateExpense: '支出編輯', actSaveIncome: '收入登錄', actUpdateIncome: '收入編輯', actSavePrice: '蛋價登錄', actSaveBatch: '批次儲存', modeAppend: '新增', modeUpdate: '修改', setLogs: '紀錄', logSearch: '搜尋操作者／動作／內容', accountList: '帳號列表', editAccount: '編輯帳號', role: '角色', roleOperator: '操作員', roleAdmin: '管理者', status: '狀態', statusActive: '啟用', statusDisabled: '停用', statusPending: '待審核', permissionsTap: '權限（點選切換）', saveAccount: '儲存帳號', resetPassword: '重設密碼', deleteAccount: '刪除帳號', backToList: '返回列表', addAccount: '新增帳號', initialPassword: '初始密碼', createAccount: '建立帳號', codeTable: '代碼表', codeListType: '清單類型（先選要編輯哪一類）', codeDirtyHint: '● 尚未儲存，按「儲存清單」後才寫入代碼表', addItem: '新增項目', addToList: '加入清單', saveList: '儲存清單', feedDiscount: '飼料折讓', yearMonth: '年月', vendor: '廠商', discCondition: '條件折讓（元/公斤）', discFreight: '運費折讓（元/公斤）', discPriceCut: '降價折讓（元/公斤）', discFreeze: '凍漲折讓（元/公斤）', discSpecialRate: '特配折數（折）', discProject: '專案折讓（元）', discTail: '尾數折讓（元）', note: '備註', saveDiscount: '儲存折讓', brokenDeduction: '破蛋每箱扣款（元）', brokenDeductionHint: '每筆銷售登錄時會記錄當下的扣款值，修改參數只影響之後的新銷售，不影響歷史資料', saveParams: '儲存參數', edit: '編輯', approve: '核准', reject: '拒絕', delete: '刪除', approvedHint: '已核准，請再編輯開放需要的權限', rejectApply: '拒絕申請', confirmDeleteAccount: '{action}「{name}」？', rejectedDone: '已拒絕申請', accountDeleted: '帳號已刪除', editAccountTitle: '編輯帳號：{name}', accountSaved: '帳號已儲存', resetPwPrompt: '輸入「{name}」的新密碼（至少 6 個字元）', passwordReset: '密碼已重設', accountCreated: '帳號已建立，請編輯開放需要的權限', codeCurrentItems: '「{name}」目前項目（{n} 項）', codeNewPlaceholder: '輸入新的{name}名稱', noItems: '尚無項目', codeSaved: '{name}已儲存', discountExists: '{month} {vendor} 已有紀錄', discountNew: '{month} {vendor} 尚無紀錄，已帶入最近折讓值，儲存後新增一列', confirmSaveDiscount: '儲存 {month} {vendor} 的折讓？之後月份的公式會跟隨此月數值。', discountSaved: '折讓已儲存', confirmSaveParams: '破蛋每箱扣款改為 {v} 元？只影響之後的新銷售，歷史資料不變。', paramsSaved: '參數已儲存', permReport: '每日填報', permReportMain: '每日填報（大項）', permReportEgg: '產蛋填報', permReportLoss: '損耗填報', permEntry: '業務登錄', permEntryMain: '業務登錄（大項）', permSales: '銷售', permFeed: '飼料', permExpense: '雜項', permPrice: '蛋價', permBatch: '批次', permDash: '營運總覽／綜合統計', permDashMain: '總覽與統計（大項）', permStatsEgg: '產蛋', permStatsSales: '銷售', permStatsFeed: '飼料', permStatsLoss: '損耗', permStatsExpense: '雜項', permFinance: '財務', permFinanceMain: '財務（大項）', permSettle: '結算', permDeposit: '預存', codeBreed: '品種', codeCustomer: '出貨對象', codeVendor: '飼料供應商', codeProduct: '飼料品名', codeExpenseCategory: '雜項支出大類', codePayment: '付款／收款方式', codeExpenseStatus: '報帳狀態', codeHouseAssign: '歸屬棟別', codeIncomeCategory: '雜項收入大類', codeIncomeStatus: '收款狀態', valPendingRecon: '待對帳', valCheckSettled: '已支票結清', valTransferSettled: '已匯款結清', valCashReceived: '已現金收款', valReconUnpaid: '已對帳（未付款）', valPendingPay: '待請款/未付', valCashPaid: '已現金付款', valEggDeducted: '已蛋款扣除', valPendingCollect: '待收款', valTransferIn: '已匯款入帳', valCheckIn: '已支票入帳', valWholeFarm: '全場', valWholeShared: '全場共用', valWholeTotal: '全場合計', tenThousand: '萬', valBreedHyLine: '海藍白', valFeedProductJiaJ: '蛋雞嘉J殼好', valExpUtilities: '水電瓦斯', valExpRepair: '設備維修', valExpVaccine: '防疫疫苗/藥品', valExpPackaging: '包材耗材', valExpSalary: '人事薪資/津貼', valExpFuel: '油資運費', valExpTax: '稅費規費', valExpOther: '其他雜支', valPayCash: '零用金/現金', valPayFarmAssoc: '農會轉帳', valPayTransfer: '匯款', valPayCheck: '支票', valPayEggDeduct: '蛋款扣除', valIncCulledHen: '淘汰雞出售', valIncManure: '雞糞出售', valIncSubsidy: '補助款', valIncRent: '租金收入', valIncInterest: '利息收入', valIncScrap: '廢品出售', valIncOther: '其他收入', valRetailOther: '散客/其他', valHouseGood: '良好', valHouseNormal: '正常', valHousePastCull: '已過淘汰日', valHouseCullSoon: '即將淘汰', valHouseLowLay: '產蛋偏低',
+    setAccounts: '帳號', setCodes: '代碼', setDiscount: '折讓', setParams: '參數', actSaveAccount: '帳號編輯', actCreateAccount: '帳號建立', actDeleteAccount: '帳號刪除', actResetPassword: '密碼重設', actSaveCodeList: '代碼儲存', actSaveDiscount: '折讓儲存', actSaveParams: '參數儲存', actSubmitReport: '每日填報', actSaveSale: '銷售登錄', actUpdateSale: '銷售編輯', actSaveFeed: '飼料登錄', actUpdateFeed: '飼料編輯', actSaveExpense: '支出登錄', actUpdateExpense: '支出編輯', actSaveIncome: '收入登錄', actUpdateIncome: '收入編輯', actSavePrice: '蛋價登錄', actSaveBatch: '批次儲存', modeAppend: '新增', modeUpdate: '修改', setLogs: '紀錄', logSearch: '搜尋操作者／動作／內容', accountList: '帳號列表', editAccount: '編輯帳號', role: '角色', roleOperator: '操作員', roleAdmin: '管理者', status: '狀態', statusActive: '啟用', statusDisabled: '停用', statusPending: '待審核', permissionsTap: '權限（點選切換）', saveAccount: '儲存帳號', resetPassword: '重設密碼', deleteAccount: '刪除帳號', backToList: '返回列表', addAccount: '新增帳號', initialPassword: '初始密碼', createAccount: '建立帳號', codeTable: '代碼表', codeListType: '清單類型（先選要編輯哪一類）', codeDirtyHint: '● 尚未儲存，按「儲存清單」後才寫入代碼表', addItem: '新增項目', addToList: '加入清單', saveList: '儲存清單', feedDiscount: '飼料折讓', yearMonth: '年月', vendor: '廠商', discCondition: '條件折讓（元/公斤）', discFreight: '運費折讓（元/公斤）', discPriceCut: '降價折讓（元/公斤）', discFreeze: '凍漲折讓（元/公斤）', discSpecialRate: '特配折數（折）', discProject: '專案折讓（元）', discTail: '尾數折讓（元）', note: '備註', saveDiscount: '儲存折讓', brokenDeduction: '破蛋每箱扣款（元）', brokenDeductionHint: '每筆銷售登錄時會記錄當下的扣款值，修改參數只影響之後的新銷售，不影響歷史資料', saveParams: '儲存參數', edit: '編輯', approve: '核准', reject: '拒絕', delete: '刪除', approvedHint: '已核准，請再編輯開放需要的權限', rejectApply: '拒絕申請', confirmDeleteAccount: '{action}「{name}」？', rejectedDone: '已拒絕申請', accountDeleted: '帳號已刪除', editAccountTitle: '編輯帳號：{name}', accountSaved: '帳號已儲存', resetPwPrompt: '輸入「{name}」的新密碼（至少 6 個字元）', passwordReset: '密碼已重設', accountCreated: '帳號已建立，請編輯開放需要的權限', codeCurrentItems: '「{name}」目前項目（{n} 項）', codeNewPlaceholder: '輸入新的{name}名稱', noItems: '尚無項目', codeSaved: '{name}已儲存', codeRenameHint: '可直接修改名稱，儲存後會連動修正既有紀錄；標示「系統關鍵值」的項目不可改名', codeProtected: '系統關鍵值，不可改名', codeProtectedRename: '「{name}」是系統關鍵值，不可改名', codeRenamedRecords: '已連動修正 {n} 筆紀錄', codeEmptyItem: '項目名稱不可空白', codeDuplicateItem: '「{name}」已在清單中，請勿重複', discountExists: '{month} {vendor} 已有紀錄', discountNew: '{month} {vendor} 尚無紀錄，已帶入最近折讓值，儲存後新增一列', confirmSaveDiscount: '儲存 {month} {vendor} 的折讓？之後月份的公式會跟隨此月數值。', discountSaved: '折讓已儲存', confirmSaveParams: '破蛋每箱扣款改為 {v} 元？只影響之後的新銷售，歷史資料不變。', paramsSaved: '參數已儲存', permReport: '每日填報', permReportMain: '每日填報（大項）', permReportEgg: '產蛋填報', permReportLoss: '損耗填報', permEntry: '業務登錄', permEntryMain: '業務登錄（大項）', permSales: '銷售', permFeed: '飼料', permExpense: '雜項', permPrice: '蛋價', permBatch: '批次', permDash: '營運總覽／綜合統計', permDashMain: '總覽與統計（大項）', permStatsEgg: '產蛋', permStatsSales: '銷售', permStatsFeed: '飼料', permStatsLoss: '損耗', permStatsExpense: '雜項', permFinance: '財務', permFinanceMain: '財務（大項）', permSettle: '結算', permDeposit: '預存', codeBreed: '品種', codeCustomer: '出貨對象', codeVendor: '飼料供應商', codeProduct: '飼料品名', codeExpenseCategory: '雜項支出大類', codePayment: '付款／收款方式', codeExpenseStatus: '報帳狀態', codeHouseAssign: '歸屬棟別', codeIncomeCategory: '雜項收入大類', codeIncomeStatus: '收款狀態', valPendingRecon: '待對帳', valCheckSettled: '已支票結清', valTransferSettled: '已匯款結清', valCashReceived: '已現金收款', valReconUnpaid: '已對帳（未付款）', valPendingPay: '待請款/未付', valCashPaid: '已現金付款', valEggDeducted: '已蛋款扣除', valPendingCollect: '待收款', valTransferIn: '已匯款入帳', valCheckIn: '已支票入帳', valWholeFarm: '全場', valWholeShared: '全場共用', valWholeTotal: '全場合計', tenThousand: '萬', valBreedHyLine: '海藍白', valFeedProductJiaJ: '蛋雞嘉J殼好', valExpUtilities: '水電瓦斯', valExpRepair: '設備維修', valExpVaccine: '防疫疫苗/藥品', valExpPackaging: '包材耗材', valExpSalary: '人事薪資/津貼', valExpFuel: '油資運費', valExpTax: '稅費規費', valExpOther: '其他雜支', valPayCash: '零用金/現金', valPayFarmAssoc: '農會轉帳', valPayTransfer: '匯款', valPayCheck: '支票', valPayEggDeduct: '蛋款扣除', valIncCulledHen: '淘汰雞出售', valIncManure: '雞糞出售', valIncSubsidy: '補助款', valIncRent: '租金收入', valIncInterest: '利息收入', valIncScrap: '廢品出售', valIncOther: '其他收入', valRetailOther: '散客/其他', valHouseGood: '良好', valHouseNormal: '正常', valHousePastCull: '已過淘汰日', valHouseCullSoon: '即將淘汰', valHouseLowLay: '產蛋偏低',
     hrEmployees: '員工',
     hrAddEmployee: '＋ 新增員工',
     hrAttendanceEntry: '出勤登錄（管理者）',
@@ -1487,7 +1498,7 @@ const I18N = {
     lastWeekLoss: 'Tuần trước', thisMonthLoss: 'Tháng này', lastMonthLoss: 'Tháng trước',
     lossRate: 'Tỷ lệ hao hụt', lossTrend: 'Hao hụt hàng ngày (30 ngày)',
     lossByHouse: 'Theo chuồng (tháng này)', monthlyLoss: 'Hao hụt theo tháng', submitEgg: 'Gửi trứng', submitLoss: 'Gửi hao hụt', lastSubmitted: 'Gửi lần cuối', notSubmittedYet: 'Chưa gửi', applyAccount: 'Đăng ký tài khoản', displayName: 'Tên hiển thị', confirmPassword: 'Nhập lại mật khẩu', submitApply: 'Gửi đăng ký', backToLogin: 'Về đăng nhập', applySuccess: 'Đã gửi, chờ quản trị duyệt', applyFailed: 'Đăng ký thất bại', passwordMismatch: 'Mật khẩu không khớp', changePassword: 'Đổi mật khẩu', currentPassword: 'Mật khẩu hiện tại', newPassword: 'Mật khẩu mới', cancel: 'Hủy', passwordChanged: 'Đã đổi mật khẩu', tabSettings: 'Cài đặt', dashboardLoadFailed: 'Một số dữ liệu thống kê tải thất bại, kiểm tra kết nối rồi thử lại', errInvalidUsername: 'Tài khoản cần 3-20 chữ, số hoặc gạch dưới', errAccountExists: 'Tài khoản đã được dùng, hãy chọn khác', errShortPassword: 'Mật khẩu ít nhất 6 ký tự', errMissingName: 'Vui lòng nhập tên hiển thị', errSelfGuard: 'Không thể tắt, hạ quyền hoặc xóa tài khoản của mình', errLastAdmin: 'Không thể xóa quản trị viên cuối cùng', errNotFound: 'Không tìm thấy dữ liệu', errBadKey: 'Danh sách mã không hợp lệ', errEmptyList: 'Danh sách không được trống', errBadMonth: 'Chọn tháng và nhà cung cấp', errBadDeduction: 'Khấu trừ trứng vỡ phải từ 0 trở lên', errInvalidStatus: 'Trạng thái không đúng', errForbidden: 'Chỉ quản trị viên mới dùng được', errGeneric: 'Thao tác thất bại, kiểm tra rồi thử lại',
-    setAccounts: 'Tài khoản', setCodes: 'Mã', setDiscount: 'Chiết khấu', setParams: 'Tham số', actSaveAccount: 'Sửa tài khoản', actCreateAccount: 'Tạo tài khoản', actDeleteAccount: 'Xóa tài khoản', actResetPassword: 'Đặt lại mật khẩu', actSaveCodeList: 'Lưu mã', actSaveDiscount: 'Lưu chiết khấu', actSaveParams: 'Lưu tham số', actSubmitReport: 'Báo cáo ngày', actSaveSale: 'Nhập bán hàng', actUpdateSale: 'Sửa bán hàng', actSaveFeed: 'Nhập thức ăn', actUpdateFeed: 'Sửa thức ăn', actSaveExpense: 'Nhập chi', actUpdateExpense: 'Sửa chi', actSaveIncome: 'Nhập thu', actUpdateIncome: 'Sửa thu', actSavePrice: 'Nhập giá trứng', actSaveBatch: 'Lưu lô', modeAppend: 'Thêm mới', modeUpdate: 'Chỉnh sửa', setLogs: 'Nhật ký', logSearch: 'Tìm người thao tác / hành động / nội dung', accountList: 'Danh sách tài khoản', editAccount: 'Sửa tài khoản', role: 'Vai trò', roleOperator: 'Nhân viên', roleAdmin: 'Quản trị viên', status: 'Trạng thái', statusActive: 'Kích hoạt', statusDisabled: 'Vô hiệu', statusPending: 'Chờ duyệt', permissionsTap: 'Quyền (chạm để đổi)', saveAccount: 'Lưu tài khoản', resetPassword: 'Đặt lại mật khẩu', deleteAccount: 'Xóa tài khoản', backToList: 'Về danh sách', addAccount: 'Thêm tài khoản', initialPassword: 'Mật khẩu ban đầu', createAccount: 'Tạo tài khoản', codeTable: 'Bảng mã', codeListType: 'Loại danh sách (chọn loại cần sửa)', codeDirtyHint: '● Chưa lưu, nhấn "Lưu danh sách" mới ghi vào bảng mã', addItem: 'Thêm mục', addToList: 'Thêm vào danh sách', saveList: 'Lưu danh sách', feedDiscount: 'Chiết khấu thức ăn', yearMonth: 'Năm/tháng', vendor: 'Nhà cung cấp', discCondition: 'Chiết khấu điều kiện (đ/kg)', discFreight: 'Chiết khấu vận chuyển (đ/kg)', discPriceCut: 'Chiết khấu giảm giá (đ/kg)', discFreeze: 'Chiết khấu đóng băng giá (đ/kg)', discSpecialRate: 'Tỷ lệ chiết khấu đặc biệt', discProject: 'Chiết khấu dự án', discTail: 'Chiết khấu làm tròn', note: 'Ghi chú', saveDiscount: 'Lưu chiết khấu', brokenDeduction: 'Khấu trừ trứng vỡ mỗi thùng', brokenDeductionHint: 'Mỗi lần bán ghi lại mức khấu trừ hiện tại; đổi tham số chỉ ảnh hưởng lần bán sau, không ảnh hưởng dữ liệu cũ', saveParams: 'Lưu tham số', edit: 'Sửa', approve: 'Duyệt', reject: 'Từ chối', delete: 'Xóa', approvedHint: 'Đã duyệt, hãy sửa để mở quyền cần thiết', rejectApply: 'Từ chối đơn', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'Đã từ chối đơn', accountDeleted: 'Đã xóa tài khoản', editAccountTitle: 'Sửa tài khoản: {name}', accountSaved: 'Đã lưu tài khoản', resetPwPrompt: 'Nhập mật khẩu mới cho "{name}" (ít nhất 6 ký tự)', passwordReset: 'Đã đặt lại mật khẩu', accountCreated: 'Đã tạo tài khoản, hãy sửa để mở quyền', codeCurrentItems: '"{name}" hiện có {n} mục', codeNewPlaceholder: 'Nhập tên {name} mới', noItems: 'Chưa có mục nào', codeSaved: 'Đã lưu {name}', discountExists: '{month} {vendor} đã có dữ liệu', discountNew: '{month} {vendor} chưa có dữ liệu, đã điền chiết khấu gần nhất, lưu sẽ thêm dòng', confirmSaveDiscount: 'Lưu chiết khấu {month} {vendor}? Các tháng sau sẽ theo giá trị này.', discountSaved: 'Đã lưu chiết khấu', confirmSaveParams: 'Đổi khấu trừ trứng vỡ thành {v}? Chỉ ảnh hưởng lần bán sau.', paramsSaved: 'Đã lưu tham số', permReport: 'Báo cáo ngày', permReportMain: 'Báo cáo ngày (mục chính)', permReportEgg: 'Báo cáo trứng', permReportLoss: 'Báo cáo hao hụt', permEntry: 'Nhập nghiệp vụ', permEntryMain: 'Nhập nghiệp vụ (mục chính)', permSales: 'Bán hàng', permFeed: 'Thức ăn', permExpense: 'Khác', permPrice: 'Giá trứng', permBatch: 'Lô', permDash: 'Tổng quan / Thống kê', permDashMain: 'Tổng quan & thống kê (mục chính)', permStatsEgg: 'Trứng', permStatsSales: 'Bán hàng', permStatsFeed: 'Thức ăn', permStatsLoss: 'Hao hụt', permStatsExpense: 'Khác', permFinance: 'Tài chính', permFinanceMain: 'Tài chính (mục chính)', permSettle: 'Quyết toán', permDeposit: 'Cọc', codeBreed: 'Giống', codeCustomer: 'Khách hàng', codeVendor: 'Nhà cung cấp thức ăn', codeProduct: 'Tên thức ăn', codeExpenseCategory: 'Loại chi khác', codePayment: 'Cách thanh toán', codeExpenseStatus: 'Trạng thái thanh toán', codeHouseAssign: 'Chuồng', codeIncomeCategory: 'Loại thu khác', codeIncomeStatus: 'Trạng thái thu tiền', valPendingRecon: 'Chờ đối chiếu', valCheckSettled: 'Đã thanh toán séc', valTransferSettled: 'Đã chuyển khoản', valCashReceived: 'Đã thu tiền mặt', valReconUnpaid: 'Đã đối chiếu (chưa trả)', valPendingPay: 'Chờ thanh toán', valCashPaid: 'Đã trả tiền mặt', valEggDeducted: 'Đã trừ tiền trứng', valPendingCollect: 'Chờ thu tiền', valTransferIn: 'Đã nhận chuyển khoản', valCheckIn: 'Đã nhận séc', valWholeFarm: 'Toàn trại', valWholeShared: 'Dùng chung toàn trại', valWholeTotal: 'Tổng toàn trại', tenThousand: 'vạn', valBreedHyLine: 'Gà Hy-Line trắng', valFeedProductJiaJ: 'Thức ăn gà đẻ Jia J (vỏ chắc)', valExpUtilities: 'Điện nước gas', valExpRepair: 'Sửa thiết bị', valExpVaccine: 'Vắc-xin/thuốc', valExpPackaging: 'Bao bì, vật tư', valExpSalary: 'Lương/phụ cấp', valExpFuel: 'Xăng dầu, vận chuyển', valExpTax: 'Thuế, phí', valExpOther: 'Chi khác', valPayCash: 'Tiền lẻ/tiền mặt', valPayFarmAssoc: 'Chuyển khoản hội nông dân', valPayTransfer: 'Chuyển khoản', valPayCheck: 'Séc', valPayEggDeduct: 'Trừ tiền trứng', valIncCulledHen: 'Bán gà loại', valIncManure: 'Bán phân gà', valIncSubsidy: 'Trợ cấp', valIncRent: 'Thu tiền thuê', valIncInterest: 'Thu lãi', valIncScrap: 'Bán phế liệu', valIncOther: 'Thu khác', valRetailOther: 'Khách lẻ/khác', valHouseGood: 'Tốt', valHouseNormal: 'Bình thường', valHousePastCull: 'Đã qua ngày loại', valHouseCullSoon: 'Sắp loại', valHouseLowLay: 'Đẻ trứng thấp',
+    setAccounts: 'Tài khoản', setCodes: 'Mã', setDiscount: 'Chiết khấu', setParams: 'Tham số', actSaveAccount: 'Sửa tài khoản', actCreateAccount: 'Tạo tài khoản', actDeleteAccount: 'Xóa tài khoản', actResetPassword: 'Đặt lại mật khẩu', actSaveCodeList: 'Lưu mã', actSaveDiscount: 'Lưu chiết khấu', actSaveParams: 'Lưu tham số', actSubmitReport: 'Báo cáo ngày', actSaveSale: 'Nhập bán hàng', actUpdateSale: 'Sửa bán hàng', actSaveFeed: 'Nhập thức ăn', actUpdateFeed: 'Sửa thức ăn', actSaveExpense: 'Nhập chi', actUpdateExpense: 'Sửa chi', actSaveIncome: 'Nhập thu', actUpdateIncome: 'Sửa thu', actSavePrice: 'Nhập giá trứng', actSaveBatch: 'Lưu lô', modeAppend: 'Thêm mới', modeUpdate: 'Chỉnh sửa', setLogs: 'Nhật ký', logSearch: 'Tìm người thao tác / hành động / nội dung', accountList: 'Danh sách tài khoản', editAccount: 'Sửa tài khoản', role: 'Vai trò', roleOperator: 'Nhân viên', roleAdmin: 'Quản trị viên', status: 'Trạng thái', statusActive: 'Kích hoạt', statusDisabled: 'Vô hiệu', statusPending: 'Chờ duyệt', permissionsTap: 'Quyền (chạm để đổi)', saveAccount: 'Lưu tài khoản', resetPassword: 'Đặt lại mật khẩu', deleteAccount: 'Xóa tài khoản', backToList: 'Về danh sách', addAccount: 'Thêm tài khoản', initialPassword: 'Mật khẩu ban đầu', createAccount: 'Tạo tài khoản', codeTable: 'Bảng mã', codeListType: 'Loại danh sách (chọn loại cần sửa)', codeDirtyHint: '● Chưa lưu, nhấn "Lưu danh sách" mới ghi vào bảng mã', addItem: 'Thêm mục', addToList: 'Thêm vào danh sách', saveList: 'Lưu danh sách', feedDiscount: 'Chiết khấu thức ăn', yearMonth: 'Năm/tháng', vendor: 'Nhà cung cấp', discCondition: 'Chiết khấu điều kiện (đ/kg)', discFreight: 'Chiết khấu vận chuyển (đ/kg)', discPriceCut: 'Chiết khấu giảm giá (đ/kg)', discFreeze: 'Chiết khấu đóng băng giá (đ/kg)', discSpecialRate: 'Tỷ lệ chiết khấu đặc biệt', discProject: 'Chiết khấu dự án', discTail: 'Chiết khấu làm tròn', note: 'Ghi chú', saveDiscount: 'Lưu chiết khấu', brokenDeduction: 'Khấu trừ trứng vỡ mỗi thùng', brokenDeductionHint: 'Mỗi lần bán ghi lại mức khấu trừ hiện tại; đổi tham số chỉ ảnh hưởng lần bán sau, không ảnh hưởng dữ liệu cũ', saveParams: 'Lưu tham số', edit: 'Sửa', approve: 'Duyệt', reject: 'Từ chối', delete: 'Xóa', approvedHint: 'Đã duyệt, hãy sửa để mở quyền cần thiết', rejectApply: 'Từ chối đơn', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'Đã từ chối đơn', accountDeleted: 'Đã xóa tài khoản', editAccountTitle: 'Sửa tài khoản: {name}', accountSaved: 'Đã lưu tài khoản', resetPwPrompt: 'Nhập mật khẩu mới cho "{name}" (ít nhất 6 ký tự)', passwordReset: 'Đã đặt lại mật khẩu', accountCreated: 'Đã tạo tài khoản, hãy sửa để mở quyền', codeCurrentItems: '"{name}" hiện có {n} mục', codeNewPlaceholder: 'Nhập tên {name} mới', noItems: 'Chưa có mục nào', codeSaved: 'Đã lưu {name}', codeRenameHint: 'Có thể sửa tên trực tiếp; khi lưu sẽ sửa cả các bản ghi cũ. Mục ghi "giá trị hệ thống" không đổi tên được', codeProtected: 'Giá trị hệ thống, không đổi tên được', codeProtectedRename: '"{name}" là giá trị hệ thống, không đổi tên được', codeRenamedRecords: 'Đã sửa liên động {n} bản ghi', codeEmptyItem: 'Tên mục không được để trống', codeDuplicateItem: '"{name}" đã có trong danh sách, đừng trùng lặp', discountExists: '{month} {vendor} đã có dữ liệu', discountNew: '{month} {vendor} chưa có dữ liệu, đã điền chiết khấu gần nhất, lưu sẽ thêm dòng', confirmSaveDiscount: 'Lưu chiết khấu {month} {vendor}? Các tháng sau sẽ theo giá trị này.', discountSaved: 'Đã lưu chiết khấu', confirmSaveParams: 'Đổi khấu trừ trứng vỡ thành {v}? Chỉ ảnh hưởng lần bán sau.', paramsSaved: 'Đã lưu tham số', permReport: 'Báo cáo ngày', permReportMain: 'Báo cáo ngày (mục chính)', permReportEgg: 'Báo cáo trứng', permReportLoss: 'Báo cáo hao hụt', permEntry: 'Nhập nghiệp vụ', permEntryMain: 'Nhập nghiệp vụ (mục chính)', permSales: 'Bán hàng', permFeed: 'Thức ăn', permExpense: 'Khác', permPrice: 'Giá trứng', permBatch: 'Lô', permDash: 'Tổng quan / Thống kê', permDashMain: 'Tổng quan & thống kê (mục chính)', permStatsEgg: 'Trứng', permStatsSales: 'Bán hàng', permStatsFeed: 'Thức ăn', permStatsLoss: 'Hao hụt', permStatsExpense: 'Khác', permFinance: 'Tài chính', permFinanceMain: 'Tài chính (mục chính)', permSettle: 'Quyết toán', permDeposit: 'Cọc', codeBreed: 'Giống', codeCustomer: 'Khách hàng', codeVendor: 'Nhà cung cấp thức ăn', codeProduct: 'Tên thức ăn', codeExpenseCategory: 'Loại chi khác', codePayment: 'Cách thanh toán', codeExpenseStatus: 'Trạng thái thanh toán', codeHouseAssign: 'Chuồng', codeIncomeCategory: 'Loại thu khác', codeIncomeStatus: 'Trạng thái thu tiền', valPendingRecon: 'Chờ đối chiếu', valCheckSettled: 'Đã thanh toán séc', valTransferSettled: 'Đã chuyển khoản', valCashReceived: 'Đã thu tiền mặt', valReconUnpaid: 'Đã đối chiếu (chưa trả)', valPendingPay: 'Chờ thanh toán', valCashPaid: 'Đã trả tiền mặt', valEggDeducted: 'Đã trừ tiền trứng', valPendingCollect: 'Chờ thu tiền', valTransferIn: 'Đã nhận chuyển khoản', valCheckIn: 'Đã nhận séc', valWholeFarm: 'Toàn trại', valWholeShared: 'Dùng chung toàn trại', valWholeTotal: 'Tổng toàn trại', tenThousand: 'vạn', valBreedHyLine: 'Gà Hy-Line trắng', valFeedProductJiaJ: 'Thức ăn gà đẻ Jia J (vỏ chắc)', valExpUtilities: 'Điện nước gas', valExpRepair: 'Sửa thiết bị', valExpVaccine: 'Vắc-xin/thuốc', valExpPackaging: 'Bao bì, vật tư', valExpSalary: 'Lương/phụ cấp', valExpFuel: 'Xăng dầu, vận chuyển', valExpTax: 'Thuế, phí', valExpOther: 'Chi khác', valPayCash: 'Tiền lẻ/tiền mặt', valPayFarmAssoc: 'Chuyển khoản hội nông dân', valPayTransfer: 'Chuyển khoản', valPayCheck: 'Séc', valPayEggDeduct: 'Trừ tiền trứng', valIncCulledHen: 'Bán gà loại', valIncManure: 'Bán phân gà', valIncSubsidy: 'Trợ cấp', valIncRent: 'Thu tiền thuê', valIncInterest: 'Thu lãi', valIncScrap: 'Bán phế liệu', valIncOther: 'Thu khác', valRetailOther: 'Khách lẻ/khác', valHouseGood: 'Tốt', valHouseNormal: 'Bình thường', valHousePastCull: 'Đã qua ngày loại', valHouseCullSoon: 'Sắp loại', valHouseLowLay: 'Đẻ trứng thấp',
     hrEmployees: 'Nhân viên',
     hrAddEmployee: '＋ Thêm nhân viên',
     hrAttendanceEntry: 'Chấm công (quản lý)',
@@ -1668,7 +1679,7 @@ const I18N = {
     lastWeekLoss: 'Minggu Lalu', thisMonthLoss: 'Bulan Ini', lastMonthLoss: 'Bulan Lalu',
     lossRate: 'Tingkat Kematian', lossTrend: 'Kematian Harian (30 hari)',
     lossByHouse: 'Per Kandang (Bulan Ini)', monthlyLoss: 'Kematian Bulanan', submitEgg: 'Kirim Telur', submitLoss: 'Kirim Kematian', lastSubmitted: 'Terakhir Dikirim', notSubmittedYet: 'Belum Dikirim', applyAccount: 'Daftar Akun', displayName: 'Nama Tampilan', confirmPassword: 'Konfirmasi Kata Sandi', submitApply: 'Kirim Pendaftaran', backToLogin: 'Kembali Masuk', applySuccess: 'Pendaftaran terkirim, tunggu persetujuan', applyFailed: 'Pendaftaran gagal', passwordMismatch: 'Kata sandi tidak sama', changePassword: 'Ubah Kata Sandi', currentPassword: 'Kata Sandi Saat Ini', newPassword: 'Kata Sandi Baru', cancel: 'Batal', passwordChanged: 'Kata sandi diubah', tabSettings: 'Pengaturan', dashboardLoadFailed: 'Sebagian data statistik gagal dimuat, periksa koneksi lalu coba lagi', errInvalidUsername: 'Akun harus 3-20 huruf, angka, atau garis bawah', errAccountExists: 'Akun sudah dipakai, pilih yang lain', errShortPassword: 'Kata sandi minimal 6 karakter', errMissingName: 'Isi nama tampilan', errSelfGuard: 'Tidak bisa menonaktifkan, menurunkan, atau menghapus akun sendiri', errLastAdmin: 'Tidak bisa menghapus admin aktif terakhir', errNotFound: 'Data tidak ditemukan', errBadKey: 'Daftar kode tidak dikenal', errEmptyList: 'Daftar tidak boleh kosong', errBadMonth: 'Pilih bulan dan pemasok', errBadDeduction: 'Potongan telur pecah harus 0 atau lebih', errInvalidStatus: 'Status tidak benar', errForbidden: 'Hanya untuk admin', errGeneric: 'Gagal, periksa data lalu coba lagi',
-    setAccounts: 'Akun', setCodes: 'Kode', setDiscount: 'Diskon', setParams: 'Parameter', actSaveAccount: 'Edit Akun', actCreateAccount: 'Buat Akun', actDeleteAccount: 'Hapus Akun', actResetPassword: 'Reset Kata Sandi', actSaveCodeList: 'Simpan Kode', actSaveDiscount: 'Simpan Diskon', actSaveParams: 'Simpan Parameter', actSubmitReport: 'Laporan Harian', actSaveSale: 'Input Penjualan', actUpdateSale: 'Edit Penjualan', actSaveFeed: 'Input Pakan', actUpdateFeed: 'Edit Pakan', actSaveExpense: 'Input Pengeluaran', actUpdateExpense: 'Edit Pengeluaran', actSaveIncome: 'Input Pendapatan', actUpdateIncome: 'Edit Pendapatan', actSavePrice: 'Input Harga Telur', actSaveBatch: 'Simpan Batch', modeAppend: 'Tambah', modeUpdate: 'Ubah', setLogs: 'Log', logSearch: 'Cari operator / aksi / isi', accountList: 'Daftar Akun', editAccount: 'Edit Akun', role: 'Peran', roleOperator: 'Operator', roleAdmin: 'Admin', status: 'Status', statusActive: 'Aktif', statusDisabled: 'Nonaktif', statusPending: 'Menunggu', permissionsTap: 'Izin (ketuk untuk ubah)', saveAccount: 'Simpan Akun', resetPassword: 'Reset Kata Sandi', deleteAccount: 'Hapus Akun', backToList: 'Kembali ke Daftar', addAccount: 'Tambah Akun', initialPassword: 'Kata Sandi Awal', createAccount: 'Buat Akun', codeTable: 'Tabel Kode', codeListType: 'Jenis Daftar (pilih yang diedit)', codeDirtyHint: '● Belum disimpan, tekan "Simpan Daftar" untuk menulis', addItem: 'Tambah Item', addToList: 'Tambah ke Daftar', saveList: 'Simpan Daftar', feedDiscount: 'Diskon Pakan', yearMonth: 'Bulan', vendor: 'Pemasok', discCondition: 'Diskon Syarat (Rp/kg)', discFreight: 'Diskon Ongkir (Rp/kg)', discPriceCut: 'Diskon Turun Harga (Rp/kg)', discFreeze: 'Diskon Beku Harga (Rp/kg)', discSpecialRate: 'Rasio Diskon Khusus', discProject: 'Diskon Proyek', discTail: 'Diskon Pembulatan', note: 'Catatan', saveDiscount: 'Simpan Diskon', brokenDeduction: 'Potongan Telur Pecah per Kotak', brokenDeductionHint: 'Setiap penjualan mencatat potongan saat itu; mengubah parameter hanya memengaruhi penjualan berikutnya', saveParams: 'Simpan Parameter', edit: 'Edit', approve: 'Setujui', reject: 'Tolak', delete: 'Hapus', approvedHint: 'Disetujui, edit untuk membuka izin', rejectApply: 'Tolak Pendaftaran', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'Pendaftaran ditolak', accountDeleted: 'Akun dihapus', editAccountTitle: 'Edit Akun: {name}', accountSaved: 'Akun disimpan', resetPwPrompt: 'Masukkan kata sandi baru untuk "{name}" (min. 6 karakter)', passwordReset: 'Kata sandi direset', accountCreated: 'Akun dibuat, edit untuk membuka izin', codeCurrentItems: '"{name}" saat ini {n} item', codeNewPlaceholder: 'Masukkan nama {name} baru', noItems: 'Belum ada item', codeSaved: '{name} disimpan', discountExists: '{month} {vendor} sudah ada', discountNew: '{month} {vendor} belum ada, diisi diskon terakhir, simpan untuk menambah baris', confirmSaveDiscount: 'Simpan diskon {month} {vendor}? Bulan berikutnya mengikuti nilai ini.', discountSaved: 'Diskon disimpan', confirmSaveParams: 'Ubah potongan telur pecah menjadi {v}? Hanya penjualan berikutnya.', paramsSaved: 'Parameter disimpan', permReport: 'Laporan Harian', permReportMain: 'Laporan Harian (utama)', permReportEgg: 'Laporan Telur', permReportLoss: 'Laporan Kematian', permEntry: 'Input Bisnis', permEntryMain: 'Input Bisnis (utama)', permSales: 'Penjualan', permFeed: 'Pakan', permExpense: 'Lain-lain', permPrice: 'Harga Telur', permBatch: 'Batch', permDash: 'Ringkasan / Statistik', permDashMain: 'Ringkasan & Statistik (utama)', permStatsEgg: 'Telur', permStatsSales: 'Penjualan', permStatsFeed: 'Pakan', permStatsLoss: 'Kematian', permStatsExpense: 'Lain-lain', permFinance: 'Keuangan', permFinanceMain: 'Keuangan (utama)', permSettle: 'Settlement', permDeposit: 'Deposit', codeBreed: 'Jenis', codeCustomer: 'Pelanggan', codeVendor: 'Pemasok Pakan', codeProduct: 'Nama Pakan', codeExpenseCategory: 'Kategori Pengeluaran', codePayment: 'Cara Bayar', codeExpenseStatus: 'Status Pembayaran', codeHouseAssign: 'Kandang', codeIncomeCategory: 'Kategori Pendapatan', codeIncomeStatus: 'Status Penerimaan', valPendingRecon: 'Menunggu Rekonsiliasi', valCheckSettled: 'Lunas Cek', valTransferSettled: 'Lunas Transfer', valCashReceived: 'Tunai Diterima', valReconUnpaid: 'Sudah Rekonsiliasi (belum bayar)', valPendingPay: 'Menunggu Pembayaran', valCashPaid: 'Tunai Dibayar', valEggDeducted: 'Dipotong dari Telur', valPendingCollect: 'Menunggu Penerimaan', valTransferIn: 'Transfer Masuk', valCheckIn: 'Cek Masuk', valWholeFarm: 'Seluruh Peternakan', valWholeShared: 'Bersama Seluruh', valWholeTotal: 'Total Seluruh', tenThousand: '10rb', valBreedHyLine: 'Hy-Line Putih', valFeedProductJiaJ: 'Pakan ayam petelur Jia J (cangkang kuat)', valExpUtilities: 'Listrik, air, gas', valExpRepair: 'Perbaikan peralatan', valExpVaccine: 'Vaksin/obat', valExpPackaging: 'Kemasan & bahan', valExpSalary: 'Gaji/tunjangan', valExpFuel: 'BBM & transportasi', valExpTax: 'Pajak & retribusi', valExpOther: 'Pengeluaran lain', valPayCash: 'Kas kecil/tunai', valPayFarmAssoc: 'Transfer koperasi tani', valPayTransfer: 'Transfer bank', valPayCheck: 'Cek', valPayEggDeduct: 'Dipotong dari pembayaran telur', valIncCulledHen: 'Penjualan ayam afkir', valIncManure: 'Penjualan kotoran ayam', valIncSubsidy: 'Subsidi', valIncRent: 'Pendapatan sewa', valIncInterest: 'Pendapatan bunga', valIncScrap: 'Penjualan barang bekas', valIncOther: 'Pendapatan lain', valRetailOther: 'Pembeli eceran/lainnya', valHouseGood: 'Baik', valHouseNormal: 'Normal', valHousePastCull: 'Sudah Lewat Afkir', valHouseCullSoon: 'Segera Afkir', valHouseLowLay: 'Produksi Rendah',
+    setAccounts: 'Akun', setCodes: 'Kode', setDiscount: 'Diskon', setParams: 'Parameter', actSaveAccount: 'Edit Akun', actCreateAccount: 'Buat Akun', actDeleteAccount: 'Hapus Akun', actResetPassword: 'Reset Kata Sandi', actSaveCodeList: 'Simpan Kode', actSaveDiscount: 'Simpan Diskon', actSaveParams: 'Simpan Parameter', actSubmitReport: 'Laporan Harian', actSaveSale: 'Input Penjualan', actUpdateSale: 'Edit Penjualan', actSaveFeed: 'Input Pakan', actUpdateFeed: 'Edit Pakan', actSaveExpense: 'Input Pengeluaran', actUpdateExpense: 'Edit Pengeluaran', actSaveIncome: 'Input Pendapatan', actUpdateIncome: 'Edit Pendapatan', actSavePrice: 'Input Harga Telur', actSaveBatch: 'Simpan Batch', modeAppend: 'Tambah', modeUpdate: 'Ubah', setLogs: 'Log', logSearch: 'Cari operator / aksi / isi', accountList: 'Daftar Akun', editAccount: 'Edit Akun', role: 'Peran', roleOperator: 'Operator', roleAdmin: 'Admin', status: 'Status', statusActive: 'Aktif', statusDisabled: 'Nonaktif', statusPending: 'Menunggu', permissionsTap: 'Izin (ketuk untuk ubah)', saveAccount: 'Simpan Akun', resetPassword: 'Reset Kata Sandi', deleteAccount: 'Hapus Akun', backToList: 'Kembali ke Daftar', addAccount: 'Tambah Akun', initialPassword: 'Kata Sandi Awal', createAccount: 'Buat Akun', codeTable: 'Tabel Kode', codeListType: 'Jenis Daftar (pilih yang diedit)', codeDirtyHint: '● Belum disimpan, tekan "Simpan Daftar" untuk menulis', addItem: 'Tambah Item', addToList: 'Tambah ke Daftar', saveList: 'Simpan Daftar', feedDiscount: 'Diskon Pakan', yearMonth: 'Bulan', vendor: 'Pemasok', discCondition: 'Diskon Syarat (Rp/kg)', discFreight: 'Diskon Ongkir (Rp/kg)', discPriceCut: 'Diskon Turun Harga (Rp/kg)', discFreeze: 'Diskon Beku Harga (Rp/kg)', discSpecialRate: 'Rasio Diskon Khusus', discProject: 'Diskon Proyek', discTail: 'Diskon Pembulatan', note: 'Catatan', saveDiscount: 'Simpan Diskon', brokenDeduction: 'Potongan Telur Pecah per Kotak', brokenDeductionHint: 'Setiap penjualan mencatat potongan saat itu; mengubah parameter hanya memengaruhi penjualan berikutnya', saveParams: 'Simpan Parameter', edit: 'Edit', approve: 'Setujui', reject: 'Tolak', delete: 'Hapus', approvedHint: 'Disetujui, edit untuk membuka izin', rejectApply: 'Tolak Pendaftaran', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'Pendaftaran ditolak', accountDeleted: 'Akun dihapus', editAccountTitle: 'Edit Akun: {name}', accountSaved: 'Akun disimpan', resetPwPrompt: 'Masukkan kata sandi baru untuk "{name}" (min. 6 karakter)', passwordReset: 'Kata sandi direset', accountCreated: 'Akun dibuat, edit untuk membuka izin', codeCurrentItems: '"{name}" saat ini {n} item', codeNewPlaceholder: 'Masukkan nama {name} baru', noItems: 'Belum ada item', codeSaved: '{name} disimpan', codeRenameHint: 'Nama bisa diubah langsung; saat disimpan, catatan lama ikut diperbaiki. Item "nilai sistem" tidak bisa diubah namanya', codeProtected: 'Nilai sistem, tidak bisa diubah namanya', codeProtectedRename: '"{name}" adalah nilai sistem, tidak bisa diubah namanya', codeRenamedRecords: '{n} catatan ikut diperbaiki', codeEmptyItem: 'Nama item tidak boleh kosong', codeDuplicateItem: '"{name}" sudah ada di daftar, jangan duplikat', discountExists: '{month} {vendor} sudah ada', discountNew: '{month} {vendor} belum ada, diisi diskon terakhir, simpan untuk menambah baris', confirmSaveDiscount: 'Simpan diskon {month} {vendor}? Bulan berikutnya mengikuti nilai ini.', discountSaved: 'Diskon disimpan', confirmSaveParams: 'Ubah potongan telur pecah menjadi {v}? Hanya penjualan berikutnya.', paramsSaved: 'Parameter disimpan', permReport: 'Laporan Harian', permReportMain: 'Laporan Harian (utama)', permReportEgg: 'Laporan Telur', permReportLoss: 'Laporan Kematian', permEntry: 'Input Bisnis', permEntryMain: 'Input Bisnis (utama)', permSales: 'Penjualan', permFeed: 'Pakan', permExpense: 'Lain-lain', permPrice: 'Harga Telur', permBatch: 'Batch', permDash: 'Ringkasan / Statistik', permDashMain: 'Ringkasan & Statistik (utama)', permStatsEgg: 'Telur', permStatsSales: 'Penjualan', permStatsFeed: 'Pakan', permStatsLoss: 'Kematian', permStatsExpense: 'Lain-lain', permFinance: 'Keuangan', permFinanceMain: 'Keuangan (utama)', permSettle: 'Settlement', permDeposit: 'Deposit', codeBreed: 'Jenis', codeCustomer: 'Pelanggan', codeVendor: 'Pemasok Pakan', codeProduct: 'Nama Pakan', codeExpenseCategory: 'Kategori Pengeluaran', codePayment: 'Cara Bayar', codeExpenseStatus: 'Status Pembayaran', codeHouseAssign: 'Kandang', codeIncomeCategory: 'Kategori Pendapatan', codeIncomeStatus: 'Status Penerimaan', valPendingRecon: 'Menunggu Rekonsiliasi', valCheckSettled: 'Lunas Cek', valTransferSettled: 'Lunas Transfer', valCashReceived: 'Tunai Diterima', valReconUnpaid: 'Sudah Rekonsiliasi (belum bayar)', valPendingPay: 'Menunggu Pembayaran', valCashPaid: 'Tunai Dibayar', valEggDeducted: 'Dipotong dari Telur', valPendingCollect: 'Menunggu Penerimaan', valTransferIn: 'Transfer Masuk', valCheckIn: 'Cek Masuk', valWholeFarm: 'Seluruh Peternakan', valWholeShared: 'Bersama Seluruh', valWholeTotal: 'Total Seluruh', tenThousand: '10rb', valBreedHyLine: 'Hy-Line Putih', valFeedProductJiaJ: 'Pakan ayam petelur Jia J (cangkang kuat)', valExpUtilities: 'Listrik, air, gas', valExpRepair: 'Perbaikan peralatan', valExpVaccine: 'Vaksin/obat', valExpPackaging: 'Kemasan & bahan', valExpSalary: 'Gaji/tunjangan', valExpFuel: 'BBM & transportasi', valExpTax: 'Pajak & retribusi', valExpOther: 'Pengeluaran lain', valPayCash: 'Kas kecil/tunai', valPayFarmAssoc: 'Transfer koperasi tani', valPayTransfer: 'Transfer bank', valPayCheck: 'Cek', valPayEggDeduct: 'Dipotong dari pembayaran telur', valIncCulledHen: 'Penjualan ayam afkir', valIncManure: 'Penjualan kotoran ayam', valIncSubsidy: 'Subsidi', valIncRent: 'Pendapatan sewa', valIncInterest: 'Pendapatan bunga', valIncScrap: 'Penjualan barang bekas', valIncOther: 'Pendapatan lain', valRetailOther: 'Pembeli eceran/lainnya', valHouseGood: 'Baik', valHouseNormal: 'Normal', valHousePastCull: 'Sudah Lewat Afkir', valHouseCullSoon: 'Segera Afkir', valHouseLowLay: 'Produksi Rendah',
     hrEmployees: 'Karyawan',
     hrAddEmployee: '＋ Tambah Karyawan',
     hrAttendanceEntry: 'Absensi (Admin)',
@@ -1849,7 +1860,7 @@ const I18N = {
     lastWeekLoss: 'Loss Last Week', thisMonthLoss: 'Loss This Month', lastMonthLoss: 'Loss Last Month',
     lossRate: 'Loss Rate', lossTrend: 'Daily Loss (30 days)',
     lossByHouse: 'Loss by House (This Month)', monthlyLoss: 'Monthly Loss', submitEgg: 'Submit Eggs', submitLoss: 'Submit Loss', lastSubmitted: 'Last submitted', notSubmittedYet: 'Not submitted yet', applyAccount: 'Apply for Account', displayName: 'Display Name', confirmPassword: 'Confirm Password', submitApply: 'Submit Application', backToLogin: 'Back to Login', applySuccess: 'Application sent, please wait for approval', applyFailed: 'Application failed, please check your input', passwordMismatch: 'Passwords do not match', changePassword: 'Change Password', currentPassword: 'Current Password', newPassword: 'New Password', cancel: 'Cancel', passwordChanged: 'Password changed. Use the new password next login.', tabSettings: 'Settings', dashboardLoadFailed: 'Some statistics failed to load. Check your connection and retry.', errInvalidUsername: 'Username must be 3-20 letters, numbers, or underscores', errAccountExists: 'This username is taken, please choose another', errShortPassword: 'Password must be at least 6 characters', errMissingName: 'Please enter a display name', errSelfGuard: 'You cannot disable, demote, or delete your own account', errLastAdmin: 'Cannot remove the last active admin', errNotFound: 'Data not found', errBadKey: 'Unknown code list', errEmptyList: 'List cannot be empty', errBadMonth: 'Please select month and vendor', errBadDeduction: 'Broken-egg deduction must be 0 or more', errInvalidStatus: 'Invalid status', errForbidden: 'Admin only', errGeneric: 'Failed. Please check and try again.',
-    setAccounts: 'Accounts', setCodes: 'Codes', setDiscount: 'Discount', setParams: 'Parameters', actSaveAccount: 'Account Edit', actCreateAccount: 'Account Created', actDeleteAccount: 'Account Deleted', actResetPassword: 'Password Reset', actSaveCodeList: 'Code List Saved', actSaveDiscount: 'Discount Saved', actSaveParams: 'Parameters Saved', actSaveAccount: 'Account Edit', actCreateAccount: 'Account Created', actDeleteAccount: 'Account Deleted', actResetPassword: 'Password Reset', actSaveCodeList: 'Code List Saved', actSaveDiscount: 'Discount Saved', actSaveParams: 'Parameters Saved', actSubmitReport: 'Daily Report', actSaveSale: 'Sale Entry', actUpdateSale: 'Sale Edit', actSaveFeed: 'Feed Entry', actUpdateFeed: 'Feed Edit', actSaveExpense: 'Expense Entry', actUpdateExpense: 'Expense Edit', actSaveIncome: 'Income Entry', actUpdateIncome: 'Income Edit', actSavePrice: 'Egg Price Entry', actSaveBatch: 'Batch Save', modeAppend: 'Added', modeUpdate: 'Updated', setLogs: 'Logs', logSearch: 'Search operator / action / content', accountList: 'Account List', editAccount: 'Edit Account', role: 'Role', roleOperator: 'Operator', roleAdmin: 'Admin', status: 'Status', statusActive: 'Active', statusDisabled: 'Disabled', statusPending: 'Pending', permissionsTap: 'Permissions (tap to toggle)', saveAccount: 'Save Account', resetPassword: 'Reset Password', deleteAccount: 'Delete Account', backToList: 'Back to List', addAccount: 'Add Account', initialPassword: 'Initial Password', createAccount: 'Create Account', codeTable: 'Code Table', codeListType: 'List Type (choose what to edit)', codeDirtyHint: '● Unsaved. Press "Save List" to write to the code table', addItem: 'Add Item', addToList: 'Add to List', saveList: 'Save List', feedDiscount: 'Feed Discount', yearMonth: 'Month', vendor: 'Vendor', discCondition: 'Condition Discount (NT$/kg)', discFreight: 'Freight Discount (NT$/kg)', discPriceCut: 'Price-Cut Discount (NT$/kg)', discFreeze: 'Price-Freeze Discount (NT$/kg)', discSpecialRate: 'Special-Mix Rate', discProject: 'Project Discount', discTail: 'Rounding Discount', note: 'Note', saveDiscount: 'Save Discount', brokenDeduction: 'Broken-Egg Deduction per Box', brokenDeductionHint: 'Each sale records the current deduction. Changing it only affects future sales, not history.', saveParams: 'Save Parameters', edit: 'Edit', approve: 'Approve', reject: 'Reject', delete: 'Delete', approvedHint: 'Approved. Edit to grant needed permissions.', rejectApply: 'Reject Application', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'Application rejected', accountDeleted: 'Account deleted', editAccountTitle: 'Edit Account: {name}', accountSaved: 'Account saved', resetPwPrompt: 'Enter a new password for "{name}" (at least 6 characters)', passwordReset: 'Password reset', accountCreated: 'Account created. Edit to grant permissions.', codeCurrentItems: '"{name}" current items ({n})', codeNewPlaceholder: 'Enter new {name} name', noItems: 'No items', codeSaved: '{name} saved', discountExists: '{month} {vendor} already has a record', discountNew: '{month} {vendor} has no record. Latest discount filled in; saving adds a row.', confirmSaveDiscount: 'Save discount for {month} {vendor}? Later months will follow these values.', discountSaved: 'Discount saved', confirmSaveParams: 'Change broken-egg deduction to {v}? Future sales only; history unchanged.', paramsSaved: 'Parameters saved', permReport: 'Daily Report', permReportMain: 'Daily Report (main)', permReportEgg: 'Egg Report', permReportLoss: 'Loss Report', permEntry: 'Business Entry', permEntryMain: 'Business Entry (main)', permSales: 'Sales', permFeed: 'Feed', permExpense: 'Misc', permPrice: 'Egg Price', permBatch: 'Batch', permDash: 'Overview / Statistics', permDashMain: 'Overview & Statistics (main)', permStatsEgg: 'Eggs', permStatsSales: 'Sales', permStatsFeed: 'Feed', permStatsLoss: 'Loss', permStatsExpense: 'Misc', permFinance: 'Finance', permFinanceMain: 'Finance (main)', permSettle: 'Settlement', permDeposit: 'Deposit', codeBreed: 'Breed', codeCustomer: 'Customer', codeVendor: 'Feed Vendor', codeProduct: 'Feed Product', codeExpenseCategory: 'Expense Category', codePayment: 'Payment Method', codeExpenseStatus: 'Payment Status', codeHouseAssign: 'House', codeIncomeCategory: 'Income Category', codeIncomeStatus: 'Collection Status', valPendingRecon: 'Pending Reconciliation', valCheckSettled: 'Check Settled', valTransferSettled: 'Transfer Settled', valCashReceived: 'Cash Received', valReconUnpaid: 'Reconciled (unpaid)', valPendingPay: 'Pending Payment', valCashPaid: 'Cash Paid', valEggDeducted: 'Deducted from Egg Payment', valPendingCollect: 'Pending Collection', valTransferIn: 'Transfer Received', valCheckIn: 'Check Received', valWholeFarm: 'Whole Farm', valWholeShared: 'Shared (Whole Farm)', valWholeTotal: 'Farm Total', tenThousand: '0k', valBreedHyLine: 'Hy-Line White', valFeedProductJiaJ: 'Layer feed Jia-J (strong shell)', valExpUtilities: 'Utilities (water/electric/gas)', valExpRepair: 'Equipment repair', valExpVaccine: 'Vaccines/medicine', valExpPackaging: 'Packaging & supplies', valExpSalary: 'Salaries/allowances', valExpFuel: 'Fuel & transport', valExpTax: 'Taxes & fees', valExpOther: 'Other misc expenses', valPayCash: 'Petty cash/cash', valPayFarmAssoc: 'Farmers association transfer', valPayTransfer: 'Bank transfer', valPayCheck: 'Check', valPayEggDeduct: 'Deducted from egg payment', valIncCulledHen: 'Culled hen sales', valIncManure: 'Manure sales', valIncSubsidy: 'Subsidies', valIncRent: 'Rental income', valIncInterest: 'Interest income', valIncScrap: 'Scrap sales', valIncOther: 'Other income', valRetailOther: 'Walk-in/other', valHouseGood: 'Good', valHouseNormal: 'Normal', valHousePastCull: 'Past Cull Date', valHouseCullSoon: 'Culling Soon', valHouseLowLay: 'Low Laying',
+    setAccounts: 'Accounts', setCodes: 'Codes', setDiscount: 'Discount', setParams: 'Parameters', actSaveAccount: 'Account Edit', actCreateAccount: 'Account Created', actDeleteAccount: 'Account Deleted', actResetPassword: 'Password Reset', actSaveCodeList: 'Code List Saved', actSaveDiscount: 'Discount Saved', actSaveParams: 'Parameters Saved', actSaveAccount: 'Account Edit', actCreateAccount: 'Account Created', actDeleteAccount: 'Account Deleted', actResetPassword: 'Password Reset', actSaveCodeList: 'Code List Saved', actSaveDiscount: 'Discount Saved', actSaveParams: 'Parameters Saved', actSubmitReport: 'Daily Report', actSaveSale: 'Sale Entry', actUpdateSale: 'Sale Edit', actSaveFeed: 'Feed Entry', actUpdateFeed: 'Feed Edit', actSaveExpense: 'Expense Entry', actUpdateExpense: 'Expense Edit', actSaveIncome: 'Income Entry', actUpdateIncome: 'Income Edit', actSavePrice: 'Egg Price Entry', actSaveBatch: 'Batch Save', modeAppend: 'Added', modeUpdate: 'Updated', setLogs: 'Logs', logSearch: 'Search operator / action / content', accountList: 'Account List', editAccount: 'Edit Account', role: 'Role', roleOperator: 'Operator', roleAdmin: 'Admin', status: 'Status', statusActive: 'Active', statusDisabled: 'Disabled', statusPending: 'Pending', permissionsTap: 'Permissions (tap to toggle)', saveAccount: 'Save Account', resetPassword: 'Reset Password', deleteAccount: 'Delete Account', backToList: 'Back to List', addAccount: 'Add Account', initialPassword: 'Initial Password', createAccount: 'Create Account', codeTable: 'Code Table', codeListType: 'List Type (choose what to edit)', codeDirtyHint: '● Unsaved. Press "Save List" to write to the code table', addItem: 'Add Item', addToList: 'Add to List', saveList: 'Save List', feedDiscount: 'Feed Discount', yearMonth: 'Month', vendor: 'Vendor', discCondition: 'Condition Discount (NT$/kg)', discFreight: 'Freight Discount (NT$/kg)', discPriceCut: 'Price-Cut Discount (NT$/kg)', discFreeze: 'Price-Freeze Discount (NT$/kg)', discSpecialRate: 'Special-Mix Rate', discProject: 'Project Discount', discTail: 'Rounding Discount', note: 'Note', saveDiscount: 'Save Discount', brokenDeduction: 'Broken-Egg Deduction per Box', brokenDeductionHint: 'Each sale records the current deduction. Changing it only affects future sales, not history.', saveParams: 'Save Parameters', edit: 'Edit', approve: 'Approve', reject: 'Reject', delete: 'Delete', approvedHint: 'Approved. Edit to grant needed permissions.', rejectApply: 'Reject Application', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'Application rejected', accountDeleted: 'Account deleted', editAccountTitle: 'Edit Account: {name}', accountSaved: 'Account saved', resetPwPrompt: 'Enter a new password for "{name}" (at least 6 characters)', passwordReset: 'Password reset', accountCreated: 'Account created. Edit to grant permissions.', codeCurrentItems: '"{name}" current items ({n})', codeNewPlaceholder: 'Enter new {name} name', noItems: 'No items', codeSaved: '{name} saved', codeRenameHint: 'Edit names directly; saving also updates existing records. Items marked "system value" cannot be renamed', codeProtected: 'System value, cannot rename', codeProtectedRename: '"{name}" is a system value and cannot be renamed', codeRenamedRecords: 'Updated {n} linked records', codeEmptyItem: 'Item name cannot be empty', codeDuplicateItem: '"{name}" is already in the list', discountExists: '{month} {vendor} already has a record', discountNew: '{month} {vendor} has no record. Latest discount filled in; saving adds a row.', confirmSaveDiscount: 'Save discount for {month} {vendor}? Later months will follow these values.', discountSaved: 'Discount saved', confirmSaveParams: 'Change broken-egg deduction to {v}? Future sales only; history unchanged.', paramsSaved: 'Parameters saved', permReport: 'Daily Report', permReportMain: 'Daily Report (main)', permReportEgg: 'Egg Report', permReportLoss: 'Loss Report', permEntry: 'Business Entry', permEntryMain: 'Business Entry (main)', permSales: 'Sales', permFeed: 'Feed', permExpense: 'Misc', permPrice: 'Egg Price', permBatch: 'Batch', permDash: 'Overview / Statistics', permDashMain: 'Overview & Statistics (main)', permStatsEgg: 'Eggs', permStatsSales: 'Sales', permStatsFeed: 'Feed', permStatsLoss: 'Loss', permStatsExpense: 'Misc', permFinance: 'Finance', permFinanceMain: 'Finance (main)', permSettle: 'Settlement', permDeposit: 'Deposit', codeBreed: 'Breed', codeCustomer: 'Customer', codeVendor: 'Feed Vendor', codeProduct: 'Feed Product', codeExpenseCategory: 'Expense Category', codePayment: 'Payment Method', codeExpenseStatus: 'Payment Status', codeHouseAssign: 'House', codeIncomeCategory: 'Income Category', codeIncomeStatus: 'Collection Status', valPendingRecon: 'Pending Reconciliation', valCheckSettled: 'Check Settled', valTransferSettled: 'Transfer Settled', valCashReceived: 'Cash Received', valReconUnpaid: 'Reconciled (unpaid)', valPendingPay: 'Pending Payment', valCashPaid: 'Cash Paid', valEggDeducted: 'Deducted from Egg Payment', valPendingCollect: 'Pending Collection', valTransferIn: 'Transfer Received', valCheckIn: 'Check Received', valWholeFarm: 'Whole Farm', valWholeShared: 'Shared (Whole Farm)', valWholeTotal: 'Farm Total', tenThousand: '0k', valBreedHyLine: 'Hy-Line White', valFeedProductJiaJ: 'Layer feed Jia-J (strong shell)', valExpUtilities: 'Utilities (water/electric/gas)', valExpRepair: 'Equipment repair', valExpVaccine: 'Vaccines/medicine', valExpPackaging: 'Packaging & supplies', valExpSalary: 'Salaries/allowances', valExpFuel: 'Fuel & transport', valExpTax: 'Taxes & fees', valExpOther: 'Other misc expenses', valPayCash: 'Petty cash/cash', valPayFarmAssoc: 'Farmers association transfer', valPayTransfer: 'Bank transfer', valPayCheck: 'Check', valPayEggDeduct: 'Deducted from egg payment', valIncCulledHen: 'Culled hen sales', valIncManure: 'Manure sales', valIncSubsidy: 'Subsidies', valIncRent: 'Rental income', valIncInterest: 'Interest income', valIncScrap: 'Scrap sales', valIncOther: 'Other income', valRetailOther: 'Walk-in/other', valHouseGood: 'Good', valHouseNormal: 'Normal', valHousePastCull: 'Past Cull Date', valHouseCullSoon: 'Culling Soon', valHouseLowLay: 'Low Laying',
     hrEmployees: 'Employees',
     hrAddEmployee: '＋ Add Employee',
     hrAttendanceEntry: 'Attendance Entry (Manager)',
@@ -2029,7 +2040,7 @@ const I18N = {
     lastWeekLoss: 'สัปดาห์ก่อน', thisMonthLoss: 'เดือนนี้', lastMonthLoss: 'เดือนก่อน',
     lossRate: 'อัตราตาย', lossTrend: 'ตายรายวัน (30 วัน)',
     lossByHouse: 'ตามเล้า (เดือนนี้)', monthlyLoss: 'ตายรายเดือน', submitEgg: 'ส่งไข่', submitLoss: 'ส่งการตาย', lastSubmitted: 'ส่งล่าสุด', notSubmittedYet: 'ยังไม่ส่ง', applyAccount: 'สมัครบัญชี', displayName: 'ชื่อที่แสดง', confirmPassword: 'ยืนยันรหัสผ่าน', submitApply: 'ส่งคำขอ', backToLogin: 'กลับไปเข้าสู่ระบบ', applySuccess: 'ส่งคำขอแล้ว รอผู้ดูแลอนุมัติ', applyFailed: 'สมัครไม่สำเร็จ', passwordMismatch: 'รหัสผ่านไม่ตรงกัน', changePassword: 'เปลี่ยนรหัสผ่าน', currentPassword: 'รหัสผ่านปัจจุบัน', newPassword: 'รหัสผ่านใหม่', cancel: 'ยกเลิก', passwordChanged: 'เปลี่ยนรหัสผ่านแล้ว', tabSettings: 'ตั้งค่า', dashboardLoadFailed: 'ข้อมูลสถิติบางส่วนโหลดไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', errInvalidUsername: 'บัญชีต้องมี 3-20 ตัวอักษร ตัวเลข หรือขีดล่าง', errAccountExists: 'บัญชีนี้ถูกใช้แล้ว โปรดเลือกใหม่', errShortPassword: 'รหัสผ่านอย่างน้อย 6 ตัวอักษร', errMissingName: 'โปรดกรอกชื่อที่แสดง', errSelfGuard: 'ไม่สามารถปิด ลดสิทธิ์ หรือลบบัญชีของตนเอง', errLastAdmin: 'ไม่สามารถลบผู้ดูแลคนสุดท้าย', errNotFound: 'ไม่พบข้อมูล', errBadKey: 'รายการรหัสไม่ถูกต้อง', errEmptyList: 'รายการต้องไม่ว่าง', errBadMonth: 'เลือกเดือนและผู้จำหน่าย', errBadDeduction: 'ค่าหักไข่แตกต้องเป็น 0 ขึ้นไป', errInvalidStatus: 'สถานะไม่ถูกต้อง', errForbidden: 'เฉพาะผู้ดูแลเท่านั้น', errGeneric: 'ดำเนินการไม่สำเร็จ โปรดตรวจสอบแล้วลองอีกครั้ง',
-    setAccounts: 'บัญชี', setCodes: 'รหัส', setDiscount: 'ส่วนลด', setParams: 'พารามิเตอร์', actSaveAccount: 'แก้ไขบัญชี', actCreateAccount: 'สร้างบัญชี', actDeleteAccount: 'ลบบัญชี', actResetPassword: 'รีเซ็ตรหัสผ่าน', actSaveCodeList: 'บันทึกรหัส', actSaveDiscount: 'บันทึกส่วนลด', actSaveParams: 'บันทึกพารามิเตอร์', actSubmitReport: 'รายงานประจำวัน', actSaveSale: 'บันทึกการขาย', actUpdateSale: 'แก้ไขการขาย', actSaveFeed: 'บันทึกอาหาร', actUpdateFeed: 'แก้ไขอาหาร', actSaveExpense: 'บันทึกค่าใช้จ่าย', actUpdateExpense: 'แก้ไขค่าใช้จ่าย', actSaveIncome: 'บันทึกรายได้', actUpdateIncome: 'แก้ไขรายได้', actSavePrice: 'บันทึกราคาไข่', actSaveBatch: 'บันทึกรุ่น', modeAppend: 'เพิ่ม', modeUpdate: 'แก้ไข', setLogs: 'บันทึก', logSearch: 'ค้นหาผู้ทำ / การกระทำ / เนื้อหา', accountList: 'รายการบัญชี', editAccount: 'แก้ไขบัญชี', role: 'บทบาท', roleOperator: 'ผู้ปฏิบัติงาน', roleAdmin: 'ผู้ดูแลระบบ', status: 'สถานะ', statusActive: 'ใช้งาน', statusDisabled: 'ปิดใช้งาน', statusPending: 'รออนุมัติ', permissionsTap: 'สิทธิ์ (แตะเพื่อสลับ)', saveAccount: 'บันทึกบัญชี', resetPassword: 'รีเซ็ตรหัสผ่าน', deleteAccount: 'ลบบัญชี', backToList: 'กลับไปรายการ', addAccount: 'เพิ่มบัญชี', initialPassword: 'รหัสผ่านเริ่มต้น', createAccount: 'สร้างบัญชี', codeTable: 'ตารางรหัส', codeListType: 'ประเภทรายการ (เลือกที่จะแก้ไข)', codeDirtyHint: '● ยังไม่บันทึก กด "บันทึกรายการ" เพื่อเขียนลงตารางรหัส', addItem: 'เพิ่มรายการ', addToList: 'เพิ่มลงรายการ', saveList: 'บันทึกรายการ', feedDiscount: 'ส่วนลดอาหารสัตว์', yearMonth: 'เดือน', vendor: 'ผู้จำหน่าย', discCondition: 'ส่วนลดเงื่อนไข (บาท/กก.)', discFreight: 'ส่วนลดค่าขนส่ง (บาท/กก.)', discPriceCut: 'ส่วนลดลดราคา (บาท/กก.)', discFreeze: 'ส่วนลดตรึงราคา (บาท/กก.)', discSpecialRate: 'อัตราส่วนลดสูตรพิเศษ', discProject: 'ส่วนลดโครงการ', discTail: 'ส่วนลดปัดเศษ', note: 'หมายเหตุ', saveDiscount: 'บันทึกส่วนลด', brokenDeduction: 'ค่าหักไข่แตกต่อลัง', brokenDeductionHint: 'การขายแต่ละครั้งบันทึกค่าหักขณะนั้น การเปลี่ยนค่ามีผลเฉพาะการขายครั้งต่อไป ไม่กระทบข้อมูลเก่า', saveParams: 'บันทึกพารามิเตอร์', edit: 'แก้ไข', approve: 'อนุมัติ', reject: 'ปฏิเสธ', delete: 'ลบ', approvedHint: 'อนุมัติแล้ว แก้ไขเพื่อเปิดสิทธิ์ที่ต้องการ', rejectApply: 'ปฏิเสธคำขอ', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'ปฏิเสธคำขอแล้ว', accountDeleted: 'ลบบัญชีแล้ว', editAccountTitle: 'แก้ไขบัญชี: {name}', accountSaved: 'บันทึกบัญชีแล้ว', resetPwPrompt: 'กรอกรหัสผ่านใหม่ของ "{name}" (อย่างน้อย 6 ตัวอักษร)', passwordReset: 'รีเซ็ตรหัสผ่านแล้ว', accountCreated: 'สร้างบัญชีแล้ว แก้ไขเพื่อเปิดสิทธิ์', codeCurrentItems: '"{name}" รายการปัจจุบัน ({n})', codeNewPlaceholder: 'กรอกชื่อ{name}ใหม่', noItems: 'ยังไม่มีรายการ', codeSaved: 'บันทึก{name}แล้ว', discountExists: '{month} {vendor} มีข้อมูลแล้ว', discountNew: '{month} {vendor} ยังไม่มีข้อมูล เติมส่วนลดล่าสุดแล้ว บันทึกเพื่อเพิ่มแถว', confirmSaveDiscount: 'บันทึกส่วนลด {month} {vendor}? เดือนถัดไปจะใช้ค่านี้', discountSaved: 'บันทึกส่วนลดแล้ว', confirmSaveParams: 'เปลี่ยนค่าหักไข่แตกเป็น {v}? มีผลเฉพาะการขายครั้งต่อไป', paramsSaved: 'บันทึกพารามิเตอร์แล้ว', permReport: 'รายงานประจำวัน', permReportMain: 'รายงานประจำวัน (หลัก)', permReportEgg: 'รายงานไข่', permReportLoss: 'รายงานการตาย', permEntry: 'บันทึกธุรกิจ', permEntryMain: 'บันทึกธุรกิจ (หลัก)', permSales: 'การขาย', permFeed: 'อาหารสัตว์', permExpense: 'เบ็ดเตล็ด', permPrice: 'ราคาไข่', permBatch: 'รุ่น', permDash: 'ภาพรวม / สถิติ', permDashMain: 'ภาพรวมและสถิติ (หลัก)', permStatsEgg: 'ไข่', permStatsSales: 'การขาย', permStatsFeed: 'อาหารสัตว์', permStatsLoss: 'การตาย', permStatsExpense: 'เบ็ดเตล็ด', permFinance: 'การเงิน', permFinanceMain: 'การเงิน (หลัก)', permSettle: 'สรุป', permDeposit: 'เงินฝาก', codeBreed: 'พันธุ์', codeCustomer: 'ลูกค้า', codeVendor: 'ผู้จำหน่ายอาหารสัตว์', codeProduct: 'ชื่ออาหารสัตว์', codeExpenseCategory: 'หมวดค่าใช้จ่าย', codePayment: 'วิธีชำระเงิน', codeExpenseStatus: 'สถานะการชำระ', codeHouseAssign: 'เล้า', codeIncomeCategory: 'หมวดรายได้', codeIncomeStatus: 'สถานะรับเงิน', valPendingRecon: 'รอตรวจสอบ', valCheckSettled: 'ชำระเช็คแล้ว', valTransferSettled: 'โอนแล้ว', valCashReceived: 'รับเงินสดแล้ว', valReconUnpaid: 'ตรวจสอบแล้ว (ยังไม่จ่าย)', valPendingPay: 'รอชำระ', valCashPaid: 'จ่ายเงินสดแล้ว', valEggDeducted: 'หักจากค่าไข่แล้ว', valPendingCollect: 'รอรับเงิน', valTransferIn: 'รับโอนแล้ว', valCheckIn: 'รับเช็คแล้ว', valWholeFarm: 'ทั้งฟาร์ม', valWholeShared: 'ใช้ร่วมทั้งฟาร์ม', valWholeTotal: 'รวมทั้งฟาร์ม', tenThousand: 'หมื่น', valBreedHyLine: 'ไฮไลน์ไวท์', valFeedProductJiaJ: 'อาหารไก่ไข่ Jia J (เปลือกแข็ง)', valExpUtilities: 'ค่าน้ำไฟแก๊ส', valExpRepair: 'ซ่อมอุปกรณ์', valExpVaccine: 'วัคซีน/ยา', valExpPackaging: 'บรรจุภัณฑ์และวัสดุสิ้นเปลือง', valExpSalary: 'เงินเดือน/เบี้ยเลี้ยง', valExpFuel: 'ค่าน้ำมันและขนส่ง', valExpTax: 'ภาษีและค่าธรรมเนียม', valExpOther: 'ค่าใช้จ่ายอื่น', valPayCash: 'เงินสดย่อย/เงินสด', valPayFarmAssoc: 'โอนผ่านสหกรณ์การเกษตร', valPayTransfer: 'โอนเงิน', valPayCheck: 'เช็ค', valPayEggDeduct: 'หักจากค่าไข่', valIncCulledHen: 'ขายไก่ปลด', valIncManure: 'ขายมูลไก่', valIncSubsidy: 'เงินอุดหนุน', valIncRent: 'รายได้ค่าเช่า', valIncInterest: 'รายได้ดอกเบี้ย', valIncScrap: 'ขายของเก่า', valIncOther: 'รายได้อื่น', valRetailOther: 'ลูกค้ารายย่อย/อื่น ๆ', valHouseGood: 'ดี', valHouseNormal: 'ปกติ', valHousePastCull: 'เลยวันปลดแล้ว', valHouseCullSoon: 'ใกล้ปลด', valHouseLowLay: 'ไข่น้อย',
+    setAccounts: 'บัญชี', setCodes: 'รหัส', setDiscount: 'ส่วนลด', setParams: 'พารามิเตอร์', actSaveAccount: 'แก้ไขบัญชี', actCreateAccount: 'สร้างบัญชี', actDeleteAccount: 'ลบบัญชี', actResetPassword: 'รีเซ็ตรหัสผ่าน', actSaveCodeList: 'บันทึกรหัส', actSaveDiscount: 'บันทึกส่วนลด', actSaveParams: 'บันทึกพารามิเตอร์', actSubmitReport: 'รายงานประจำวัน', actSaveSale: 'บันทึกการขาย', actUpdateSale: 'แก้ไขการขาย', actSaveFeed: 'บันทึกอาหาร', actUpdateFeed: 'แก้ไขอาหาร', actSaveExpense: 'บันทึกค่าใช้จ่าย', actUpdateExpense: 'แก้ไขค่าใช้จ่าย', actSaveIncome: 'บันทึกรายได้', actUpdateIncome: 'แก้ไขรายได้', actSavePrice: 'บันทึกราคาไข่', actSaveBatch: 'บันทึกรุ่น', modeAppend: 'เพิ่ม', modeUpdate: 'แก้ไข', setLogs: 'บันทึก', logSearch: 'ค้นหาผู้ทำ / การกระทำ / เนื้อหา', accountList: 'รายการบัญชี', editAccount: 'แก้ไขบัญชี', role: 'บทบาท', roleOperator: 'ผู้ปฏิบัติงาน', roleAdmin: 'ผู้ดูแลระบบ', status: 'สถานะ', statusActive: 'ใช้งาน', statusDisabled: 'ปิดใช้งาน', statusPending: 'รออนุมัติ', permissionsTap: 'สิทธิ์ (แตะเพื่อสลับ)', saveAccount: 'บันทึกบัญชี', resetPassword: 'รีเซ็ตรหัสผ่าน', deleteAccount: 'ลบบัญชี', backToList: 'กลับไปรายการ', addAccount: 'เพิ่มบัญชี', initialPassword: 'รหัสผ่านเริ่มต้น', createAccount: 'สร้างบัญชี', codeTable: 'ตารางรหัส', codeListType: 'ประเภทรายการ (เลือกที่จะแก้ไข)', codeDirtyHint: '● ยังไม่บันทึก กด "บันทึกรายการ" เพื่อเขียนลงตารางรหัส', addItem: 'เพิ่มรายการ', addToList: 'เพิ่มลงรายการ', saveList: 'บันทึกรายการ', feedDiscount: 'ส่วนลดอาหารสัตว์', yearMonth: 'เดือน', vendor: 'ผู้จำหน่าย', discCondition: 'ส่วนลดเงื่อนไข (บาท/กก.)', discFreight: 'ส่วนลดค่าขนส่ง (บาท/กก.)', discPriceCut: 'ส่วนลดลดราคา (บาท/กก.)', discFreeze: 'ส่วนลดตรึงราคา (บาท/กก.)', discSpecialRate: 'อัตราส่วนลดสูตรพิเศษ', discProject: 'ส่วนลดโครงการ', discTail: 'ส่วนลดปัดเศษ', note: 'หมายเหตุ', saveDiscount: 'บันทึกส่วนลด', brokenDeduction: 'ค่าหักไข่แตกต่อลัง', brokenDeductionHint: 'การขายแต่ละครั้งบันทึกค่าหักขณะนั้น การเปลี่ยนค่ามีผลเฉพาะการขายครั้งต่อไป ไม่กระทบข้อมูลเก่า', saveParams: 'บันทึกพารามิเตอร์', edit: 'แก้ไข', approve: 'อนุมัติ', reject: 'ปฏิเสธ', delete: 'ลบ', approvedHint: 'อนุมัติแล้ว แก้ไขเพื่อเปิดสิทธิ์ที่ต้องการ', rejectApply: 'ปฏิเสธคำขอ', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'ปฏิเสธคำขอแล้ว', accountDeleted: 'ลบบัญชีแล้ว', editAccountTitle: 'แก้ไขบัญชี: {name}', accountSaved: 'บันทึกบัญชีแล้ว', resetPwPrompt: 'กรอกรหัสผ่านใหม่ของ "{name}" (อย่างน้อย 6 ตัวอักษร)', passwordReset: 'รีเซ็ตรหัสผ่านแล้ว', accountCreated: 'สร้างบัญชีแล้ว แก้ไขเพื่อเปิดสิทธิ์', codeCurrentItems: '"{name}" รายการปัจจุบัน ({n})', codeNewPlaceholder: 'กรอกชื่อ{name}ใหม่', noItems: 'ยังไม่มีรายการ', codeSaved: 'บันทึก{name}แล้ว', codeRenameHint: 'แก้ไขชื่อได้โดยตรง เมื่อบันทึกจะแก้ข้อมูลเดิมให้ด้วย รายการที่ระบุว่า "ค่าระบบ" เปลี่ยนชื่อไม่ได้', codeProtected: 'ค่าระบบ เปลี่ยนชื่อไม่ได้', codeProtectedRename: '"{name}" เป็นค่าระบบ เปลี่ยนชื่อไม่ได้', codeRenamedRecords: 'แก้ไขข้อมูลที่เกี่ยวข้อง {n} รายการแล้ว', codeEmptyItem: 'ชื่อรายการห้ามว่าง', codeDuplicateItem: '"{name}" มีอยู่ในรายการแล้ว อย่าซ้ำ', discountExists: '{month} {vendor} มีข้อมูลแล้ว', discountNew: '{month} {vendor} ยังไม่มีข้อมูล เติมส่วนลดล่าสุดแล้ว บันทึกเพื่อเพิ่มแถว', confirmSaveDiscount: 'บันทึกส่วนลด {month} {vendor}? เดือนถัดไปจะใช้ค่านี้', discountSaved: 'บันทึกส่วนลดแล้ว', confirmSaveParams: 'เปลี่ยนค่าหักไข่แตกเป็น {v}? มีผลเฉพาะการขายครั้งต่อไป', paramsSaved: 'บันทึกพารามิเตอร์แล้ว', permReport: 'รายงานประจำวัน', permReportMain: 'รายงานประจำวัน (หลัก)', permReportEgg: 'รายงานไข่', permReportLoss: 'รายงานการตาย', permEntry: 'บันทึกธุรกิจ', permEntryMain: 'บันทึกธุรกิจ (หลัก)', permSales: 'การขาย', permFeed: 'อาหารสัตว์', permExpense: 'เบ็ดเตล็ด', permPrice: 'ราคาไข่', permBatch: 'รุ่น', permDash: 'ภาพรวม / สถิติ', permDashMain: 'ภาพรวมและสถิติ (หลัก)', permStatsEgg: 'ไข่', permStatsSales: 'การขาย', permStatsFeed: 'อาหารสัตว์', permStatsLoss: 'การตาย', permStatsExpense: 'เบ็ดเตล็ด', permFinance: 'การเงิน', permFinanceMain: 'การเงิน (หลัก)', permSettle: 'สรุป', permDeposit: 'เงินฝาก', codeBreed: 'พันธุ์', codeCustomer: 'ลูกค้า', codeVendor: 'ผู้จำหน่ายอาหารสัตว์', codeProduct: 'ชื่ออาหารสัตว์', codeExpenseCategory: 'หมวดค่าใช้จ่าย', codePayment: 'วิธีชำระเงิน', codeExpenseStatus: 'สถานะการชำระ', codeHouseAssign: 'เล้า', codeIncomeCategory: 'หมวดรายได้', codeIncomeStatus: 'สถานะรับเงิน', valPendingRecon: 'รอตรวจสอบ', valCheckSettled: 'ชำระเช็คแล้ว', valTransferSettled: 'โอนแล้ว', valCashReceived: 'รับเงินสดแล้ว', valReconUnpaid: 'ตรวจสอบแล้ว (ยังไม่จ่าย)', valPendingPay: 'รอชำระ', valCashPaid: 'จ่ายเงินสดแล้ว', valEggDeducted: 'หักจากค่าไข่แล้ว', valPendingCollect: 'รอรับเงิน', valTransferIn: 'รับโอนแล้ว', valCheckIn: 'รับเช็คแล้ว', valWholeFarm: 'ทั้งฟาร์ม', valWholeShared: 'ใช้ร่วมทั้งฟาร์ม', valWholeTotal: 'รวมทั้งฟาร์ม', tenThousand: 'หมื่น', valBreedHyLine: 'ไฮไลน์ไวท์', valFeedProductJiaJ: 'อาหารไก่ไข่ Jia J (เปลือกแข็ง)', valExpUtilities: 'ค่าน้ำไฟแก๊ส', valExpRepair: 'ซ่อมอุปกรณ์', valExpVaccine: 'วัคซีน/ยา', valExpPackaging: 'บรรจุภัณฑ์และวัสดุสิ้นเปลือง', valExpSalary: 'เงินเดือน/เบี้ยเลี้ยง', valExpFuel: 'ค่าน้ำมันและขนส่ง', valExpTax: 'ภาษีและค่าธรรมเนียม', valExpOther: 'ค่าใช้จ่ายอื่น', valPayCash: 'เงินสดย่อย/เงินสด', valPayFarmAssoc: 'โอนผ่านสหกรณ์การเกษตร', valPayTransfer: 'โอนเงิน', valPayCheck: 'เช็ค', valPayEggDeduct: 'หักจากค่าไข่', valIncCulledHen: 'ขายไก่ปลด', valIncManure: 'ขายมูลไก่', valIncSubsidy: 'เงินอุดหนุน', valIncRent: 'รายได้ค่าเช่า', valIncInterest: 'รายได้ดอกเบี้ย', valIncScrap: 'ขายของเก่า', valIncOther: 'รายได้อื่น', valRetailOther: 'ลูกค้ารายย่อย/อื่น ๆ', valHouseGood: 'ดี', valHouseNormal: 'ปกติ', valHousePastCull: 'เลยวันปลดแล้ว', valHouseCullSoon: 'ใกล้ปลด', valHouseLowLay: 'ไข่น้อย',
     hrEmployees: 'พนักงาน',
     hrAddEmployee: '＋ เพิ่มพนักงาน',
     hrAttendanceEntry: 'บันทึกการทำงาน (ผู้จัดการ)',
@@ -2210,7 +2221,7 @@ const I18N = {
     lastWeekLoss: 'Nakaraang Linggo', thisMonthLoss: 'Ngayong Buwan', lastMonthLoss: 'Nakaraang Buwan',
     lossRate: 'Rate ng Namatay', lossTrend: 'Araw-araw na Namatay (30 araw)',
     lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay', submitEgg: 'I-submit ang Itlog', submitLoss: 'I-submit ang Namatay', lastSubmitted: 'Huling Ipinasa', notSubmittedYet: 'Hindi pa naipapasa', applyAccount: 'Mag-apply ng Account', displayName: 'Display Name', confirmPassword: 'Kumpirmahin ang Password', submitApply: 'I-submit ang Application', backToLogin: 'Bumalik sa Login', applySuccess: 'Naipasa na, hintayin ang approval', applyFailed: 'Hindi nagtagumpay ang application', passwordMismatch: 'Hindi magkatugma ang password', changePassword: 'Palitan ang Password', currentPassword: 'Kasalukuyang Password', newPassword: 'Bagong Password', cancel: 'Kanselahin', passwordChanged: 'Napalitan na ang password', tabSettings: 'Settings', dashboardLoadFailed: 'Hindi na-load ang ilang statistics, suriin ang koneksyon at subukan ulit', errInvalidUsername: 'Ang username ay 3-20 letra, numero, o underscore', errAccountExists: 'Ginagamit na ang username, pumili ng iba', errShortPassword: 'Ang password ay hindi bababa sa 6 na karakter', errMissingName: 'Ilagay ang display name', errSelfGuard: 'Hindi maaaring i-disable, ibaba, o burahin ang sariling account', errLastAdmin: 'Hindi maaaring alisin ang huling aktibong admin', errNotFound: 'Hindi makita ang data', errBadKey: 'Hindi kilalang code list', errEmptyList: 'Hindi maaaring walang laman ang listahan', errBadMonth: 'Piliin ang buwan at vendor', errBadDeduction: 'Ang bawas sa basag na itlog ay 0 o higit pa', errInvalidStatus: 'Maling status', errForbidden: 'Para sa admin lamang', errGeneric: 'Nabigo, suriin at subukan ulit',
-    setAccounts: 'Account', setCodes: 'Code', setDiscount: 'Discount', setParams: 'Parameter', actSaveAccount: 'In-edit ang Account', actCreateAccount: 'Ginawa ang Account', actDeleteAccount: 'Binura ang Account', actResetPassword: 'Ni-reset ang Password', actSaveCodeList: 'Na-save ang Code List', actSaveDiscount: 'Na-save ang Discount', actSaveParams: 'Na-save ang Parameter', actSubmitReport: 'Daily Report', actSaveSale: 'Sale Entry', actUpdateSale: 'Sale Edit', actSaveFeed: 'Feed Entry', actUpdateFeed: 'Feed Edit', actSaveExpense: 'Expense Entry', actUpdateExpense: 'Expense Edit', actSaveIncome: 'Income Entry', actUpdateIncome: 'Income Edit', actSavePrice: 'Egg Price Entry', actSaveBatch: 'Batch Save', modeAppend: 'Idinagdag', modeUpdate: 'In-update', setLogs: 'Logs', logSearch: 'Hanapin ang operator / action / content', accountList: 'Listahan ng Account', editAccount: 'I-edit ang Account', role: 'Role', roleOperator: 'Operator', roleAdmin: 'Admin', status: 'Status', statusActive: 'Aktibo', statusDisabled: 'Hindi aktibo', statusPending: 'Naghihintay', permissionsTap: 'Permissions (i-tap para baguhin)', saveAccount: 'I-save ang Account', resetPassword: 'I-reset ang Password', deleteAccount: 'Burahin ang Account', backToList: 'Bumalik sa Listahan', addAccount: 'Magdagdag ng Account', initialPassword: 'Paunang Password', createAccount: 'Gumawa ng Account', codeTable: 'Code Table', codeListType: 'Uri ng Listahan (piliin ang ie-edit)', codeDirtyHint: '● Hindi pa na-save. Pindutin ang "I-save ang Listahan" para maisulat', addItem: 'Magdagdag ng Item', addToList: 'Idagdag sa Listahan', saveList: 'I-save ang Listahan', feedDiscount: 'Discount sa Feed', yearMonth: 'Buwan', vendor: 'Vendor', discCondition: 'Condition Discount (NT$/kg)', discFreight: 'Freight Discount (NT$/kg)', discPriceCut: 'Price-Cut Discount (NT$/kg)', discFreeze: 'Price-Freeze Discount (NT$/kg)', discSpecialRate: 'Special-Mix Rate', discProject: 'Project Discount', discTail: 'Rounding Discount', note: 'Note', saveDiscount: 'I-save ang Discount', brokenDeduction: 'Bawas sa Basag na Itlog bawat Kahon', brokenDeductionHint: 'Itinatala ng bawat benta ang kasalukuyang bawas. Ang pagbabago ay para lang sa susunod na benta.', saveParams: 'I-save ang Parameter', edit: 'I-edit', approve: 'Aprubahan', reject: 'Tanggihan', delete: 'Burahin', approvedHint: 'Naaprubahan. I-edit para buksan ang permissions.', rejectApply: 'Tanggihan ang Application', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'Tinanggihan ang application', accountDeleted: 'Nabura ang account', editAccountTitle: 'I-edit ang Account: {name}', accountSaved: 'Na-save ang account', resetPwPrompt: 'Ilagay ang bagong password ni "{name}" (hindi bababa sa 6)', passwordReset: 'Na-reset ang password', accountCreated: 'Nagawa ang account. I-edit para buksan ang permissions.', codeCurrentItems: '"{name}" kasalukuyang item ({n})', codeNewPlaceholder: 'Ilagay ang bagong pangalan ng {name}', noItems: 'Walang item', codeSaved: 'Na-save ang {name}', discountExists: 'May record na ang {month} {vendor}', discountNew: 'Walang record ang {month} {vendor}. Napunan ng huling discount; ang pag-save ay magdadagdag ng row.', confirmSaveDiscount: 'I-save ang discount ng {month} {vendor}? Susunod ang mga susunod na buwan.', discountSaved: 'Na-save ang discount', confirmSaveParams: 'Baguhin ang bawas sa basag na itlog sa {v}? Susunod na benta lang.', paramsSaved: 'Na-save ang parameter', permReport: 'Daily Report', permReportMain: 'Daily Report (main)', permReportEgg: 'Egg Report', permReportLoss: 'Loss Report', permEntry: 'Business Entry', permEntryMain: 'Business Entry (main)', permSales: 'Sales', permFeed: 'Feed', permExpense: 'Misc', permPrice: 'Presyo ng Itlog', permBatch: 'Batch', permDash: 'Overview / Statistics', permDashMain: 'Overview & Statistics (main)', permStatsEgg: 'Itlog', permStatsSales: 'Sales', permStatsFeed: 'Feed', permStatsLoss: 'Loss', permStatsExpense: 'Misc', permFinance: 'Pinansya', permFinanceMain: 'Pinansya (main)', permSettle: 'Settlement', permDeposit: 'Deposito', codeBreed: 'Breed', codeCustomer: 'Customer', codeVendor: 'Feed Vendor', codeProduct: 'Feed Product', codeExpenseCategory: 'Expense Category', codePayment: 'Payment Method', codeExpenseStatus: 'Payment Status', codeHouseAssign: 'House', codeIncomeCategory: 'Income Category', codeIncomeStatus: 'Collection Status', valPendingRecon: 'Pending Reconciliation', valCheckSettled: 'Check Settled', valTransferSettled: 'Transfer Settled', valCashReceived: 'Cash Received', valReconUnpaid: 'Reconciled (unpaid)', valPendingPay: 'Pending Payment', valCashPaid: 'Cash Paid', valEggDeducted: 'Deducted from Egg Payment', valPendingCollect: 'Pending Collection', valTransferIn: 'Transfer Received', valCheckIn: 'Check Received', valWholeFarm: 'Whole Farm', valWholeShared: 'Shared (Whole Farm)', valWholeTotal: 'Farm Total', tenThousand: '10k', valBreedHyLine: 'Hy-Line White', valFeedProductJiaJ: 'Layer feed Jia J (matibay ang balat)', valExpUtilities: 'Utilities (tubig/kuryente/gas)', valExpRepair: 'Pagkukumpuni ng kagamitan', valExpVaccine: 'Bakuna/gamot', valExpPackaging: 'Packaging at supplies', valExpSalary: 'Suweldo/allowance', valExpFuel: 'Gasolina at transportasyon', valExpTax: 'Buwis at bayarin', valExpOther: 'Ibang gastos', valPayCash: 'Petty cash/cash', valPayFarmAssoc: 'Transfer sa farmers association', valPayTransfer: 'Bank transfer', valPayCheck: 'Cheke', valPayEggDeduct: 'Ibinawas sa bayad sa itlog', valIncCulledHen: 'Benta ng culled na manok', valIncManure: 'Benta ng dumi ng manok', valIncSubsidy: 'Subsidiya', valIncRent: 'Kita sa upa', valIncInterest: 'Kita sa interes', valIncScrap: 'Benta ng scrap', valIncOther: 'Ibang kita', valRetailOther: 'Walk-in/iba pa', valHouseGood: 'Mabuti', valHouseNormal: 'Normal', valHousePastCull: 'Lampas na sa Cull Date', valHouseCullSoon: 'Malapit nang i-cull', valHouseLowLay: 'Mababa ang Itlog',
+    setAccounts: 'Account', setCodes: 'Code', setDiscount: 'Discount', setParams: 'Parameter', actSaveAccount: 'In-edit ang Account', actCreateAccount: 'Ginawa ang Account', actDeleteAccount: 'Binura ang Account', actResetPassword: 'Ni-reset ang Password', actSaveCodeList: 'Na-save ang Code List', actSaveDiscount: 'Na-save ang Discount', actSaveParams: 'Na-save ang Parameter', actSubmitReport: 'Daily Report', actSaveSale: 'Sale Entry', actUpdateSale: 'Sale Edit', actSaveFeed: 'Feed Entry', actUpdateFeed: 'Feed Edit', actSaveExpense: 'Expense Entry', actUpdateExpense: 'Expense Edit', actSaveIncome: 'Income Entry', actUpdateIncome: 'Income Edit', actSavePrice: 'Egg Price Entry', actSaveBatch: 'Batch Save', modeAppend: 'Idinagdag', modeUpdate: 'In-update', setLogs: 'Logs', logSearch: 'Hanapin ang operator / action / content', accountList: 'Listahan ng Account', editAccount: 'I-edit ang Account', role: 'Role', roleOperator: 'Operator', roleAdmin: 'Admin', status: 'Status', statusActive: 'Aktibo', statusDisabled: 'Hindi aktibo', statusPending: 'Naghihintay', permissionsTap: 'Permissions (i-tap para baguhin)', saveAccount: 'I-save ang Account', resetPassword: 'I-reset ang Password', deleteAccount: 'Burahin ang Account', backToList: 'Bumalik sa Listahan', addAccount: 'Magdagdag ng Account', initialPassword: 'Paunang Password', createAccount: 'Gumawa ng Account', codeTable: 'Code Table', codeListType: 'Uri ng Listahan (piliin ang ie-edit)', codeDirtyHint: '● Hindi pa na-save. Pindutin ang "I-save ang Listahan" para maisulat', addItem: 'Magdagdag ng Item', addToList: 'Idagdag sa Listahan', saveList: 'I-save ang Listahan', feedDiscount: 'Discount sa Feed', yearMonth: 'Buwan', vendor: 'Vendor', discCondition: 'Condition Discount (NT$/kg)', discFreight: 'Freight Discount (NT$/kg)', discPriceCut: 'Price-Cut Discount (NT$/kg)', discFreeze: 'Price-Freeze Discount (NT$/kg)', discSpecialRate: 'Special-Mix Rate', discProject: 'Project Discount', discTail: 'Rounding Discount', note: 'Note', saveDiscount: 'I-save ang Discount', brokenDeduction: 'Bawas sa Basag na Itlog bawat Kahon', brokenDeductionHint: 'Itinatala ng bawat benta ang kasalukuyang bawas. Ang pagbabago ay para lang sa susunod na benta.', saveParams: 'I-save ang Parameter', edit: 'I-edit', approve: 'Aprubahan', reject: 'Tanggihan', delete: 'Burahin', approvedHint: 'Naaprubahan. I-edit para buksan ang permissions.', rejectApply: 'Tanggihan ang Application', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'Tinanggihan ang application', accountDeleted: 'Nabura ang account', editAccountTitle: 'I-edit ang Account: {name}', accountSaved: 'Na-save ang account', resetPwPrompt: 'Ilagay ang bagong password ni "{name}" (hindi bababa sa 6)', passwordReset: 'Na-reset ang password', accountCreated: 'Nagawa ang account. I-edit para buksan ang permissions.', codeCurrentItems: '"{name}" kasalukuyang item ({n})', codeNewPlaceholder: 'Ilagay ang bagong pangalan ng {name}', noItems: 'Walang item', codeSaved: 'Na-save ang {name}', codeRenameHint: 'Maaaring baguhin ang pangalan; pag-save ay maa-update din ang mga lumang record. Ang "system value" ay hindi maaaring palitan ng pangalan', codeProtected: 'System value, hindi maaaring palitan', codeProtectedRename: 'Ang "{name}" ay system value at hindi maaaring palitan ng pangalan', codeRenamedRecords: 'Na-update ang {n} kaugnay na record', codeEmptyItem: 'Hindi maaaring walang laman ang pangalan', codeDuplicateItem: 'Nasa listahan na ang "{name}"', discountExists: 'May record na ang {month} {vendor}', discountNew: 'Walang record ang {month} {vendor}. Napunan ng huling discount; ang pag-save ay magdadagdag ng row.', confirmSaveDiscount: 'I-save ang discount ng {month} {vendor}? Susunod ang mga susunod na buwan.', discountSaved: 'Na-save ang discount', confirmSaveParams: 'Baguhin ang bawas sa basag na itlog sa {v}? Susunod na benta lang.', paramsSaved: 'Na-save ang parameter', permReport: 'Daily Report', permReportMain: 'Daily Report (main)', permReportEgg: 'Egg Report', permReportLoss: 'Loss Report', permEntry: 'Business Entry', permEntryMain: 'Business Entry (main)', permSales: 'Sales', permFeed: 'Feed', permExpense: 'Misc', permPrice: 'Presyo ng Itlog', permBatch: 'Batch', permDash: 'Overview / Statistics', permDashMain: 'Overview & Statistics (main)', permStatsEgg: 'Itlog', permStatsSales: 'Sales', permStatsFeed: 'Feed', permStatsLoss: 'Loss', permStatsExpense: 'Misc', permFinance: 'Pinansya', permFinanceMain: 'Pinansya (main)', permSettle: 'Settlement', permDeposit: 'Deposito', codeBreed: 'Breed', codeCustomer: 'Customer', codeVendor: 'Feed Vendor', codeProduct: 'Feed Product', codeExpenseCategory: 'Expense Category', codePayment: 'Payment Method', codeExpenseStatus: 'Payment Status', codeHouseAssign: 'House', codeIncomeCategory: 'Income Category', codeIncomeStatus: 'Collection Status', valPendingRecon: 'Pending Reconciliation', valCheckSettled: 'Check Settled', valTransferSettled: 'Transfer Settled', valCashReceived: 'Cash Received', valReconUnpaid: 'Reconciled (unpaid)', valPendingPay: 'Pending Payment', valCashPaid: 'Cash Paid', valEggDeducted: 'Deducted from Egg Payment', valPendingCollect: 'Pending Collection', valTransferIn: 'Transfer Received', valCheckIn: 'Check Received', valWholeFarm: 'Whole Farm', valWholeShared: 'Shared (Whole Farm)', valWholeTotal: 'Farm Total', tenThousand: '10k', valBreedHyLine: 'Hy-Line White', valFeedProductJiaJ: 'Layer feed Jia J (matibay ang balat)', valExpUtilities: 'Utilities (tubig/kuryente/gas)', valExpRepair: 'Pagkukumpuni ng kagamitan', valExpVaccine: 'Bakuna/gamot', valExpPackaging: 'Packaging at supplies', valExpSalary: 'Suweldo/allowance', valExpFuel: 'Gasolina at transportasyon', valExpTax: 'Buwis at bayarin', valExpOther: 'Ibang gastos', valPayCash: 'Petty cash/cash', valPayFarmAssoc: 'Transfer sa farmers association', valPayTransfer: 'Bank transfer', valPayCheck: 'Cheke', valPayEggDeduct: 'Ibinawas sa bayad sa itlog', valIncCulledHen: 'Benta ng culled na manok', valIncManure: 'Benta ng dumi ng manok', valIncSubsidy: 'Subsidiya', valIncRent: 'Kita sa upa', valIncInterest: 'Kita sa interes', valIncScrap: 'Benta ng scrap', valIncOther: 'Ibang kita', valRetailOther: 'Walk-in/iba pa', valHouseGood: 'Mabuti', valHouseNormal: 'Normal', valHousePastCull: 'Lampas na sa Cull Date', valHouseCullSoon: 'Malapit nang i-cull', valHouseLowLay: 'Mababa ang Itlog',
     hrEmployees: 'Mga Empleyado',
     hrAddEmployee: '＋ Magdagdag ng Empleyado',
     hrAttendanceEntry: 'Attendance (Manager)',
@@ -2508,43 +2519,100 @@ function normalizeSalesStats(d) {
     .forEach(k => normArr(d, k));
   return d;
 }
-let salesStatsLoading = null;
+// ---------- 統計快取：dirty 標記 + stale-while-revalidate ----------
+// 登錄/填報成功後只標記相關模組 dirty（保留舊快取先渲染，不空白），
+// 切到總覽/統計/財務或背景刷新時平行重抓 dirty/缺漏模組，抓到才清 dirty。
+// moduleGen 防競態：抓取途中又登錄（markDirty）時，舊回應不得清掉 dirty，
+// fetchModules 會再抓一次，確保畫面最後是登錄後的新資料。
+const STAT_MODULES = ['egg', 'sales', 'feed', 'expense', 'income'];
+const dirtyModules = new Set();
+const moduleGen = {};
+const moduleLoading = {};
+function markDirty() {
+  Array.prototype.forEach.call(arguments, m => {
+    dirtyModules.add(m);
+    moduleGen[m] = (moduleGen[m] || 0) + 1;
+  });
+}
+function moduleAllowed(m) {
+  if (m === 'egg') return can('dashboard', 'stats') || can('dashboard', 'lossStats');
+  if (m === 'sales') return can('dashboard', 'salesStats') ||
+    can('finance', 'settle') || can('finance', 'deposit');
+  if (m === 'feed') return can('dashboard', 'feedStats');
+  if (m === 'expense' || m === 'income') return can('dashboard', 'expenseStats');
+  if (m === 'hr') return can('finance', 'hr');
+  return false;
+}
+function moduleData(m) {
+  return { egg: statsData, sales: salesStatsData, feed: feedStatsData,
+    expense: expenseStatsData, income: incomeStatsData, hr: hrData }[m];
+}
+function setModuleData(m, d) {
+  if (m === 'egg') {
+    statsData = normArr(d || {}, 'days');
+    if (!statsData.houses) statsData.houses = {};
+  } else if (m === 'sales') salesStatsData = normalizeSalesStats(d);
+  else if (m === 'feed') {
+    feedStatsData = d || {};
+    ['feeds', 'discounts', 'specials'].forEach(k => normArr(feedStatsData, k));
+  } else if (m === 'expense') expenseStatsData = normArr(d || {}, 'expenses');
+  else if (m === 'income') incomeStatsData = normArr(d || {}, 'incomes');
+  else if (m === 'hr') hrData = hrNormalize(d);
+}
+const MODULE_ACTIONS = { egg: 'getEggStats', sales: 'getSalesStats',
+  feed: 'getFeedStats', expense: 'getExpenseStats', income: 'getIncomeStats',
+  hr: 'getHR' };
+// 同模組同時只送一個請求（切頁與背景刷新共用），避免重複抓取與舊回應覆蓋
+function fetchModule(m) {
+  if (moduleLoading[m]) return moduleLoading[m];
+  const gen = moduleGen[m] || 0;
+  const p = api(MODULE_ACTIONS[m], {}).then(d => {
+    setModuleData(m, d);
+    if ((moduleGen[m] || 0) === gen) dirtyModules.delete(m);
+    return moduleData(m);
+  }).finally(() => { if (moduleLoading[m] === p) delete moduleLoading[m]; });
+  moduleLoading[m] = p;
+  return p;
+}
+// 平行抓取指定模組中「缺漏或 dirty」者；回傳 { ok, fetched, errors }
+async function fetchModules(mods) {
+  const fetched = [];
+  const errors = {};
+  let pending = mods.filter(m => moduleAllowed(m) &&
+    (!moduleData(m) || dirtyModules.has(m)));
+  while (pending.length) {
+    const round = pending;
+    pending = [];
+    await Promise.all(round.map(m => fetchModule(m)
+      .then(() => {
+        fetched.push(m);
+        // 抓取途中又有登錄：資料可能早於該登錄，再抓一次
+        if (dirtyModules.has(m) && !errors[m]) pending.push(m);
+      })
+      .catch(err => { errors[m] = err; })));
+  }
+  const authErr = Object.values(errors).find(e => e.code === 'AUTH_REQUIRED');
+  if (authErr) handleSessionExpired();
+  return { ok: !Object.keys(errors).length, fetched: fetched, errors: errors };
+}
 function loadSalesStatsData() {
-  if (salesStatsData) return Promise.resolve(salesStatsData);
-  if (!salesStatsLoading) {
-    salesStatsLoading = api('getSalesStats', {})
-      .then(d => { salesStatsData = normalizeSalesStats(d); return salesStatsData; })
-      .finally(() => { salesStatsLoading = null; });
+  if (salesStatsData && !dirtyModules.has('sales')) {
+    return Promise.resolve(salesStatsData);
   }
-  return salesStatsLoading;
+  return fetchModule('sales');
 }
-// 結算存檔/預存存入後重抓，確保預存餘額與封存明細為伺服器最新值
-async function refreshSalesStats() {
-  const prev = salesStatsData;
-  salesStatsData = null;
-  try {
-    await loadSalesStatsData();
-  } catch (err) {
-    salesStatsData = prev;
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else showBanner('error', t('networkError'));
-    return false;
+// 重繪已載入的總覽/財務/目前統計子分頁（快取先渲染，抓到新資料再呼叫一次）
+function renderCachedViews(fetched, forceFinance) {
+  if (tabAllowed('overview') &&
+      (statsData || salesStatsData || feedStatsData || expenseStatsData)) {
+    renderDashboardOverview();
   }
-  if (salesStatsData) renderFinanceSections();
-  if (can('dashboard', 'salesStats') && salesStatsData) renderSalesStats();
-  if (tabAllowed('overview')) renderDashboardOverview();
-  return true;
-}
-function renderFinanceSections() {
-  if (!salesStatsData) return;
-  renderEggDeposit();
-  renderWeeklySettlements(salesStatsData.sales || []);
-}
-// 快取失效後依權限重抓統計並重繪可見區塊（不阻擋原操作流程）
-async function refreshStatsCaches() {
-  await fetchStatsData();
-  if (tabAllowed('overview')) renderDashboardOverview();
-  if (salesStatsData) renderFinanceSections();
+  if (salesStatsData) {
+    const ae = document.activeElement;
+    const typingFinance = ae && $('financeView').contains(ae) &&
+      /INPUT|TEXTAREA/.test(ae.tagName);
+    if (forceFinance || !typingFinance) renderFinanceSections();
+  }
   if (currentTab === 'dashboard') {
     if (currentStatTab === 'stats' && statsData) renderStats();
     if (currentStatTab === 'loss' && statsData) renderLossStats();
@@ -2552,6 +2620,40 @@ async function refreshStatsCaches() {
     if (currentStatTab === 'feedStats' && feedStatsData) renderFeedStats();
     if (currentStatTab === 'expenseStats' && expenseStatsData) renderExpenseStats();
   }
+  if (currentTab === 'finance' && currentFinanceTab === 'hr' && hrData) {
+    if (fetched && fetched.indexOf('hr') >= 0) renderHR();
+    else if (fetched && fetched.indexOf('egg') >= 0) renderPayroll();
+  }
+}
+function renderFinanceSections() {
+  if (!salesStatsData) return;
+  renderEggDeposit();
+  renderWeeklySettlements(salesStatsData.sales || []);
+}
+// 背景刷新 dirty/缺漏模組（五個統計模組平行；人事僅在 dirty 時抓），
+// 完成後重繪。不阻擋原操作；失敗保留 dirty，下次切頁會再抓。
+async function refreshStatsCaches(mods, opts) {
+  const list = mods || STAT_MODULES.concat(dirtyModules.has('hr') ? ['hr'] : []);
+  const result = await fetchModules(list);
+  if (!result.ok && !(opts && opts.silent) &&
+      !Object.values(result.errors).some(e => e.code === 'AUTH_REQUIRED')) {
+    showBanner('error', t('dashboardLoadFailed'));
+  }
+  renderCachedViews(result.fetched, !!(opts && opts.forceFinance));
+  return result;
+}
+// 結算存檔/預存存入後重抓，確保預存餘額與封存明細為伺服器最新值
+async function refreshSalesStats() {
+  markDirty('sales');
+  const result = await refreshStatsCaches(['sales'],
+    { silent: true, forceFinance: true });
+  if (result.errors.sales) {
+    if (result.errors.sales.code !== 'AUTH_REQUIRED') {
+      showBanner('error', t('networkError'));
+    }
+    return false;
+  }
+  return true;
 }
 function clearCachedData() {
   statusData = null; statsData = null;
@@ -2563,7 +2665,10 @@ function clearCachedData() {
   hrData = null; settingsAccounts = null; editingAccount = null;
   codeLists = null; auditLogs = null; discountLockedPrice = '';
   editingRecord = null;
+  dirtyModules.clear();
+  Object.keys(moduleLoading).forEach(k => delete moduleLoading[k]);
   Object.keys(codeDirtyKeys).forEach(k => delete codeDirtyKeys[k]);
+  Object.keys(codeItemOrigins).forEach(k => delete codeItemOrigins[k]);
 }
 
 // ---------- 填報格子 ----------
@@ -2807,9 +2912,9 @@ async function doSavePrice() {
       fmt(result.price, 1) + ' ' + t('pricePerJin') + '）');
     priceContext = null;
     saleContext = null;
-    salesStatsData = null;
+    markDirty('sales'); // 蛋價影響銷售金額/週結算/總覽
+    refreshStatsCaches().catch(() => {}); // 與表單重抓平行，不串行等待
     await loadPriceContext();
-    refreshStatsCaches().catch(() => {});
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
@@ -2963,7 +3068,8 @@ async function doSaveBatch() {
     const result = await api('saveBatch', payload);
     showBanner('ok', t('batchSaved') + '（' + result.house + '）');
     batchContext = null;
-    statsData = null;
+    markDirty('egg'); // 批次影響在養隻數/產蛋率/總覽（原漏刷新）
+    refreshStatsCaches().catch(() => {});
     await loadBatchContext();
     $('batchSelect').value = String(result.rowNumber);
     fillBatchForm();
@@ -3015,7 +3121,10 @@ function switchStatTab(key) {
 }
 
 async function loadOverview() {
-  if (!$('dashOverview').innerHTML) {
+  // stale-while-revalidate：有快取先渲染，dirty/缺漏模組背景平行重抓後再更新
+  if (statsData || salesStatsData || feedStatsData || expenseStatsData) {
+    renderDashboardOverview();
+  } else if (!$('dashOverview').innerHTML) {
     $('dashOverview').innerHTML =
       '<div style="color:var(--muted)">' + escapeHtml(t('loading')) + '</div>';
   }
@@ -3025,55 +3134,19 @@ async function loadOverview() {
 
 async function loadDashboard() {
   applyStatPermissions();
+  // 只抓目前子分頁需要的模組（switchStatTab 內處理快取渲染+dirty 重抓），
+  // 不再為統計頁預抓全部五模組；總覽切過去時再補抓缺漏模組
   switchStatTab(currentStatTab);
-  await fetchStatsData();
-  renderDashboardOverview();
-  // 資料補齊後重繪目前子分頁
-  if (currentStatTab === 'stats' && statsData) renderStats();
-  if (currentStatTab === 'loss' && statsData) renderLossStats();
-  if (currentStatTab === 'salesStats' && salesStatsData) renderSalesStats();
-  if (salesStatsData) { renderEggDeposit(); renderWeeklySettlements(salesStatsData.sales || []); }
-  if (currentStatTab === 'feedStats' && feedStatsData) renderFeedStats();
-  if (currentStatTab === 'expenseStats' && expenseStatsData) renderExpenseStats();
 }
 
-async function fetchStatsData() {
-  // 總覽與統計需要各模組資料，有權限的才抓（已抓過的用快取）
-  const jobs = [];
-  let loadFailed = false;
-  const track = p => p.catch(err => {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else loadFailed = true;
-  });
-  if (can('dashboard', 'stats') && !statsData) {
-    jobs.push(track(api('getEggStats', {}).then(d => {
-      statsData = normArr(d || {}, 'days');
-      if (!statsData.houses) statsData.houses = {};
-    })));
+// 總覽需要的五模組平行抓取（僅缺漏/dirty 者），失敗顯示載入失敗提示
+async function fetchStatsData(mods) {
+  const result = await fetchModules(mods || STAT_MODULES);
+  if (!result.ok &&
+      !Object.values(result.errors).some(e => e.code === 'AUTH_REQUIRED')) {
+    showBanner('error', t('dashboardLoadFailed'));
   }
-  // 財務結算/預存與銷售統計共用 getSalesStats：只有財務權限也要抓
-  if ((can('dashboard', 'salesStats') || can('finance', 'settle') ||
-      can('finance', 'deposit')) && !salesStatsData) {
-    jobs.push(track(loadSalesStatsData()));
-  }
-  if (can('dashboard', 'feedStats') && !feedStatsData) {
-    jobs.push(track(api('getFeedStats', {}).then(d => {
-      feedStatsData = d || {};
-      ['feeds', 'discounts', 'specials'].forEach(k => normArr(feedStatsData, k));
-    })));
-  }
-  if (can('dashboard', 'expenseStats') && !expenseStatsData) {
-    jobs.push(track(api('getExpenseStats', {}).then(d => {
-      expenseStatsData = normArr(d || {}, 'expenses');
-    })));
-  }
-  if (can('dashboard', 'expenseStats') && !incomeStatsData) {
-    jobs.push(track(api('getIncomeStats', {}).then(d => {
-      incomeStatsData = normArr(d || {}, 'incomes');
-    })));
-  }
-  if (jobs.length) await Promise.all(jobs);
-  if (loadFailed) showBanner('error', t('dashboardLoadFailed'));
+  return result;
 }
 
 function renderDashboardOverview() {
@@ -3358,7 +3431,7 @@ async function flushQueue() {
       break;
     }
   }
-  if (sentAny) { statsData = null; refreshStatsCaches().catch(() => {}); }
+  if (sentAny) { markDirty('egg'); refreshStatsCaches().catch(() => {}); }
   } finally {
     flushingQueue = false;
   }
@@ -3441,7 +3514,7 @@ function switchTab(tab) {
   if (tab === 'overview') loadOverview();
   if (tab === 'entry') switchEntryTab(currentEntryTab);
   if (tab === 'dashboard') loadDashboard();
-  if (tab === 'finance') { loadDashboard(); switchFinanceTab(currentFinanceTab); }
+  if (tab === 'finance') switchFinanceTab(currentFinanceTab); // 只抓結算/預存或人事所需模組
   if (tab === 'settings') switchSettingTab(currentSettingTab);
 }
 function clearSessionStorage() {
@@ -3548,9 +3621,9 @@ async function doSubmit() {
       result = await api('submitReport', Object.assign({}, payload, { confirmOverwrite: true }));
     }
     showBanner('ok', t('submitSuccess') + '（' + result.date + '）');
-    statsData = null;
+    markDirty('egg'); // 產蛋/損耗統計、總覽、人事計件結算
+    refreshStatsCaches().catch(() => {}); // 與狀態重抓平行
     await loadStatus(false);
-    refreshStatsCaches().catch(() => {});
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') {
       handleSessionExpired();
@@ -3590,17 +3663,23 @@ function localizeValidation(err) {
 }
 
 // ---------- 產蛋統計 ----------
-async function loadStats() {
-  if (statsData) { renderStats(); renderLossStats(); return; }
-  try {
-    statsData = normArr(await api('getEggStats', {}) || {}, 'days');
-    if (!statsData.houses) statsData.houses = {};
-    renderStats();
-  } catch (err) {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
-    else showBanner('error', t('networkError'));
+// 統計子分頁載入：有快取先渲染（不空白等待），dirty/缺漏時重抓後重繪
+async function loadStatModule(mods, render) {
+  render();
+  const result = await fetchModules(mods);
+  const err = Object.values(result.errors)[0];
+  if (err && err.code !== 'AUTH_REQUIRED') {
+    showBanner('error',
+      err.code === 'FORBIDDEN' ? t('noPermission') : t('networkError'));
   }
+  render();
+  if (tabAllowed('overview')) renderDashboardOverview();
+  return result;
+}
+async function loadStats() {
+  await loadStatModule(['egg'], () => {
+    if (statsData) { renderStats(); renderLossStats(); }
+  });
 }
 
 function dayNormal(day) {
@@ -4093,21 +4172,24 @@ async function submitRecordEdit() {
     }
     showBanner('ok', t('recordUpdated'));
     closeRecordEdit();
+    let reloadContext = null;
     if (type === 'sale') {
-      saleContext = null; salesStatsData = null; await loadSaleContext();
+      saleContext = null; markDirty('sales'); reloadContext = loadSaleContext;
     } else if (type === 'feed') {
-      feedContext = null; feedStatsData = null; await loadFeedContext();
+      feedContext = null; markDirty('feed'); reloadContext = loadFeedContext;
     } else if (type === 'expense') {
-      // 雜項支出可能含蛋款扣抵，結算快取也要清
-      expenseContext = null; expenseStatsData = null; salesStatsData = null;
-      await loadExpenseContext();
+      // 雜項支出可能含蛋款扣抵，結算/預存也要更新
+      expenseContext = null; markDirty('expense', 'sales');
+      reloadContext = loadExpenseContext;
     } else if (type === 'income') {
-      incomeContext = null; incomeStatsData = null; await loadIncomeContext();
+      incomeContext = null; markDirty('income');
+      reloadContext = loadIncomeContext;
     } else if (type === 'price') {
-      priceContext = null; saleContext = null; salesStatsData = null;
-      await loadPriceContext();
+      priceContext = null; saleContext = null; markDirty('sales');
+      reloadContext = loadPriceContext;
     }
-    refreshStatsCaches().catch(() => {});
+    refreshStatsCaches().catch(() => {}); // 與表單重抓平行
+    if (reloadContext) await reloadContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') {
@@ -4328,9 +4410,9 @@ async function doSaveSale() {
     $('saleBroken').value = 0;
     $('saleNote').value = '';
     saleContext = null;
-    salesStatsData = null;
-    await loadSaleContext();
+    markDirty('sales'); // 銷售統計/財務結算預存/總覽蛋庫存與蛋款
     refreshStatsCaches().catch(() => {});
+    await loadSaleContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') {
@@ -4349,15 +4431,9 @@ async function doSaveSale() {
 
 // ---------- 銷售統計 ----------
 async function loadSalesStats() {
-  if (salesStatsData) { renderSalesStats(); return; }
-  try {
-    await loadSalesStatsData();
-    renderSalesStats();
-  } catch (err) {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
-    else showBanner('error', t('networkError'));
-  }
+  await loadStatModule(['sales'], () => {
+    if (salesStatsData) renderSalesStats();
+  });
 }
 
 function calcWeeklySettlement(range, list) {
@@ -5084,9 +5160,9 @@ async function doSaveFeed() {
     $('feedFreight').value = 0;
     $('feedNote').value = '';
     feedContext = null;
-    feedStatsData = null;
-    await loadFeedContext();
+    markDirty('feed'); // 飼料統計/總覽飼料成本與收支差
     refreshStatsCaches().catch(() => {});
+    await loadFeedContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') {
@@ -5105,16 +5181,9 @@ async function doSaveFeed() {
 
 // ---------- 飼料統計 ----------
 async function loadFeedStats() {
-  if (feedStatsData) { renderFeedStats(); return; }
-  try {
-    feedStatsData = await api('getFeedStats', {}) || {};
-    ['feeds', 'discounts', 'specials'].forEach(k => normArr(feedStatsData, k));
-    renderFeedStats();
-  } catch (err) {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
-    else showBanner('error', t('networkError'));
-  }
+  await loadStatModule(['feed'], () => {
+    if (feedStatsData) renderFeedStats();
+  });
 }
 
 function renderFeedStats() {
@@ -5491,10 +5560,9 @@ async function doSaveExpense() {
     $('expenseAmount').value = 0;
     $('expenseNote').value = '';
     expenseContext = null;
-    expenseStatsData = null;
-    salesStatsData = null;
-    await loadExpenseContext();
+    markDirty('expense', 'sales'); // 雜項統計/總覽收支差/蛋款扣抵結算
     refreshStatsCaches().catch(() => {});
+    await loadExpenseContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
@@ -5511,18 +5579,10 @@ async function doSaveExpense() {
 
 // ---------- 雜項支出統計 ----------
 async function loadExpenseStats() {
-  const jobs = [];
-  if (!expenseStatsData) {
-    jobs.push(api('getExpenseStats', {}).then(d => { expenseStatsData = normArr(d || {}, 'expenses'); })
-      .catch(err => {
-        if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-        else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
-        else showBanner('error', t('networkError'));
-      }));
-  }
-  if (!incomeStatsData) jobs.push(loadIncomeStats());
-  if (jobs.length) await Promise.all(jobs);
-  renderExpenseStats();
+  // 支出與收入平行抓取（僅缺漏/dirty 者）
+  await loadStatModule(['expense', 'income'], () => {
+    if (expenseStatsData) renderExpenseStats();
+  });
 }
 
 function renderExpenseStats() {
@@ -5808,9 +5868,9 @@ async function doSaveIncome() {
     $('expenseAmount').value = 0;
     $('expenseNote').value = '';
     incomeContext = null;
-    incomeStatsData = null;
-    await loadIncomeContext();
+    markDirty('income'); // 雜項統計/總覽收支差
     refreshStatsCaches().catch(() => {});
+    await loadIncomeContext();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
@@ -5826,9 +5886,9 @@ async function doSaveIncome() {
 }
 
 async function loadIncomeStats() {
-  if (incomeStatsData) return;
+  if (incomeStatsData && !dirtyModules.has('income')) return;
   try {
-    incomeStatsData = normArr(await api('getIncomeStats', {}) || {}, 'incomes');
+    await fetchModule('income');
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
@@ -6227,19 +6287,44 @@ async function createAccount() {
   } catch (err) { settingsError(err); }
 }
 
+// 系統關鍵值：程式以這些字串判斷狀態/扣抵/歸屬，禁止改名（唯讀+儲存驗證）
+const CODE_PROTECTED_VALUES = new Set([
+  '待對帳', '已支票結清', '已匯款結清', '已現金收款', '已現金付款',
+  '已蛋款扣除', '蛋款扣除', '待請款/未付', '待收款',
+  '已匯款入帳', '已支票入帳', '人事薪資/津貼', '人事薪資', '全場共用',
+  '待請款', '零用金/現金'
+]);
+const codeDirtyKeys = {};
+// 每項的原始名稱（與工作清單同位置對齊；新增項為 null）。
+// 刪除會同步 splice，避免刪掉前面項目後同位置比對把改名對到錯誤的舊名。
+const codeItemOrigins = {};
+
+function buildCodeListSelect() {
+  const sel = $('codeListSelect');
+  sel.innerHTML = Object.keys(CODE_LIST_LABELS)
+    .map(k => '<option value="' + escapeHtml(k) + '">' +
+      escapeHtml(t(CODE_LIST_LABELS[k])) + '</option>').join('');
+  sel.value = currentCodeKey;
+}
+
 async function loadCodeLists() {
+  // 有未儲存編輯時不重抓覆蓋（切走再回來保留編輯與未儲存提示）
+  if (codeLists && Object.keys(codeDirtyKeys).some(k => codeDirtyKeys[k])) {
+    buildCodeListSelect();
+    renderCodeItems();
+    return;
+  }
   try {
     const data = await api('getCodeLists', {});
     codeLists = data.lists;
-    const sel = $('codeListSelect');
-    sel.innerHTML = Object.keys(CODE_LIST_LABELS)
-      .map(k => '<option value="' + escapeHtml(k) + '">' + escapeHtml(t(CODE_LIST_LABELS[k])) + '</option>').join('');
-    sel.value = currentCodeKey;
+    Object.keys(CODE_LIST_LABELS).forEach(k => {
+      codeLists[k] = codeLists[k] || [];
+      codeItemOrigins[k] = codeLists[k].slice();
+    });
+    buildCodeListSelect();
     renderCodeItems();
   } catch (err) { settingsError(err); }
 }
-
-const codeDirtyKeys = {};
 
 function renderCodeItems() {
   if (!codeLists) return;
@@ -6249,28 +6334,99 @@ function renderCodeItems() {
   $('newCodeItem').placeholder = t('codeNewPlaceholder',
     { name: t(CODE_LIST_LABELS[currentCodeKey]) });
   $('codeDirty').classList.toggle('hidden', !codeDirtyKeys[currentCodeKey]);
-  $('codeItems').innerHTML = items.map((v, i) =>
-    '<div class="house-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-left:4px solid var(--green)">' +
-    '<span style="font-size:17px"><span style="color:var(--muted)">' + (i + 1) + '.</span> ' + escapeHtml(dispVal(v)) + '</span>' +
-    '<button class="ghost" data-del-code="' + i + '">' + escapeHtml(t('delete')) + '</button></div>').join('') ||
+  // 輸入框顯示儲存的原始名稱（繁體中文），不用 dispVal 翻譯，避免存回譯名
+  $('codeItems').innerHTML = items.map((v, i) => {
+    const origin = (codeItemOrigins[currentCodeKey] || [])[i];
+    const prot = CODE_PROTECTED_VALUES.has(origin || v);
+    return '<div class="house-card" style="padding:10px 14px;border-left:4px solid var(--green)">' +
+      '<div class="code-item-row">' +
+      '<span class="code-item-no">' + (i + 1) + '.</span>' +
+      '<input type="text" class="code-item-input" data-code-item="' + i + '"' +
+      ' value="' + escapeHtml(v) + '"' + (prot ? ' readonly' : '') + ' />' +
+      '<button class="ghost" data-del-code="' + i + '">' +
+      escapeHtml(t('delete')) + '</button></div>' +
+      (prot ? '<div class="code-protected-tag">' +
+        escapeHtml(t('codeProtected')) + '</div>' : '') +
+      '</div>';
+  }).join('') ||
     '<div style="color:var(--muted)">' + escapeHtml(t('noItems')) + '</div>';
+  document.querySelectorAll('[data-code-item]').forEach(input =>
+    input.addEventListener('input', () => {
+      const i = Number(input.dataset.codeItem);
+      const origin = (codeItemOrigins[currentCodeKey] || [])[i];
+      if (CODE_PROTECTED_VALUES.has(origin)) {
+        input.value = origin;
+        showBanner('error',
+          t('codeProtectedRename', { name: dispVal(origin) }));
+        return;
+      }
+      codeLists[currentCodeKey][i] = input.value;
+      codeDirtyKeys[currentCodeKey] = true;
+      $('codeDirty').classList.remove('hidden');
+    }));
   document.querySelectorAll('[data-del-code]').forEach(btn =>
     btn.addEventListener('click', () => {
-      codeLists[currentCodeKey].splice(Number(btn.dataset.delCode), 1);
+      const i = Number(btn.dataset.delCode);
+      codeLists[currentCodeKey].splice(i, 1);
+      if (codeItemOrigins[currentCodeKey]) {
+        codeItemOrigins[currentCodeKey].splice(i, 1);
+      }
       codeDirtyKeys[currentCodeKey] = true;
       renderCodeItems();
     }));
 }
 
 async function saveCodeList() {
+  if (!codeLists) return;
+  const key = currentCodeKey;
+  const items = (codeLists[key] || []).map(v => String(v).trim());
+  const origins = codeItemOrigins[key] || [];
+  if (items.some(v => !v)) {
+    showBanner('error', t('codeEmptyItem'));
+    return;
+  }
+  const dup = items.find((v, i) => items.indexOf(v) !== i);
+  if (dup) {
+    showBanner('error', t('codeDuplicateItem', { name: dup }));
+    return;
+  }
+  // 比對原始清單同位置項目，名稱有變者組 renames 送後端連動修正紀錄
+  const renames = [];
+  for (let i = 0; i < items.length; i++) {
+    const oldName = origins[i];
+    if (!oldName || oldName === items[i]) continue;
+    if (CODE_PROTECTED_VALUES.has(oldName) ||
+        CODE_PROTECTED_VALUES.has(items[i])) {
+      showBanner('error', t('codeProtectedRename',
+        { name: dispVal(CODE_PROTECTED_VALUES.has(oldName)
+          ? oldName : items[i]) }));
+      return;
+    }
+    renames.push({ old: oldName, new: items[i] });
+  }
+  const btn = $('saveCodeListBtn');
+  btn.disabled = true;
   try {
-    await api('saveCodeList', { key: currentCodeKey, items: codeLists[currentCodeKey] });
-    delete codeDirtyKeys[currentCodeKey];
+    const result = await api('saveCodeList',
+      { key: key, items: items, renames: renames });
+    codeLists[key] = items;
+    codeItemOrigins[key] = items.slice();
+    delete codeDirtyKeys[key];
     renderCodeItems();
-    showBanner('ok', t('codeSaved', { name: t(CODE_LIST_LABELS[currentCodeKey]) }));
+    let msg = t('codeSaved', { name: t(CODE_LIST_LABELS[key]) });
+    if (renames.length && result &&
+        typeof result.totalUpdated === 'number') {
+      msg += '，' + t('codeRenamedRecords', { n: result.totalUpdated });
+    }
+    showBanner('ok', msg);
     saleContext = null; feedContext = null; expenseContext = null;
     incomeContext = null; batchContext = null;
-  } catch (err) { settingsError(err); }
+    // 改名影響各統計分組與財務明細，標記 dirty 並背景重抓
+    markDirty('egg', 'sales', 'feed', 'expense', 'income');
+    refreshStatsCaches().catch(() => {});
+  } catch (err) { settingsError(err); } finally {
+    btn.disabled = false;
+  }
 }
 
 async function loadDiscount() {
@@ -6319,7 +6475,7 @@ async function saveDiscount() {
       note: $('discNote').value
     });
     showBanner('ok', t('discountSaved'));
-    feedStatsData = null;
+    markDirty('feed');
     refreshStatsCaches().catch(() => {});
     loadDiscount();
   } catch (err) { settingsError(err); }
@@ -6340,7 +6496,7 @@ async function saveParams() {
       brokenDeduction: $('paramBrokenDeduction').value
     });
     showBanner('ok', t('paramsSaved'));
-    salesStatsData = null; feedStatsData = null; saleContext = null;
+    markDirty('sales', 'feed'); saleContext = null;
     refreshStatsCaches().catch(() => {});
   } catch (err) { settingsError(err); }
 }
@@ -6369,6 +6525,7 @@ $('langSelect').addEventListener('change', e => {
   renderDashboardOverview();
   if (priceContext) buildPriceForm();
   if (batchContext) buildBatchView();
+  if (codeLists) { buildCodeListSelect(); renderCodeItems(); }
   if (hrData) renderHR();
   if (statsData) { renderStats(); renderLossStats(); }
 });
@@ -6398,13 +6555,16 @@ function switchFinanceTab(key) {
   }
   if ((key === 'settle' && can('finance', 'settle')) ||
       (key === 'deposit' && can('finance', 'deposit'))) {
-    if (salesStatsData) renderFinanceSections();
-    else loadSalesStatsData().then(() => renderFinanceSections())
-      .catch(err => {
-        if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-        else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
-        else showBanner('error', t('networkError'));
-      });
+    if (salesStatsData) renderFinanceSections(); // 快取先渲染不空白
+    if (!salesStatsData || dirtyModules.has('sales')) {
+      refreshStatsCaches(['sales'], { silent: true }).then(result => {
+        const err = result.errors.sales;
+        if (err && err.code !== 'AUTH_REQUIRED') {
+          showBanner('error',
+            err.code === 'FORBIDDEN' ? t('noPermission') : t('networkError'));
+        }
+      }).catch(() => {});
+    }
   }
   updateSubtitle();
 }
@@ -6430,7 +6590,13 @@ $('codeListSelect').addEventListener('change', () => {
 $('addCodeItemBtn').addEventListener('click', () => {
   const v = $('newCodeItem').value.trim();
   if (!v || !codeLists) return;
+  if (codeLists[currentCodeKey].indexOf(v) >= 0) {
+    showBanner('error', t('codeDuplicateItem', { name: v }));
+    return;
+  }
   codeLists[currentCodeKey].push(v);
+  if (!codeItemOrigins[currentCodeKey]) codeItemOrigins[currentCodeKey] = [];
+  codeItemOrigins[currentCodeKey].push(null);
   $('newCodeItem').value = '';
   codeDirtyKeys[currentCodeKey] = true;
   renderCodeItems();
@@ -6691,10 +6857,12 @@ function hrNormalize(d) {
 async function ensureStatsForPayroll() {
   const need = hrData && (hrData.employees || []).some(e =>
     e.payType === '計件' && e.pieceSource !== '手動');
-  if (!need || statsData) return true;
+  if (!need) return true;
+  if (statsData && !dirtyModules.has('egg')) return true;
   try {
-    statsData = normArr(await api('getEggStats', {}) || {}, 'days');
-    if (!statsData.houses) statsData.houses = {};
+    // 有統計權限走模組抓取（去重+清 dirty）；僅人事權限直接抓
+    if (moduleAllowed('egg')) await fetchModule('egg');
+    else setModuleData('egg', await api('getEggStats', {}));
     return true;
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -6704,9 +6872,19 @@ async function ensureStatsForPayroll() {
 }
 async function loadHR() {
   if (!can('finance', 'hr')) return;
+  const hrStale = !hrData || dirtyModules.has('hr');
+  const eggStale = !statsData || dirtyModules.has('egg');
+  if (!hrStale && !eggStale) return; // 快取新鮮：保留畫面（含未送出勤輸入）
+  if (hrData && hrStale) renderHR(); // 快取先渲染，背景重抓
   try {
-    hrData = hrNormalize(await api('getHR', {}));
-    renderHR();
+    // getHR 與計件所需產蛋資料平行抓取（原為串行兩次等待）
+    const jobs = [];
+    if (hrStale) jobs.push(fetchModule('hr'));
+    if (eggStale && moduleAllowed('egg')) {
+      jobs.push(fetchModule('egg').catch(() => null));
+    }
+    if (jobs.length) await Promise.all(jobs);
+    if (hrStale) renderHR();
     if (await ensureStatsForPayroll()) renderPayroll();
   } catch (e) {
     if (e.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -6791,7 +6969,7 @@ function renderHR() {
               : emp.payType === '計件' ? Math.round(emp.pieceRate * boxes) : 0;
             hrData = hrNormalize(await api('dailySettle',
               { row: att.row, amount: amt }));
-            expenseStatsData = null; salesStatsData = null;
+            markDirty('expense', 'sales');
           }
           saved++;
         } catch (err) {
@@ -6851,7 +7029,7 @@ function renderHR() {
       try {
         hrData = hrNormalize(await api('dailySettle',
           { row: att.row, amount: Number(amt) || 0 }));
-        expenseStatsData = null; salesStatsData = null;
+        markDirty('expense', 'sales');
         renderHR(); showToast(t('hrDailyPaidToast'));
         refreshStatsCaches().catch(() => {});
       } catch (err) {
@@ -7042,7 +7220,7 @@ function renderPayroll() {
       const freshRows = calcPayrollRows(month);
       hrData = hrNormalize(await api('savePayroll',
         { month: month, rows: freshRows }));
-      expenseStatsData = null; salesStatsData = null;
+      markDirty('expense', 'sales');
       renderHR(); showToast(t('hrPayrollSaved'));
       refreshStatsCaches().catch(() => {});
     } catch (err) {
