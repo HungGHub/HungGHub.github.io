@@ -435,6 +435,7 @@
   <!-- 登入 -->
   <section id="noPermView" class="card hidden">
     <div class="empty-state" data-i18n="noPermission">此帳號尚未開放任何功能，請聯絡管理者。</div>
+    <div class="empty-state" data-i18n="noPermAutoRefresh">權限開通後會自動進入，不需重新登入</div>
   </section>
 
   <section id="loginView" class="card hidden">
@@ -1404,7 +1405,7 @@ const I18N = {
     actDeleteAttendance: '出勤刪除',
     actDailySettle: '當天現領',
     actSavePayroll: '薪資結算',
-    codeProtectedDelete: '系統關鍵值，不可刪除', busyError: '系統忙碌，請稍後再試', archivedDetailRef: '已封存總額為準；扣抵明細為目前紀錄，僅供參考', eggDeductOnlyHint: '本週僅有蛋款扣抵、尚無銷售，扣抵待結算（${amount}）', queueFailedPermanent: '待處理：送出失敗（{error}），可刪除此筆', depositAmountRequired: '預存金額必須大於 0', checkNoRequired: '支票有金額時，請填寫支票號碼', fieldRequired: '請填寫「{field}」', lossIntegerRequired: '損耗必須填寫整數隻數', hrNoAttendanceMonth: '該月尚無出勤紀錄', actApplyAccount: '帳號申請', actChangePassword: '變更密碼', actLogin: '登入', actApproveAccount: '帳號核准', actRejectAccount: '帳號拒絕', saving: '儲存中…', eggChangeWarnDate: '{date} 產蛋合計 {today} 箱，跟前一日 {yesterday} 箱差了 {pct}%，確定數字沒填錯嗎？'
+    codeProtectedDelete: '系統關鍵值，不可刪除', busyError: '系統忙碌，請稍後再試', washBrokenInvalid: '「{field}」箱數不可為負數或空白，請確認', noPermAutoRefresh: '權限開通後會自動進入，不需重新登入', archivedDetailRef: '已封存總額為準；扣抵明細為目前紀錄，僅供參考', eggDeductOnlyHint: '本週僅有蛋款扣抵、尚無銷售，扣抵待結算（${amount}）', queueFailedPermanent: '待處理：送出失敗（{error}），可刪除此筆', depositAmountRequired: '預存金額必須大於 0', checkNoRequired: '支票有金額時，請填寫支票號碼', fieldRequired: '請填寫「{field}」', lossIntegerRequired: '損耗必須填寫整數隻數', hrNoAttendanceMonth: '該月尚無出勤紀錄', actApplyAccount: '帳號申請', actChangePassword: '變更密碼', actLogin: '登入', actApproveAccount: '帳號核准', actRejectAccount: '帳號拒絕', saving: '儲存中…', eggChangeWarnDate: '{date} 產蛋合計 {today} 箱，跟前一日 {yesterday} 箱差了 {pct}%，確定數字沒填錯嗎？', errPayrollAfterLeave: '{name} 已離職，{month} 不可結算，請確認離職日', errPayrollBeforeHire: '{name} 入職日 {hireDate} 在結算月 {month} 之後，該月不可結算', errFutureMonth: '不可結算未來月份 {month}', errPayrollNetMismatch: '{name} 實領金額 ${net} 與計算值 ${expectedNet} 不一致，請重新結算', errPayrollNetNegative: '{name} 扣款＋勞健保超過基本薪資＋獎金，實領為負數，請確認', errPayrollAmountTooLarge: '{name} 金額 ${amount} 異常過大，請確認是否多打位數'
   },
   'vi': {
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
@@ -1585,7 +1586,7 @@ const I18N = {
     actDeleteAttendance: 'Xóa chấm công',
     actDailySettle: 'Nhận tiền trong ngày',
     actSavePayroll: 'Quyết toán lương', finHR: 'Nhân sự', permHR: 'Nhân sự',
-    codeProtectedDelete: 'Giá trị hệ thống, không xóa được', busyError: 'Hệ thống bận, vui lòng thử lại sau', archivedDetailRef: 'Tổng đã lưu là chuẩn; chi tiết khấu trừ là bản ghi hiện tại, chỉ để tham khảo', eggDeductOnlyHint: 'Tuần này chỉ có khấu trừ tiền trứng, chưa có bán hàng; khoản khấu trừ chờ quyết toán (${amount})', queueFailedPermanent: 'Cần xử lý: gửi thất bại ({error}), có thể xóa mục này', depositAmountRequired: 'Số tiền đặt cọc phải lớn hơn 0', checkNoRequired: 'Khi séc có số tiền, vui lòng điền số séc', fieldRequired: 'Vui lòng điền "{field}"', lossIntegerRequired: 'Hao hụt phải là số nguyên con', hrNoAttendanceMonth: 'Tháng này chưa có chấm công', actApplyAccount: 'Đăng ký tài khoản', actChangePassword: 'Đổi mật khẩu', actLogin: 'Đăng nhập', actApproveAccount: 'Duyệt tài khoản', actRejectAccount: 'Từ chối tài khoản', saving: 'Đang lưu…', eggChangeWarnDate: '{date} tổng trứng {today} thùng, chênh {pct}% so với hôm trước {yesterday} thùng. Số liệu đúng không?'
+    codeProtectedDelete: 'Giá trị hệ thống, không xóa được', busyError: 'Hệ thống bận, vui lòng thử lại sau', washBrokenInvalid: 'Số thùng "{field}" không được âm hoặc để trống, vui lòng kiểm tra', noPermAutoRefresh: 'Khi được cấp quyền, hệ thống sẽ tự vào, không cần đăng nhập lại', archivedDetailRef: 'Tổng đã lưu là chuẩn; chi tiết khấu trừ là bản ghi hiện tại, chỉ để tham khảo', eggDeductOnlyHint: 'Tuần này chỉ có khấu trừ tiền trứng, chưa có bán hàng; khoản khấu trừ chờ quyết toán (${amount})', queueFailedPermanent: 'Cần xử lý: gửi thất bại ({error}), có thể xóa mục này', depositAmountRequired: 'Số tiền đặt cọc phải lớn hơn 0', checkNoRequired: 'Khi séc có số tiền, vui lòng điền số séc', fieldRequired: 'Vui lòng điền "{field}"', lossIntegerRequired: 'Hao hụt phải là số nguyên con', hrNoAttendanceMonth: 'Tháng này chưa có chấm công', actApplyAccount: 'Đăng ký tài khoản', actChangePassword: 'Đổi mật khẩu', actLogin: 'Đăng nhập', actApproveAccount: 'Duyệt tài khoản', actRejectAccount: 'Từ chối tài khoản', saving: 'Đang lưu…', eggChangeWarnDate: '{date} tổng trứng {today} thùng, chênh {pct}% so với hôm trước {yesterday} thùng. Số liệu đúng không?', errPayrollAfterLeave: '{name} đã nghỉ việc, không thể quyết toán tháng {month}, vui lòng kiểm tra ngày nghỉ việc', errPayrollBeforeHire: 'Ngày vào làm {hireDate} của {name} sau tháng quyết toán {month}, không thể quyết toán tháng đó', errFutureMonth: 'Không thể quyết toán tháng tương lai {month}', errPayrollNetMismatch: 'Lương thực lĩnh của {name} ${net} không khớp với số tính được ${expectedNet}, vui lòng quyết toán lại', errPayrollNetNegative: 'Khấu trừ + bảo hiểm của {name} vượt lương cơ bản + thưởng, lương thực lĩnh âm, vui lòng kiểm tra', errPayrollAmountTooLarge: 'Số tiền của {name} ${amount} lớn bất thường, vui lòng kiểm tra có nhập thừa chữ số không'
   },
   'id': {
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
@@ -1767,7 +1768,7 @@ const I18N = {
     actDeleteAttendance: 'Hapus Absensi',
     actDailySettle: 'Bayar Hari Itu',
     actSavePayroll: 'Penggajian', finHR: 'HR', permHR: 'HR',
-    codeProtectedDelete: 'Nilai sistem, tidak bisa dihapus', busyError: 'Sistem sibuk, silakan coba lagi nanti', archivedDetailRef: 'Total tersimpan yang berlaku; rincian potongan adalah catatan saat ini, hanya referensi', eggDeductOnlyHint: 'Minggu ini hanya ada potongan pembayaran telur, belum ada penjualan; potongan menunggu settlement (${amount})', queueFailedPermanent: 'Perlu ditangani: gagal terkirim ({error}), item ini bisa dihapus', depositAmountRequired: 'Jumlah deposit harus lebih dari 0', checkNoRequired: 'Jika cek ada jumlahnya, isi nomor cek', fieldRequired: 'Isi "{field}"', lossIntegerRequired: 'Kematian harus bilangan bulat ekor', hrNoAttendanceMonth: 'Belum ada absensi bulan ini', actApplyAccount: 'Pendaftaran Akun', actChangePassword: 'Ganti Kata Sandi', actLogin: 'Masuk', actApproveAccount: 'Setujui Akun', actRejectAccount: 'Tolak Akun', saving: 'Menyimpan…', eggChangeWarnDate: '{date} total telur {today} kotak, beda {pct}% dari hari sebelumnya {yesterday} kotak. Angkanya benar?'
+    codeProtectedDelete: 'Nilai sistem, tidak bisa dihapus', busyError: 'Sistem sibuk, silakan coba lagi nanti', washBrokenInvalid: 'Jumlah kotak "{field}" tidak boleh negatif atau kosong, periksa lagi', noPermAutoRefresh: 'Setelah izin diberikan, Anda akan masuk otomatis tanpa login ulang', archivedDetailRef: 'Total tersimpan yang berlaku; rincian potongan adalah catatan saat ini, hanya referensi', eggDeductOnlyHint: 'Minggu ini hanya ada potongan pembayaran telur, belum ada penjualan; potongan menunggu settlement (${amount})', queueFailedPermanent: 'Perlu ditangani: gagal terkirim ({error}), item ini bisa dihapus', depositAmountRequired: 'Jumlah deposit harus lebih dari 0', checkNoRequired: 'Jika cek ada jumlahnya, isi nomor cek', fieldRequired: 'Isi "{field}"', lossIntegerRequired: 'Kematian harus bilangan bulat ekor', hrNoAttendanceMonth: 'Belum ada absensi bulan ini', actApplyAccount: 'Pendaftaran Akun', actChangePassword: 'Ganti Kata Sandi', actLogin: 'Masuk', actApproveAccount: 'Setujui Akun', actRejectAccount: 'Tolak Akun', saving: 'Menyimpan…', eggChangeWarnDate: '{date} total telur {today} kotak, beda {pct}% dari hari sebelumnya {yesterday} kotak. Angkanya benar?', errPayrollAfterLeave: '{name} sudah berhenti kerja, bulan {month} tidak bisa digaji, periksa tanggal berhenti', errPayrollBeforeHire: 'Tanggal masuk {name} {hireDate} setelah bulan penggajian {month}, bulan itu tidak bisa digaji', errFutureMonth: 'Tidak bisa menggaji bulan mendatang {month}', errPayrollNetMismatch: 'Gaji bersih {name} ${net} tidak sama dengan hasil hitungan ${expectedNet}, hitung ulang', errPayrollNetNegative: 'Potongan + asuransi {name} melebihi gaji pokok + bonus, gaji bersih negatif, periksa lagi', errPayrollAmountTooLarge: 'Jumlah {name} ${amount} terlalu besar, periksa apakah kelebihan digit'
   },
   'en': {
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
@@ -1949,7 +1950,7 @@ const I18N = {
     actDeleteAttendance: 'Delete Attendance',
     actDailySettle: 'Same-day Pay',
     actSavePayroll: 'Payroll', finHR: 'HR', permHR: 'HR',
-    codeProtectedDelete: 'System value, cannot delete', busyError: 'System busy, please try again later', archivedDetailRef: 'Archived total prevails; deduction details are current records, for reference only', eggDeductOnlyHint: 'This week has only an egg-payment deduction and no sales yet; deduction pending settlement (${amount})', queueFailedPermanent: 'Needs attention: sending failed ({error}); this item can be deleted', depositAmountRequired: 'Deposit amount must be greater than 0', checkNoRequired: 'Enter the check number when a check amount is entered', fieldRequired: 'Please fill in "{field}"', lossIntegerRequired: 'Loss must be a whole number of birds', hrNoAttendanceMonth: 'No attendance records this month', actApplyAccount: 'Account Application', actChangePassword: 'Change Password', actLogin: 'Login', actApproveAccount: 'Account Approved', actRejectAccount: 'Account Rejected', saving: 'Saving…', eggChangeWarnDate: '{date} total eggs {today} boxes, {pct}% different from the previous day {yesterday} boxes. Are the numbers correct?'
+    codeProtectedDelete: 'System value, cannot delete', busyError: 'System busy, please try again later', washBrokenInvalid: '"{field}" boxes cannot be negative or blank. Please check.', noPermAutoRefresh: 'Once access is granted, you will enter automatically without logging in again.', archivedDetailRef: 'Archived total prevails; deduction details are current records, for reference only', eggDeductOnlyHint: 'This week has only an egg-payment deduction and no sales yet; deduction pending settlement (${amount})', queueFailedPermanent: 'Needs attention: sending failed ({error}); this item can be deleted', depositAmountRequired: 'Deposit amount must be greater than 0', checkNoRequired: 'Enter the check number when a check amount is entered', fieldRequired: 'Please fill in "{field}"', lossIntegerRequired: 'Loss must be a whole number of birds', hrNoAttendanceMonth: 'No attendance records this month', actApplyAccount: 'Account Application', actChangePassword: 'Change Password', actLogin: 'Login', actApproveAccount: 'Account Approved', actRejectAccount: 'Account Rejected', saving: 'Saving…', eggChangeWarnDate: '{date} total eggs {today} boxes, {pct}% different from the previous day {yesterday} boxes. Are the numbers correct?', errPayrollAfterLeave: '{name} has left; {month} cannot be settled. Please check the leave date.', errPayrollBeforeHire: '{name} started on {hireDate}, after the payroll month {month}; that month cannot be settled.', errFutureMonth: 'Cannot settle a future month: {month}', errPayrollNetMismatch: '{name}: net pay ${net} does not match the calculated ${expectedNet}. Please recalculate.', errPayrollNetNegative: '{name}: deductions + insurance exceed base pay + bonus; net pay is negative. Please check.', errPayrollAmountTooLarge: '{name}: amount ${amount} is unusually large. Please check for an extra digit.'
   },
   'th': {
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
@@ -2130,7 +2131,7 @@ const I18N = {
     actDeleteAttendance: 'ลบการทำงาน',
     actDailySettle: 'รับเงินวันนั้น',
     actSavePayroll: 'สรุปเงินเดือน', finHR: 'บุคลากร', permHR: 'บุคลากร',
-    codeProtectedDelete: 'ค่าระบบ ลบไม่ได้', busyError: 'ระบบยุ่ง กรุณาลองอีกครั้งภายหลัง', archivedDetailRef: 'ยอดที่บันทึกไว้เป็นหลัก รายละเอียดการหักเป็นข้อมูลปัจจุบันเพื่ออ้างอิงเท่านั้น', eggDeductOnlyHint: 'สัปดาห์นี้มีเพียงการหักค่าไข่ ยังไม่มีการขาย รายการหักรอสรุป (${amount})', queueFailedPermanent: 'ต้องจัดการ: ส่งไม่สำเร็จ ({error}) ลบรายการนี้ได้', depositAmountRequired: 'จำนวนเงินฝากต้องมากกว่า 0', checkNoRequired: 'เมื่อเช็คมีจำนวนเงิน กรุณากรอกเลขเช็ค', fieldRequired: 'กรุณากรอก "{field}"', lossIntegerRequired: 'การตายต้องเป็นจำนวนเต็มตัว', hrNoAttendanceMonth: 'เดือนนี้ยังไม่มีบันทึกการทำงาน', actApplyAccount: 'สมัครบัญชี', actChangePassword: 'เปลี่ยนรหัสผ่าน', actLogin: 'เข้าสู่ระบบ', actApproveAccount: 'อนุมัติบัญชี', actRejectAccount: 'ปฏิเสธบัญชี', saving: 'กำลังบันทึก…', eggChangeWarnDate: '{date} ไข่รวม {today} ลัง ต่างจากวันก่อน {yesterday} ลัง {pct}% ตัวเลขถูกต้องหรือไม่?'
+    codeProtectedDelete: 'ค่าระบบ ลบไม่ได้', busyError: 'ระบบยุ่ง กรุณาลองอีกครั้งภายหลัง', washBrokenInvalid: 'จำนวนลัง "{field}" ต้องไม่ติดลบหรือว่าง กรุณาตรวจสอบ', noPermAutoRefresh: 'เมื่อได้รับสิทธิ์ จะเข้าสู่ระบบอัตโนมัติโดยไม่ต้องเข้าสู่ระบบใหม่', archivedDetailRef: 'ยอดที่บันทึกไว้เป็นหลัก รายละเอียดการหักเป็นข้อมูลปัจจุบันเพื่ออ้างอิงเท่านั้น', eggDeductOnlyHint: 'สัปดาห์นี้มีเพียงการหักค่าไข่ ยังไม่มีการขาย รายการหักรอสรุป (${amount})', queueFailedPermanent: 'ต้องจัดการ: ส่งไม่สำเร็จ ({error}) ลบรายการนี้ได้', depositAmountRequired: 'จำนวนเงินฝากต้องมากกว่า 0', checkNoRequired: 'เมื่อเช็คมีจำนวนเงิน กรุณากรอกเลขเช็ค', fieldRequired: 'กรุณากรอก "{field}"', lossIntegerRequired: 'การตายต้องเป็นจำนวนเต็มตัว', hrNoAttendanceMonth: 'เดือนนี้ยังไม่มีบันทึกการทำงาน', actApplyAccount: 'สมัครบัญชี', actChangePassword: 'เปลี่ยนรหัสผ่าน', actLogin: 'เข้าสู่ระบบ', actApproveAccount: 'อนุมัติบัญชี', actRejectAccount: 'ปฏิเสธบัญชี', saving: 'กำลังบันทึก…', eggChangeWarnDate: '{date} ไข่รวม {today} ลัง ต่างจากวันก่อน {yesterday} ลัง {pct}% ตัวเลขถูกต้องหรือไม่?', errPayrollAfterLeave: '{name} ลาออกแล้ว สรุปเงินเดือนเดือน {month} ไม่ได้ กรุณาตรวจสอบวันลาออก', errPayrollBeforeHire: '{name} เริ่มงานวันที่ {hireDate} ซึ่งหลังเดือนสรุปเงินเดือน {month} เดือนนั้นสรุปไม่ได้', errFutureMonth: 'สรุปเงินเดือนเดือนในอนาคต {month} ไม่ได้', errPayrollNetMismatch: 'เงินเดือนสุทธิของ {name} ${net} ไม่ตรงกับยอดที่คำนวณได้ ${expectedNet} กรุณาสรุปใหม่', errPayrollNetNegative: 'รายการหัก + ประกันของ {name} เกินเงินเดือนพื้นฐาน + โบนัส เงินสุทธิติดลบ กรุณาตรวจสอบ', errPayrollAmountTooLarge: 'ยอดเงินของ {name} ${amount} มากผิดปกติ กรุณาตรวจสอบว่าพิมพ์เลขเกินหรือไม่'
   },
   'fil': {
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
@@ -2312,7 +2313,7 @@ const I18N = {
     actDeleteAttendance: 'Delete Attendance',
     actDailySettle: 'Same-day Pay',
     actSavePayroll: 'Payroll', finHR: 'HR', permHR: 'HR',
-    codeProtectedDelete: 'System value, hindi maaaring burahin', busyError: 'Busy ang system, pakisubukan ulit mamaya', archivedDetailRef: 'Ang naka-archive na total ang masusunod; ang deduction details ay kasalukuyang record, pang-reference lang', eggDeductOnlyHint: 'Ngayong linggo ay may bawas sa bayad ng itlog lang at wala pang benta; nakabinbin ang bawas (${amount})', queueFailedPermanent: 'Kailangang ayusin: nabigong ipadala ({error}); maaaring burahin ito', depositAmountRequired: 'Dapat higit sa 0 ang halaga ng deposito', checkNoRequired: 'Ilagay ang check number kapag may halaga ang tseke', fieldRequired: 'Punan ang "{field}"', lossIntegerRequired: 'Dapat buong bilang ng ibon ang namatay', hrNoAttendanceMonth: 'Walang attendance record sa buwang ito', actApplyAccount: 'Account Application', actChangePassword: 'Change Password', actLogin: 'Login', actApproveAccount: 'Account Approved', actRejectAccount: 'Account Rejected', saving: 'Sine-save…', eggChangeWarnDate: '{date} kabuuang itlog {today} kahon, {pct}% ang pagkakaiba sa nakaraang araw na {yesterday} kahon. Tama ba ang mga numero?'
+    codeProtectedDelete: 'System value, hindi maaaring burahin', busyError: 'Busy ang system, pakisubukan ulit mamaya', washBrokenInvalid: 'Hindi maaaring negatibo o blangko ang kahon ng "{field}", pakisuri', noPermAutoRefresh: 'Kapag nabigyan ng access, awtomatiko kang papasok nang hindi na kailangang mag-login ulit', archivedDetailRef: 'Ang naka-archive na total ang masusunod; ang deduction details ay kasalukuyang record, pang-reference lang', eggDeductOnlyHint: 'Ngayong linggo ay may bawas sa bayad ng itlog lang at wala pang benta; nakabinbin ang bawas (${amount})', queueFailedPermanent: 'Kailangang ayusin: nabigong ipadala ({error}); maaaring burahin ito', depositAmountRequired: 'Dapat higit sa 0 ang halaga ng deposito', checkNoRequired: 'Ilagay ang check number kapag may halaga ang tseke', fieldRequired: 'Punan ang "{field}"', lossIntegerRequired: 'Dapat buong bilang ng ibon ang namatay', hrNoAttendanceMonth: 'Walang attendance record sa buwang ito', actApplyAccount: 'Account Application', actChangePassword: 'Change Password', actLogin: 'Login', actApproveAccount: 'Account Approved', actRejectAccount: 'Account Rejected', saving: 'Sine-save…', eggChangeWarnDate: '{date} kabuuang itlog {today} kahon, {pct}% ang pagkakaiba sa nakaraang araw na {yesterday} kahon. Tama ba ang mga numero?', errPayrollAfterLeave: 'Nag-resign na si {name}; hindi maaaring i-settle ang {month}. Pakisuri ang petsa ng pag-alis.', errPayrollBeforeHire: 'Nagsimula si {name} noong {hireDate}, pagkatapos ng payroll month na {month}; hindi maaaring i-settle ang buwang iyon.', errFutureMonth: 'Hindi maaaring i-settle ang hinaharap na buwan: {month}', errPayrollNetMismatch: '{name}: ang net pay na ${net} ay hindi tugma sa nakalkulang ${expectedNet}. Pakikalkula ulit.', errPayrollNetNegative: '{name}: lumampas ang bawas + insurance sa base pay + bonus; negatibo ang net pay. Pakisuri.', errPayrollAmountTooLarge: '{name}: hindi pangkaraniwang malaki ang halagang ${amount}. Pakisuri kung may sobrang digit.'
   }
 };
 
@@ -2684,6 +2685,16 @@ async function refreshStatsCaches(mods, opts) {
   }
   renderCachedViews(result.fetched, !!(opts && opts.forceFinance));
   return result;
+}
+// 延遲背景刷新（合併多次呼叫）：填報送出後不立即重抓統計，
+// 避免與送出請求在後端尖峰相撞；切頁時 dirty 模組仍會即時抓取
+let statsRefreshTimer = null;
+function scheduleStatsRefresh(delayMs) {
+  if (statsRefreshTimer) return;
+  statsRefreshTimer = setTimeout(() => {
+    statsRefreshTimer = null;
+    refreshStatsCaches().catch(() => {});
+  }, delayMs || 10000);
 }
 // 結算存檔/預存存入後重抓，確保預存餘額與封存明細為伺服器最新值
 async function refreshSalesStats() {
@@ -3060,8 +3071,16 @@ function batchCardHtml(b) {
     '</div>';
 }
 
-function buildBatchView() {
+function buildBatchView(preserveForm) {
   if (!batchContext) return;
+  // 切語言重繪時保留未送出的批次表單修改，不以原始批次資料覆寫
+  const formIds = ['batchSelect', 'batchHouse', 'batchBreed',
+    'batchEntryCount', 'batchCullCount']
+    .concat(BATCH_DATE_FIELDS.map(([key]) => 'batch_' + key));
+  const savedForm = preserveForm ? {} : null;
+  if (savedForm) {
+    formIds.forEach(id => { if ($(id)) savedForm[id] = $(id).value; });
+  }
   const batches = batchContext.batches;
   const active = batches.filter(b => !b.cullDate);
   const history = batches.filter(b => b.cullDate);
@@ -3083,6 +3102,15 @@ function buildBatchView() {
   breedSel.innerHTML = batchContext.breeds
     .map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(dispVal(v)) + '</option>').join('');
   fillBatchForm();
+  if (savedForm) {
+    formIds.forEach(id => {
+      const el = $(id);
+      if (!el || savedForm[id] === undefined) return;
+      if (el.tagName === 'SELECT' &&
+          ![...el.options].some(o => o.value === savedForm[id])) return;
+      el.value = savedForm[id];
+    });
+  }
 }
 
 function fillBatchForm() {
@@ -3516,6 +3544,7 @@ async function flushQueue() {
       q = q.filter(x => x !== item);
       saveQueue(q);
       sentAny = true;
+      updateStatusAfterSubmit(item.payload, result);
     } catch (err) {
       if (err.code === 'AUTH_REQUIRED') { handleSessionExpired(); break; }
       // 永久性錯誤（驗證/權限）：標記待處理停在佇列（顯示刪除入口），
@@ -3608,16 +3637,29 @@ function updateSubtitle() {
 }
 let lastPermRefreshAt = 0;
 let permRefreshInFlight = false;
-// 切頁時背景刷新權限（getStatus，30 秒節流＋防重入）；權限被收回時
-// 立即離開目前頁面，無任何權限回無權限畫面。失敗不打擾使用者。
-async function refreshPermissions() {
+// 切頁/定時背景刷新權限（getPermissions，30 秒節流＋防重入）：任何有效
+// session（含無任何權限）都可查，後端回讀帳號表刷新 session 快照，
+// 開通/收回/降級都免重新登入；權限被收回時立即離開目前頁面，無任何
+// 權限回無權限畫面。getPermissions 不含今日填報狀態，statusData 只
+// merge 身分欄位、不覆寫 today/yesterday 快照；填報新開通（或
+// statusData 缺漏）才補抓 getStatus。失敗不打擾使用者。
+async function refreshPermissions(force) {
   if (!token || permRefreshInFlight) return;
-  if (Date.now() - lastPermRefreshAt < 30000) return;
+  if (!force && Date.now() - lastPermRefreshAt < 30000) return;
   lastPermRefreshAt = Date.now();
   permRefreshInFlight = true;
+  const hadAnyTab = TAB_PAGES.some(p => tabAllowed(p.key));
+  const hadReportTab = tabAllowed('report');
   try {
-    const data = await api('getStatus', {});
-    statusData = data;
+    const data = await api('getPermissions', {});
+    if (data.username) {
+      currentUsername = data.username;
+      localStorage.setItem('zx_username', currentUsername);
+    }
+    if (data.operatorName) {
+      operatorName = data.operatorName;
+      localStorage.setItem('zx_operator', operatorName);
+    }
     if (data.role) {
       userRole = data.role;
       localStorage.setItem('zx_role', userRole);
@@ -3625,12 +3667,28 @@ async function refreshPermissions() {
     if (data.permissions) {
       permissions = data.permissions;
       localStorage.setItem('zx_perms', JSON.stringify(permissions));
-      applyPermissions();
     }
-    if (!tabAllowed(currentTab)) showReport();
+    if (statusData) {
+      statusData.operatorName = operatorName;
+      statusData.role = userRole;
+      statusData.permissions = permissions;
+    }
+    applyPermissions();
+    // 權限開通（原本無任何頁面）或目前頁權限被收回：自動進可用頁，
+    // 不需重新登入；仍無權限則留在無權限畫面等下次定時刷新
+    if (!tabAllowed(currentTab) || !hadAnyTab) {
+      if (TAB_PAGES.some(p => tabAllowed(p.key))) showReport();
+      else if (hadAnyTab) showReport();
+    }
+    // 填報新開通：補抓今日狀態並帶入已送出內容；原本已有填報但
+    // statusData 缺漏（啟動時抓取失敗）也補抓，但不 prefill 覆寫輸入
+    if (tabAllowed('report') && (!hadReportTab || !statusData)) {
+      await loadStatus(!hadReportTab);
+    }
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    // FORBIDDEN（無填報權限帳號）/BUSY/網路錯誤：保留現有權限顯示
+    // BUSY/網路錯誤（及補抓 getStatus 時權限又被收回的 FORBIDDEN 競態）：
+    // 保留現有權限顯示，定時/切頁刷新會再試，權限開通後自動進入
   } finally {
     permRefreshInFlight = false;
   }
@@ -3717,15 +3775,90 @@ async function doLogin() {
     localStorage.setItem('zx_perms', JSON.stringify(permissions));
     $('password').value = '';
     showReport();
-    if (permissions.report) {
+    if (tabAllowed('report')) {
       await loadStatus(true);
       flushQueue();
     }
   } catch (err) {
-    showBanner('error', err.code === 'AUTH_FAILED' ? t('loginFailed') : errText(err));
+    showBanner('error', err.code === 'AUTH_FAILED' ? t('loginFailed')
+      : err.code === 'FORBIDDEN' ? t('noPermission') : errText(err));
   } finally {
     $('loginBtn').disabled = false;
   }
+}
+
+// 填報送出成功後就地更新今日/昨日狀態，不立即重拉 getStatus 造成
+// 延遲尖峰；送出進度在回應後立即結束。後端回應附帶
+// today/todaySubmitTimes/serverDate（權威值，含分項沿用與實際送出
+// 時間）優先 merge；補填過去日期時 today/todaySubmitTimes 為 null，
+// 不可覆寫今日狀態。無後端欄位（舊後端）才以送出內容就地更新。
+// 權限同步由切頁 refreshPermissions（getPermissions，30 秒節流）補上。
+function updateStatusAfterSubmit(payload, result) {
+  if (!payload.date) return;
+  result = result || {};
+  const serverDate = result.serverDate ||
+    (statusData && statusData.serverDate);
+  if (!serverDate) return;
+  let needBuildGrids = false;
+  if (!statusData) {
+    if (!result.today && !result.todaySubmitTimes) return;
+    statusData = { serverDate: serverDate, today: null,
+      todaySubmitTimes: null, yesterday: null, remainingBirds: {},
+      operatorName: operatorName, role: userRole, permissions: permissions };
+    needBuildGrids = true;
+  }
+  const mergeInto = cur => {
+    const base = cur || { eggs: {}, loss: {}, washEggs: 0, brokenEggs: 0 };
+    const next = { eggs: Object.assign({}, base.eggs),
+      loss: Object.assign({}, base.loss),
+      washEggs: base.washEggs || 0, brokenEggs: base.brokenEggs || 0,
+      operatorName: operatorName };
+    if (payload.part === 'loss') {
+      next.loss = Object.assign({}, payload.loss);
+    } else {
+      next.eggs = Object.assign({}, payload.eggs);
+      next.washEggs = payload.washEggs;
+      next.brokenEggs = payload.brokenEggs;
+    }
+    return next;
+  };
+  if (statusData.serverDate !== serverDate) {
+    // 跨日：舊今日成為昨日（舊 serverDate 恰為新昨日時）；相隔更久
+    // 昨日未知，清空避免把舊資料誤標為昨日。今日狀態重新起算，
+    // 由下方後端 today（或就地 merge）填入。
+    statusData.yesterday =
+      statusData.serverDate === shiftDate(serverDate, -1)
+        ? statusData.today : null;
+    statusData.today = null;
+    statusData.todaySubmitTimes = null;
+    statusData.serverDate = serverDate;
+    needBuildGrids = true;
+  }
+  if (payload.date === serverDate) {
+    statusData.today = result.today || mergeInto(statusData.today);
+    if (result.todaySubmitTimes) {
+      // 後端分項時間為權威值（含他人送出），整組取代
+      statusData.todaySubmitTimes = result.todaySubmitTimes;
+    } else {
+      if (!statusData.todaySubmitTimes) statusData.todaySubmitTimes = {};
+      const now = new Date();
+      const p2 = n => String(n).padStart(2, '0');
+      statusData.todaySubmitTimes[payload.part] = {
+        time: p2(now.getHours()) + ':' + p2(now.getMinutes()),
+        operatorName: operatorName
+      };
+    }
+    if (needBuildGrids) { buildGrids(); updateTotals(); }
+    renderStatus();
+  } else if (payload.date === shiftDate(serverDate, -1)) {
+    // 昨日補填：submittedReport 為該日完整最新資料（含分項沿用），
+    // 優先於就地 merge；today/todaySubmitTimes 為 null 不動今日狀態
+    statusData.yesterday = result.submittedReport ||
+      mergeInto(statusData.yesterday);
+    buildGrids(); // 昨日參考值更新；buildGrids 保留目前輸入
+    updateTotals();
+  }
+  // 更早日期補填：今日/昨日狀態不變，不覆寫
 }
 
 async function doSubmit() {
@@ -3743,6 +3876,16 @@ async function doSubmit() {
     if (String(ev).trim() === '' || !isFinite(Number(ev)) || Number(ev) < 0) {
       showBanner('error', t('invalidNumber'));
       $('egg' + i).focus();
+      return;
+    }
+  }
+  // 洗蛋/破蛋負數/空白明確提示，不靜默當 0 送出
+  for (const [id, labelKey] of [['washEggs', 'washEggs'],
+      ['brokenEggs', 'brokenEggs']]) {
+    const v = $(id).value;
+    if (String(v).trim() === '' || !isFinite(Number(v)) || Number(v) < 0) {
+      showBanner('error', t('washBrokenInvalid', { field: t(labelKey) }));
+      $(id).focus();
       return;
     }
   }
@@ -3804,10 +3947,11 @@ async function doSubmit() {
       if (!confirm(t('duplicateConfirm'))) return;
       result = await api('submitReport', Object.assign({}, payload, { confirmOverwrite: true }));
     }
-    showBanner('ok', t('submitSuccess') + '（' + result.date + '）');
     markDirty('egg'); // 產蛋/損耗統計、總覽、人事計件結算
-    refreshStatsCaches().catch(() => {}); // 與狀態重抓平行
-    await loadStatus(false);
+    updateStatusAfterSubmit(payload, result);
+    showBanner('ok', t('submitSuccess') + '（' + result.date + '）');
+    // 統計延遲背景刷新，不與送出同時重抓造成尖峰；切頁會即時補抓
+    scheduleStatsRefresh(10000);
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') {
       handleSessionExpired();
@@ -3838,13 +3982,19 @@ const VALIDATION_KEYS = {
   selfGuard: 'errSelfGuard', lastAdmin: 'errLastAdmin',
   notFound: 'errNotFound', badKey: 'errBadKey', emptyList: 'errEmptyList',
   badMonth: 'errBadMonth', badDeduction: 'errBadDeduction',
-  invalidStatus: 'errInvalidStatus', forbidden: 'errForbidden'
+  invalidStatus: 'errInvalidStatus', forbidden: 'errForbidden',
+  payrollAfterLeave: 'errPayrollAfterLeave',
+  payrollBeforeHire: 'errPayrollBeforeHire', futureMonth: 'errFutureMonth',
+  payrollNetMismatch: 'errPayrollNetMismatch',
+  payrollNetNegative: 'errPayrollNetNegative',
+  payrollAmountTooLarge: 'errPayrollAmountTooLarge'
 };
 function localizeValidation(err) {
   if (err && err.code === 'BUSY') return t('busyError');
   const d = err.detail || {};
   if (d.kind === 'lossExceeds') return t('lossExceeds', d);
-  if (d.kind && VALIDATION_KEYS[d.kind]) return t(VALIDATION_KEYS[d.kind]);
+  // detail 帶 name/month/金額等參數，翻譯以 {name} 等佔位符帶入
+  if (d.kind && VALIDATION_KEYS[d.kind]) return t(VALIDATION_KEYS[d.kind], d);
   if (err.code === 'FORBIDDEN') return t('noPermission');
   return t('errGeneric');
 }
@@ -4288,6 +4438,34 @@ function closeRecordEdit() {
   editingRecord = null;
 }
 
+// 切語言保留紀錄編輯未送修改：擷取欄位值，重繪後以新語言重開編輯並還原
+function captureRecordEdit() {
+  if (!editingRecord) return null;
+  const values = {};
+  $(editingRecord.viewId)
+    .querySelectorAll('input, select, textarea')
+    .forEach(el => { if (el.id) values[el.id] = el.value; });
+  return { type: editingRecord.type, rowNumber: editingRecord.rowNumber,
+    values: values };
+}
+function restoreRecordEdit(saved) {
+  if (!saved) return;
+  if (saved.type === 'sale') openSaleEdit(saved.rowNumber);
+  else if (saved.type === 'feed') openFeedEdit(saved.rowNumber);
+  else if (saved.type === 'expense' || saved.type === 'income') {
+    openMiscEdit(saved.type, saved.rowNumber);
+  } else if (saved.type === 'price') openPriceEdit(saved.rowNumber);
+  else return;
+  Object.keys(saved.values).forEach(id => {
+    const el = $(id);
+    if (el) el.value = saved.values[id];
+  });
+  const special = $('efSpecialFields');
+  if (special && $('efSpecialNo')) {
+    special.classList.toggle('hidden', !$('efSpecialNo').value.trim());
+  }
+}
+
 function editVal(id) { const el = $(id); return el ? el.value.trim() : ''; }
 function editNum(id) {
   const el = $(id);
@@ -4386,6 +4564,8 @@ async function submitRecordEdit() {
     else if (err.code === 'FORBIDDEN') {
       showBanner('error', err.detail && err.detail.kind === 'needAdmin'
         ? t('needAdmin') : t('noPermission'));
+    } else if (err.code === 'BUSY') {
+      showBanner('error', t('busyError'));
     } else if (err.code === 'VALIDATION') {
       showBanner('error', localizeValidation(err));
     } else if (err.code) {
@@ -4455,7 +4635,8 @@ function openMiscEdit(type, rowNumber) {
     efText('efVendor', inc ? 'incomeSource' : 'vendorTarget', e.vendor) + '</div>' +
     '<div class="grid2" style="margin-top:0">' +
     efSelect('efPayment', inc ? 'receiveMethod' : 'paymentMethod',
-      ctx.payments, e.payment) +
+      inc ? ctx.payments.filter(v => v !== '賬戶扣款' && v !== '蛋款扣除')
+        : ctx.payments, e.payment) +
     efSelect('efStatus', inc ? 'receiveStatus' : 'status',
       ctx.statuses, e.status) + '</div>' +
     efNum('efAmount', 'expenseAmount', e.amount) +
@@ -4776,6 +4957,12 @@ function saleWeekRange(todayStr) {
   return { start: start, end: shiftDate(start, 6) };
 }
 
+// 只有蛋款扣抵、尚無銷售的未封存週：金額為負，顯示提示不顯示負額
+function isDeductOnlyWeek(st) {
+  return !!st && !st.saved && !(st.totalBoxes > 0) &&
+    (st.eggDeductTotal || 0) > 0;
+}
+
 function renderSalesStats() {
   if (!salesStatsData) return;
   const sales = salesStatsData.sales || [];
@@ -4817,12 +5004,16 @@ function renderSalesStats() {
         { start: ws, end: shiftDate(ws, 6) },
         sales.filter(s => saleWeekRange(s.date).start === ws)).amount, 0);
   };
-  html += stat(t('thisWeek'), '$' + fmt(weekSt.amount),
-    [week.start + ' ~ ' + week.end, boxesNote(weekList)]
-      .concat(settlementDetailLines(weekSt)));
-  html += stat(t('lastWeekTotal'), '$' + fmt(lastWeekSt.amount),
-    [lastWeek.start + ' ~ ' + lastWeek.end, boxesNote(lastWeekList)]
-      .concat(settlementDetailLines(lastWeekSt)));
+  const weekStatCard = (label, range, list, st) => isDeductOnlyWeek(st)
+    ? stat(label, '—',
+        [range.start + ' ~ ' + range.end,
+         t('eggDeductOnlyHint', { amount: fmt(st.eggDeductTotal) })]
+          .concat(settlementDetailLines(st)))
+    : stat(label, '$' + fmt(st.amount),
+        [range.start + ' ~ ' + range.end, boxesNote(list)]
+          .concat(settlementDetailLines(st)));
+  html += weekStatCard(t('thisWeek'), week, weekList, weekSt);
+  html += weekStatCard(t('lastWeekTotal'), lastWeek, lastWeekList, lastWeekSt);
   html += stat(t('thisMonthTotal'), '$' + fmt(monthStAmount(monthPrefix)),
     [monthPrefix, fmt(boxes(monthList)) + ' ' + t('boxes')]);
   html += stat(t('lastMonthTotal'), '$' + fmt(monthStAmount(lastMonthPrefix)),
@@ -5082,23 +5273,42 @@ function renderWeeklySettlements(sales) {
       '<div class="empty-state">' + t('noData') + '</div>';
     return;
   }
+  const stByWs = {};
+  starts.forEach(ws => {
+    stByWs[ws] = calcWeeklySettlement(
+      { start: ws, end: shiftDate(ws, 6) },
+      sales.filter(s => saleWeekRange(s.date).start === ws));
+  });
+  // 多週未封存預存扣抵預覽：依週序（舊到新）依序扣減目前餘額，
+  // 不可每週各自以全額餘額試算；已封存週用封存扣抵值
+  const depositPreview = {};
+  let runningBalance = depositBalanceNow();
+  starts.slice().reverse().forEach(ws => {
+    const st = stByWs[ws];
+    if (st.saved) return;
+    const deduct = Math.max(0, Math.min(runningBalance, st.amount));
+    depositPreview[ws] = { before: runningBalance, deduct: deduct,
+      remain: runningBalance - deduct };
+    runningBalance -= deduct;
+  });
   $('weeklySettlementCards').innerHTML = starts.slice(0, settlementShowCount).map(ws => {
     const range = { start: ws, end: shiftDate(ws, 6) };
-    const st = calcWeeklySettlement(range,
-      sales.filter(s => saleWeekRange(s.date).start === ws));
+    const st = stByWs[ws];
+    const deductOnly = isDeductOnlyWeek(st);
     const savedRow = ((salesStatsData && salesStatsData.settlements) || [])
       .find(x => x.weekStart === ws);
+    const preview = depositPreview[ws] || { before: 0, deduct: 0, remain: 0 };
     const depositDeduct = st.saved
       ? (savedRow ? savedRow.depositDeduct || 0 : 0)
-      : Math.max(0, Math.min(depositBalanceNow(), st.amount));
+      : preview.deduct;
     const depositBefore = st.saved
       ? depositBalanceNow() + ((salesStatsData.settlements || [])
           .filter(x => x.weekStart >= ws)
           .reduce((sum, x) => sum + (x.depositDeduct || 0), 0))
-      : depositBalanceNow();
+      : preview.before;
     return '<div class="month-card"><div class="month-head">' +
       '<div class="mname">' + range.start + ' ~ ' + range.end.slice(5) + '</div>' +
-      '<div class="mtotal">$' + fmt(st.amount) + '</div></div>' +
+      '<div class="mtotal">' + (deductOnly ? '—' : '$' + fmt(st.amount)) + '</div></div>' +
       '<div class="settle-rows">' +
       settleRow(t('totalBoxesLabel'), fmt(st.totalBoxes) + ' ' + t('boxesUnit') +
         '（' + t('brokenBoxesNote').replace('{n}', fmt(st.brokenBoxes)) + '）', '') +
@@ -5131,8 +5341,12 @@ function renderWeeklySettlements(sales) {
           (st.eggDeductTotal || 0) > 0)
         ? '<div class="de-detail">' + escapeHtml(t('archivedDetailRef')) +
           '</div>' : '') +
+      (deductOnly
+        ? '<div class="de-detail">' +
+          escapeHtml(t('eggDeductOnlyHint',
+            { amount: fmt(st.eggDeductTotal) })) + '</div>' : '') +
       settleRow(t('receivable'), st.saved ? t('settledSaved') : t('trialCalc'),
-        '$' + fmt(st.amount), true) +
+        deductOnly ? '—' : '$' + fmt(st.amount), true) +
       settleRow(t('depositBalance'), '', '$' + fmt(depositBefore)) +
       settleRow(t('depositDeduct'), '', '-$' + fmt(depositDeduct)) +
       settleRow(t('depositRemain'), '', '$' + fmt(depositBefore - depositDeduct)) +
@@ -6156,8 +6370,11 @@ function buildIncomeForm() {
   }
   const fillSelect = (id, items, preferred) => {
     const sel = $(id);
+    // 重繪（切語言/背景刷新）保留已選值；不在清單內才用預設值
+    const cur = sel.value || preferred || '';
     sel.innerHTML = items.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(dispVal(v)) + '</option>').join('');
-    if (items.indexOf(preferred) !== -1) sel.value = preferred;
+    if (items.indexOf(cur) !== -1) sel.value = cur;
+    else if (items.indexOf(preferred) !== -1) sel.value = preferred;
   };
   fillSelect('expenseCategory', incomeContext.categories, '');
   fillSelect('expenseHouse', incomeContext.houses, '全場共用');
@@ -6405,6 +6622,7 @@ const SETTING_PAGES = [
 let currentSettingTab = 'accounts';
 let settingsAccounts = null;
 let discountLockedPrice = '';
+let discountHintState = null;
 let editingAccount = null;
 let codeLists = null;
 let currentCodeKey = 'breed';
@@ -6774,9 +6992,11 @@ async function saveCodeList() {
     showBanner('error', t('codeProtectedDelete'));
     return;
   }
-  // 改名/新增成受保護值擋下（原本就是該關鍵值者除外）
+  // 改名成受保護值擋下；原本就是該值、或新增加回原值（origin 為
+  // null 的新項目且為精確保護字串）允許
   for (let i = 0; i < items.length; i++) {
-    if (CODE_PROTECTED_VALUES.has(items[i]) && origins[i] !== items[i]) {
+    if (CODE_PROTECTED_VALUES.has(items[i]) && origins[i] &&
+        origins[i] !== items[i]) {
       showBanner('error',
         t('codeProtectedRename', { name: dispVal(items[i]) }));
       return;
@@ -6849,6 +7069,8 @@ async function loadDiscount() {
     $('discTail').value = d.tail !== undefined ? d.tail : '';
     discountLockedPrice = d.lockedPrice !== undefined ? d.lockedPrice : '';
     $('discNote').value = d.note || '';
+    discountHintState = { exists: !!data.discount, month: month,
+      vendor: data.vendor };
     $('discountHint').textContent = t(data.discount ? 'discountExists' : 'discountNew',
       { month: month, vendor: data.vendor });
   } catch (err) { settingsError(err); }
@@ -6910,6 +7132,30 @@ async function saveParams() {
   }
 }
 
+// 切語言重繪設定頁動態標籤（帳號列表/權限開關/折讓廠商與提示/紀錄），
+// 不重抓資料、不覆寫未送出的編輯輸入
+function refreshSettingsLabels() {
+  if (settingsAccounts) renderAccounts();
+  if (editingAccount) {
+    $('editAccountTitle').textContent =
+      t('editAccountTitle', { name: editingAccount.username });
+    renderPermToggles();
+  }
+  const vendorSel = $('discountVendor');
+  if (vendorSel && vendorSel.options.length) {
+    const cur = vendorSel.value;
+    [...vendorSel.options].forEach(o => { o.textContent = dispVal(o.value); });
+    vendorSel.value = cur;
+  }
+  if (discountHintState) {
+    $('discountHint').textContent = t(
+      discountHintState.exists ? 'discountExists' : 'discountNew',
+      { month: discountHintState.month, vendor: discountHintState.vendor });
+  }
+  if ($('logSearch')) $('logSearch').placeholder = t('logSearch');
+  if (auditLogs) renderAuditLogs();
+}
+
 function settingsError(err) {
   if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
   else showBanner('error', localizeValidation(err));
@@ -6917,10 +7163,10 @@ function settingsError(err) {
 
 // ---------- 初始化 ----------
 $('langSelect').addEventListener('change', e => {
+  const savedEdit = captureRecordEdit();
   lang = e.target.value;
   localStorage.setItem('zx_lang', lang);
   applyI18n();
-  closeRecordEdit();
   updateSubtitle();
   if (token && permissions.report) { buildGrids(); updateTotals(); renderStatus(); }
   if (saleContext) buildSaleForm();
@@ -6933,10 +7179,12 @@ $('langSelect').addEventListener('change', e => {
   if (expenseStatsData) renderExpenseStats();
   renderDashboardOverview();
   if (priceContext) buildPriceForm();
-  if (batchContext) buildBatchView();
+  if (batchContext) buildBatchView(true);
   if (codeLists) { buildCodeListSelect(); renderCodeItems(); }
+  refreshSettingsLabels();
   if (hrData) renderHR();
   if (statsData) { renderStats(); renderLossStats(); }
+  restoreRecordEdit(savedEdit);
 });
 $('loginBtn').addEventListener('click', doLogin);
 $('tabFinance').addEventListener('click', () => switchTab('finance'));
@@ -7002,10 +7250,7 @@ $('addCodeItemBtn').addEventListener('click', () => {
   const v = $('newCodeItem').value.trim();
   if (!codeLists) return;
   if (!v) { showBanner('error', t('codeEmptyItem')); return; }
-  if (CODE_PROTECTED_VALUES.has(v)) {
-    showBanner('error', t('codeProtectedRename', { name: dispVal(v) }));
-    return;
-  }
+  // 保護值不在清單時允許加回原值（精確字串新增）；改名成保護值仍禁止
   if (codeLists[currentCodeKey].indexOf(v) >= 0) {
     showBanner('error', t('codeDuplicateItem', { name: v }));
     return;
@@ -7200,19 +7445,39 @@ $('reportDate').addEventListener('change', () => {
 });
 window.addEventListener('online', flushQueue);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) flushQueue();
+  if (!document.hidden) {
+    flushQueue();
+    // 回到前景時無權限帳號立即刷新權限
+    if (token && !TAB_PAGES.some(p => tabAllowed(p.key))) {
+      refreshPermissions(true);
+    }
+  }
 });
+// 無權限帳號定時刷新權限（30 秒、僅前景），開通後自動進入免重新登入
+setInterval(() => {
+  if (token && !document.hidden &&
+      !TAB_PAGES.some(p => tabAllowed(p.key))) {
+    refreshPermissions(true);
+  }
+}, 30000);
 
 $('banner').addEventListener('click', () => showBanner('', ''));
 applyI18n();
 if (token) {
   showReport();
-  if (permissions.report) {
+  if (tabAllowed('report')) {
     loadStatus(true).then(flushQueue).catch(err => {
       if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-      else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermission'));
-      else showBanner('error', errText(err));
+      else if (err.code === 'FORBIDDEN') {
+        // 快取權限已過期（填報被收回）：刷新權限自動離開填報頁
+        showBanner('error', t('noPermission'));
+        refreshPermissions(true);
+      } else showBanner('error', errText(err));
     });
+  } else if (!TAB_PAGES.some(p => tabAllowed(p.key))) {
+    // 無任何頁面：立即查一次權限（離線期間已開通則自動進入），
+    // 之後由 30 秒定時刷新接手
+    refreshPermissions(true);
   }
 } else {
   showLogin();
@@ -7298,7 +7563,9 @@ new MutationObserver(() => paginateLists())
 
 // ===== 人事薪資 =====
 let hrData = null;
+let payrollSaving = false;
 function hrErrMsg(err) {
+  if (err && err.code === 'BUSY') return t('busyError');
   if (err && err.code === 'FORBIDDEN') return t('noPermission');
   if (err && err.code === 'VALIDATION') return localizeValidation(err);
   if (err && err.code && err.message && err.code !== 'ERROR') return err.message;
@@ -7440,7 +7707,7 @@ function renderHR() {
     if (!requireField('attDate', 'date')) return;
     btn.disabled = true;
     const date = $('attDate').value.replace(/-/g, '/');
-    let saved = 0, failed = 0;
+    let saved = 0, failed = 0, busy = false;
     try {
       for (let i = 0; i < batchEmps.length; i++) {
         const statusEl = $('attStatus' + i);
@@ -7471,6 +7738,8 @@ function renderHR() {
         } catch (err) {
           if (err.code === 'AUTH_REQUIRED') { handleSessionExpired(); return; }
           failed++;
+          // BUSY 不繼續連送其餘員工（只會加重尖峰），停下提示稍後再試
+          if (err.code === 'BUSY') { busy = true; break; }
         }
       }
     } finally {
@@ -7478,7 +7747,9 @@ function renderHR() {
     }
     if (saved > 0 && failed === 0) hrAttClearNext = true;
     renderHR();
-    if (failed > 0) {
+    if (busy) {
+      showToast(t('busyError'), 'error');
+    } else if (failed > 0) {
       showToast(t('hrPartialSaved', { ok: saved, fail: failed }), 'error');
     } else {
       showToast(saved ? t('hrSavedCount', { n: saved }) : t('hrNothingToSave'));
@@ -7644,69 +7915,79 @@ function calcPayrollRows(month) {
   const atts = allAtts.filter(a => a.dailySettled !== '已日結');
   const mp = month.split('/').map(Number);
   const daysInMonth = new Date(mp[0], mp[1], 0).getDate();
+  const monthStart = month + '/01';
+  const monthEnd = month + '/' + String(daysInMonth).padStart(2, '0');
+  const dayNo = ds => {
+    const p = String(ds).split('/').map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2]) / 86400000;
+  };
   return (hrData.employees || []).filter(e => {
     // 入職日在結算月之後：該月尚未入職，不列入結算
     if (e.hireDate && e.hireDate.slice(0, 7) > month) return false;
+    // 離職後月份不結算（即使有誤登的出勤紀錄也不列入）
+    if (e.leaveDate && e.leaveDate.slice(0, 7) < month) return false;
     if (e.status === '在職') return true;
     if (allAtts.some(a => a.name === e.name)) return true;
     // 離職日在結算月內（或之後）仍要結算該月
     return !!(e.leaveDate && e.leaveDate.slice(0, 7) >= month);
   }).map(e => {
+    // 在職期間裁切：入職日與離職日皆含當日；獎金/保險/雇主負擔
+    // 與月薪一樣隨入職月/離職月的在職天數比例計算
+    const periodStart = e.hireDate && e.hireDate > monthStart
+      ? e.hireDate : monthStart;
+    const periodEnd = e.leaveDate && e.leaveDate < monthEnd
+      ? e.leaveDate : monthEnd;
+    const employedDays = Math.max(0, dayNo(periodEnd) - dayNo(periodStart) + 1);
+    const ratio = employedDays / daysInMonth;
+    const inPeriod = ds => ds >= periodStart && ds <= periodEnd;
     const mine = atts.filter(a => a.name === e.name);
     const hasAttendance = allAtts.some(a => a.name === e.name);
+    const hasPeriodAttendance = allAtts.some(a =>
+      a.name === e.name && inPeriod(a.date));
     const hours = mine.reduce((s, a) => s + (a.hours || 0), 0);
     const days = mine.filter(a => a.status === '上班').length;
     const leaveDays = mine.filter(a => ['事假', '病假'].includes(a.status)).length;
     let base = 0;
     let pieceBoxes = 0;
     if (e.payType === '月薪') {
-      base = e.monthly;
-      const hireInMonth = e.hireDate && e.hireDate.startsWith(month);
-      const leaveInMonth = e.leaveDate && e.leaveDate.startsWith(month);
-      if (hireInMonth || leaveInMonth) {
-        // 入職月/離職月按在職天數比例（入職日與離職日皆含當日）
-        const startDay = hireInMonth
-          ? Number(e.hireDate.slice(8, 10)) : 1;
-        const endDay = leaveInMonth
-          ? Number(e.leaveDate.slice(8, 10)) : daysInMonth;
-        const employedDays = Math.max(0,
-          Math.min(endDay, daysInMonth) - startDay + 1);
-        base = Math.round(e.monthly * employedDays / daysInMonth);
-      } else if (e.leaveDate && e.leaveDate.slice(0, 7) < month) {
-        base = 0;
-      }
+      base = Math.round(e.monthly * ratio);
     } else if (e.payType === '時薪') base = Math.round(e.hourly * hours);
     else if (e.payType === '日薪') base = mine.reduce((s, a) =>
       s + (a.status === '上班' ? (a.hours >= 6 ? e.daily : e.daily / 2) : 0), 0);
     else if (e.payType === '計件') {
-      let boxes = mine.reduce((s, a) => s + (a.boxes || 0), 0);
+      // 計件產量依在職期間裁切：入職前/離職後產量不計入
+      let boxes = mine.filter(a => inPeriod(a.date))
+        .reduce((s, a) => s + (a.boxes || 0), 0);
       if (e.pieceSource === '全場' && statsData) {
-        boxes = (statsData.days || []).filter(d => d.date.startsWith(month))
+        boxes = (statsData.days || [])
+          .filter(d => d.date.startsWith(month) && inPeriod(d.date))
           .reduce((s, d) => s + dayTotal(d), 0);
       } else if (e.pieceSource === '負責棟別' && statsData) {
         const hs = String(e.houses || '').split(/[,，、\s]+/)
           .map(x => Number(x)).filter(x => x >= 1 && x <= 7);
-        boxes = (statsData.days || []).filter(d => d.date.startsWith(month))
+        boxes = (statsData.days || [])
+          .filter(d => d.date.startsWith(month) && inPeriod(d.date))
           .reduce((s, d) => s + hs.reduce((t, h) => t + (d.eggs[h] || 0), 0), 0);
       }
       pieceBoxes = boxes;
       base = Math.round(e.pieceRate * boxes);
     }
-    // 計件保底：該月有出勤或產量 > 0 才發，完全沒上班不發保底
+    // 計件保底：在職期間內有出勤或裁切後產量 > 0 才發；
+    // 入職前產量不觸發保底，完全沒上班也不發
     if (e.payType === '計件' && e.floorPay &&
-        (hasAttendance || pieceBoxes > 0)) {
+        (hasPeriodAttendance || pieceBoxes > 0)) {
       base = Math.max(base, e.floorPay);
     }
     const deduction = e.payType === '月薪'
       ? Math.round(e.monthly / 30 * leaveDays) : 0;
     // 該月無任何出勤且非月薪：不發獎金、不扣保險（月薪照常）
     const noWork = !hasAttendance && e.payType !== '月薪';
-    const bonus = noWork ? 0
-      : (leaveDays === 0 ? e.attendanceBonus : 0) +
-        e.seniorityBonus + e.incentiveBonus;
-    const insurance = noWork ? 0
-      : e.laborSelf + e.healthSelf + e.pensionSelf;
-    const employer = noWork ? 0 : e.employerCost;
+    const bonus = noWork ? 0 : Math.round(
+      ((leaveDays === 0 ? e.attendanceBonus : 0) +
+        e.seniorityBonus + e.incentiveBonus) * ratio);
+    const insurance = noWork ? 0 : Math.round(
+      (e.laborSelf + e.healthSelf + e.pensionSelf) * ratio);
+    const employer = noWork ? 0 : Math.round(e.employerCost * ratio);
     return { name: e.name, base: base, bonus: bonus, deduction: deduction,
       insurance: insurance, employer: employer,
       net: base + bonus - deduction - insurance, days: days, hours: hours, payType: e.payType };
@@ -7732,14 +8013,17 @@ function renderPayroll() {
       '／' + escapeHtml(r.hours) + ' ' + t('hrHoursUnit') : '') +
     '</div></div>').join('') :
     '<div class="empty-state">' + t('hrNoEmployees') + '</div>';
+  // 改年月/重繪後按鈕恢復可用（儲存中除外），成功後可再存其他月份
+  $('payrollSaveBtn').disabled = payrollSaving;
   $('payrollSaveBtn').onclick = async () => {
     const btn = $('payrollSaveBtn');
-    if (btn.disabled) return;
+    if (btn.disabled || payrollSaving) return;
     if (!confirm(t('hrConfirmPayroll', { month: month }))) return;
+    payrollSaving = true;
     btn.disabled = true;
     try {
       // 計件結算前確保產蛋資料已載入，載入失敗不以 0 箱結算
-      if (!(await ensureStatsForPayroll())) { btn.disabled = false; return; }
+      if (!(await ensureStatsForPayroll())) return;
       const freshRows = calcPayrollRows(month);
       hrData = hrNormalize(await api('savePayroll',
         { month: month, rows: freshRows }));
@@ -7747,9 +8031,12 @@ function renderPayroll() {
       renderHR(); showToast(t('hrPayrollSaved'));
       refreshStatsCaches().catch(() => {});
     } catch (err) {
-      btn.disabled = false;
       if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
       else showToast(hrErrMsg(err), 'error');
+    } finally {
+      payrollSaving = false;
+      const cur = $('payrollSaveBtn');
+      if (cur) cur.disabled = false;
     }
   };
 }
