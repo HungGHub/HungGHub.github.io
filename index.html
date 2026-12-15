@@ -32,11 +32,17 @@
   }
   .header-user {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-top: 10px; font-size: 16px;
+    flex-wrap: wrap; margin-top: 10px; font-size: 16px;
+  }
+  .header-user > div { min-width: 0; flex: 1 1 auto; }
+  .header-user > div:last-child {
+    flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end;
   }
   header .pending {
+    display: inline-block; max-width: 100%; vertical-align: middle;
     color: #713f12; background: #fde68a; font-size: 14px; font-weight: 700;
-    padding: 2px 10px; border-radius: 999px; margin-left: 8px; white-space: nowrap;
+    padding: 2px 10px; border-radius: 999px; margin-left: 8px;
+    white-space: normal; overflow-wrap: anywhere; line-height: 1.35;
   }
   header .pending:empty { display: none; }
   header button.ghost {
@@ -156,6 +162,11 @@
     border-radius: 12px; white-space: normal; line-height: 1.25;
   }
   #tabbar button svg { width: 23px; height: 23px; }
+  /* 底部導覽長標籤（如 Estadistika/Pengaturan）不截斷：允許斷行 */
+  #tabbar button > span {
+    overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+    max-width: 100%;
+  }
   #tabbar button.active {
     background: #e3f0e4; color: var(--green-dark); box-shadow: none;
   }
@@ -181,7 +192,8 @@
     text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
   }
   header.compact .title { min-width: 0; }
-  header.compact .header-user { flex: none; }
+  header.compact { flex-wrap: wrap; }
+  header.compact .header-user { flex: 0 1 auto; min-width: 0; }
   header.compact .header-user { margin-top: 0; }
   header.compact .title { font-size: 17px; }
   header .title { display: flex; align-items: center; gap: 8px; }
@@ -214,6 +226,15 @@
     #statTabbar button, #settingsTabbar button, #financeTabbar button {
       font-size: 14px; padding: 8px 1px;
     }
+    /* 窄螢幕：表頭待送出 pill 與底部導覽長標籤防擠壓/截斷 */
+    header { padding: 12px 12px; }
+    header select { max-width: 112px; font-size: 15px; }
+    .header-user { gap: 6px; font-size: 15px; }
+    header .pending { font-size: 13px; padding: 2px 8px; margin-left: 4px; }
+    header button.ghost { padding: 10px 10px; font-size: 14px; }
+    #tabbar { padding-left: 3px; padding-right: 3px; }
+    #tabbar button { font-size: 13px; padding: 6px 1px; }
+    #tabbar button svg { width: 21px; height: 21px; }
   }
   .stat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .stat.wide { grid-column: span 2; }
@@ -1430,7 +1451,9 @@ const I18N = {
     actDeleteAttendance: '出勤刪除',
     actDailySettle: '當天現領',
     actSavePayroll: '薪資結算',
-    codeProtectedDelete: '系統關鍵值，不可刪除', busyError: '系統忙碌，請稍後再試', washBrokenInvalid: '「{field}」箱數不可為負數或空白，請確認', noPermAutoRefresh: '權限開通後會自動進入，不需重新登入', archivedDetailRef: '已封存總額為準；扣抵明細為目前紀錄，僅供參考', eggDeductOnlyHint: '本週僅有蛋款扣抵、尚無銷售，扣抵待結算（${amount}）', queueFailedPermanent: '待處理：送出失敗（{error}），可刪除此筆', depositAmountRequired: '預存金額必須大於 0', checkNoRequired: '支票有金額時，請填寫支票號碼', fieldRequired: '請填寫「{field}」', lossIntegerRequired: '損耗必須填寫整數隻數', hrNoAttendanceMonth: '該月尚無出勤紀錄', actApplyAccount: '帳號申請', actChangePassword: '變更密碼', actLogin: '登入', actClock: '打卡', actLoginFailed: '登入失敗', actLogout: '登出', actApproveAccount: '帳號核准', actRejectAccount: '帳號拒絕', saving: '儲存中…', errBreedRequired: '請選擇品種', errClientIdConflict: '此筆填報識別碼已用於不同內容，請重新填報送出', errEggChangeConfirm: '{date} 產蛋合計 {todayTotal} 箱，較前一日 {prevTotal} 箱變動 {changePct}%，確定數字沒填錯嗎？', errInvalidClientId: '填報識別碼不正確，請重新送出', errInvalidHouse: '棟別不正確：{value}', errProductRequired: '請選擇產品名稱', errWriteVerificationFailed: '寫入驗證失敗（{field} 未正確寫入），已取消該筆，請重新登錄', errAmountMismatch: '金額不一致，請確認現金與支票金額', errApplyRateLimit: '今日申請次數已達上限，請明天再試或聯絡管理者', errBadRenames: '改名資料格式不正確，請重新整理後再試', errBadWeekStart: '週起日期不正確（須為週六）', errCheckAmountRequired: '支票金額必須大於 0', errDailySettled: '已日結的紀錄不能修改或刪除', errDuplicateCheck: '支票號碼重複，請確認', errDuplicatePriceDate: '{date} 已有蛋價紀錄，請編輯該筆', errDuplicateRename: '改名重複：{value}', errEmptyRows: '無薪資資料可存檔', errHouseRequired: '請選擇棟別', errInvalidMethod: '預付方式不正確', errInvalidPayDay: '發薪日必須為 1–31', errInvalidPayType: '計薪方式不正確', errInvalidPayment: '付款方式不正確', errInvalidPieceSource: '計件來源不正確', errInvalidType: '預存類型不正確', errLoginLocked: '登入失敗次數過多，帳號已鎖定 10 分鐘，請稍後再試', errMissingPrice: '產地價格不足，無法結算，請先登錄蛋價', errNoSalesSettle: '該週無銷售也無蛋款扣抵，無法結算', errPriceDateOutOfRange: '蛋價日期 {date} 超出可登錄範圍', errProtectedDelete: '系統關鍵值不可刪除：{values}', errProtectedRename: '系統關鍵值不可改名：{values}', errRenameNewNotInList: '新名稱「{value}」不在清單中', errRenameOldNotFound: '找不到原名稱「{value}」', errRenameOldStillInList: '原名稱「{value}」仍在清單中，請確認改名', errWrongPassword: '目前密碼不正確', hrEmployedDays: '在職 {days} 天（{pct}%）', hrPieceBoxes: '計件 {n} 箱', queueLegacyConfirm: '有一筆未綁定帳號的舊待送出填報（{date}），確定以目前帳號送出嗎？取消將保留待處理。', queueLegacyCount: '（含 {n} 筆未綁定帳號的舊填報）', queueLegacyItem: '未綁定帳號的舊待送出填報', unsettledReceivable: '未結算應收', unsettledReceivableNote: '未封存週結算應收合計', salesMonthNote: '金額以週五歸屬月份計；箱數與筆數以銷售日期月份計', balanceNote: '銷售以週五歸屬月份計；收入、飼料、支出以日期月份計；支出不含蛋款扣除', expenseScopeNote: '支出含蛋款扣除（總覽收支差不含，避免雙計）', eggRateNote: '產蛋率以目前在養隻數計算', processing: '處理中…', eggChangeWarnDate: '{date} 產蛋合計 {today} 箱，跟前一日 {yesterday} 箱差了 {pct}%，確定數字沒填錯嗎？', errPayrollAfterLeave: '{name} 已離職，{month} 不可結算，請確認離職日', errPayrollBeforeHire: '{name} 入職日 {hireDate} 在結算月 {month} 之後，該月不可結算', errFutureMonth: '不可結算未來月份 {month}', errPayrollNetMismatch: '{name} 實領金額 ${net} 與計算值 ${expectedNet} 不一致，請重新結算', errPayrollNetNegative: '{name} 扣款＋勞健保超過基本薪資＋獎金，實領為負數，請確認', errPayrollAmountTooLarge: '{name} 金額 ${amount} 異常過大，請確認是否多打位數'
+    codeProtectedDelete: '系統關鍵值，不可刪除', busyError: '系統忙碌，請稍後再試', washBrokenInvalid: '「{field}」箱數不可為負數或空白，請確認', noPermAutoRefresh: '權限開通後會自動進入，不需重新登入', archivedDetailRef: '已封存總額為準；扣抵明細為目前紀錄，僅供參考', eggDeductOnlyHint: '本週僅有蛋款扣抵、尚無銷售，扣抵待結算（${amount}）', queueFailedPermanent: '待處理：送出失敗（{error}），可刪除此筆', depositAmountRequired: '預存金額必須大於 0', checkNoRequired: '支票有金額時，請填寫支票號碼', fieldRequired: '請填寫「{field}」', lossIntegerRequired: '損耗必須填寫整數隻數', hrNoAttendanceMonth: '該月尚無出勤紀錄', actApplyAccount: '帳號申請', actChangePassword: '變更密碼', actLogin: '登入', actClock: '打卡', actLoginFailed: '登入失敗', actLogout: '登出', actApproveAccount: '帳號核准', actRejectAccount: '帳號拒絕', saving: '儲存中…', errBreedRequired: '請選擇品種', errClientIdConflict: '此筆填報識別碼已用於不同內容，請重新填報送出', errEggChangeConfirm: '{date} 產蛋合計 {todayTotal} 箱，較前一日 {prevTotal} 箱變動 {changePct}%，確定數字沒填錯嗎？', errInvalidClientId: '填報識別碼不正確，請重新送出', errInvalidHouse: '棟別不正確：{value}', errProductRequired: '請選擇產品名稱', errWriteVerificationFailed: '寫入驗證失敗（{field} 未正確寫入），已取消該筆，請重新登錄', errAmountMismatch: '金額不一致，請確認現金與支票金額', errApplyRateLimit: '今日申請次數已達上限，請明天再試或聯絡管理者', errBadRenames: '改名資料格式不正確，請重新整理後再試', errBadWeekStart: '週起日期不正確（須為週六）', errCheckAmountRequired: '支票金額必須大於 0', errDailySettled: '已日結的紀錄不能修改或刪除', errDuplicateCheck: '支票號碼重複，請確認', errDuplicatePriceDate: '{date} 已有蛋價紀錄，請編輯該筆', errDuplicateRename: '改名重複：{value}', errEmptyRows: '無薪資資料可存檔', errHouseRequired: '請選擇棟別', errInvalidMethod: '預付方式不正確', errInvalidPayDay: '發薪日必須為 1–31', errInvalidPayType: '計薪方式不正確', errInvalidPayment: '付款方式不正確', errInvalidPieceSource: '計件來源不正確', errInvalidType: '預存類型不正確', errLoginLocked: '登入失敗次數過多，帳號已鎖定 10 分鐘，請稍後再試', errMissingPrice: '產地價格不足，無法結算，請先登錄蛋價', errNoSalesSettle: '該週無銷售也無蛋款扣抵，無法結算', errPriceDateOutOfRange: '蛋價日期 {date} 超出可登錄範圍', errProtectedDelete: '系統關鍵值不可刪除：{values}', errProtectedRename: '系統關鍵值不可改名：{values}', errRenameNewNotInList: '新名稱「{value}」不在清單中', errRenameOldNotFound: '找不到原名稱「{value}」', errRenameOldStillInList: '原名稱「{value}」仍在清單中，請確認改名', errWrongPassword: '目前密碼不正確', hrEmployedDays: '在職 {days} 天（{pct}%）', hrPieceBoxes: '計件 {n} 箱', queueLegacyConfirm: '有一筆未綁定帳號的舊待送出填報（{date}），確定以目前帳號送出嗎？取消將保留待處理。', queueLegacyCount: '（含 {n} 筆未綁定帳號的舊填報）', queueLegacyItem: '未綁定帳號的舊待送出填報', unsettledReceivable: '未結算應收', unsettledReceivableNote: '未封存週結算應收合計', salesMonthNote: '金額以週五歸屬月份計；箱數與筆數以銷售日期月份計', balanceNote: '銷售以週五歸屬月份計；收入、飼料、支出以日期月份計；支出不含蛋款扣除', expenseScopeNote: '支出含蛋款扣除（總覽收支差不含，避免雙計）', eggRateNote: '產蛋率以目前在養隻數計算', processing: '處理中…', eggChangeWarnDate: '{date} 產蛋合計 {today} 箱，跟前一日 {yesterday} 箱差了 {pct}%，確定數字沒填錯嗎？', errPayrollAfterLeave: '{name} 已離職，{month} 不可結算，請確認離職日', errPayrollBeforeHire: '{name} 入職日 {hireDate} 在結算月 {month} 之後，該月不可結算', errFutureMonth: '不可結算未來月份 {month}', errPayrollNetMismatch: '{name} 實領金額 ${net} 與計算值 ${expectedNet} 不一致，請重新結算', errPayrollNetNegative: '{name} 扣款＋勞健保超過基本薪資＋獎金，實領為負數，請確認', errPayrollAmountTooLarge: '{name} 金額 ${amount} 異常過大，請確認是否多打位數',
+    hrLegacyLeaveIgnored: '舊請假紀錄 {n} 天（非月薪不影響全勤）',
+    sheetReport: '填報回覆', sheetAccounts: '帳號管理', sheetHouseSummary: '雞舍彙總', sheetAuditLog: '系統異動日誌', sheetSalesLog: '銷售紀錄', sheetFeedLog: '飼料紀錄', sheetSpecialLog: '特配記錄', sheetExpenseLog: '雜項支出紀錄', sheetIncomeLog: '雜項收入紀錄', sheetBatch: '全場批次', sheetWeeklySales: '週銷售統計', sheetEmployeeMaster: '員工主檔', sheetCheckDetail: '支票明細', sheetDashboard: '手機儀表板', sheetSystemSettings: '系統設定', logSpecialMix: '特配', logTotalPrice: '總價', logListPrice: '牌價', logIntake: '入雞', logRow: '第{n}列', logNoChange: '無變更', logOpen: '開放', logClose: '關閉', logRename: '改名', logRemove: '移除', logContentUnchanged: '內容無增減', logAccountCreated: '帳號已建立', logPermsAllClosed: '權限全關閉', logNoSalesDeductOnly: '無銷售僅扣抵', logTotalItems: '共 {n} 項', logLinked: '連動 {n} 筆'
   },
   'vi': {
     appTitle: 'Hệ thống quản lý trang trại chăn nuôi Zhenxin',
@@ -1612,7 +1635,9 @@ const I18N = {
     actDeleteAttendance: 'Xóa chấm công',
     actDailySettle: 'Nhận tiền trong ngày',
     actSavePayroll: 'Quyết toán lương', finHR: 'Nhân sự', permHR: 'Nhân sự',
-    codeProtectedDelete: 'Giá trị hệ thống, không xóa được', busyError: 'Hệ thống bận, vui lòng thử lại sau', washBrokenInvalid: 'Số thùng "{field}" không được âm hoặc để trống, vui lòng kiểm tra', noPermAutoRefresh: 'Khi được cấp quyền, hệ thống sẽ tự vào, không cần đăng nhập lại', archivedDetailRef: 'Tổng đã lưu là chuẩn; chi tiết khấu trừ là bản ghi hiện tại, chỉ để tham khảo', eggDeductOnlyHint: 'Tuần này chỉ có khấu trừ tiền trứng, chưa có bán hàng; khoản khấu trừ chờ quyết toán (${amount})', queueFailedPermanent: 'Cần xử lý: gửi thất bại ({error}), có thể xóa mục này', depositAmountRequired: 'Số tiền đặt cọc phải lớn hơn 0', checkNoRequired: 'Khi séc có số tiền, vui lòng điền số séc', fieldRequired: 'Vui lòng điền "{field}"', lossIntegerRequired: 'Hao hụt phải là số nguyên con', hrNoAttendanceMonth: 'Tháng này chưa có chấm công', actApplyAccount: 'Đăng ký tài khoản', actChangePassword: 'Đổi mật khẩu', actLogin: 'Đăng nhập', actClock: 'Chấm công', actLoginFailed: 'Đăng nhập thất bại', actLogout: 'Đăng xuất', actApproveAccount: 'Duyệt tài khoản', actRejectAccount: 'Từ chối tài khoản', saving: 'Đang lưu…', errBreedRequired: 'Vui lòng chọn giống', errClientIdConflict: 'Mã báo cáo này đã dùng cho nội dung khác, hãy gửi lại', errEggChangeConfirm: '{date} tổng trứng {todayTotal} thùng, chênh {changePct}% so với hôm trước {prevTotal} thùng. Số liệu đúng không?', errInvalidClientId: 'Mã báo cáo không đúng, hãy gửi lại', errInvalidHouse: 'Chuồng không đúng: {value}', errProductRequired: 'Vui lòng chọn tên sản phẩm', errWriteVerificationFailed: 'Ghi dữ liệu thất bại ({field} chưa ghi đúng), đã hủy, hãy nhập lại', errAmountMismatch: 'Số tiền không khớp, kiểm tra tiền mặt và séc', errApplyRateLimit: 'Hôm nay đã đạt giới hạn đăng ký, thử lại ngày mai hoặc liên hệ quản trị', errBadRenames: 'Dữ liệu đổi tên không đúng, tải lại rồi thử lại', errBadWeekStart: 'Ngày đầu tuần không đúng (phải là thứ Bảy)', errCheckAmountRequired: 'Số tiền séc phải lớn hơn 0', errDailySettled: 'Bản ghi đã quyết toán ngày không sửa/xóa được', errDuplicateCheck: 'Số séc bị trùng, vui lòng kiểm tra', errDuplicatePriceDate: '{date} đã có giá trứng, hãy sửa bản ghi đó', errDuplicateRename: 'Đổi tên trùng: {value}', errEmptyRows: 'Không có dữ liệu lương để lưu', errHouseRequired: 'Vui lòng chọn chuồng', errInvalidMethod: 'Cách trả trước không đúng', errInvalidPayDay: 'Ngày trả lương phải từ 1–31', errInvalidPayType: 'Hình thức lương không đúng', errInvalidPayment: 'Cách thanh toán không đúng', errInvalidPieceSource: 'Nguồn tính khoán không đúng', errInvalidType: 'Loại đặt cọc không đúng', errLoginLocked: 'Đăng nhập sai quá nhiều, tài khoản bị khóa 10 phút, thử lại sau', errMissingPrice: 'Chưa đủ giá trứng, không quyết toán được; nhập giá trước', errNoSalesSettle: 'Tuần đó không có bán hàng hay khấu trừ, không quyết toán được', errPriceDateOutOfRange: 'Ngày giá trứng {date} ngoài phạm vi cho phép', errProtectedDelete: 'Giá trị hệ thống không xóa được: {values}', errProtectedRename: 'Giá trị hệ thống không đổi tên được: {values}', errRenameNewNotInList: 'Tên mới "{value}" không có trong danh sách', errRenameOldNotFound: 'Không tìm thấy tên cũ "{value}"', errRenameOldStillInList: 'Tên cũ "{value}" vẫn còn trong danh sách, kiểm tra đổi tên', errWrongPassword: 'Mật khẩu hiện tại không đúng', hrEmployedDays: 'Làm việc {days} ngày ({pct}%)', hrPieceBoxes: 'Khoán {n} thùng', queueLegacyConfirm: 'Có một báo cáo cũ chưa gắn tài khoản ({date}), gửi bằng tài khoản hiện tại? Hủy sẽ giữ lại.', queueLegacyCount: '(gồm {n} báo cáo cũ chưa gắn tài khoản)', queueLegacyItem: 'Báo cáo cũ chờ gửi chưa gắn tài khoản', unsettledReceivable: 'Phải thu chưa quyết toán', unsettledReceivableNote: 'Tổng phải thu các tuần chưa lưu', salesMonthNote: 'Số tiền theo tháng của thứ Sáu; thùng/số bản ghi theo tháng bán', balanceNote: 'Bán hàng theo tháng thứ Sáu; thu/thức ăn/chi theo tháng ngày; chi không gồm trừ tiền trứng', expenseScopeNote: 'Chi gồm trừ tiền trứng (tổng quan không gồm, tránh tính hai lần)', eggRateNote: 'Tỷ lệ đẻ tính theo số gà hiện có', processing: 'Đang xử lý…', eggChangeWarnDate: '{date} tổng trứng {today} thùng, chênh {pct}% so với hôm trước {yesterday} thùng. Số liệu đúng không?', errPayrollAfterLeave: '{name} đã nghỉ việc, không thể quyết toán tháng {month}, vui lòng kiểm tra ngày nghỉ việc', errPayrollBeforeHire: 'Ngày vào làm {hireDate} của {name} sau tháng quyết toán {month}, không thể quyết toán tháng đó', errFutureMonth: 'Không thể quyết toán tháng tương lai {month}', errPayrollNetMismatch: 'Lương thực lĩnh của {name} ${net} không khớp với số tính được ${expectedNet}, vui lòng quyết toán lại', errPayrollNetNegative: 'Khấu trừ + bảo hiểm của {name} vượt lương cơ bản + thưởng, lương thực lĩnh âm, vui lòng kiểm tra', errPayrollAmountTooLarge: 'Số tiền của {name} ${amount} lớn bất thường, vui lòng kiểm tra có nhập thừa chữ số không'
+    codeProtectedDelete: 'Giá trị hệ thống, không xóa được', busyError: 'Hệ thống bận, vui lòng thử lại sau', washBrokenInvalid: 'Số thùng "{field}" không được âm hoặc để trống, vui lòng kiểm tra', noPermAutoRefresh: 'Khi được cấp quyền, hệ thống sẽ tự vào, không cần đăng nhập lại', archivedDetailRef: 'Tổng đã lưu là chuẩn; chi tiết khấu trừ là bản ghi hiện tại, chỉ để tham khảo', eggDeductOnlyHint: 'Tuần này chỉ có khấu trừ tiền trứng, chưa có bán hàng; khoản khấu trừ chờ quyết toán (${amount})', queueFailedPermanent: 'Cần xử lý: gửi thất bại ({error}), có thể xóa mục này', depositAmountRequired: 'Số tiền đặt cọc phải lớn hơn 0', checkNoRequired: 'Khi séc có số tiền, vui lòng điền số séc', fieldRequired: 'Vui lòng điền "{field}"', lossIntegerRequired: 'Hao hụt phải là số nguyên con', hrNoAttendanceMonth: 'Tháng này chưa có chấm công', actApplyAccount: 'Đăng ký tài khoản', actChangePassword: 'Đổi mật khẩu', actLogin: 'Đăng nhập', actClock: 'Chấm công', actLoginFailed: 'Đăng nhập thất bại', actLogout: 'Đăng xuất', actApproveAccount: 'Duyệt tài khoản', actRejectAccount: 'Từ chối tài khoản', saving: 'Đang lưu…', errBreedRequired: 'Vui lòng chọn giống', errClientIdConflict: 'Mã báo cáo này đã dùng cho nội dung khác, hãy gửi lại', errEggChangeConfirm: '{date} tổng trứng {todayTotal} thùng, chênh {changePct}% so với hôm trước {prevTotal} thùng. Số liệu đúng không?', errInvalidClientId: 'Mã báo cáo không đúng, hãy gửi lại', errInvalidHouse: 'Chuồng không đúng: {value}', errProductRequired: 'Vui lòng chọn tên sản phẩm', errWriteVerificationFailed: 'Ghi dữ liệu thất bại ({field} chưa ghi đúng), đã hủy, hãy nhập lại', errAmountMismatch: 'Số tiền không khớp, kiểm tra tiền mặt và séc', errApplyRateLimit: 'Hôm nay đã đạt giới hạn đăng ký, thử lại ngày mai hoặc liên hệ quản trị', errBadRenames: 'Dữ liệu đổi tên không đúng, tải lại rồi thử lại', errBadWeekStart: 'Ngày đầu tuần không đúng (phải là thứ Bảy)', errCheckAmountRequired: 'Số tiền séc phải lớn hơn 0', errDailySettled: 'Bản ghi đã quyết toán ngày không sửa/xóa được', errDuplicateCheck: 'Số séc bị trùng, vui lòng kiểm tra', errDuplicatePriceDate: '{date} đã có giá trứng, hãy sửa bản ghi đó', errDuplicateRename: 'Đổi tên trùng: {value}', errEmptyRows: 'Không có dữ liệu lương để lưu', errHouseRequired: 'Vui lòng chọn chuồng', errInvalidMethod: 'Cách trả trước không đúng', errInvalidPayDay: 'Ngày trả lương phải từ 1–31', errInvalidPayType: 'Hình thức lương không đúng', errInvalidPayment: 'Cách thanh toán không đúng', errInvalidPieceSource: 'Nguồn tính khoán không đúng', errInvalidType: 'Loại đặt cọc không đúng', errLoginLocked: 'Đăng nhập sai quá nhiều, tài khoản bị khóa 10 phút, thử lại sau', errMissingPrice: 'Chưa đủ giá trứng, không quyết toán được; nhập giá trước', errNoSalesSettle: 'Tuần đó không có bán hàng hay khấu trừ, không quyết toán được', errPriceDateOutOfRange: 'Ngày giá trứng {date} ngoài phạm vi cho phép', errProtectedDelete: 'Giá trị hệ thống không xóa được: {values}', errProtectedRename: 'Giá trị hệ thống không đổi tên được: {values}', errRenameNewNotInList: 'Tên mới "{value}" không có trong danh sách', errRenameOldNotFound: 'Không tìm thấy tên cũ "{value}"', errRenameOldStillInList: 'Tên cũ "{value}" vẫn còn trong danh sách, kiểm tra đổi tên', errWrongPassword: 'Mật khẩu hiện tại không đúng', hrEmployedDays: 'Làm việc {days} ngày ({pct}%)', hrPieceBoxes: 'Khoán {n} thùng', queueLegacyConfirm: 'Có một báo cáo cũ chưa gắn tài khoản ({date}), gửi bằng tài khoản hiện tại? Hủy sẽ giữ lại.', queueLegacyCount: '(gồm {n} báo cáo cũ chưa gắn tài khoản)', queueLegacyItem: 'Báo cáo cũ chờ gửi chưa gắn tài khoản', unsettledReceivable: 'Phải thu chưa quyết toán', unsettledReceivableNote: 'Tổng phải thu các tuần chưa lưu', salesMonthNote: 'Số tiền theo tháng của thứ Sáu; thùng/số bản ghi theo tháng bán', balanceNote: 'Bán hàng theo tháng thứ Sáu; thu/thức ăn/chi theo tháng ngày; chi không gồm trừ tiền trứng', expenseScopeNote: 'Chi gồm trừ tiền trứng (tổng quan không gồm, tránh tính hai lần)', eggRateNote: 'Tỷ lệ đẻ tính theo số gà hiện có', processing: 'Đang xử lý…', eggChangeWarnDate: '{date} tổng trứng {today} thùng, chênh {pct}% so với hôm trước {yesterday} thùng. Số liệu đúng không?', errPayrollAfterLeave: '{name} đã nghỉ việc, không thể quyết toán tháng {month}, vui lòng kiểm tra ngày nghỉ việc', errPayrollBeforeHire: 'Ngày vào làm {hireDate} của {name} sau tháng quyết toán {month}, không thể quyết toán tháng đó', errFutureMonth: 'Không thể quyết toán tháng tương lai {month}', errPayrollNetMismatch: 'Lương thực lĩnh của {name} ${net} không khớp với số tính được ${expectedNet}, vui lòng quyết toán lại', errPayrollNetNegative: 'Khấu trừ + bảo hiểm của {name} vượt lương cơ bản + thưởng, lương thực lĩnh âm, vui lòng kiểm tra', errPayrollAmountTooLarge: 'Số tiền của {name} ${amount} lớn bất thường, vui lòng kiểm tra có nhập thừa chữ số không',
+    hrLegacyLeaveIgnored: 'Nghỉ cũ {n} ngày (không ảnh hưởng thưởng chuyên cần)',
+    sheetReport: 'Phiếu báo cáo', sheetAccounts: 'Quản lý tài khoản', sheetHouseSummary: 'Tổng hợp chuồng', sheetAuditLog: 'Nhật ký thay đổi hệ thống', sheetSalesLog: 'Hồ sơ bán hàng', sheetFeedLog: 'Hồ sơ thức ăn', sheetSpecialLog: 'Hồ sơ công thức đặc biệt', sheetExpenseLog: 'Hồ sơ chi khác', sheetIncomeLog: 'Hồ sơ thu khác', sheetBatch: 'Lô toàn trại', sheetWeeklySales: 'Thống kê bán hàng tuần', sheetEmployeeMaster: 'Danh sách nhân viên', sheetCheckDetail: 'Chi tiết séc', sheetDashboard: 'Bảng điều khiển di động', sheetSystemSettings: 'Cài đặt hệ thống', logSpecialMix: 'Công thức đặc biệt', logTotalPrice: 'Tổng giá', logListPrice: 'Giá niêm yết', logIntake: 'Nhập gà', logRow: 'Dòng {n}', logNoChange: 'Không thay đổi', logOpen: 'Mở quyền', logClose: 'Đóng quyền', logRename: 'Đổi tên', logRemove: 'Đã xóa', logContentUnchanged: 'Nội dung không đổi', logAccountCreated: 'Đã tạo tài khoản', logPermsAllClosed: 'Tất cả quyền đã đóng', logNoSalesDeductOnly: 'Không bán, chỉ khấu trừ', logTotalItems: 'Tổng {n} mục', logLinked: 'liên kết {n} bản ghi'
   },
   'id': {
     appTitle: 'Sistem Manajemen Peternakan Zhenxin',
@@ -1795,7 +1820,9 @@ const I18N = {
     actDeleteAttendance: 'Hapus Absensi',
     actDailySettle: 'Bayar Hari Itu',
     actSavePayroll: 'Penggajian', finHR: 'HR', permHR: 'HR',
-    codeProtectedDelete: 'Nilai sistem, tidak bisa dihapus', busyError: 'Sistem sibuk, silakan coba lagi nanti', washBrokenInvalid: 'Jumlah kotak "{field}" tidak boleh negatif atau kosong, periksa lagi', noPermAutoRefresh: 'Setelah izin diberikan, Anda akan masuk otomatis tanpa login ulang', archivedDetailRef: 'Total tersimpan yang berlaku; rincian potongan adalah catatan saat ini, hanya referensi', eggDeductOnlyHint: 'Minggu ini hanya ada potongan pembayaran telur, belum ada penjualan; potongan menunggu settlement (${amount})', queueFailedPermanent: 'Perlu ditangani: gagal terkirim ({error}), item ini bisa dihapus', depositAmountRequired: 'Jumlah deposit harus lebih dari 0', checkNoRequired: 'Jika cek ada jumlahnya, isi nomor cek', fieldRequired: 'Isi "{field}"', lossIntegerRequired: 'Kematian harus bilangan bulat ekor', hrNoAttendanceMonth: 'Belum ada absensi bulan ini', actApplyAccount: 'Pendaftaran Akun', actChangePassword: 'Ganti Kata Sandi', actLogin: 'Masuk', actClock: 'Absensi', actLoginFailed: 'Gagal Masuk', actLogout: 'Keluar', actApproveAccount: 'Setujui Akun', actRejectAccount: 'Tolak Akun', saving: 'Menyimpan…', errBreedRequired: 'Pilih jenis', errClientIdConflict: 'ID laporan ini sudah dipakai untuk isi lain, kirim ulang', errEggChangeConfirm: '{date} total telur {todayTotal} kotak, beda {changePct}% dari hari sebelumnya {prevTotal} kotak. Angkanya benar?', errInvalidClientId: 'ID laporan tidak benar, kirim ulang', errInvalidHouse: 'Kandang tidak benar: {value}', errProductRequired: 'Pilih nama produk', errWriteVerificationFailed: 'Verifikasi tulis gagal ({field} tidak tertulis), dibatalkan, input ulang', errAmountMismatch: 'Jumlah tidak cocok, periksa tunai dan cek', errApplyRateLimit: 'Batas pendaftaran hari ini tercapai, coba besok atau hubungi admin', errBadRenames: 'Data ganti nama tidak benar, muat ulang lalu coba lagi', errBadWeekStart: 'Tanggal awal minggu salah (harus Sabtu)', errCheckAmountRequired: 'Jumlah cek harus lebih dari 0', errDailySettled: 'Catatan yang sudah dibayar harian tidak bisa diubah/dihapus', errDuplicateCheck: 'Nomor cek duplikat, periksa lagi', errDuplicatePriceDate: '{date} sudah ada harga telur, edit catatan itu', errDuplicateRename: 'Ganti nama duplikat: {value}', errEmptyRows: 'Tidak ada data gaji untuk disimpan', errHouseRequired: 'Pilih kandang', errInvalidMethod: 'Cara pembayaran di muka salah', errInvalidPayDay: 'Tanggal gajian harus 1–31', errInvalidPayType: 'Cara gaji tidak benar', errInvalidPayment: 'Cara bayar tidak benar', errInvalidPieceSource: 'Sumber borongan tidak benar', errInvalidType: 'Jenis deposit tidak benar', errLoginLocked: 'Terlalu banyak gagal masuk, akun terkunci 10 menit, coba lagi nanti', errMissingPrice: 'Harga telur kurang, tidak bisa settlement; input harga dulu', errNoSalesSettle: 'Minggu itu tidak ada penjualan/potongan, tidak bisa settlement', errPriceDateOutOfRange: 'Tanggal harga telur {date} di luar rentang', errProtectedDelete: 'Nilai sistem tidak bisa dihapus: {values}', errProtectedRename: 'Nilai sistem tidak bisa diubah namanya: {values}', errRenameNewNotInList: 'Nama baru "{value}" tidak ada di daftar', errRenameOldNotFound: 'Nama lama "{value}" tidak ditemukan', errRenameOldStillInList: 'Nama lama "{value}" masih ada di daftar, periksa ganti nama', errWrongPassword: 'Kata sandi saat ini salah', hrEmployedDays: 'Bekerja {days} hari ({pct}%)', hrPieceBoxes: 'Borongan {n} kotak', queueLegacyConfirm: 'Ada laporan lama tanpa akun ({date}), kirim dengan akun ini? Batal akan menyimpannya.', queueLegacyCount: '(termasuk {n} laporan lama tanpa akun)', queueLegacyItem: 'Laporan lama menunggu terkirim tanpa akun', unsettledReceivable: 'Piutang belum settlement', unsettledReceivableNote: 'Total piutang minggu yang belum diarsipkan', salesMonthNote: 'Jumlah menurut bulan Jumat; kotak/catatan menurut bulan penjualan', balanceNote: 'Penjualan menurut bulan Jumat; pendapatan/pakan/pengeluaran menurut bulan tanggal; pengeluaran tanpa potongan telur', expenseScopeNote: 'Pengeluaran termasuk potongan telur (ringkasan tidak, agar tidak dobel)', eggRateNote: 'Tingkat bertelur dihitung dari ayam saat ini', processing: 'Memproses…', eggChangeWarnDate: '{date} total telur {today} kotak, beda {pct}% dari hari sebelumnya {yesterday} kotak. Angkanya benar?', errPayrollAfterLeave: '{name} sudah berhenti kerja, bulan {month} tidak bisa digaji, periksa tanggal berhenti', errPayrollBeforeHire: 'Tanggal masuk {name} {hireDate} setelah bulan penggajian {month}, bulan itu tidak bisa digaji', errFutureMonth: 'Tidak bisa menggaji bulan mendatang {month}', errPayrollNetMismatch: 'Gaji bersih {name} ${net} tidak sama dengan hasil hitungan ${expectedNet}, hitung ulang', errPayrollNetNegative: 'Potongan + asuransi {name} melebihi gaji pokok + bonus, gaji bersih negatif, periksa lagi', errPayrollAmountTooLarge: 'Jumlah {name} ${amount} terlalu besar, periksa apakah kelebihan digit'
+    codeProtectedDelete: 'Nilai sistem, tidak bisa dihapus', busyError: 'Sistem sibuk, silakan coba lagi nanti', washBrokenInvalid: 'Jumlah kotak "{field}" tidak boleh negatif atau kosong, periksa lagi', noPermAutoRefresh: 'Setelah izin diberikan, Anda akan masuk otomatis tanpa login ulang', archivedDetailRef: 'Total tersimpan yang berlaku; rincian potongan adalah catatan saat ini, hanya referensi', eggDeductOnlyHint: 'Minggu ini hanya ada potongan pembayaran telur, belum ada penjualan; potongan menunggu settlement (${amount})', queueFailedPermanent: 'Perlu ditangani: gagal terkirim ({error}), item ini bisa dihapus', depositAmountRequired: 'Jumlah deposit harus lebih dari 0', checkNoRequired: 'Jika cek ada jumlahnya, isi nomor cek', fieldRequired: 'Isi "{field}"', lossIntegerRequired: 'Kematian harus bilangan bulat ekor', hrNoAttendanceMonth: 'Belum ada absensi bulan ini', actApplyAccount: 'Pendaftaran Akun', actChangePassword: 'Ganti Kata Sandi', actLogin: 'Masuk', actClock: 'Absensi', actLoginFailed: 'Gagal Masuk', actLogout: 'Keluar', actApproveAccount: 'Setujui Akun', actRejectAccount: 'Tolak Akun', saving: 'Menyimpan…', errBreedRequired: 'Pilih jenis', errClientIdConflict: 'ID laporan ini sudah dipakai untuk isi lain, kirim ulang', errEggChangeConfirm: '{date} total telur {todayTotal} kotak, beda {changePct}% dari hari sebelumnya {prevTotal} kotak. Angkanya benar?', errInvalidClientId: 'ID laporan tidak benar, kirim ulang', errInvalidHouse: 'Kandang tidak benar: {value}', errProductRequired: 'Pilih nama produk', errWriteVerificationFailed: 'Verifikasi tulis gagal ({field} tidak tertulis), dibatalkan, input ulang', errAmountMismatch: 'Jumlah tidak cocok, periksa tunai dan cek', errApplyRateLimit: 'Batas pendaftaran hari ini tercapai, coba besok atau hubungi admin', errBadRenames: 'Data ganti nama tidak benar, muat ulang lalu coba lagi', errBadWeekStart: 'Tanggal awal minggu salah (harus Sabtu)', errCheckAmountRequired: 'Jumlah cek harus lebih dari 0', errDailySettled: 'Catatan yang sudah dibayar harian tidak bisa diubah/dihapus', errDuplicateCheck: 'Nomor cek duplikat, periksa lagi', errDuplicatePriceDate: '{date} sudah ada harga telur, edit catatan itu', errDuplicateRename: 'Ganti nama duplikat: {value}', errEmptyRows: 'Tidak ada data gaji untuk disimpan', errHouseRequired: 'Pilih kandang', errInvalidMethod: 'Cara pembayaran di muka salah', errInvalidPayDay: 'Tanggal gajian harus 1–31', errInvalidPayType: 'Cara gaji tidak benar', errInvalidPayment: 'Cara bayar tidak benar', errInvalidPieceSource: 'Sumber borongan tidak benar', errInvalidType: 'Jenis deposit tidak benar', errLoginLocked: 'Terlalu banyak gagal masuk, akun terkunci 10 menit, coba lagi nanti', errMissingPrice: 'Harga telur kurang, tidak bisa settlement; input harga dulu', errNoSalesSettle: 'Minggu itu tidak ada penjualan/potongan, tidak bisa settlement', errPriceDateOutOfRange: 'Tanggal harga telur {date} di luar rentang', errProtectedDelete: 'Nilai sistem tidak bisa dihapus: {values}', errProtectedRename: 'Nilai sistem tidak bisa diubah namanya: {values}', errRenameNewNotInList: 'Nama baru "{value}" tidak ada di daftar', errRenameOldNotFound: 'Nama lama "{value}" tidak ditemukan', errRenameOldStillInList: 'Nama lama "{value}" masih ada di daftar, periksa ganti nama', errWrongPassword: 'Kata sandi saat ini salah', hrEmployedDays: 'Bekerja {days} hari ({pct}%)', hrPieceBoxes: 'Borongan {n} kotak', queueLegacyConfirm: 'Ada laporan lama tanpa akun ({date}), kirim dengan akun ini? Batal akan menyimpannya.', queueLegacyCount: '(termasuk {n} laporan lama tanpa akun)', queueLegacyItem: 'Laporan lama menunggu terkirim tanpa akun', unsettledReceivable: 'Piutang belum settlement', unsettledReceivableNote: 'Total piutang minggu yang belum diarsipkan', salesMonthNote: 'Jumlah menurut bulan Jumat; kotak/catatan menurut bulan penjualan', balanceNote: 'Penjualan menurut bulan Jumat; pendapatan/pakan/pengeluaran menurut bulan tanggal; pengeluaran tanpa potongan telur', expenseScopeNote: 'Pengeluaran termasuk potongan telur (ringkasan tidak, agar tidak dobel)', eggRateNote: 'Tingkat bertelur dihitung dari ayam saat ini', processing: 'Memproses…', eggChangeWarnDate: '{date} total telur {today} kotak, beda {pct}% dari hari sebelumnya {yesterday} kotak. Angkanya benar?', errPayrollAfterLeave: '{name} sudah berhenti kerja, bulan {month} tidak bisa digaji, periksa tanggal berhenti', errPayrollBeforeHire: 'Tanggal masuk {name} {hireDate} setelah bulan penggajian {month}, bulan itu tidak bisa digaji', errFutureMonth: 'Tidak bisa menggaji bulan mendatang {month}', errPayrollNetMismatch: 'Gaji bersih {name} ${net} tidak sama dengan hasil hitungan ${expectedNet}, hitung ulang', errPayrollNetNegative: 'Potongan + asuransi {name} melebihi gaji pokok + bonus, gaji bersih negatif, periksa lagi', errPayrollAmountTooLarge: 'Jumlah {name} ${amount} terlalu besar, periksa apakah kelebihan digit',
+    hrLegacyLeaveIgnored: 'Catatan cuti lama {n} hari (tidak memengaruhi bonus kehadiran)',
+    sheetReport: 'Laporan Harian Masuk', sheetAccounts: 'Manajemen Akun', sheetHouseSummary: 'Ringkasan Kandang', sheetAuditLog: 'Log Perubahan Sistem', sheetSalesLog: 'Catatan Penjualan', sheetFeedLog: 'Catatan Pakan', sheetSpecialLog: 'Catatan Campuran Khusus', sheetExpenseLog: 'Catatan Pengeluaran Lain', sheetIncomeLog: 'Catatan Pendapatan Lain', sheetBatch: 'Batch Seluruh Peternakan', sheetWeeklySales: 'Statistik Penjualan Mingguan', sheetEmployeeMaster: 'Data Induk Karyawan', sheetCheckDetail: 'Rincian Cek', sheetDashboard: 'Dasbor Seluler', sheetSystemSettings: 'Pengaturan Sistem', logSpecialMix: 'Campuran Khusus', logTotalPrice: 'Harga Total', logListPrice: 'Harga Daftar', logIntake: 'Masuk Ayam', logRow: 'Baris {n}', logNoChange: 'Tidak Ada Perubahan', logOpen: 'Dibuka', logClose: 'Ditutup', logRename: 'Ganti Nama', logRemove: 'Dihapus', logContentUnchanged: 'Isi Tidak Berubah', logAccountCreated: 'Akun Dibuat', logPermsAllClosed: 'Semua Izin Ditutup', logNoSalesDeductOnly: 'Tanpa Penjualan, Hanya Potongan', logTotalItems: 'Total {n} item', logLinked: 'terhubung {n} catatan'
   },
   'en': {
     appTitle: 'Zhenxin Livestock Farm Management System',
@@ -1978,7 +2005,9 @@ const I18N = {
     actDeleteAttendance: 'Delete Attendance',
     actDailySettle: 'Same-day Pay',
     actSavePayroll: 'Payroll', finHR: 'HR', permHR: 'HR',
-    codeProtectedDelete: 'System value, cannot delete', busyError: 'System busy, please try again later', washBrokenInvalid: '"{field}" boxes cannot be negative or blank. Please check.', noPermAutoRefresh: 'Once access is granted, you will enter automatically without logging in again.', archivedDetailRef: 'Archived total prevails; deduction details are current records, for reference only', eggDeductOnlyHint: 'This week has only an egg-payment deduction and no sales yet; deduction pending settlement (${amount})', queueFailedPermanent: 'Needs attention: sending failed ({error}); this item can be deleted', depositAmountRequired: 'Deposit amount must be greater than 0', checkNoRequired: 'Enter the check number when a check amount is entered', fieldRequired: 'Please fill in "{field}"', lossIntegerRequired: 'Loss must be a whole number of birds', hrNoAttendanceMonth: 'No attendance records this month', actApplyAccount: 'Account Application', actChangePassword: 'Change Password', actLogin: 'Login', actClock: 'Clock In/Out', actLoginFailed: 'Login Failed', actLogout: 'Logout', actApproveAccount: 'Account Approved', actRejectAccount: 'Account Rejected', saving: 'Saving…', errBreedRequired: 'Please select a breed.', errClientIdConflict: 'This report ID was used for different content. Please submit again.', errEggChangeConfirm: '{date} total eggs {todayTotal} boxes, {changePct}% different from the previous day {prevTotal} boxes. Are the numbers correct?', errInvalidClientId: 'Invalid report ID. Please submit again.', errInvalidHouse: 'Invalid house: {value}', errProductRequired: 'Please select a product.', errWriteVerificationFailed: 'Write verification failed ({field} not written). Cancelled; please re-enter.', errAmountMismatch: 'Amounts do not match. Check cash and check amounts.', errApplyRateLimit: 'Daily application limit reached. Try tomorrow or contact the admin.', errBadRenames: 'Invalid rename data. Reload and try again.', errBadWeekStart: 'Invalid week start (must be Saturday).', errCheckAmountRequired: 'Check amount must be over 0.', errDailySettled: 'Daily-settled records cannot be changed or deleted.', errDuplicateCheck: 'Duplicate check number. Please check.', errDuplicatePriceDate: 'An egg price already exists for {date}. Edit that record.', errDuplicateRename: 'Duplicate rename: {value}', errEmptyRows: 'No payroll data to save.', errHouseRequired: 'Please select a house.', errInvalidMethod: 'Invalid prepayment method.', errInvalidPayDay: 'Pay day must be 1–31.', errInvalidPayType: 'Invalid pay type.', errInvalidPayment: 'Invalid payment method.', errInvalidPieceSource: 'Invalid piecework source.', errInvalidType: 'Invalid deposit type.', errLoginLocked: 'Too many failed logins. Account locked for 10 minutes; try again later.', errMissingPrice: 'Missing egg prices; cannot settle. Enter prices first.', errNoSalesSettle: 'No sales or deductions that week; cannot settle.', errPriceDateOutOfRange: 'Egg price date {date} is out of range.', errProtectedDelete: 'System values cannot be deleted: {values}', errProtectedRename: 'System values cannot be renamed: {values}', errRenameNewNotInList: 'New name "{value}" is not in the list.', errRenameOldNotFound: 'Old name "{value}" not found.', errRenameOldStillInList: 'Old name "{value}" is still in the list. Check the rename.', errWrongPassword: 'Current password is incorrect.', hrEmployedDays: 'Employed {days} days ({pct}%)', hrPieceBoxes: 'Piecework {n} boxes', queueLegacyConfirm: 'An old queued report ({date}) has no account bound. Send it as the current account? Cancel keeps it pending.', queueLegacyCount: '(incl. {n} old report(s) with no account)', queueLegacyItem: 'Old queued report with no account bound', unsettledReceivable: 'Unsettled Receivable', unsettledReceivableNote: 'Total receivable of unarchived weeks', salesMonthNote: 'Amount by Friday\'s month; boxes/records by sale-date month', balanceNote: 'Sales by Friday\'s month; income/feed/expenses by date month; expenses exclude egg-payment deductions', expenseScopeNote: 'Expenses include egg-payment deductions (overview balance excludes them to avoid double counting)', eggRateNote: 'Laying rate uses current bird count', processing: 'Processing…', eggChangeWarnDate: '{date} total eggs {today} boxes, {pct}% different from the previous day {yesterday} boxes. Are the numbers correct?', errPayrollAfterLeave: '{name} has left; {month} cannot be settled. Please check the leave date.', errPayrollBeforeHire: '{name} started on {hireDate}, after the payroll month {month}; that month cannot be settled.', errFutureMonth: 'Cannot settle a future month: {month}', errPayrollNetMismatch: '{name}: net pay ${net} does not match the calculated ${expectedNet}. Please recalculate.', errPayrollNetNegative: '{name}: deductions + insurance exceed base pay + bonus; net pay is negative. Please check.', errPayrollAmountTooLarge: '{name}: amount ${amount} is unusually large. Please check for an extra digit.'
+    codeProtectedDelete: 'System value, cannot delete', busyError: 'System busy, please try again later', washBrokenInvalid: '"{field}" boxes cannot be negative or blank. Please check.', noPermAutoRefresh: 'Once access is granted, you will enter automatically without logging in again.', archivedDetailRef: 'Archived total prevails; deduction details are current records, for reference only', eggDeductOnlyHint: 'This week has only an egg-payment deduction and no sales yet; deduction pending settlement (${amount})', queueFailedPermanent: 'Needs attention: sending failed ({error}); this item can be deleted', depositAmountRequired: 'Deposit amount must be greater than 0', checkNoRequired: 'Enter the check number when a check amount is entered', fieldRequired: 'Please fill in "{field}"', lossIntegerRequired: 'Loss must be a whole number of birds', hrNoAttendanceMonth: 'No attendance records this month', actApplyAccount: 'Account Application', actChangePassword: 'Change Password', actLogin: 'Login', actClock: 'Clock In/Out', actLoginFailed: 'Login Failed', actLogout: 'Logout', actApproveAccount: 'Account Approved', actRejectAccount: 'Account Rejected', saving: 'Saving…', errBreedRequired: 'Please select a breed.', errClientIdConflict: 'This report ID was used for different content. Please submit again.', errEggChangeConfirm: '{date} total eggs {todayTotal} boxes, {changePct}% different from the previous day {prevTotal} boxes. Are the numbers correct?', errInvalidClientId: 'Invalid report ID. Please submit again.', errInvalidHouse: 'Invalid house: {value}', errProductRequired: 'Please select a product.', errWriteVerificationFailed: 'Write verification failed ({field} not written). Cancelled; please re-enter.', errAmountMismatch: 'Amounts do not match. Check cash and check amounts.', errApplyRateLimit: 'Daily application limit reached. Try tomorrow or contact the admin.', errBadRenames: 'Invalid rename data. Reload and try again.', errBadWeekStart: 'Invalid week start (must be Saturday).', errCheckAmountRequired: 'Check amount must be over 0.', errDailySettled: 'Daily-settled records cannot be changed or deleted.', errDuplicateCheck: 'Duplicate check number. Please check.', errDuplicatePriceDate: 'An egg price already exists for {date}. Edit that record.', errDuplicateRename: 'Duplicate rename: {value}', errEmptyRows: 'No payroll data to save.', errHouseRequired: 'Please select a house.', errInvalidMethod: 'Invalid prepayment method.', errInvalidPayDay: 'Pay day must be 1–31.', errInvalidPayType: 'Invalid pay type.', errInvalidPayment: 'Invalid payment method.', errInvalidPieceSource: 'Invalid piecework source.', errInvalidType: 'Invalid deposit type.', errLoginLocked: 'Too many failed logins. Account locked for 10 minutes; try again later.', errMissingPrice: 'Missing egg prices; cannot settle. Enter prices first.', errNoSalesSettle: 'No sales or deductions that week; cannot settle.', errPriceDateOutOfRange: 'Egg price date {date} is out of range.', errProtectedDelete: 'System values cannot be deleted: {values}', errProtectedRename: 'System values cannot be renamed: {values}', errRenameNewNotInList: 'New name "{value}" is not in the list.', errRenameOldNotFound: 'Old name "{value}" not found.', errRenameOldStillInList: 'Old name "{value}" is still in the list. Check the rename.', errWrongPassword: 'Current password is incorrect.', hrEmployedDays: 'Employed {days} days ({pct}%)', hrPieceBoxes: 'Piecework {n} boxes', queueLegacyConfirm: 'An old queued report ({date}) has no account bound. Send it as the current account? Cancel keeps it pending.', queueLegacyCount: '(incl. {n} old report(s) with no account)', queueLegacyItem: 'Old queued report with no account bound', unsettledReceivable: 'Unsettled Receivable', unsettledReceivableNote: 'Total receivable of unarchived weeks', salesMonthNote: 'Amount by Friday\'s month; boxes/records by sale-date month', balanceNote: 'Sales by Friday\'s month; income/feed/expenses by date month; expenses exclude egg-payment deductions', expenseScopeNote: 'Expenses include egg-payment deductions (overview balance excludes them to avoid double counting)', eggRateNote: 'Laying rate uses current bird count', processing: 'Processing…', eggChangeWarnDate: '{date} total eggs {today} boxes, {pct}% different from the previous day {yesterday} boxes. Are the numbers correct?', errPayrollAfterLeave: '{name} has left; {month} cannot be settled. Please check the leave date.', errPayrollBeforeHire: '{name} started on {hireDate}, after the payroll month {month}; that month cannot be settled.', errFutureMonth: 'Cannot settle a future month: {month}', errPayrollNetMismatch: '{name}: net pay ${net} does not match the calculated ${expectedNet}. Please recalculate.', errPayrollNetNegative: '{name}: deductions + insurance exceed base pay + bonus; net pay is negative. Please check.', errPayrollAmountTooLarge: '{name}: amount ${amount} is unusually large. Please check for an extra digit.',
+    hrLegacyLeaveIgnored: 'Legacy leave records: {n} day(s) (does not affect attendance bonus)',
+    sheetReport: 'Daily Report Responses', sheetAccounts: 'Account Management', sheetHouseSummary: 'House Summary', sheetAuditLog: 'System Change Log', sheetSalesLog: 'Sales Records', sheetFeedLog: 'Feed Records', sheetSpecialLog: 'Special-Mix Records', sheetExpenseLog: 'Misc Expense Records', sheetIncomeLog: 'Misc Income Records', sheetBatch: 'Whole-Farm Batches', sheetWeeklySales: 'Weekly Sales Statistics', sheetEmployeeMaster: 'Employee Master', sheetCheckDetail: 'Check Details', sheetDashboard: 'Mobile Dashboard', sheetSystemSettings: 'System Settings', logSpecialMix: 'Special-Mix', logTotalPrice: 'Total Price', logListPrice: 'List Price', logIntake: 'Bird Intake', logRow: 'Row {n}', logNoChange: 'No Changes', logOpen: 'Opened', logClose: 'Closed', logRename: 'Renamed', logRemove: 'Removed', logContentUnchanged: 'Content Unchanged', logAccountCreated: 'Account Created', logPermsAllClosed: 'All Permissions Closed', logNoSalesDeductOnly: 'No Sales, Deduction Only', logTotalItems: '{n} items in total', logLinked: '{n} linked records'
   },
   'th': {
     appTitle: 'ระบบจัดการฟาร์มปศุสัตว์ Zhenxin',
@@ -2160,7 +2189,9 @@ const I18N = {
     actDeleteAttendance: 'ลบการทำงาน',
     actDailySettle: 'รับเงินวันนั้น',
     actSavePayroll: 'สรุปเงินเดือน', finHR: 'บุคลากร', permHR: 'บุคลากร',
-    codeProtectedDelete: 'ค่าระบบ ลบไม่ได้', busyError: 'ระบบยุ่ง กรุณาลองอีกครั้งภายหลัง', washBrokenInvalid: 'จำนวนลัง "{field}" ต้องไม่ติดลบหรือว่าง กรุณาตรวจสอบ', noPermAutoRefresh: 'เมื่อได้รับสิทธิ์ จะเข้าสู่ระบบอัตโนมัติโดยไม่ต้องเข้าสู่ระบบใหม่', archivedDetailRef: 'ยอดที่บันทึกไว้เป็นหลัก รายละเอียดการหักเป็นข้อมูลปัจจุบันเพื่ออ้างอิงเท่านั้น', eggDeductOnlyHint: 'สัปดาห์นี้มีเพียงการหักค่าไข่ ยังไม่มีการขาย รายการหักรอสรุป (${amount})', queueFailedPermanent: 'ต้องจัดการ: ส่งไม่สำเร็จ ({error}) ลบรายการนี้ได้', depositAmountRequired: 'จำนวนเงินฝากต้องมากกว่า 0', checkNoRequired: 'เมื่อเช็คมีจำนวนเงิน กรุณากรอกเลขเช็ค', fieldRequired: 'กรุณากรอก "{field}"', lossIntegerRequired: 'การตายต้องเป็นจำนวนเต็มตัว', hrNoAttendanceMonth: 'เดือนนี้ยังไม่มีบันทึกการทำงาน', actApplyAccount: 'สมัครบัญชี', actChangePassword: 'เปลี่ยนรหัสผ่าน', actLogin: 'เข้าสู่ระบบ', actClock: 'ลงเวลา', actLoginFailed: 'เข้าสู่ระบบไม่สำเร็จ', actLogout: 'ออกจากระบบ', actApproveAccount: 'อนุมัติบัญชี', actRejectAccount: 'ปฏิเสธบัญชี', saving: 'กำลังบันทึก…', errBreedRequired: 'กรุณาเลือกพันธุ์', errClientIdConflict: 'รหัสรายงานนี้ใช้กับเนื้อหาอื่นแล้ว กรุณาส่งใหม่', errEggChangeConfirm: '{date} ไข่รวม {todayTotal} ลัง ต่างจากวันก่อน {prevTotal} ลัง {changePct}% ตัวเลขถูกต้องหรือไม่?', errInvalidClientId: 'รหัสรายงานไม่ถูกต้อง กรุณาส่งใหม่', errInvalidHouse: 'เล้าไม่ถูกต้อง: {value}', errProductRequired: 'กรุณาเลือกชื่อผลิตภัณฑ์', errWriteVerificationFailed: 'ตรวจสอบการเขียนไม่สำเร็จ ({field} ไม่ได้บันทึก) ยกเลิกแล้ว กรุณาบันทึกใหม่', errAmountMismatch: 'ยอดเงินไม่ตรงกัน กรุณาตรวจสอบเงินสดและเช็ค', errApplyRateLimit: 'วันนี้สมัครครบจำนวนสูงสุดแล้ว ลองพรุ่งนี้หรือติดต่อผู้ดูแล', errBadRenames: 'ข้อมูลเปลี่ยนชื่อไม่ถูกต้อง โหลดใหม่แล้วลองอีกครั้ง', errBadWeekStart: 'วันเริ่มสัปดาห์ไม่ถูกต้อง (ต้องเป็นวันเสาร์)', errCheckAmountRequired: 'จำนวนเงินเช็คต้องมากกว่า 0', errDailySettled: 'รายการที่จ่ายรายวันแล้วแก้ไข/ลบไม่ได้', errDuplicateCheck: 'เลขเช็คซ้ำ กรุณาตรวจสอบ', errDuplicatePriceDate: '{date} มีราคาไข่อยู่แล้ว กรุณาแก้ไขรายการนั้น', errDuplicateRename: 'เปลี่ยนชื่อซ้ำ: {value}', errEmptyRows: 'ไม่มีข้อมูลเงินเดือนให้บันทึก', errHouseRequired: 'กรุณาเลือกเล้า', errInvalidMethod: 'วิธีจ่ายล่วงหน้าไม่ถูกต้อง', errInvalidPayDay: 'วันจ่ายเงินเดือนต้องเป็น 1–31', errInvalidPayType: 'รูปแบบค่าจ้างไม่ถูกต้อง', errInvalidPayment: 'วิธีชำระเงินไม่ถูกต้อง', errInvalidPieceSource: 'แหล่งคำนวณตามชิ้นไม่ถูกต้อง', errInvalidType: 'ประเภทเงินฝากไม่ถูกต้อง', errLoginLocked: 'เข้าสู่ระบบผิดหลายครั้ง บัญชีถูกล็อก 10 นาที ลองอีกครั้งภายหลัง', errMissingPrice: 'ราคาไข่ไม่พอ สรุปไม่ได้ กรุณาบันทึกราคาก่อน', errNoSalesSettle: 'สัปดาห์นั้นไม่มีการขายหรือรายการหัก สรุปไม่ได้', errPriceDateOutOfRange: 'วันที่ราคาไข่ {date} อยู่นอกช่วงที่บันทึกได้', errProtectedDelete: 'ค่าระบบลบไม่ได้: {values}', errProtectedRename: 'ค่าระบบเปลี่ยนชื่อไม่ได้: {values}', errRenameNewNotInList: 'ชื่อใหม่ "{value}" ไม่อยู่ในรายการ', errRenameOldNotFound: 'ไม่พบชื่อเดิม "{value}"', errRenameOldStillInList: 'ชื่อเดิม "{value}" ยังอยู่ในรายการ กรุณาตรวจสอบ', errWrongPassword: 'รหัสผ่านปัจจุบันไม่ถูกต้อง', hrEmployedDays: 'ทำงาน {days} วัน ({pct}%)', hrPieceBoxes: 'ตามชิ้น {n} ลัง', queueLegacyConfirm: 'มีรายงานเก่าที่ยังไม่ผูกบัญชี ({date}) ส่งด้วยบัญชีปัจจุบันหรือไม่? ยกเลิกจะเก็บไว้', queueLegacyCount: '(รวม {n} รายการเก่าที่ยังไม่ผูกบัญชี)', queueLegacyItem: 'รายงานเก่ารอส่งที่ยังไม่ผูกบัญชี', unsettledReceivable: 'ลูกหนี้ที่ยังไม่สรุป', unsettledReceivableNote: 'ยอดลูกหนี้รวมของสัปดาห์ที่ยังไม่บันทึก', salesMonthNote: 'ยอดเงินตามเดือนของวันศุกร์ จำนวนลัง/รายการตามเดือนที่ขาย', balanceNote: 'การขายตามเดือนวันศุกร์ รายรับ/อาหาร/รายจ่ายตามเดือนวันที่ รายจ่ายไม่รวมหักค่าไข่', expenseScopeNote: 'รายจ่ายรวมหักค่าไข่ (ยอดคงเหลือภาพรวมไม่รวม เพื่อไม่ให้นับซ้ำ)', eggRateNote: 'อัตราการไข่คำนวณจากจำนวนไก่ปัจจุบัน', processing: 'กำลังดำเนินการ…', eggChangeWarnDate: '{date} ไข่รวม {today} ลัง ต่างจากวันก่อน {yesterday} ลัง {pct}% ตัวเลขถูกต้องหรือไม่?', errPayrollAfterLeave: '{name} ลาออกแล้ว สรุปเงินเดือนเดือน {month} ไม่ได้ กรุณาตรวจสอบวันลาออก', errPayrollBeforeHire: '{name} เริ่มงานวันที่ {hireDate} ซึ่งหลังเดือนสรุปเงินเดือน {month} เดือนนั้นสรุปไม่ได้', errFutureMonth: 'สรุปเงินเดือนเดือนในอนาคต {month} ไม่ได้', errPayrollNetMismatch: 'เงินเดือนสุทธิของ {name} ${net} ไม่ตรงกับยอดที่คำนวณได้ ${expectedNet} กรุณาสรุปใหม่', errPayrollNetNegative: 'รายการหัก + ประกันของ {name} เกินเงินเดือนพื้นฐาน + โบนัส เงินสุทธิติดลบ กรุณาตรวจสอบ', errPayrollAmountTooLarge: 'ยอดเงินของ {name} ${amount} มากผิดปกติ กรุณาตรวจสอบว่าพิมพ์เลขเกินหรือไม่'
+    codeProtectedDelete: 'ค่าระบบ ลบไม่ได้', busyError: 'ระบบยุ่ง กรุณาลองอีกครั้งภายหลัง', washBrokenInvalid: 'จำนวนลัง "{field}" ต้องไม่ติดลบหรือว่าง กรุณาตรวจสอบ', noPermAutoRefresh: 'เมื่อได้รับสิทธิ์ จะเข้าสู่ระบบอัตโนมัติโดยไม่ต้องเข้าสู่ระบบใหม่', archivedDetailRef: 'ยอดที่บันทึกไว้เป็นหลัก รายละเอียดการหักเป็นข้อมูลปัจจุบันเพื่ออ้างอิงเท่านั้น', eggDeductOnlyHint: 'สัปดาห์นี้มีเพียงการหักค่าไข่ ยังไม่มีการขาย รายการหักรอสรุป (${amount})', queueFailedPermanent: 'ต้องจัดการ: ส่งไม่สำเร็จ ({error}) ลบรายการนี้ได้', depositAmountRequired: 'จำนวนเงินฝากต้องมากกว่า 0', checkNoRequired: 'เมื่อเช็คมีจำนวนเงิน กรุณากรอกเลขเช็ค', fieldRequired: 'กรุณากรอก "{field}"', lossIntegerRequired: 'การตายต้องเป็นจำนวนเต็มตัว', hrNoAttendanceMonth: 'เดือนนี้ยังไม่มีบันทึกการทำงาน', actApplyAccount: 'สมัครบัญชี', actChangePassword: 'เปลี่ยนรหัสผ่าน', actLogin: 'เข้าสู่ระบบ', actClock: 'ลงเวลา', actLoginFailed: 'เข้าสู่ระบบไม่สำเร็จ', actLogout: 'ออกจากระบบ', actApproveAccount: 'อนุมัติบัญชี', actRejectAccount: 'ปฏิเสธบัญชี', saving: 'กำลังบันทึก…', errBreedRequired: 'กรุณาเลือกพันธุ์', errClientIdConflict: 'รหัสรายงานนี้ใช้กับเนื้อหาอื่นแล้ว กรุณาส่งใหม่', errEggChangeConfirm: '{date} ไข่รวม {todayTotal} ลัง ต่างจากวันก่อน {prevTotal} ลัง {changePct}% ตัวเลขถูกต้องหรือไม่?', errInvalidClientId: 'รหัสรายงานไม่ถูกต้อง กรุณาส่งใหม่', errInvalidHouse: 'เล้าไม่ถูกต้อง: {value}', errProductRequired: 'กรุณาเลือกชื่อผลิตภัณฑ์', errWriteVerificationFailed: 'ตรวจสอบการเขียนไม่สำเร็จ ({field} ไม่ได้บันทึก) ยกเลิกแล้ว กรุณาบันทึกใหม่', errAmountMismatch: 'ยอดเงินไม่ตรงกัน กรุณาตรวจสอบเงินสดและเช็ค', errApplyRateLimit: 'วันนี้สมัครครบจำนวนสูงสุดแล้ว ลองพรุ่งนี้หรือติดต่อผู้ดูแล', errBadRenames: 'ข้อมูลเปลี่ยนชื่อไม่ถูกต้อง โหลดใหม่แล้วลองอีกครั้ง', errBadWeekStart: 'วันเริ่มสัปดาห์ไม่ถูกต้อง (ต้องเป็นวันเสาร์)', errCheckAmountRequired: 'จำนวนเงินเช็คต้องมากกว่า 0', errDailySettled: 'รายการที่จ่ายรายวันแล้วแก้ไข/ลบไม่ได้', errDuplicateCheck: 'เลขเช็คซ้ำ กรุณาตรวจสอบ', errDuplicatePriceDate: '{date} มีราคาไข่อยู่แล้ว กรุณาแก้ไขรายการนั้น', errDuplicateRename: 'เปลี่ยนชื่อซ้ำ: {value}', errEmptyRows: 'ไม่มีข้อมูลเงินเดือนให้บันทึก', errHouseRequired: 'กรุณาเลือกเล้า', errInvalidMethod: 'วิธีจ่ายล่วงหน้าไม่ถูกต้อง', errInvalidPayDay: 'วันจ่ายเงินเดือนต้องเป็น 1–31', errInvalidPayType: 'รูปแบบค่าจ้างไม่ถูกต้อง', errInvalidPayment: 'วิธีชำระเงินไม่ถูกต้อง', errInvalidPieceSource: 'แหล่งคำนวณตามชิ้นไม่ถูกต้อง', errInvalidType: 'ประเภทเงินฝากไม่ถูกต้อง', errLoginLocked: 'เข้าสู่ระบบผิดหลายครั้ง บัญชีถูกล็อก 10 นาที ลองอีกครั้งภายหลัง', errMissingPrice: 'ราคาไข่ไม่พอ สรุปไม่ได้ กรุณาบันทึกราคาก่อน', errNoSalesSettle: 'สัปดาห์นั้นไม่มีการขายหรือรายการหัก สรุปไม่ได้', errPriceDateOutOfRange: 'วันที่ราคาไข่ {date} อยู่นอกช่วงที่บันทึกได้', errProtectedDelete: 'ค่าระบบลบไม่ได้: {values}', errProtectedRename: 'ค่าระบบเปลี่ยนชื่อไม่ได้: {values}', errRenameNewNotInList: 'ชื่อใหม่ "{value}" ไม่อยู่ในรายการ', errRenameOldNotFound: 'ไม่พบชื่อเดิม "{value}"', errRenameOldStillInList: 'ชื่อเดิม "{value}" ยังอยู่ในรายการ กรุณาตรวจสอบ', errWrongPassword: 'รหัสผ่านปัจจุบันไม่ถูกต้อง', hrEmployedDays: 'ทำงาน {days} วัน ({pct}%)', hrPieceBoxes: 'ตามชิ้น {n} ลัง', queueLegacyConfirm: 'มีรายงานเก่าที่ยังไม่ผูกบัญชี ({date}) ส่งด้วยบัญชีปัจจุบันหรือไม่? ยกเลิกจะเก็บไว้', queueLegacyCount: '(รวม {n} รายการเก่าที่ยังไม่ผูกบัญชี)', queueLegacyItem: 'รายงานเก่ารอส่งที่ยังไม่ผูกบัญชี', unsettledReceivable: 'ลูกหนี้ที่ยังไม่สรุป', unsettledReceivableNote: 'ยอดลูกหนี้รวมของสัปดาห์ที่ยังไม่บันทึก', salesMonthNote: 'ยอดเงินตามเดือนของวันศุกร์ จำนวนลัง/รายการตามเดือนที่ขาย', balanceNote: 'การขายตามเดือนวันศุกร์ รายรับ/อาหาร/รายจ่ายตามเดือนวันที่ รายจ่ายไม่รวมหักค่าไข่', expenseScopeNote: 'รายจ่ายรวมหักค่าไข่ (ยอดคงเหลือภาพรวมไม่รวม เพื่อไม่ให้นับซ้ำ)', eggRateNote: 'อัตราการไข่คำนวณจากจำนวนไก่ปัจจุบัน', processing: 'กำลังดำเนินการ…', eggChangeWarnDate: '{date} ไข่รวม {today} ลัง ต่างจากวันก่อน {yesterday} ลัง {pct}% ตัวเลขถูกต้องหรือไม่?', errPayrollAfterLeave: '{name} ลาออกแล้ว สรุปเงินเดือนเดือน {month} ไม่ได้ กรุณาตรวจสอบวันลาออก', errPayrollBeforeHire: '{name} เริ่มงานวันที่ {hireDate} ซึ่งหลังเดือนสรุปเงินเดือน {month} เดือนนั้นสรุปไม่ได้', errFutureMonth: 'สรุปเงินเดือนเดือนในอนาคต {month} ไม่ได้', errPayrollNetMismatch: 'เงินเดือนสุทธิของ {name} ${net} ไม่ตรงกับยอดที่คำนวณได้ ${expectedNet} กรุณาสรุปใหม่', errPayrollNetNegative: 'รายการหัก + ประกันของ {name} เกินเงินเดือนพื้นฐาน + โบนัส เงินสุทธิติดลบ กรุณาตรวจสอบ', errPayrollAmountTooLarge: 'ยอดเงินของ {name} ${amount} มากผิดปกติ กรุณาตรวจสอบว่าพิมพ์เลขเกินหรือไม่',
+    hrLegacyLeaveIgnored: 'บันทึกการลาเดิม {n} วัน (ไม่กระทบโบนัสการมาทำงาน)',
+    sheetReport: 'แบบฟอร์มรายงานประจำวัน', sheetAccounts: 'การจัดการบัญชี', sheetHouseSummary: 'สรุปโรงเรือน', sheetAuditLog: 'บันทึกการเปลี่ยนแปลงระบบ', sheetSalesLog: 'บันทึกการขาย', sheetFeedLog: 'บันทึกอาหาร', sheetSpecialLog: 'บันทึกสูตรพิเศษ', sheetExpenseLog: 'บันทึกรายจ่ายอื่น', sheetIncomeLog: 'บันทึกรายรับอื่น', sheetBatch: 'รุ่นทั้งฟาร์ม', sheetWeeklySales: 'สถิติการขายรายสัปดาห์', sheetEmployeeMaster: 'ข้อมูลหลักพนักงาน', sheetCheckDetail: 'รายละเอียดเช็ค', sheetDashboard: 'แดชบอร์ดมือถือ', sheetSystemSettings: 'การตั้งค่าระบบ', logSpecialMix: 'สูตรพิเศษ', logTotalPrice: 'ราคารวม', logListPrice: 'ราคาป้าย', logIntake: 'นำไก่เข้า', logRow: 'แถว {n}', logNoChange: 'ไม่มีการเปลี่ยนแปลง', logOpen: 'เปิดสิทธิ์', logClose: 'ปิดสิทธิ์', logRename: 'เปลี่ยนชื่อ', logRemove: 'นำออก', logContentUnchanged: 'เนื้อหาไม่เปลี่ยนแปลง', logAccountCreated: 'สร้างบัญชีแล้ว', logPermsAllClosed: 'ปิดสิทธิ์ทั้งหมด', logNoSalesDeductOnly: 'ไม่มีการขาย มีเพียงการหัก', logTotalItems: 'รวม {n} รายการ', logLinked: 'เชื่อมโยง {n} รายการ'
   },
   'fil': {
     appTitle: 'Sistema ng Pamamahala ng Zhenxin Livestock Farm',
@@ -2200,7 +2231,7 @@ const I18N = {
     todayPrice: 'Presyo Ngayon', pricePerJin: '/jin', estAmount: 'Tinataya',
     recentSales: 'Kamakailang Benta', noSales: 'Wala pang benta', pendingAmount: 'Pending na Halaga',
     todaySales: 'Benta Ngayon', salesTrend: 'Araw-araw na Benta', customerShare: 'Ayon sa Customer',
-    statusBreakdown: 'Ayon sa Status', statusBreakdown3m: 'Ayon sa Status (huling 3 buwan)', monthlySales: 'Buwanang Benta', weeklySettlement: 'Lingguhang Settlement', collectStatus: 'Koleksyon', eggDeposit: 'Deposito ng Itlog', totalBoxesLabel: 'Kabuuang Kahon', showMoreWeeks: 'Magpakita Pa', depositMethod: 'Paraan', methodCash: 'Cash', methodCheck: 'Check', methodMixed: 'Cash + Check', checkNo: 'Check No.', checkDue: 'Due Date', addCheck: 'Magdagdag ng Check', weekEggAmount: 'Itlog ng Linggo', actSaveDeposit: 'Deposito', tabFinance: 'Pinansya', finDeposit: 'Deposito', cashAmount: 'Cash', finSettle: 'Settlement', actSaveWeeklySettlement: 'Weekly Settlement', checkAmount: 'Halaga ng Check', depositBalance: 'Balanse', depositIn: 'Magdeposito', depositDeduct: 'Bawas Deposito', depositRemain: 'Natitira', settledPaid: 'Bayad Na', settleSave: 'I-save', settledSaved: 'Na-save', trialCalc: 'Tantiya', pendingCollect: 'Nakabinbin', oldPriceBoxes: 'Lumang Presyo', newPriceBoxes: 'Bagong Presyo', brokenDeductLine: 'Bawas Basag', eggDeductLine: 'Bawas Itlog', receivable: 'Receivable', amount: 'Halaga',
+    statusBreakdown: 'Ayon sa Status', statusBreakdown3m: 'Ayon sa Status (huling 3 buwan)', monthlySales: 'Buwanang Benta', weeklySettlement: 'Lingguhang Settlement', collectStatus: 'Koleksyon', eggDeposit: 'Deposito ng Itlog', totalBoxesLabel: 'Kabuuang Kahon', showMoreWeeks: 'Magpakita Pa', depositMethod: 'Paraan', methodCash: 'Cash', methodCheck: 'Check', methodMixed: 'Cash + Check', checkNo: 'Check No.', checkDue: 'Due Date', addCheck: 'Magdagdag ng Check', weekEggAmount: 'Itlog ng Linggo', actSaveDeposit: 'Deposito', tabFinance: 'Pinansya', finDeposit: 'Deposito', cashAmount: 'Cash', finSettle: 'Settlement', actSaveWeeklySettlement: 'Na-save ang Lingguhang Settlement', checkAmount: 'Halaga ng Check', depositBalance: 'Balanse', depositIn: 'Magdeposito', depositDeduct: 'Bawas Deposito', depositRemain: 'Natitira', settledPaid: 'Bayad Na', settleSave: 'I-save', settledSaved: 'Na-save', trialCalc: 'Tantiya', pendingCollect: 'Nakabinbin', oldPriceBoxes: 'Lumang Presyo', newPriceBoxes: 'Bagong Presyo', brokenDeductLine: 'Bawas Basag', eggDeductLine: 'Bawas Itlog', receivable: 'Receivable', amount: 'Halaga',
     needAdmin: 'Kailangan ng admin para sa ibang status', customerRequired: 'Pumili ng customer',
     boxesRequired: 'Hindi maaaring parehong 0 ang kahon',
     confirmNoPrice: 'Walang presyo sa petsang iyon; magiging 0 ang halaga. I-save pa rin?',
@@ -2259,7 +2290,7 @@ const I18N = {
     lastWeekLoss: 'Nakaraang Linggo', thisMonthLoss: 'Ngayong Buwan', lastMonthLoss: 'Nakaraang Buwan',
     lossRate: 'Rate ng Namatay', lossTrend: 'Araw-araw na Namatay (30 araw)',
     lossByHouse: 'Bawat Bahay (Ngayong Buwan)', monthlyLoss: 'Buwanang Namatay', submitEgg: 'I-submit ang Itlog', submitLoss: 'I-submit ang Namatay', lastSubmitted: 'Huling Ipinasa', notSubmittedYet: 'Hindi pa naipapasa', applyAccount: 'Mag-apply ng Account', displayName: 'Display Name', confirmPassword: 'Kumpirmahin ang Password', submitApply: 'I-submit ang Application', backToLogin: 'Bumalik sa Login', applySuccess: 'Naipasa na, hintayin ang approval', applyFailed: 'Hindi nagtagumpay ang application', passwordMismatch: 'Hindi magkatugma ang password', changePassword: 'Palitan ang Password', currentPassword: 'Kasalukuyang Password', newPassword: 'Bagong Password', cancel: 'Kanselahin', passwordChanged: 'Napalitan na ang password', tabSettings: 'Settings', dashboardLoadFailed: 'Hindi na-load ang ilang statistics, suriin ang koneksyon at subukan ulit', errInvalidUsername: 'Ang username ay 3-20 letra, numero, o underscore', errAccountExists: 'Ginagamit na ang username, pumili ng iba', errShortPassword: 'Ang password ay hindi bababa sa 6 na karakter', errMissingName: 'Ilagay ang display name', errSelfGuard: 'Hindi maaaring i-disable, ibaba, o burahin ang sariling account', errLastAdmin: 'Hindi maaaring alisin ang huling aktibong admin', errNotFound: 'Hindi makita ang data', errBadKey: 'Hindi kilalang code list', errEmptyList: 'Hindi maaaring walang laman ang listahan', errBadMonth: 'Piliin ang buwan at vendor', errBadDeduction: 'Ang bawas sa basag na itlog ay 0 o higit pa', errInvalidStatus: 'Maling status', errForbidden: 'Para sa admin lamang', errGeneric: 'Nabigo, suriin at subukan ulit',
-    setAccounts: 'Account', setCodes: 'Code', setDiscount: 'Discount', setParams: 'Parameter', actSaveAccount: 'In-edit ang Account', actCreateAccount: 'Ginawa ang Account', actDeleteAccount: 'Binura ang Account', actResetPassword: 'Ni-reset ang Password', actSaveCodeList: 'Na-save ang Code List', actSaveDiscount: 'Na-save ang Discount', actSaveParams: 'Na-save ang Parameter', actSubmitReport: 'Daily Report', actSaveSale: 'Sale Entry', actUpdateSale: 'Sale Edit', actSaveFeed: 'Feed Entry', actUpdateFeed: 'Feed Edit', actSaveExpense: 'Expense Entry', actUpdateExpense: 'Expense Edit', actSaveIncome: 'Income Entry', actUpdateIncome: 'Income Edit', actSavePrice: 'Egg Price Entry', actSaveBatch: 'Batch Save', modeAppend: 'Idinagdag', modeUpdate: 'In-update', modeAuth: 'Auth', setLogs: 'Logs', logSearch: 'Hanapin ang operator / action / content', accountList: 'Listahan ng Account', editAccount: 'I-edit ang Account', role: 'Role', roleOperator: 'Operator', roleAdmin: 'Admin', statusGeneric: 'Status', statusActive: 'Aktibo', statusDisabled: 'Hindi aktibo', statusPending: 'Naghihintay', permissionsTap: 'Permissions (i-tap para baguhin)', saveAccount: 'I-save ang Account', resetPassword: 'I-reset ang Password', deleteAccount: 'Burahin ang Account', backToList: 'Bumalik sa Listahan', addAccount: 'Magdagdag ng Account', initialPassword: 'Paunang Password', createAccount: 'Gumawa ng Account', codeTable: 'Code Table', codeListType: 'Uri ng Listahan (piliin ang ie-edit)', codeDirtyHint: '● Hindi pa na-save. Pindutin ang "I-save ang Listahan" para maisulat', addItem: 'Magdagdag ng Item', addToList: 'Idagdag sa Listahan', saveList: 'I-save ang Listahan', feedDiscount: 'Discount sa Feed', yearMonth: 'Buwan', vendorGeneric: 'Vendor', discCondition: 'Condition Discount (NT$/kg)', discFreight: 'Freight Discount (NT$/kg)', discPriceCut: 'Price-Cut Discount (NT$/kg)', discFreeze: 'Price-Freeze Discount (NT$/kg)', discSpecialRate: 'Special-Mix Rate', discProject: 'Project Discount', discTail: 'Rounding Discount', saveDiscount: 'I-save ang Discount', brokenDeduction: 'Bawas sa Basag na Itlog bawat Kahon', brokenDeductionHint: 'Itinatala ng bawat benta ang kasalukuyang bawas. Ang pagbabago ay para lang sa susunod na benta.', saveParams: 'I-save ang Parameter', edit: 'I-edit', approve: 'Aprubahan', reject: 'Tanggihan', delete: 'Burahin', approvedHint: 'Naaprubahan. I-edit para buksan ang permissions.', rejectApply: 'Tanggihan ang Application', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'Tinanggihan ang application', accountDeleted: 'Nabura ang account', editAccountTitle: 'I-edit ang Account: {name}', accountSaved: 'Na-save ang account', resetPwPrompt: 'Ilagay ang bagong password ni "{name}" (hindi bababa sa 6)', passwordReset: 'Na-reset ang password', accountCreated: 'Nagawa ang account. I-edit para buksan ang permissions.', codeCurrentItems: '"{name}" kasalukuyang item ({n})', codeNewPlaceholder: 'Ilagay ang bagong pangalan ng {name}', noItems: 'Walang item', codeSaved: 'Na-save ang {name}', codeRenameHint: 'Maaaring baguhin ang pangalan; pag-save ay maa-update din ang mga lumang record. Ang "system value" ay hindi maaaring palitan ng pangalan', codeProtected: 'System value, hindi maaaring palitan', codeProtectedRename: 'Ang "{name}" ay system value at hindi maaaring palitan ng pangalan', codeRenamedRecords: 'Na-update ang {n} kaugnay na record', codeEmptyItem: 'Hindi maaaring walang laman ang pangalan', codeDuplicateItem: 'Nasa listahan na ang "{name}"', discountExists: 'May record na ang {month} {vendor}', discountNew: 'Walang record ang {month} {vendor}. Napunan ng huling discount; ang pag-save ay magdadagdag ng row.', confirmSaveDiscount: 'I-save ang discount ng {month} {vendor}? Susunod ang mga susunod na buwan.', discountSaved: 'Na-save ang discount', confirmSaveParams: 'Baguhin ang bawas sa basag na itlog sa {v}? Susunod na benta lang.', paramsSaved: 'Na-save ang parameter', permReport: 'Daily Report', permReportMain: 'Daily Report (main)', permReportEgg: 'Egg Report', permReportLoss: 'Loss Report', permEntry: 'Business Entry', permEntryMain: 'Business Entry (main)', permSales: 'Sales', permFeed: 'Feed', permExpense: 'Misc', permPrice: 'Presyo ng Itlog', permBatch: 'Batch', permDash: 'Overview / Statistics', permDashMain: 'Overview & Statistics (main)', permStatsEgg: 'Itlog', permStatsSales: 'Sales', permStatsFeed: 'Feed', permStatsLoss: 'Loss', permStatsExpense: 'Misc', permFinance: 'Pinansya', permFinanceMain: 'Pinansya (main)', permSettle: 'Settlement', permDeposit: 'Deposito', codeBreed: 'Breed', codeCustomer: 'Customer', codeVendor: 'Feed Vendor', codeProduct: 'Feed Product', codeExpenseCategory: 'Expense Category', codePayment: 'Payment Method', codeExpenseStatus: 'Payment Status', codeHouseAssign: 'House', codeIncomeCategory: 'Income Category', codeIncomeStatus: 'Collection Status', valPendingRecon: 'Pending Reconciliation', valCheckSettled: 'Check Settled', valTransferSettled: 'Transfer Settled', valCashReceived: 'Cash Received', valReconUnpaid: 'Reconciled (unpaid)', valPendingPay: 'Pending Payment', valCashPaid: 'Cash Paid', valAccountDebited: 'Na-debit sa Account', valEggDeducted: 'Deducted from Egg Payment', valPendingCollect: 'Pending Collection', valTransferIn: 'Transfer Received', valCheckIn: 'Check Received', valWholeFarm: 'Whole Farm', valWholeShared: 'Shared (Whole Farm)', valWholeTotal: 'Farm Total', tenThousand: '10k', valBreedHyLine: 'Hy-Line White', valFeedProductJiaJ: 'Layer feed Jia J (matibay ang balat)', valExpUtilities: 'Utilities (tubig/kuryente/gas)', valExpRepair: 'Pagkukumpuni ng kagamitan', valExpVaccine: 'Bakuna/gamot', valExpPackaging: 'Packaging at supplies', valExpSalary: 'Suweldo/allowance', valExpFuel: 'Gasolina at transportasyon', valExpTax: 'Buwis at bayarin', valExpOther: 'Ibang gastos', valPayCash: 'Petty cash/cash', valPayFarmAssoc: 'Transfer sa farmers association', valPayTransfer: 'Bank transfer', valPayCheck: 'Cheke', valPayAccountDebit: 'Debit sa account', valPayEggDeduct: 'Ibinawas sa bayad sa itlog', valIncCulledHen: 'Benta ng culled na manok', valIncManure: 'Benta ng dumi ng manok', valIncSubsidy: 'Subsidiya', valIncRent: 'Kita sa upa', valIncInterest: 'Kita sa interes', valIncScrap: 'Benta ng scrap', valIncOther: 'Ibang kita', valRetailOther: 'Walk-in/iba pa', valHouseGood: 'Mabuti', valHouseNormal: 'Normal', valHousePastCull: 'Lampas na sa Cull Date', valHouseCullSoon: 'Malapit nang i-cull', valHouseLowLay: 'Mababa ang Itlog',
+    setAccounts: 'Account', setCodes: 'Code', setDiscount: 'Discount', setParams: 'Parameter', actSaveAccount: 'In-edit ang Account', actCreateAccount: 'Ginawa ang Account', actDeleteAccount: 'Binura ang Account', actResetPassword: 'Ni-reset ang Password', actSaveCodeList: 'Na-save ang Code List', actSaveDiscount: 'Na-save ang Discount', actSaveParams: 'Na-save ang Parameter', actSubmitReport: 'Araw-araw na Ulat', actSaveSale: 'Pagtala ng Benta', actUpdateSale: 'Pag-edit ng Benta', actSaveFeed: 'Pagtala ng Feed', actUpdateFeed: 'Pag-edit ng Feed', actSaveExpense: 'Pagtala ng Gastos', actUpdateExpense: 'Pag-edit ng Gastos', actSaveIncome: 'Pagtala ng Kita', actUpdateIncome: 'Pag-edit ng Kita', actSavePrice: 'Pagtala ng Presyo ng Itlog', actSaveBatch: 'Pag-save ng Batch', modeAppend: 'Idinagdag', modeUpdate: 'In-update', modeAuth: 'Auth', setLogs: 'Logs', logSearch: 'Hanapin ang operator / action / content', accountList: 'Listahan ng Account', editAccount: 'I-edit ang Account', role: 'Role', roleOperator: 'Operator', roleAdmin: 'Admin', statusGeneric: 'Status', statusActive: 'Aktibo', statusDisabled: 'Hindi aktibo', statusPending: 'Naghihintay', permissionsTap: 'Permissions (i-tap para baguhin)', saveAccount: 'I-save ang Account', resetPassword: 'I-reset ang Password', deleteAccount: 'Burahin ang Account', backToList: 'Bumalik sa Listahan', addAccount: 'Magdagdag ng Account', initialPassword: 'Paunang Password', createAccount: 'Gumawa ng Account', codeTable: 'Talaan ng Code', codeListType: 'Uri ng Listahan (piliin ang ie-edit)', codeDirtyHint: '● Hindi pa na-save. Pindutin ang "I-save ang Listahan" para maisulat', addItem: 'Magdagdag ng Item', addToList: 'Idagdag sa Listahan', saveList: 'I-save ang Listahan', feedDiscount: 'Discount sa Feed', yearMonth: 'Buwan', vendorGeneric: 'Vendor', discCondition: 'Condition Discount (NT$/kg)', discFreight: 'Freight Discount (NT$/kg)', discPriceCut: 'Price-Cut Discount (NT$/kg)', discFreeze: 'Price-Freeze Discount (NT$/kg)', discSpecialRate: 'Special-Mix Rate', discProject: 'Project Discount', discTail: 'Rounding Discount', saveDiscount: 'I-save ang Discount', brokenDeduction: 'Bawas sa Basag na Itlog bawat Kahon', brokenDeductionHint: 'Itinatala ng bawat benta ang kasalukuyang bawas. Ang pagbabago ay para lang sa susunod na benta.', saveParams: 'I-save ang Parameter', edit: 'I-edit', approve: 'Aprubahan', reject: 'Tanggihan', delete: 'Burahin', approvedHint: 'Naaprubahan. I-edit para buksan ang permissions.', rejectApply: 'Tanggihan ang Application', confirmDeleteAccount: '{action} "{name}"?', rejectedDone: 'Tinanggihan ang application', accountDeleted: 'Nabura ang account', editAccountTitle: 'I-edit ang Account: {name}', accountSaved: 'Na-save ang account', resetPwPrompt: 'Ilagay ang bagong password ni "{name}" (hindi bababa sa 6)', passwordReset: 'Na-reset ang password', accountCreated: 'Nagawa ang account. I-edit para buksan ang permissions.', codeCurrentItems: '"{name}" kasalukuyang item ({n})', codeNewPlaceholder: 'Ilagay ang bagong pangalan ng {name}', noItems: 'Walang item', codeSaved: 'Na-save ang {name}', codeRenameHint: 'Maaaring baguhin ang pangalan; pag-save ay maa-update din ang mga lumang record. Ang "system value" ay hindi maaaring palitan ng pangalan', codeProtected: 'System value, hindi maaaring palitan', codeProtectedRename: 'Ang "{name}" ay system value at hindi maaaring palitan ng pangalan', codeRenamedRecords: 'Na-update ang {n} kaugnay na record', codeEmptyItem: 'Hindi maaaring walang laman ang pangalan', codeDuplicateItem: 'Nasa listahan na ang "{name}"', discountExists: 'May record na ang {month} {vendor}', discountNew: 'Walang record ang {month} {vendor}. Napunan ng huling discount; ang pag-save ay magdadagdag ng row.', confirmSaveDiscount: 'I-save ang discount ng {month} {vendor}? Susunod ang mga susunod na buwan.', discountSaved: 'Na-save ang discount', confirmSaveParams: 'Baguhin ang bawas sa basag na itlog sa {v}? Susunod na benta lang.', paramsSaved: 'Na-save ang parameter', permReport: 'Araw-araw na Ulat', permReportMain: 'Araw-araw na Ulat (pangunahin)', permReportEgg: 'Ulat ng Itlog', permReportLoss: 'Ulat ng Namatay', permEntry: 'Pagtala ng Negosyo', permEntryMain: 'Pagtala ng Negosyo (pangunahin)', permSales: 'Benta', permFeed: 'Feed (Pakain)', permExpense: 'Iba pa', permPrice: 'Presyo ng Itlog', permBatch: 'Grupo/Batch', permDash: 'Buod / Estadistika', permDashMain: 'Buod at Estadistika (pangunahin)', permStatsEgg: 'Itlog', permStatsSales: 'Pagbebenta', permStatsFeed: 'Feed (Pakain)', permStatsLoss: 'Namatay', permStatsExpense: 'Iba pa', permFinance: 'Pinansya', permFinanceMain: 'Pinansya (main)', permSettle: 'Pag-settle', permDeposit: 'Deposito', codeBreed: 'Lahi', codeCustomer: 'Mamimili', codeVendor: 'Supplier ng Feed', codeProduct: 'Produkto ng Feed', codeExpenseCategory: 'Kategorya ng Gastos', codePayment: 'Paraan ng Pagbabayad/Pagtanggap', codeExpenseStatus: 'Status ng Bayad', codeHouseAssign: 'Kulungan', codeIncomeCategory: 'Kategorya ng Kita', codeIncomeStatus: 'Status ng Koleksyon', valPendingRecon: 'Naghihintay ng Reconciliation', valCheckSettled: 'Na-settle sa Tseke', valTransferSettled: 'Na-settle sa Transfer', valCashReceived: 'Natanggap na Cash', valReconUnpaid: 'Na-reconcile (hindi pa bayad)', valPendingPay: 'Naghihintay ng Bayad', valCashPaid: 'Nabayaran ng Cash', valAccountDebited: 'Na-debit sa Account', valEggDeducted: 'Ibinawas sa Bayad sa Itlog', valPendingCollect: 'Naghihintay ng Koleksyon', valTransferIn: 'Natanggap sa Transfer', valCheckIn: 'Natanggap sa Tseke', valWholeFarm: 'Buong Farm', valWholeShared: 'Pinagsaluhan (Buong Farm)', valWholeTotal: 'Kabuuan ng Farm', tenThousand: '10k', valBreedHyLine: 'Hy-Line White (Puti)', valFeedProductJiaJ: 'Layer feed Jia J (matibay ang balat)', valExpUtilities: 'Utilities (tubig/kuryente/gas)', valExpRepair: 'Pagkukumpuni ng kagamitan', valExpVaccine: 'Bakuna/gamot', valExpPackaging: 'Packaging at supplies', valExpSalary: 'Suweldo/allowance', valExpFuel: 'Gasolina at transportasyon', valExpTax: 'Buwis at bayarin', valExpOther: 'Ibang gastos', valPayCash: 'Cash/Petty Cash', valPayFarmAssoc: 'Transfer sa farmers association', valPayTransfer: 'Transfer sa Bangko', valPayCheck: 'Cheke', valPayAccountDebit: 'Debit sa account', valPayEggDeduct: 'Ibinawas sa bayad sa itlog', valIncCulledHen: 'Benta ng culled na manok', valIncManure: 'Benta ng dumi ng manok', valIncSubsidy: 'Subsidiya', valIncRent: 'Kita sa upa', valIncInterest: 'Kita sa interes', valIncScrap: 'Benta ng scrap', valIncOther: 'Ibang kita', valRetailOther: 'Walk-in/iba pa', valHouseGood: 'Mabuti', valHouseNormal: 'Normal (Maayos)', valHousePastCull: 'Lampas na sa Cull Date', valHouseCullSoon: 'Malapit nang i-cull', valHouseLowLay: 'Mababa ang Itlog',
     hrEmployees: 'Mga Empleyado',
     hrAddEmployee: '＋ Magdagdag ng Empleyado',
     hrAttendanceEntry: 'Attendance (Manager)',
@@ -2338,12 +2369,14 @@ const I18N = {
     hrLeavePersonal: 'Personal Leave',
     hrWork: 'Pasok',
     hrNormalWork: 'Normal na Pasok (hindi itatala)',
-    actSaveEmployee: 'Save Employee',
-    actSaveAttendance: 'Attendance Entry',
-    actDeleteAttendance: 'Delete Attendance',
-    actDailySettle: 'Same-day Pay',
-    actSavePayroll: 'Payroll', finHR: 'HR', permHR: 'HR',
-    codeProtectedDelete: 'System value, hindi maaaring burahin', busyError: 'Busy ang system, pakisubukan ulit mamaya', washBrokenInvalid: 'Hindi maaaring negatibo o blangko ang kahon ng "{field}", pakisuri', noPermAutoRefresh: 'Kapag nabigyan ng access, awtomatiko kang papasok nang hindi na kailangang mag-login ulit', archivedDetailRef: 'Ang naka-archive na total ang masusunod; ang deduction details ay kasalukuyang record, pang-reference lang', eggDeductOnlyHint: 'Ngayong linggo ay may bawas sa bayad ng itlog lang at wala pang benta; nakabinbin ang bawas (${amount})', queueFailedPermanent: 'Kailangang ayusin: nabigong ipadala ({error}); maaaring burahin ito', depositAmountRequired: 'Dapat higit sa 0 ang halaga ng deposito', checkNoRequired: 'Ilagay ang check number kapag may halaga ang tseke', fieldRequired: 'Punan ang "{field}"', lossIntegerRequired: 'Dapat buong bilang ng ibon ang namatay', hrNoAttendanceMonth: 'Walang attendance record sa buwang ito', actApplyAccount: 'Account Application', actChangePassword: 'Change Password', actLogin: 'Login', actClock: 'Clock In/Out', actLoginFailed: 'Nabigo ang Login', actLogout: 'Logout', actApproveAccount: 'Account Approved', actRejectAccount: 'Account Rejected', saving: 'Sine-save…', errBreedRequired: 'Piliin ang breed', errClientIdConflict: 'Nagagamit na ang report ID sa ibang laman, isumite ulit', errEggChangeConfirm: '{date} kabuuang itlog {todayTotal} kahon, {changePct}% ang pagkakaiba sa nakaraang araw na {prevTotal} kahon. Tama ba ang mga numero?', errInvalidClientId: 'Mali ang report ID, isumite ulit', errInvalidHouse: 'Mali ang kulungan: {value}', errProductRequired: 'Piliin ang produkto', errWriteVerificationFailed: 'Nabigo ang write verification ({field} hindi naisulat), kinansela; ilagay ulit', errAmountMismatch: 'Hindi magkatugma ang halaga, suriin ang cash at tseke', errApplyRateLimit: 'Naabot na ang limit ng application ngayon, subukan bukas o makipag-ugnayan sa admin', errBadRenames: 'Mali ang rename data, i-reload at subukan ulit', errBadWeekStart: 'Mali ang simula ng linggo (dapat Sabado)', errCheckAmountRequired: 'Dapat higit sa 0 ang halaga ng tseke', errDailySettled: 'Hindi maaaring baguhin/burahin ang daily-settled na record', errDuplicateCheck: 'Duplicate ang check number, pakisuri', errDuplicatePriceDate: 'May egg price na sa {date}, i-edit ang record na iyon', errDuplicateRename: 'Duplicate na rename: {value}', errEmptyRows: 'Walang payroll data na ise-save', errHouseRequired: 'Piliin ang kulungan', errInvalidMethod: 'Mali ang paraan ng prepayment', errInvalidPayDay: 'Ang araw ng sahod ay dapat 1–31', errInvalidPayType: 'Mali ang uri ng suweldo', errInvalidPayment: 'Mali ang paraan ng pagbabayad', errInvalidPieceSource: 'Mali ang pinagmulan ng piecework', errInvalidType: 'Mali ang uri ng deposito', errLoginLocked: 'Masyadong maraming bigong login, naka-lock ang account ng 10 minuto, subukan ulit mamaya', errMissingPrice: 'Kulang ang presyo ng itlog, hindi ma-settle; ilagay muna ang presyo', errNoSalesSettle: 'Walang benta o bawas sa linggong iyon, hindi ma-settle', errPriceDateOutOfRange: 'Ang petsa ng presyo {date} ay wala sa saklaw', errProtectedDelete: 'Hindi maaaring burahin ang system value: {values}', errProtectedRename: 'Hindi maaaring palitan ang pangalan ng system value: {values}', errRenameNewNotInList: 'Ang bagong pangalan "{value}" ay wala sa listahan', errRenameOldNotFound: 'Hindi makita ang dating pangalan "{value}"', errRenameOldStillInList: 'Nasa listahan pa ang dating pangalan "{value}", suriin ang rename', errWrongPassword: 'Mali ang kasalukuyang password', hrEmployedDays: 'Nagtrabaho ng {days} araw ({pct}%)', hrPieceBoxes: 'Piecework {n} kahon', queueLegacyConfirm: 'May lumang queued report ({date}) na walang account. Ipadala gamit ang kasalukuyang account? Ang Cancel ay iiwan itong pending.', queueLegacyCount: '(kasama ang {n} lumang ulat na walang account)', queueLegacyItem: 'Lumang nakapilang ulat na walang account', unsettledReceivable: 'Hindi Pa Na-settle na Receivable', unsettledReceivableNote: 'Kabuuang receivable ng hindi pa naka-archive na linggo', salesMonthNote: 'Halaga ayon sa buwan ng Biyernes; kahon/record ayon sa buwan ng benta', balanceNote: 'Benta ayon sa buwan ng Biyernes; kita/pakain/gastos ayon sa buwan ng petsa; gastos ay hindi kasama ang bawas sa itlog', expenseScopeNote: 'Kasama sa gastos ang bawas sa itlog (hindi kasama sa overview balance para iwas doble)', eggRateNote: 'Ang laying rate ay batay sa kasalukuyang bilang ng manok', processing: 'Pinoproseso…', eggChangeWarnDate: '{date} kabuuang itlog {today} kahon, {pct}% ang pagkakaiba sa nakaraang araw na {yesterday} kahon. Tama ba ang mga numero?', errPayrollAfterLeave: 'Nag-resign na si {name}; hindi maaaring i-settle ang {month}. Pakisuri ang petsa ng pag-alis.', errPayrollBeforeHire: 'Nagsimula si {name} noong {hireDate}, pagkatapos ng payroll month na {month}; hindi maaaring i-settle ang buwang iyon.', errFutureMonth: 'Hindi maaaring i-settle ang hinaharap na buwan: {month}', errPayrollNetMismatch: '{name}: ang net pay na ${net} ay hindi tugma sa nakalkulang ${expectedNet}. Pakikalkula ulit.', errPayrollNetNegative: '{name}: lumampas ang bawas + insurance sa base pay + bonus; negatibo ang net pay. Pakisuri.', errPayrollAmountTooLarge: '{name}: hindi pangkaraniwang malaki ang halagang ${amount}. Pakisuri kung may sobrang digit.'
+    actSaveEmployee: 'Pag-save ng Empleyado',
+    actSaveAttendance: 'Pagtala ng Attendance',
+    actDeleteAttendance: 'Pagbura ng Attendance',
+    actDailySettle: 'Bayad sa Araw na Ito',
+    actSavePayroll: 'Pag-settle ng Suweldo', finHR: 'HR', permHR: 'Tauhan (HR)',
+    codeProtectedDelete: 'System value, hindi maaaring burahin', busyError: 'Busy ang system, pakisubukan ulit mamaya', washBrokenInvalid: 'Hindi maaaring negatibo o blangko ang kahon ng "{field}", pakisuri', noPermAutoRefresh: 'Kapag nabigyan ng access, awtomatiko kang papasok nang hindi na kailangang mag-login ulit', archivedDetailRef: 'Ang naka-archive na total ang masusunod; ang deduction details ay kasalukuyang record, pang-reference lang', eggDeductOnlyHint: 'Ngayong linggo ay may bawas sa bayad ng itlog lang at wala pang benta; nakabinbin ang bawas (${amount})', queueFailedPermanent: 'Kailangang ayusin: nabigong ipadala ({error}); maaaring burahin ito', depositAmountRequired: 'Dapat higit sa 0 ang halaga ng deposito', checkNoRequired: 'Ilagay ang check number kapag may halaga ang tseke', fieldRequired: 'Punan ang "{field}"', lossIntegerRequired: 'Dapat buong bilang ng ibon ang namatay', hrNoAttendanceMonth: 'Walang attendance record sa buwang ito', actApplyAccount: 'Aplikasyon ng Account', actChangePassword: 'Pagpalit ng Password', actLogin: 'Pag-login', actClock: 'Pagtala ng Oras (Clock In/Out)', actLoginFailed: 'Nabigo ang Login', actLogout: 'Pag-logout', actApproveAccount: 'Pag-apruba ng Account', actRejectAccount: 'Pagtanggi sa Account', saving: 'Sine-save…', errBreedRequired: 'Piliin ang breed', errClientIdConflict: 'Nagagamit na ang report ID sa ibang laman, isumite ulit', errEggChangeConfirm: '{date} kabuuang itlog {todayTotal} kahon, {changePct}% ang pagkakaiba sa nakaraang araw na {prevTotal} kahon. Tama ba ang mga numero?', errInvalidClientId: 'Mali ang report ID, isumite ulit', errInvalidHouse: 'Mali ang kulungan: {value}', errProductRequired: 'Piliin ang produkto', errWriteVerificationFailed: 'Nabigo ang write verification ({field} hindi naisulat), kinansela; ilagay ulit', errAmountMismatch: 'Hindi magkatugma ang halaga, suriin ang cash at tseke', errApplyRateLimit: 'Naabot na ang limit ng application ngayon, subukan bukas o makipag-ugnayan sa admin', errBadRenames: 'Mali ang rename data, i-reload at subukan ulit', errBadWeekStart: 'Mali ang simula ng linggo (dapat Sabado)', errCheckAmountRequired: 'Dapat higit sa 0 ang halaga ng tseke', errDailySettled: 'Hindi maaaring baguhin/burahin ang daily-settled na record', errDuplicateCheck: 'Duplicate ang check number, pakisuri', errDuplicatePriceDate: 'May egg price na sa {date}, i-edit ang record na iyon', errDuplicateRename: 'Duplicate na rename: {value}', errEmptyRows: 'Walang payroll data na ise-save', errHouseRequired: 'Piliin ang kulungan', errInvalidMethod: 'Mali ang paraan ng prepayment', errInvalidPayDay: 'Ang araw ng sahod ay dapat 1–31', errInvalidPayType: 'Mali ang uri ng suweldo', errInvalidPayment: 'Mali ang paraan ng pagbabayad', errInvalidPieceSource: 'Mali ang pinagmulan ng piecework', errInvalidType: 'Mali ang uri ng deposito', errLoginLocked: 'Masyadong maraming bigong login, naka-lock ang account ng 10 minuto, subukan ulit mamaya', errMissingPrice: 'Kulang ang presyo ng itlog, hindi ma-settle; ilagay muna ang presyo', errNoSalesSettle: 'Walang benta o bawas sa linggong iyon, hindi ma-settle', errPriceDateOutOfRange: 'Ang petsa ng presyo {date} ay wala sa saklaw', errProtectedDelete: 'Hindi maaaring burahin ang system value: {values}', errProtectedRename: 'Hindi maaaring palitan ang pangalan ng system value: {values}', errRenameNewNotInList: 'Ang bagong pangalan "{value}" ay wala sa listahan', errRenameOldNotFound: 'Hindi makita ang dating pangalan "{value}"', errRenameOldStillInList: 'Nasa listahan pa ang dating pangalan "{value}", suriin ang rename', errWrongPassword: 'Mali ang kasalukuyang password', hrEmployedDays: 'Nagtrabaho ng {days} araw ({pct}%)', hrPieceBoxes: 'Piecework {n} kahon', queueLegacyConfirm: 'May lumang queued report ({date}) na walang account. Ipadala gamit ang kasalukuyang account? Ang Cancel ay iiwan itong pending.', queueLegacyCount: '(kasama ang {n} lumang ulat na walang account)', queueLegacyItem: 'Lumang nakapilang ulat na walang account', unsettledReceivable: 'Hindi Pa Na-settle na Receivable', unsettledReceivableNote: 'Kabuuang receivable ng hindi pa naka-archive na linggo', salesMonthNote: 'Halaga ayon sa buwan ng Biyernes; kahon/record ayon sa buwan ng benta', balanceNote: 'Benta ayon sa buwan ng Biyernes; kita/pakain/gastos ayon sa buwan ng petsa; gastos ay hindi kasama ang bawas sa itlog', expenseScopeNote: 'Kasama sa gastos ang bawas sa itlog (hindi kasama sa overview balance para iwas doble)', eggRateNote: 'Ang laying rate ay batay sa kasalukuyang bilang ng manok', processing: 'Pinoproseso…', eggChangeWarnDate: '{date} kabuuang itlog {today} kahon, {pct}% ang pagkakaiba sa nakaraang araw na {yesterday} kahon. Tama ba ang mga numero?', errPayrollAfterLeave: 'Nag-resign na si {name}; hindi maaaring i-settle ang {month}. Pakisuri ang petsa ng pag-alis.', errPayrollBeforeHire: 'Nagsimula si {name} noong {hireDate}, pagkatapos ng payroll month na {month}; hindi maaaring i-settle ang buwang iyon.', errFutureMonth: 'Hindi maaaring i-settle ang hinaharap na buwan: {month}', errPayrollNetMismatch: '{name}: ang net pay na ${net} ay hindi tugma sa nakalkulang ${expectedNet}. Pakikalkula ulit.', errPayrollNetNegative: '{name}: lumampas ang bawas + insurance sa base pay + bonus; negatibo ang net pay. Pakisuri.', errPayrollAmountTooLarge: '{name}: hindi pangkaraniwang malaki ang halagang ${amount}. Pakisuri kung may sobrang digit.',
+    hrLegacyLeaveIgnored: 'Lumang leave record: {n} araw (hindi nakakaapekto sa attendance bonus)',
+    sheetReport: 'Mga Sagot sa Araw-araw na Ulat', sheetAccounts: 'Pamamahala ng Account', sheetHouseSummary: 'Buod ng Kulungan', sheetAuditLog: 'Log ng Pagbabago ng Sistema', sheetSalesLog: 'Mga Record ng Benta', sheetFeedLog: 'Mga Record ng Feed', sheetSpecialLog: 'Mga Record ng Special-Mix', sheetExpenseLog: 'Mga Record ng Ibang Gastos', sheetIncomeLog: 'Mga Record ng Ibang Kita', sheetBatch: 'Mga Batch ng Buong Farm', sheetWeeklySales: 'Lingguhang Estadistika ng Benta', sheetEmployeeMaster: 'Master ng Empleyado', sheetCheckDetail: 'Detalye ng Tseke', sheetDashboard: 'Dashboard sa Mobile', sheetSystemSettings: 'Settings ng Sistema', logSpecialMix: 'Espesyal na Mix', logTotalPrice: 'Kabuuang Presyo', logListPrice: 'Presyong Nakalista', logIntake: 'Pagpasok ng Manok', logRow: 'Linya {n}', logNoChange: 'Walang Pagbabago', logOpen: 'Binuksan', logClose: 'Isinara', logRename: 'Pinalitan ang Pangalan', logRemove: 'Inalis', logContentUnchanged: 'Hindi Nagbago ang Nilalaman', logAccountCreated: 'Ginawa ang Account', logPermsAllClosed: 'Sarado ang Lahat ng Permission', logNoSalesDeductOnly: 'Walang Benta, Bawas Lang', logTotalItems: 'Kabuuang {n} item', logLinked: '{n} naka-link na record'
   }
 };
 
@@ -2469,6 +2502,11 @@ function dispVal(v) {
   if (m) return t('house', { n: m[1] });
   return DATA_VALUE_KEYS[s] ? t(DATA_VALUE_KEYS[s]) : s;
 }
+// 狀態分組正規化：已對帳全形/半形括號視為同一狀態，避免統計拆成兩卡
+function canonicalStatus(v) {
+  const s = String(v == null ? '' : v);
+  return s === '已對帳(未付款)' ? '已對帳（未付款）' : s;
+}
 function applyTabIcons() {
   Object.keys(TAB_ICONS).forEach(id => {
     const btn = $(id);
@@ -2582,6 +2620,11 @@ function applyI18n() {
   const lt = $('loginTitle');
   if (lt) lt.textContent = t($('applyForm') &&
     !$('applyForm').classList.contains('hidden') ? 'applyAccount' : 'login');
+  // 未登入副標題跟隨語言（登入/申請帳號），不留寫死中文
+  if (!token && $('pageSubtitle')) {
+    $('pageSubtitle').textContent = t($('applyForm') &&
+      !$('applyForm').classList.contains('hidden') ? 'applyAccount' : 'login');
+  }
   buildGrids();
   updateTotals();
   updatePendingInfo();
@@ -3587,7 +3630,16 @@ function loadQueue() {
   // 過期項目不靜默刪除：保留並在待送出提示警告，由使用者決定刪除
   try {
     const q = JSON.parse(localStorage.getItem('zx_queue') || '[]');
-    return Array.isArray(q) ? q : [];
+    if (!Array.isArray(q)) return [];
+    // 舊佇列項目補唯一 id 並立即存回，之後刪除/更新可精確比對單筆
+    let changed = false;
+    q.forEach(item => {
+      if (item && !item.id) { item.id = newClientId(); changed = true; }
+    });
+    if (changed) {
+      try { localStorage.setItem('zx_queue', JSON.stringify(q)); } catch (e) {}
+    }
+    return q;
   } catch (e) { return []; }
 }
 function newClientId() {
@@ -3622,7 +3674,8 @@ function enqueueReport(payload) {
   const q = loadQueue().filter(item =>
     !(item.username === currentUsername && item.payload &&
       item.payload.date === payload.date && item.payload.part === payload.part));
-  q.push({ payload, username: currentUsername, queuedAt: new Date().toISOString() });
+  q.push({ id: newClientId(), payload, username: currentUsername,
+    queuedAt: new Date().toISOString() });
   saveQueue(q);
 }
 function saveQueue(q) {
@@ -3656,9 +3709,28 @@ function updatePendingInfo() {
   }
 }
 function queueItemKey(item) {
+  if (item && item.id) return 'id:' + item.id;
   return [item.queuedAt || '', item.username || '',
     item.payload && item.payload.date || '',
     item.payload && item.payload.part || ''].join('|');
+}
+// 以最新佇列為準精確更新/刪除單筆：flush 期間新入列項目不被舊陣列覆寫遺失，
+// 同毫秒同帳號同日同 part 的舊項目也只動到比對到的那一筆
+function patchQueueItem(item, patch) {
+  const q = loadQueue();
+  const target = q.find(x => queueItemKey(x) === queueItemKey(item));
+  if (!target) return false;
+  patch(target);
+  saveQueue(q);
+  return true;
+}
+function removeQueueItem(item) {
+  const q = loadQueue();
+  const idx = q.findIndex(x => queueItemKey(x) === queueItemKey(item));
+  if (idx < 0) return false;
+  q.splice(idx, 1);
+  saveQueue(q);
+  return true;
 }
 function manageQueue() {
   // 逐筆詢問：確定刪除、取消保留並跳到下一筆（可跳過失敗項目）。
@@ -3674,19 +3746,13 @@ function manageQueue() {
         ? t('queueFailedPermanent', { error: item.failCode || '' }) + '\n' : '');
     if (!confirm(prefix + t('queueDeleteConfirm',
         { date: date, part: part }))) {
-      if (item.confirmSkipped) {
-        const q = loadQueue();
-        const target = q.find(x => queueItemKey(x) === queueItemKey(item));
-        if (target) {
-          delete target.confirmSkipped;
-          saveQueue(q);
-          retry = true;
-        }
+      if (item.confirmSkipped &&
+          patchQueueItem(item, x => { delete x.confirmSkipped; })) {
+        retry = true;
       }
       return;
     }
-    saveQueue(loadQueue().filter(x =>
-      queueItemKey(x) !== queueItemKey(item)));
+    removeQueueItem(item);
   });
   updatePendingInfo();
   if (retry) flushQueue();
@@ -3696,11 +3762,12 @@ async function flushQueue() {
   if (!token || flushingQueue) return;
   flushingQueue = true;
   try {
-  let q = loadQueue();
   updatePendingInfo(); // 過期項目保留並警告，不自動刪除
   // 只送出目前登入者自己的佇列，避免操作者名稱寫錯人
   // 永久錯誤（待處理）與使用者已跳過重複確認者不自動重送、不反覆彈確認
-  const mine = queueVisibleItems(q).filter(item =>
+  // 每步以 loadQueue() 重讀再精確更新單筆（patch/removeQueueItem），
+  // 送出期間新入列的項目不會被開始時的舊陣列覆寫遺失
+  const mine = queueVisibleItems(loadQueue()).filter(item =>
     !item.failedPermanent && !item.confirmSkipped);
   let sentAny = false;
   for (const item of mine) {
@@ -3711,22 +3778,24 @@ async function flushQueue() {
           !confirm(t('queueLegacyConfirm',
             { date: (item.payload && item.payload.date) || '' }))) {
         item.confirmSkipped = true;
-        saveQueue(q);
+        patchQueueItem(item, x => { x.confirmSkipped = true; });
         continue;
       }
       if (item.payload && !item.payload.clientId) {
         item.payload.clientId = newClientId();
-        saveQueue(q); // 先存 clientId，重送同一筆不換識別碼
+        const cid = item.payload.clientId;
+        patchQueueItem(item, x => { // 先存 clientId，重送同一筆不換識別碼
+          if (x.payload) x.payload.clientId = cid;
+        });
       }
       const result = await submitReportConfirmed(item.payload);
       if (!result) {
         // 跳過此筆且之後自動送出不再彈確認；到佇列管理取消刪除可解除
         item.confirmSkipped = true;
-        saveQueue(q);
+        patchQueueItem(item, x => { x.confirmSkipped = true; });
         continue;
       }
-      q = q.filter(x => x !== item);
-      saveQueue(q);
+      removeQueueItem(item);
       sentAny = true;
       updateStatusAfterSubmit(item.payload, result);
     } catch (err) {
@@ -3736,7 +3805,10 @@ async function flushQueue() {
       if (err.code === 'VALIDATION' || err.code === 'FORBIDDEN') {
         item.failedPermanent = true;
         item.failCode = err.code;
-        saveQueue(q);
+        patchQueueItem(item, x => {
+          x.failedPermanent = true;
+          x.failCode = err.code;
+        });
         continue;
       }
       break;
@@ -3767,6 +3839,8 @@ function tabAllowed(key) {
   return REPORT_PAGES.some(p => can('report', p.key));
 }
 function showLogin() {
+  $('pageSubtitle').textContent = t($('applyForm') &&
+    !$('applyForm').classList.contains('hidden') ? 'applyAccount' : 'login');
   $('noPermView').classList.add('hidden');
   $('changePwView').classList.add('hidden');
   $('loginView').classList.remove('hidden');
@@ -3861,6 +3935,9 @@ function scrubReportStatus() {
   if (!lossAllowed) statusData.remainingBirds = {};
 }
 function clearUnauthorizedCaches() {
+  // 非管理者（含剛被降級但仍有登錄權限）：關閉最近紀錄編輯檢視，
+  // 不留編輯表單與紀錄內容；列表重繪由降級偵測 handleAdminDowngrade 處理
+  if (userRole !== 'admin' && editingRecord) closeRecordEdit();
   // 填報：產蛋/損耗分項分開清（只收回一項時另一項輸入與狀態保留；
   // 送出另一項時後端以當日最新列沿用被清分項，不會覆蓋成 0）
   scrubReportStatus();
@@ -4086,6 +4163,12 @@ function applyPermissions() {
 }
 let currentTab = 'report';
 function updateSubtitle() {
+  // 未登入（含切語言時呼叫）副標題顯示登入/申請帳號，不顯示分頁麵包屑
+  if (!token) {
+    $('pageSubtitle').textContent = t($('applyForm') &&
+      !$('applyForm').classList.contains('hidden') ? 'applyAccount' : 'login');
+    return;
+  }
   const page = TAB_PAGES.find(p => p.key === currentTab) || TAB_PAGES[0];
   let subKey = null;
   if (currentTab === 'report') subKey = currentReportPart === 'egg' ? 'tabStats' : 'tabLoss';
@@ -4145,6 +4228,7 @@ async function refreshPermissions(force) {
       statusData.permissions = permissions;
     }
     applyPermissions();
+    handleAdminDowngrade(beforeRole);
     // 權限開通（原本無任何頁面）或目前頁權限被收回：自動進可用頁，
     // 不需重新登入；仍無權限則留在無權限畫面等下次定時刷新
     if (!tabAllowed(currentTab) || !hadAnyTab) {
@@ -4242,6 +4326,7 @@ function handleSessionExpired() {
 }
 
 async function loadStatus(prefill) {
+  const beforeRole = userRole;
   statusData = await api('getStatus', {});
   lastPermRefreshAt = Date.now();
   if (statusData.role) {
@@ -4252,6 +4337,9 @@ async function loadStatus(prefill) {
     permissions = statusData.permissions;
     localStorage.setItem('zx_perms', JSON.stringify(permissions));
     applyPermissions();
+    handleAdminDowngrade(beforeRole);
+  } else if (beforeRole === 'admin' && userRole !== 'admin') {
+    handleAdminDowngrade(beforeRole);
   }
   if (!$('reportDate').value) {
     $('reportDate').value = statusData.serverDate.replace(/\//g, '-');
@@ -4989,7 +5077,7 @@ function efSelect(id, labelKey, items, value) {
 }
 
 function openRecordEdit(type, subId, viewId, rowNumber, titleKey, fieldsHtml) {
-  if (userRole !== 'admin') { showBanner('error', t('adminEditOnly')); return; }
+  if (userRole !== 'admin') { showBanner('error', t('adminEditOnly')); return false; }
   editingRecord = { type: type, subId: subId, viewId: viewId, rowNumber: rowNumber };
   const view = $(viewId);
   view.innerHTML = '<div class="card"><h2>' + escapeHtml(t('editRecord')) +
@@ -5002,16 +5090,28 @@ function openRecordEdit(type, subId, viewId, rowNumber, titleKey, fieldsHtml) {
     el.classList.toggle('hidden', el !== view);
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  return true;
 }
 
 function closeRecordEdit() {
   if (!editingRecord) return;
   const sub = $(editingRecord.subId);
-  Array.prototype.forEach.call(sub.children, el => {
-    el.classList.toggle('hidden', el.id === editingRecord.viewId);
-  });
-  $(editingRecord.viewId).innerHTML = '';
+  if (sub) {
+    Array.prototype.forEach.call(sub.children, el => {
+      el.classList.toggle('hidden', el.id === editingRecord.viewId);
+    });
+  }
+  const view = $(editingRecord.viewId);
+  if (view) view.innerHTML = '';
   editingRecord = null;
+}
+// 管理者降級：關閉已開啟的最近紀錄編輯檢視並重繪列表（移除編輯按鈕）
+function handleAdminDowngrade(beforeRole) {
+  if (beforeRole !== 'admin' || userRole === 'admin') return;
+  closeRecordEdit();
+  Object.keys(recentRenderers).forEach(k => {
+    try { recentRenderers[k](); } catch (e) { /* 列表未載入時略過 */ }
+  });
 }
 
 // 切語言保留紀錄編輯未送修改：擷取欄位值，重繪後以新語言重開編輯並還原
@@ -5152,7 +5252,8 @@ async function submitRecordEdit() {
     } else if (err.code === 'VALIDATION') {
       showBanner('error', localizeValidation(err));
     } else if (err.code) {
-      showBanner('error', err.message);
+      // 未知錯誤碼不顯示後端原文，改六語通用訊息
+      showBanner('error', t('errGeneric'));
     } else {
       showBanner('error', errText(err));
     }
@@ -5197,9 +5298,12 @@ function openFeedEdit(rowNumber) {
     efNum('efFreight', 'freight', f.freight) +
     efSelect('efStatus', 'statusRecon', feedContext.statuses, f.status) +
     efNote('efNote', 'note', f.note));
-  $('efSpecialNo').addEventListener('input', () => {
-    $('efSpecialFields').classList.toggle('hidden',
-      !$('efSpecialNo').value.trim());
+  // 非管理者被 openRecordEdit 擋下時編輯檢視為空，元素不存在不拋錯
+  const specialNoEl = $('efSpecialNo');
+  if (!specialNoEl) return;
+  specialNoEl.addEventListener('input', () => {
+    const fields = $('efSpecialFields');
+    if (fields) fields.classList.toggle('hidden', !specialNoEl.value.trim());
   });
 }
 
@@ -6138,9 +6242,10 @@ function renderStatusBars(sales) {
   const baseStatuses = ['待對帳', '已支票結清', '已匯款結清', '已現金收款'];
   const byStatus = {};
   sales.filter(s => inRecent3Months(s.date, salesStatsData.serverDate)).forEach(s => {
-    if (!byStatus[s.status]) byStatus[s.status] = { amount: 0, count: 0 };
-    byStatus[s.status].amount += settledSaleAmount(s);
-    byStatus[s.status].count++;
+    const st = canonicalStatus(s.status);
+    if (!byStatus[st]) byStatus[st] = { amount: 0, count: 0 };
+    byStatus[st].amount += settledSaleAmount(s);
+    byStatus[st].count++;
   });
   const statuses = baseStatuses.concat(
     Object.keys(byStatus).filter(st => st && baseStatuses.indexOf(st) < 0)
@@ -6520,9 +6625,10 @@ function renderFeedStatusBars(feeds) {
     const monthAmount = monthList.reduce((s, f) => s + f.amount, 0);
     const actual = feedActualPaid(m, monthList);
     recent.filter(f => f.date.startsWith(m)).forEach(f => {
-      if (!byStatus[f.status]) byStatus[f.status] = { amount: 0, count: 0 };
-      byStatus[f.status].amount += monthAmount ? actual * f.amount / monthAmount : 0;
-      byStatus[f.status].count++;
+      const st = canonicalStatus(f.status);
+      if (!byStatus[st]) byStatus[st] = { amount: 0, count: 0 };
+      byStatus[st].amount += monthAmount ? actual * f.amount / monthAmount : 0;
+      byStatus[st].count++;
     });
   });
   Object.values(byStatus).forEach(r => { r.amount = Math.round(r.amount); });
@@ -6893,9 +6999,10 @@ function renderStatusBarsInto(elId, rows, pendingStatus) {
   if (guardClear(can('dashboard', 'expenseStats'), [elId])) { return; }
   const byStatus = {};
   rows.forEach(e => {
-    if (!byStatus[e.status]) byStatus[e.status] = { amount: 0, count: 0 };
-    byStatus[e.status].amount += e.amount;
-    byStatus[e.status].count++;
+    const st = canonicalStatus(e.status);
+    if (!byStatus[st]) byStatus[st] = { amount: 0, count: 0 };
+    byStatus[st].amount += e.amount;
+    byStatus[st].count++;
   });
   const statuses = Object.keys(byStatus)
     .sort((a, b) => byStatus[b].amount - byStatus[a].amount);
@@ -7320,13 +7427,116 @@ function fmtLogTime(s) {
   return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) +
     ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
 }
+// 操作紀錄工作表名六語對照（重用既有 i18n key；未知工作表顯示原文）
+const SHEET_NAME_KEYS = {
+  '填報回覆': 'sheetReport', '帳號管理': 'sheetAccounts',
+  '雞舍彙總': 'sheetHouseSummary', '系統異動日誌': 'sheetAuditLog',
+  '銷售紀錄': 'sheetSalesLog', '代碼表': 'codeTable',
+  '產地價格': 'tabPrice', '飼料紀錄': 'sheetFeedLog',
+  '特配記錄': 'sheetSpecialLog', '特配紀錄': 'sheetSpecialLog',
+  '雜項支出紀錄': 'sheetExpenseLog', '雜項收入紀錄': 'sheetIncomeLog',
+  '全場批次': 'sheetBatch', '週蛋款結算': 'weeklySettlement',
+  '蛋款預存': 'eggDeposit', '飼料折讓歷史表': 'feedDiscount',
+  '月銷售統計': 'monthlySales', '週銷售統計': 'sheetWeeklySales',
+  '員工主檔': 'sheetEmployeeMaster', '出勤紀錄': 'hrAttendanceMonth',
+  '薪資結算': 'hrPayroll', '支票明細': 'sheetCheckDetail',
+  '產蛋紀錄': 'eggsTitle', '損耗紀錄': 'lossTitle',
+  '手機儀表板': 'sheetDashboard', '系統設定': 'sheetSystemSettings'
+};
+function dispSheetName(name) {
+  const s = String(name == null ? '' : name);
+  return SHEET_NAME_KEYS[s] ? t(SHEET_NAME_KEYS[s]) : s;
+}
+// 操作紀錄摘要已知詞彙對照（欄位/狀態/單位/權限標籤，重用既有 key）。
+// 只在詞彙邊界（前為開頭或分隔符、後為分隔符/數字/箭頭）替換，
+// 避免改動專有名詞（客戶/廠商/明細/備註內容）與數字；未知片段保留原文。
+const SUMMARY_TERM_KEYS = [
+  ['週蛋款結算收款狀態', 'collectStatus'], ['週蛋款結算', 'weeklySettlement'],
+  ['蛋款預存', 'eggDeposit'], ['預存扣抵', 'depositDeduct'],
+  ['蛋款扣抵', 'eggDeductLine'], ['破蛋每箱扣款', 'brokenDeduction'],
+  ['正常蛋箱', 'normalEggs'], ['破蛋箱', 'brokenEggs'],
+  ['產地價格', 'tabPrice'], ['產地價', 'tabPrice'],
+  ['特配總價', 'specialTotal'], ['特配單號', 'specialNo'],
+  ['提貨單號', 'deliveryNo'], ['提貨單', 'deliveryNo'],
+  ['扣藥重', 'specialDeduction'], ['淨重KG', 'netWeight'],
+  ['付款方式', 'paymentMethod'], ['收款方式', 'receiveMethod'],
+  ['顯示名稱', 'displayName'], ['帳號已刪除', 'accountDeleted'],
+  ['密碼已重設', 'passwordReset'], ['密碼已變更', 'passwordChanged'],
+  ['登入失敗', 'actLoginFailed'], ['變更密碼失敗', 'actChangePassword'],
+  ['每日填報', 'permReport'], ['產蛋填報', 'permReportEgg'],
+  ['損耗填報', 'permReportLoss'], ['業務登錄', 'permEntry'],
+  ['銷售登錄', 'actSaveSale'], ['飼料登錄', 'actSaveFeed'],
+  ['雜項登錄', 'permExpense'], ['蛋價登錄', 'actSavePrice'],
+  ['綜合統計', 'tabDashboard'], ['產蛋統計', 'tabStats'],
+  ['銷售統計', 'tabSalesStats'], ['飼料統計', 'tabFeedStats'],
+  ['損耗統計', 'tabLoss'], ['雜項統計', 'tabExpenseStats'],
+  ['條件', 'discCondition'], ['降價', 'discPriceCut'],
+  ['凍漲', 'discFreeze'], ['特配折數', 'discSpecialRate'],
+  ['專案', 'discProject'], ['尾數', 'discTail'],
+  ['日期', 'date'], ['客戶', 'customer'], ['狀態', 'statusGeneric'],
+  ['備註', 'note'], ['廠商', 'vendorGeneric'], ['產品', 'product'],
+  ['單價', 'unitPrice'], ['運費', 'freight'], ['大類', 'category'],
+  ['明細', 'itemDetail'], ['歸屬', 'houseAssign'], ['金額', 'amount'],
+  ['角色', 'role'], ['管理者', 'roleAdmin'], ['操作員', 'roleOperator'],
+  ['品種', 'breed'], ['員工', 'hrEmployees'], ['批次', 'tabBatch'],
+  ['財務', 'tabFinance'], ['結算', 'finSettle'], ['預存', 'finDeposit'],
+  ['人事', 'finHR'], ['產蛋', 'tabStats'], ['損耗', 'tabLoss'],
+  ['洗蛋', 'washEggs'], ['破蛋', 'brokenEggs'], ['正常蛋', 'normalEggs'],
+  ['合計', 'total'], ['餘額', 'depositBalance'], ['牌價', 'logListPrice'],
+  ['特配', 'logSpecialMix'], ['總價', 'logTotalPrice'],
+  ['入雞', 'logIntake'], ['無變更', 'logNoChange'],
+  ['內容無增減', 'logContentUnchanged'], ['帳號已建立', 'logAccountCreated'],
+  ['權限全關閉', 'logPermsAllClosed'], ['無銷售僅扣抵', 'logNoSalesDeductOnly'],
+  ['開放', 'logOpen'], ['關閉', 'logClose'], ['改名', 'logRename'],
+  ['移除', 'logRemove'], ['新增', 'modeAppend'],
+  ['密碼錯誤', 'errWrongPassword'], ['帳號待審核', 'statusPending'],
+  ['帳號已停用', 'statusDisabled'], ['小時', 'hrHoursUnit'],
+  ['刪除', 'delete'], ['日結', 'actDailySettle'],
+  ['薪資結算', 'hrPayroll'], ['登出', 'actLogout'],
+  ['元/斤', 'pricePerJin']
+];
+function dispSummary(summary) {
+  let out = String(summary == null ? '' : summary);
+  if (lang === 'zh-TW' || !out) return out;
+  // 列號/總項數/連動筆數（數字不變）
+  out = out.replace(/第\s*(\d+)\s*列/g, (m, n) => t('logRow', { n: n }));
+  out = out.replace(/共\s*(\d+)\s*項/g, (m, n) => t('logTotalItems', { n: n }));
+  out = out.replace(/共?連動\s*(\d+)\s*筆/g, (m, n) => t('logLinked', { n: n }));
+  // 棟別：第N棟 / N棟（數字不變；後接數字時加冒號避免黏連，如 1棟70）
+  out = out.replace(/第(\d+)棟(?=\d)/g, (m, n) => t('house', { n: n }) + ': ');
+  out = out.replace(/第(\d+)棟/g, (m, n) => t('house', { n: n }));
+  out = out.replace(/(^|[\s、，；：(（])(\d+)棟(?=\d)/g,
+    (m, pre, n) => pre + t('house', { n: n }) + ': ');
+  out = out.replace(/(^|[\s、，；：(（])(\d+)棟/g,
+    (m, pre, n) => pre + t('house', { n: n }));
+  out = out.replace(/元\/KG/g, '/kg');
+  const terms = SUMMARY_TERM_KEYS
+    .concat(Object.keys(DATA_VALUE_KEYS).map(k => [k, DATA_VALUE_KEYS[k]]))
+    .concat(Object.keys(SHEET_NAME_KEYS).map(k => [k, SHEET_NAME_KEYS[k]]))
+    .sort((a, b) => b[0].length - a[0].length);
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  terms.forEach(([term, key]) => {
+    const re = new RegExp(
+      '(^|[\\s、，；：(（/→])' + esc(term) +
+      '(?=$|[\\s、，；：()（）/]|→|\\d|\\$)', 'g');
+    out = out.replace(re, (m, pre) => pre + t(key));
+  });
+  // 單位（緊接數字後）：箱/隻/筆/項/人，數字本身不動
+  out = out.replace(/(\d[\d,]*)\s*箱/g, '$1 ' + t('boxes'));
+  out = out.replace(/(\d[\d,]*)\s*隻/g, '$1 ' + t('birds'));
+  out = out.replace(/(\d[\d,]*)\s*筆/g, '$1 ' + t('recordsUnit'));
+  out = out.replace(/(\d[\d,]*)\s*人(?=$|[\s、，；：)）])/g,
+    '$1 ' + t('hrEmployees'));
+  return out;
+}
 function renderAuditLogs() {
   if (guardClear(userRole === 'admin', ['auditLogList'])) { return; }
   if (!auditLogs) return;
   const q = ($('logSearch').value || '').trim().toLowerCase();
   const all = auditLogs.filter(l => !q ||
     (l.operator + ' ' + l.action + ' ' + actLabel(l.action) + ' ' +
-     l.sheet + ' ' + l.summary).toLowerCase().includes(q));
+     l.sheet + ' ' + dispSheetName(l.sheet) + ' ' + l.summary + ' ' +
+     dispSummary(l.summary)).toLowerCase().includes(q));
   const list = all.slice(0, auditShowCount);
   const fmtRef = ref => {
     const d = new Date(ref);
@@ -7339,9 +7549,10 @@ function renderAuditLogs() {
     (l.mode ? '・' + escapeHtml(t(l.mode === 'append' ? 'modeAppend' : l.mode === 'auth' ? 'modeAuth' : 'modeUpdate')) : '') +
     '</span></div>' +
     '<div style="margin-top:6px;font-size:16px;line-height:1.6">' +
-    escapeHtml(l.summary) + '</div>' +
+    escapeHtml(dispSummary(l.summary)) + '</div>' +
     '<div class="de-detail">' + escapeHtml(l.operator) + '　' +
-    escapeHtml(l.sheet) + (l.ref ? '／' + escapeHtml(fmtRef(l.ref)) : '') +
+    escapeHtml(dispSheetName(l.sheet)) +
+    (l.ref ? '／' + escapeHtml(fmtRef(l.ref)) : '') +
     '</div></div>'
   ).join('') : '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>') +
     (all.length > auditShowCount
@@ -7525,6 +7736,7 @@ async function createAccount() {
 // 系統關鍵值：程式以這些字串判斷狀態/扣抵/歸屬，禁止改名（唯讀+儲存驗證）
 const CODE_PROTECTED_VALUES = new Set([
   '待對帳', '已支票結清', '已匯款結清', '已現金收款', '已現金付款',
+  '已對帳（未付款）', '已對帳(未付款)',
   '已賬戶扣款', '已蛋款扣除', '蛋款扣除', '賬戶扣款',
   '待請款/未付', '待請款', '待收款',
   '已匯款入帳', '已支票入帳', '人事薪資', '人事薪資/津貼',
@@ -8009,6 +8221,7 @@ function setApplyMode(on) {
   $('applyForm').classList.toggle('hidden', !on);
   $('loginForm').classList.toggle('hidden', on);
   $('loginTitle').textContent = t(on ? 'applyAccount' : 'login');
+  $('pageSubtitle').textContent = t(on ? 'applyAccount' : 'login');
 }
 $('showApplyBtn').addEventListener('click', () => setApplyMode(true));
 $('hideApplyBtn').addEventListener('click', () => setApplyMode(false));
@@ -8703,8 +8916,11 @@ function calcPayrollRows(month) {
     // 在職期間內未實際上班且非月薪：不發獎金、不扣保險（月薪照常；
     // 計件全場/棟別無出勤但產量 > 0 仍發，如小蘭激勵獎金）
     const noWork = !hasWork && e.payType !== '月薪' && pieceBoxes <= 0;
+    // 非月薪無請假概念：舊/誤登請假紀錄不取消全勤（僅月薪以請假判定），
+    // 舊紀錄天數回傳供明細註明，避免使用者不知全勤為何發放/紀錄存在
+    const bonusLeaveDays = e.payType === '月薪' ? leaveDays : 0;
     const bonus = noWork ? 0 : Math.round(
-      ((leaveDays === 0 ? e.attendanceBonus : 0) +
+      ((bonusLeaveDays === 0 ? e.attendanceBonus : 0) +
         e.seniorityBonus + e.incentiveBonus) * ratio);
     const insurance = noWork ? 0 : Math.round(
       (e.laborSelf + e.healthSelf + e.pensionSelf) * ratio);
@@ -8713,7 +8929,8 @@ function calcPayrollRows(month) {
       insurance: insurance, employer: employer,
       net: base + bonus - deduction - insurance, days: days, hours: hours,
       payType: e.payType, employedDays: employedDays,
-      daysInMonth: daysInMonth, ratio: ratio, pieceBoxes: pieceBoxes };
+      daysInMonth: daysInMonth, ratio: ratio, pieceBoxes: pieceBoxes,
+      legacyLeaveDays: e.payType === '月薪' ? 0 : leaveDays };
   });
 }
 function renderPayroll() {
@@ -8738,6 +8955,9 @@ function renderPayroll() {
     '<br>' + t('hrBonus') + ' $' + fmt(r.bonus) +
     (r.payType === '月薪'
       ? '<br>' + t('hrLeaveDeduction') + ' $' + fmt(r.deduction) : '') +
+    (r.legacyLeaveDays > 0
+      ? '<br>' + escapeHtml(t('hrLegacyLeaveIgnored',
+          { n: r.legacyLeaveDays })) : '') +
     '<br>' + t('hrInsurance') + ' $' + fmt(r.insurance) +
     '<br>' + t('hrEmployerCost') + ' $' + fmt(r.employer) +
     '<br>' + t('hrAttendanceDays', { n: r.days }) +
