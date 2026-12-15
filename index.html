@@ -205,7 +205,15 @@
   button.secondary { margin-top: 14px; }
   #reportTabbar button, #entryTabbar button,
   #statTabbar button, #settingsTabbar button, #financeTabbar button {
-    flex: 1 1 0; padding: 10px 2px; font-size: 16px; min-height: 48px;
+    flex: 1 1 0; min-width: 0; padding: 10px 2px; font-size: 16px;
+    min-height: 48px; white-space: normal; overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  @media (max-width: 420px) {
+    #reportTabbar button, #entryTabbar button,
+    #statTabbar button, #settingsTabbar button, #financeTabbar button {
+      font-size: 14px; padding: 8px 1px;
+    }
   }
   .stat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .stat.wide { grid-column: span 2; }
@@ -2187,7 +2195,7 @@ const I18N = {
     month: 'Buwan', recordDays: 'Araw', recordsCount: 'Transaksyon', daysUnit: 'araw', fcrUnit: 'kg/kg', recordsUnit: 'transaksyon', totalJin: 'Kabuuang jin',
     normalEggs: 'Normal na itlog', noPermissionPage: 'Walang access ang account na ito sa pahinang ito',
     lastWeekTotal: 'Nakaraang Linggo', lastMonthTotal: 'Nakaraang Buwan',
-    tabSales: 'Pagbebenta', tabSalesStats: 'Pagbebenta', customer: 'Customer',
+    tabSales: 'Benta', tabSalesStats: 'Pagbebenta', customer: 'Customer',
     statusRecon: 'Status ng Reconciliation', note: 'Tala', saveSale: 'I-save ang Benta', saleSaved: 'Na-save na',
     todayPrice: 'Presyo Ngayon', pricePerJin: '/jin', estAmount: 'Tinataya',
     recentSales: 'Kamakailang Benta', noSales: 'Wala pang benta', pendingAmount: 'Pending na Halaga',
@@ -2230,7 +2238,7 @@ const I18N = {
     yearIncome: 'Kita Ngayong Taon', yearExpense: 'Gastos Ngayong Taon', pendingIncome: 'Sisingilin',
     incomeCategoryShare: 'Kita Ayon sa Kategorya', monthlyIncomeExpense: 'Buwanang Kita at Gastos',
     monthlyFinance: 'Buwanang Pananalapi',
-    tabEntry: 'Entry', tabPrice: 'Presyo ng Itlog', priceDate: 'Petsa ng Presyo',
+    tabEntry: 'Entry', tabPrice: 'Presyo', priceDate: 'Petsa ng Presyo',
     eggPrice: 'Presyo ng Itlog', savePrice: 'I-save ang Presyo', priceSaved: 'Na-save na',
     recentPrices: 'Kamakailang Presyo', priceRequired: 'Dapat higit sa 0 ang presyo',
     priceJumpWarn: 'Ang bagong presyo {price} ay higit 25% ang layo sa {latest}. Kumpirmahin?',
@@ -2412,7 +2420,7 @@ const TAB_ICONS = {
 const DATA_VALUE_KEYS = {
   '待對帳': 'valPendingRecon', '已支票結清': 'valCheckSettled',
   '已匯款結清': 'valTransferSettled', '已現金收款': 'valCashReceived',
-  '已對帳(未付款)': 'valReconUnpaid', '待請款/未付': 'valPendingPay',
+  '已對帳(未付款)': 'valReconUnpaid', '已對帳（未付款）': 'valReconUnpaid', '待請款/未付': 'valPendingPay',
   '已現金付款': 'valCashPaid',
   '已賬戶扣款': 'valAccountDebited', '已蛋款扣除': 'valEggDeducted',
   '待收款': 'valPendingCollect', '已結清': 'settledPaid',
