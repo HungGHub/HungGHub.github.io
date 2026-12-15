@@ -3365,8 +3365,10 @@ function renderDashboardOverview() {
       soldNormal += s.normalBoxes || 0;
       soldBroken += s.brokenBoxes || 0;
     });
-    const invNormal = prodNormal - soldNormal;
-    const invBroken = prodBroken - soldBroken;
+    // 期初庫存基準：產蛋紀錄 2026/12/02 起，11/30–12/04 估價單補登銷售 536 箱（正常 517／破蛋 19）之對應期初蛋
+    const OPENING_NORMAL = 517, OPENING_BROKEN = 19;
+    const invNormal = OPENING_NORMAL + prodNormal - soldNormal;
+    const invBroken = OPENING_BROKEN + prodBroken - soldBroken;
     const invTotal = invNormal + invBroken;
     html += stat(t('eggInventory'), fmt(invTotal) + ' ' + t('boxesUnit'), [
       t('normalInventory') + ' ' + fmt(invNormal) + ' ' + t('boxesUnit'),
