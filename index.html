@@ -212,10 +212,21 @@
     border: 2px solid var(--border); border-radius: 50%;
     background: linear-gradient(135deg, transparent 46%, var(--border) 46%, var(--border) 54%, transparent 54%);
   }
+  /* 全表單框固定等高 56px：原生 date/select/number 內部高度不同，
+     只設 min-height 會差數 px，固定 height＋上下 padding 0 強制等高
+     （textarea 多行、checkbox、表頭語言/趨勢 seg 下拉不在此列） */
   input[type="text"], input[type="password"], input[type="date"],
   input[type="number"], input[type="month"], select.field-input {
-    min-height: 52px;
+    height: 56px; min-height: 56px; max-height: 56px;
+    box-sizing: border-box; padding: 0 13px;
+    font-family: inherit; line-height: 1.2; vertical-align: top;
   }
+  /* 同列欄位標籤行數不同時，框底對齊（標籤在上、框固定貼底） */
+  .grid2 > label.field {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    min-width: 0;
+  }
+  .grid2 > label.field > span { flex: none; }
   button.secondary { margin-top: 14px; }
   #reportTabbar button, #entryTabbar button,
   #statTabbar button, #settingsTabbar button, #financeTabbar button {
@@ -259,9 +270,9 @@
     background: linear-gradient(180deg, #ffffff, #f4f9f4);
   }
   .stat .label { font-size: 15px; color: var(--muted); margin-bottom: 4px; }
-  .stat .value { font-size: clamp(17px, 5.6vw, 28px); font-weight: 800; color: var(--green-dark); white-space: normal; overflow-wrap: anywhere; line-height: 1.25; min-width: 0; }
+  .stat .value { font-size: clamp(13px, 4.6vw, 28px); font-weight: 800; color: var(--green-dark); white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; line-height: 1.25; min-width: 0; }
   .stat .sub { font-size: 15px; color: var(--muted); margin-top: 4px; }
-  .stat .sub span { display: block; min-width: 0; overflow-wrap: anywhere; }
+  .stat .sub span { display: block; min-width: 0; overflow-wrap: break-word; }
   .up { color: #15803d; } .down { color: #b91c1c; }
   .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .seg button {
@@ -280,7 +291,7 @@
   }
   .house-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .house-head .hname { font-size: 17px; font-weight: 700; }
-  .house-head .hrate { font-size: clamp(19px, 6vw, 24px); font-weight: 800; color: var(--green-dark); overflow-wrap: anywhere; text-align: right; min-width: 0; }
+  .house-head .hrate { font-size: clamp(16px, 5.4vw, 24px); font-weight: 800; color: var(--green-dark); white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
   .house-head .hrate.low { color: #b91c1c; }
   .status-chip {
     font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
@@ -304,7 +315,7 @@
     font-size: 14px; color: var(--muted);
     display: flex; flex-wrap: wrap; gap: 2px 14px;
   }
-  .house-detail span { min-width: 0; overflow-wrap: anywhere; }
+  .house-detail span { min-width: 0; overflow-wrap: break-word; }
   .settle-rows { margin-top: 8px; }
   .mode-bar { display: flex; gap: 8px; margin: 4px 0 8px; }
   .mode-bar button {
@@ -321,7 +332,7 @@
     display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
   }
   .deposit-entry .de-title { font-size: 16px; color: var(--muted); }
-  .deposit-entry .de-amount { font-size: 17px; font-weight: 700; white-space: normal; overflow-wrap: anywhere; text-align: right; min-width: 0; }
+  .deposit-entry .de-amount { font-size: clamp(14px, 4.6vw, 17px); font-weight: 700; white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
   .deposit-entry .de-detail {
     font-size: 15px; color: var(--muted); margin-top: 4px; line-height: 1.6;
     overflow-wrap: anywhere;
@@ -337,7 +348,7 @@
   }
   .settle-row .sl { color: var(--muted); white-space: normal; overflow-wrap: anywhere; min-width: 0; flex: 1 1 auto; }
   .settle-row .sc { color: var(--muted); font-size: 15px; text-align: right; }
-  .settle-row .sv { font-weight: 700; white-space: normal; overflow-wrap: anywhere; text-align: right; min-width: 0; }
+  .settle-row .sv { font-weight: 700; white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
   .settle-row.total { border-bottom: none; font-size: 18px; }
   .settle-row.total .sl { color: var(--green-dark); font-weight: 700; }
   .bgroup { margin-top: 12px; }
@@ -350,7 +361,7 @@
   }
   .bcell .blabel { font-size: 15px; color: var(--muted); white-space: normal; overflow-wrap: anywhere; }
   .bcell { min-width: 0; }
-  .bcell .bvalue { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  .bcell .bvalue { font-size: 17px; font-weight: 600; overflow-wrap: break-word; }
   .month-card {
     border: 1px solid var(--border); border-top: 3px solid var(--green);
     border-radius: 14px; padding: 14px; margin-bottom: 10px;
@@ -358,7 +369,7 @@
   }
   .month-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
   .month-head .mname { font-size: 18px; font-weight: 700; }
-  .month-head .mtotal { font-size: clamp(19px, 6vw, 24px); font-weight: 800; color: var(--green-dark); overflow-wrap: anywhere; text-align: right; min-width: 0; }
+  .month-head .mtotal { font-size: clamp(16px, 5.4vw, 24px); font-weight: 800; color: var(--green-dark); white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
   .month-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .month-grid > div {
     background: #eef5ee; border: 1px solid #d8e6d8; border-radius: 10px;
@@ -366,7 +377,7 @@
   }
   .month-grid > div { text-align: center; }
   .month-grid .label { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
-  .month-grid .value { font-size: clamp(14px, 3.7vw, 17px); font-weight: 700; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; letter-spacing: -0.3px; }
+  .month-grid .value { font-size: clamp(12px, 3.5vw, 17px); font-weight: 700; white-space: nowrap; overflow-wrap: normal; line-height: 1.25; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
   .alert-item {
     border-left: 4px solid #f59e0b; background: var(--warn-bg); color: var(--warn-text);
     border-radius: 8px; padding: 11px 13px; margin-bottom: 8px; font-size: 16px;
@@ -375,13 +386,13 @@
   table.monthly { width: 100%; border-collapse: collapse; font-size: 15px; }
   table.monthly th, table.monthly td {
     padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--border);
-    white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+    white-space: normal; overflow-wrap: break-word; word-break: normal; font-variant-numeric: tabular-nums;
   }
   table.monthly th { color: var(--muted); font-weight: 600; }
   table.monthly td:first-child, table.monthly th:first-child { text-align: left; }
   .table-wrap { max-width: 100%; }
   select.field-input {
-    width: 100%; font-size: 18px; padding: 13px; border: 1.5px solid var(--border);
+    width: 100%; font-size: 18px; padding: 0 13px; border: 1.5px solid var(--border);
     border-radius: 12px; background: #fff; color: var(--text); outline: none;
   }
   select.field-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
@@ -426,7 +437,7 @@
   .code-item-row { display: flex; gap: 8px; align-items: center; }
   .code-item-row .code-item-no { color: var(--muted); font-size: 16px; flex: none; }
   input.code-item-input {
-    flex: 1; min-width: 0; font-size: 17px; padding: 11px 12px;
+    flex: 1; min-width: 0; font-size: 17px; padding: 0 12px;
     border: 1.5px solid var(--border); border-radius: 12px;
     background: #fff; color: var(--text); outline: none; font-family: inherit;
   }
@@ -440,19 +451,37 @@
   .sale-row:last-child { border-bottom: none; }
   .sale-row .s-main { font-size: 16px; font-weight: 600; }
   .sale-row .s-sub { font-size: 15px; color: var(--muted); }
-  .sale-row .s-sub span { display: block; min-width: 0; overflow-wrap: anywhere; }
-  .sale-row .s-amt { font-size: 19px; font-weight: 800; color: var(--green-dark); white-space: normal; overflow-wrap: anywhere; text-align: right; }
+  .sale-row .s-sub span { display: block; min-width: 0; overflow-wrap: break-word; }
+  .sale-row .s-amt { font-size: clamp(15px, 5vw, 19px); font-weight: 800; color: var(--green-dark); white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; }
   .sale-row .s-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
   .recent-filter { margin-bottom: 10px; }
-  .recent-filter .tabbar { margin-bottom: 8px; }
-  .recent-filter .tabbar button { min-height: 44px; font-size: 16px; }
+  /* 最近紀錄篩選列無橫捲：三鈕等寬、長標籤斷行不截斷 */
+  .recent-filter .tabbar { margin-bottom: 8px; overflow: visible; }
+  .recent-filter .tabbar button {
+    flex: 1 1 0; min-width: 0; min-height: 44px; font-size: 16px;
+    padding: 10px 2px; white-space: normal; overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .recent-filter .tabbar button > span {
+    overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  #expenseModeBar { overflow: visible; }
+  #expenseModeBar button {
+    flex: 1 1 0; min-width: 0; white-space: normal;
+    overflow-wrap: anywhere; line-height: 1.25;
+  }
+  #expenseModeBar button > span {
+    overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+    max-width: 100%;
+  }
   .recent-summary { font-size: 15px; color: var(--muted); margin-bottom: 6px; }
   .recent-summary span { display: block; }
   .donut-wrap { display: flex; align-items: center; gap: 16px; }
   .donut-legend { flex: 1; min-width: 0; font-size: 15px; }
   .donut-legend .li { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
   .donut-legend .dot { width: 14px; height: 14px; border-radius: 4px; flex: none; margin-top: 2px; }
-  .donut-legend .lv { margin-left: auto; flex: 0 1 auto; min-width: 0; font-weight: 700; white-space: normal; overflow-wrap: anywhere; text-align: right; }
+  .donut-legend .lv { margin-left: auto; flex: 0 1 auto; min-width: 0; font-weight: 700; white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; }
   .donut-legend .li > span:nth-child(2) {
     flex: 1 1 auto; min-width: 0; word-break: normal; overflow-wrap: break-word;
   }
@@ -493,7 +522,7 @@
     font-size: clamp(19px, 5.4vw, 24px); line-height: 1.2;
     white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px;
   }
-  .wx-grid .stat.wide .value { white-space: normal; overflow-wrap: anywhere; }
+  .wx-grid .stat.wide .value { white-space: normal; overflow-wrap: break-word; }
   .wx-unit { font-size: 0.62em; font-weight: 700; }
   .wx-level { font-size: 0.68em; font-weight: 700; }
   .wx-code { font-size: 0.7em; font-weight: 700; }
@@ -516,10 +545,20 @@
   }
   .wx-day .wx-date { font-size: 16px; font-weight: 700; color: var(--green-dark); margin-bottom: 4px; }
   .wx-day > span {
-    display: block; font-size: 15px; line-height: 1.45;
-    overflow-wrap: anywhere; word-break: normal;
+    display: block; font-size: clamp(13px, 4.3vw, 15px); line-height: 1.45;
+    overflow-wrap: break-word; word-break: normal;
   }
-  .wx-hour .sv > span { display: block; overflow-wrap: anywhere; word-break: normal; }
+  .wx-day .wx-day-label { color: var(--muted); }
+  .wx-day .wx-day-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* 320px：逐日卡標籤與數值各占一列、數值縮字，陣風
+     「123 km/h（級數）」在單位/級數間斷行、數字本身不斷、不溢出 */
+  @media (max-width: 380px) {
+    .wx-days { gap: 6px; }
+    .wx-day { padding: 8px; }
+    .wx-day .wx-day-label, .wx-day .wx-day-value { display: block; }
+    .wx-day .wx-day-value { letter-spacing: -0.3px; }
+  }
+  .wx-hour .sv > span { display: block; overflow-wrap: break-word; word-break: normal; }
   #weatherHourlyToggle { margin-top: 10px; }
   #weatherBody { margin-top: 8px; }
   .wx-head {
@@ -545,6 +584,12 @@
     min-width: 0; max-width: 100%; overflow-wrap: anywhere;
   }
   .wx-summary .wx-sum-sep { color: var(--muted); margin: 0 6px; }
+  /* 收合摘要第二列：更新時間／離線提示各占一列，不與摘要擠同一行 */
+  .wx-summary .wx-sum-meta {
+    flex: 1 1 100%; white-space: normal; overflow-wrap: break-word;
+    font-size: 14px; font-weight: 400; line-height: 1.4; margin-top: 4px;
+  }
+  .wx-summary .wx-sum-offline { font-weight: 700; }
   /* 參數頁（含天氣區）：欄位框固定等高對齊，比照批次表單 */
   #subSetParams .grid2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1485,7 +1530,7 @@
           </div>
         </div>
         <div class="sub" style="font-size:15px;color:var(--muted);margin:8px 0 4px">
-          <span data-i18n="wxRainHint">降雨警示以逐日預報判斷</span>
+          <span data-i18n="wxRainHint">降雨警示以逐小時預報判斷</span>
         </div>
         <div class="bgroup wx-group">
           <div class="bgroup-title" data-i18n="wxHeatGroup">高溫警示</div>
@@ -1794,7 +1839,7 @@ const I18N = {
     wxGustRed: "陣風紅色門檻（km/h）",
     wxLeadHours: "提前警示（小時）",
     wxRainProbThreshold: "降雨機率門檻（%）",
-    wxRainMmThreshold: "當日雨量門檻（mm）",
+    wxRainMmThreshold: "降雨量門檻（mm）",
     wxHeatWarn: "高溫警告門檻（°C）",
     wxHeatRed: "高溫紅色門檻（°C）",
     wxColdWarn: "低溫警告門檻（°C）",
@@ -1803,9 +1848,9 @@ const I18N = {
     wxEnableRain: "啟用降雨警示",
     wxEnableHeat: "啟用高溫警示",
     wxEnableCold: "啟用低溫警示",
-    wxRainHint: "降雨警示以逐日預報判斷：當日降雨機率與當日總雨量同時達到門檻才警示。",
+    wxRainHint: "降雨警示以逐小時預報判斷：提前窗內當日的降雨機率與累計雨量同時達到門檻才警示。",
     wxErrParams: "天氣參數不正確，請檢查座標與門檻數值",
-    wxErrOrder: "紅色門檻須比警告門檻更嚴格（陣風與高溫較高、低溫較低）"
+    wxErrOrder: "紅色門檻須比警告門檻更嚴格，不可相等（陣風與高溫較高、低溫較低）"
   },
   'vi': {
     appTitle: 'Hệ thống quản lý trang trại chăn nuôi Zhenxin',
@@ -2065,7 +2110,7 @@ const I18N = {
     wxGustRed: "Ngưỡng đỏ gió giật (km/h)",
     wxLeadHours: "Cảnh báo trước (giờ)",
     wxRainProbThreshold: "Ngưỡng xác suất mưa (%)",
-    wxRainMmThreshold: "Ngưỡng lượng mưa trong ngày (mm)",
+    wxRainMmThreshold: "Ngưỡng lượng mưa (mm)",
     wxHeatWarn: "Ngưỡng cảnh báo nóng (°C)",
     wxHeatRed: "Ngưỡng đỏ nóng (°C)",
     wxColdWarn: "Ngưỡng cảnh báo lạnh (°C)",
@@ -2074,9 +2119,9 @@ const I18N = {
     wxEnableRain: "Bật cảnh báo mưa",
     wxEnableHeat: "Bật cảnh báo nóng",
     wxEnableCold: "Bật cảnh báo lạnh",
-    wxRainHint: "Cảnh báo mưa theo dự báo ngày: xác suất mưa và tổng lượng mưa trong ngày cùng đạt ngưỡng mới cảnh báo.",
+    wxRainHint: "Cảnh báo mưa theo dự báo từng giờ: xác suất mưa và lượng mưa tích lũy trong ngày trong khoảng cảnh báo trước cùng đạt ngưỡng mới cảnh báo.",
     wxErrParams: "Tham số thời tiết không đúng, kiểm tra tọa độ và ngưỡng",
-    wxErrOrder: "Ngưỡng đỏ phải nghiêm ngặt hơn ngưỡng cảnh báo (gió giật/nóng cao hơn, lạnh thấp hơn)"
+    wxErrOrder: "Ngưỡng đỏ phải nghiêm ngặt hơn ngưỡng cảnh báo, không được bằng nhau (gió giật/nóng cao hơn, lạnh thấp hơn)"
   },
   'id': {
     appTitle: 'Sistem Manajemen Peternakan Zhenxin',
@@ -2337,7 +2382,7 @@ const I18N = {
     wxGustRed: "Ambang merah hembusan (km/h)",
     wxLeadHours: "Peringatan dini (jam)",
     wxRainProbThreshold: "Ambang peluang hujan (%)",
-    wxRainMmThreshold: "Ambang curah hujan harian (mm)",
+    wxRainMmThreshold: "Ambang curah hujan (mm)",
     wxHeatWarn: "Ambang peringatan panas (°C)",
     wxHeatRed: "Ambang merah panas (°C)",
     wxColdWarn: "Ambang peringatan dingin (°C)",
@@ -2346,9 +2391,9 @@ const I18N = {
     wxEnableRain: "Aktifkan peringatan hujan",
     wxEnableHeat: "Aktifkan peringatan panas",
     wxEnableCold: "Aktifkan peringatan dingin",
-    wxRainHint: "Peringatan hujan berdasarkan prakiraan harian: peluang hujan dan total curah hujan hari itu harus sama-sama mencapai ambang.",
+    wxRainHint: "Peringatan hujan berdasarkan prakiraan per jam: peluang hujan dan akumulasi curah hujan hari itu dalam jendela peringatan dini harus sama-sama mencapai ambang.",
     wxErrParams: "Parameter cuaca tidak benar, periksa koordinat dan ambang",
-    wxErrOrder: "Ambang merah harus lebih ketat dari ambang peringatan (hembusan/panas lebih tinggi, dingin lebih rendah)"
+    wxErrOrder: "Ambang merah harus lebih ketat dari ambang peringatan dan tidak boleh sama (hembusan/panas lebih tinggi, dingin lebih rendah)"
   },
   'en': {
     appTitle: 'Zhenxin Livestock Farm Management System',
@@ -2609,7 +2654,7 @@ const I18N = {
     wxGustRed: "Gust red threshold (km/h)",
     wxLeadHours: "Alert lead time (hours)",
     wxRainProbThreshold: "Rain probability threshold (%)",
-    wxRainMmThreshold: "Daily rainfall threshold (mm)",
+    wxRainMmThreshold: "Rainfall threshold (mm)",
     wxHeatWarn: "Heat warning threshold (°C)",
     wxHeatRed: "Heat red threshold (°C)",
     wxColdWarn: "Cold warning threshold (°C)",
@@ -2618,9 +2663,9 @@ const I18N = {
     wxEnableRain: "Enable rain alerts",
     wxEnableHeat: "Enable heat alerts",
     wxEnableCold: "Enable cold alerts",
-    wxRainHint: "Rain alerts use the daily forecast: both the daily rain probability and daily total rainfall must reach their thresholds.",
+    wxRainHint: "Rain alerts use the hourly forecast: within the lead-time window, both that day's rain probability and accumulated rainfall must reach their thresholds.",
     wxErrParams: "Weather parameters are invalid. Check the coordinates and thresholds.",
-    wxErrOrder: "Red thresholds must be stricter than warning thresholds (higher for gusts/heat, lower for cold)."
+    wxErrOrder: "Red thresholds must be stricter than warning thresholds and cannot be equal (higher for gusts/heat, lower for cold)."
   },
   'th': {
     appTitle: 'ระบบจัดการฟาร์มปศุสัตว์ Zhenxin',
@@ -2880,7 +2925,7 @@ const I18N = {
     wxGustRed: "เกณฑ์แดงลมกระโชก (km/h)",
     wxLeadHours: "แจ้งเตือนล่วงหน้า (ชั่วโมง)",
     wxRainProbThreshold: "เกณฑ์โอกาสฝน (%)",
-    wxRainMmThreshold: "เกณฑ์ปริมาณฝนรายวัน (mm)",
+    wxRainMmThreshold: "เกณฑ์ปริมาณฝน (mm)",
     wxHeatWarn: "เกณฑ์เตือนอากาศร้อน (°C)",
     wxHeatRed: "เกณฑ์แดงอากาศร้อน (°C)",
     wxColdWarn: "เกณฑ์เตือนอากาศหนาว (°C)",
@@ -2889,9 +2934,9 @@ const I18N = {
     wxEnableRain: "เปิดแจ้งเตือนฝน",
     wxEnableHeat: "เปิดแจ้งเตือนอากาศร้อน",
     wxEnableCold: "เปิดแจ้งเตือนอากาศหนาว",
-    wxRainHint: "แจ้งเตือนฝนใช้พยากรณ์รายวัน: โอกาสฝนและปริมาณฝนรวมของวันต้องถึงเกณฑ์ทั้งคู่",
+    wxRainHint: "แจ้งเตือนฝนใช้พยากรณ์รายชั่วโมง: ในช่วงเตือนล่วงหน้า โอกาสฝนและปริมาณฝนสะสมของวันต้องถึงเกณฑ์ทั้งคู่",
     wxErrParams: "พารามิเตอร์อากาศไม่ถูกต้อง ตรวจพิกัดและเกณฑ์",
-    wxErrOrder: "เกณฑ์แดงต้องเข้มกว่าเกณฑ์เตือน (ลมกระโชก/ร้อนสูงกว่า หนาวต่ำกว่า)"
+    wxErrOrder: "เกณฑ์แดงต้องเข้มกว่าเกณฑ์เตือนและเท่ากันไม่ได้ (ลมกระโชก/ร้อนสูงกว่า หนาวต่ำกว่า)"
   },
   'fil': {
     appTitle: 'Sistema ng Pamamahala ng Zhenxin Livestock Farm',
@@ -3152,7 +3197,7 @@ const I18N = {
     wxGustRed: "Red threshold ng bugso (km/h)",
     wxLeadHours: "Gaano kaaga mag-alerto (oras)",
     wxRainProbThreshold: "Threshold ng tsansa ng ulan (%)",
-    wxRainMmThreshold: "Threshold ng ulan sa isang araw (mm)",
+    wxRainMmThreshold: "Threshold ng ulan (mm)",
     wxHeatWarn: "Threshold ng babala sa init (°C)",
     wxHeatRed: "Red threshold ng init (°C)",
     wxColdWarn: "Threshold ng babala sa lamig (°C)",
@@ -3161,9 +3206,9 @@ const I18N = {
     wxEnableRain: "I-on ang alert sa ulan",
     wxEnableHeat: "I-on ang alert sa init",
     wxEnableCold: "I-on ang alert sa lamig",
-    wxRainHint: "Ang alert sa ulan ay batay sa daily forecast: kailangang maabot ng tsansa ng ulan at kabuuang ulan ng araw ang thresholds.",
+    wxRainHint: "Ang alert sa ulan ay batay sa hourly forecast: sa loob ng lead-time window, kailangang maabot ng tsansa ng ulan at naipong ulan ng araw ang thresholds.",
     wxErrParams: "Hindi tama ang weather parameters. Suriin ang coordinates at thresholds.",
-    wxErrOrder: "Dapat mas mahigpit ang red threshold kaysa warning threshold (mas mataas sa bugso/init, mas mababa sa lamig)."
+    wxErrOrder: "Dapat mas mahigpit ang red threshold kaysa warning threshold at hindi maaaring pantay (mas mataas sa bugso/init, mas mababa sa lamig)."
   }
 };
 
@@ -4572,8 +4617,8 @@ function wxFmtDay(dateStr) {
 // 警示計算（純函數，可合成資料驗證）：每類只回一則，
 // 發生時間＝提前窗內最早達到警告門檻的時刻，數值＝窗內最嚴重值，
 // 最嚴重值達到紅色門檻即紅色警示，避免同類多則轟炸。
-// 降雨以逐日預報判斷：當日降雨機率與當日總雨量同時達門檻才警示
-// （逐日值缺漏時以逐小時同日彙總補上）。
+// 降雨以逐小時預報判斷：當日進入提前窗的部分，降雨機率與
+// 累計雨量同時達門檻才警示（逐小時缺漏時退回逐日值，見下）。
 function computeWeatherAlerts(data, params, nowMs) {
   const p = normalizeWeatherParams(params);
   const now = nowMs || Date.now();
@@ -4605,32 +4650,69 @@ function computeWeatherAlerts(data, params, nowMs) {
         hourly.wind_direction_10m[hit.peakIdx]) });
   }
   if (p.enabled.rain) {
+    // 降雨提前窗精確判斷：以逐小時機率/雨量計算「當日已進入
+    // [now, now+rainLeadHours] 窗內的部分」——窗外（尚未進入提前窗
+    // 或已過去）的雨量不計，警示不早於設定提前小時出現；
+    // 當前小時與窗末小時依重疊比例折算雨量。startMs 不早於 now。
+    // 逐小時資料缺漏時才退回逐日值，且整日須完全落在窗內
+    // （dayEnd <= 窗末）才警示，避免整日判斷超出提前窗。
     const daily = (data && data.daily) || {};
     const dTimes = daily.time || [];
+    const end = now + p.rainLeadHours * 3600e3;
+    // 逐日彙總窗內逐小時部分
     const agg = {};
     times.forEach((ts, i) => {
+      const ms = wxParseTime(ts);
+      if (!isFinite(ms)) return;
+      const overlap = Math.min(ms + 3600e3, end) - Math.max(ms, now);
+      if (!(overlap > 0)) return;
       const day = String(ts).slice(0, 10);
-      const a = agg[day] || (agg[day] = { prob: null, sum: 0, hasSum: false });
+      const a = agg[day] || (agg[day] =
+        { prob: null, sum: 0, hasSum: false, firstRainMs: null,
+          firstProbMs: null });
       const prob = wxVal(hourly.precipitation_probability &&
         hourly.precipitation_probability[i]);
-      if (prob !== null) a.prob = a.prob === null ? prob : Math.max(a.prob, prob);
+      if (prob !== null) {
+        a.prob = a.prob === null ? prob : Math.max(a.prob, prob);
+        if (prob >= p.rainProb && a.firstProbMs === null) {
+          a.firstProbMs = Math.max(ms, now);
+        }
+      }
       const mm = wxVal(hourly.precipitation && hourly.precipitation[i]);
-      if (mm !== null) { a.sum += mm; a.hasSum = true; }
+      if (mm !== null) {
+        a.sum += mm * overlap / 3600e3;
+        a.hasSum = true;
+        if (mm > 0 && a.firstRainMs === null) {
+          a.firstRainMs = Math.max(ms, now);
+        }
+      }
     });
-    const end = now + p.rainLeadHours * 3600e3;
     for (let i = 0; i < dTimes.length; i++) {
       const dayStart = wxParseTime(dTimes[i]);
-      if (!(dayStart + 86400e3 > now && dayStart <= end)) continue;
+      if (!isFinite(dayStart)) continue;
+      const dayEnd = dayStart + 86400e3;
+      if (!(dayEnd > now && dayStart < end)) continue;
       const day = String(dTimes[i]).slice(0, 10);
-      let prob = wxVal(daily.precipitation_probability_max &&
-        daily.precipitation_probability_max[i]);
-      if (prob === null && agg[day]) prob = agg[day].prob;
-      let mm = wxVal(daily.precipitation_sum && daily.precipitation_sum[i]);
-      if (mm === null && agg[day] && agg[day].hasSum) mm = agg[day].sum;
+      const a = agg[day];
+      let prob = null, mm = null, startMs = null;
+      if (a && (a.prob !== null || a.hasSum)) {
+        prob = a.prob;
+        mm = a.hasSum ? a.sum : null;
+        startMs = a.firstRainMs !== null ? a.firstRainMs
+          : a.firstProbMs;
+      } else if (dayEnd <= end) {
+        // 無逐小時資料：整日完全在窗內才以逐日值判斷
+        prob = wxVal(daily.precipitation_probability_max &&
+          daily.precipitation_probability_max[i]);
+        mm = wxVal(daily.precipitation_sum &&
+          daily.precipitation_sum[i]);
+        startMs = Math.max(dayStart, now);
+      }
       if (prob !== null && mm !== null &&
           prob >= p.rainProb && mm >= p.rainMm) {
         alerts.push({ type: 'rain', level: 'warn',
-          startMs: dayStart, prob: prob, mm: mm });
+          startMs: Math.max(startMs === null ? now : startMs, now),
+          prob: prob, mm: mm });
         break;
       }
     }
@@ -4780,8 +4862,9 @@ function renderWeather() {
     escapeHtml(t(labelKey)) + '</div><div class="value">' + value +
     '</div></div>';
   let html = '<div class="wx-meta">' +
-    '<span>' + escapeHtml(t('wxUpdated',
-      { time: wxFmtTime(weatherUpdatedAt) })) + '</span>' +
+    (weatherUpdatedAt > 0
+      ? '<span>' + escapeHtml(t('wxUpdated',
+          { time: wxFmtTime(weatherUpdatedAt) })) + '</span>' : '') +
     '<span>' + escapeHtml(t('wxLocation',
       { lat: p.lat, lng: p.lng })) + '</span></div>';
   if (weatherStale) {
@@ -4796,6 +4879,13 @@ function renderWeather() {
     const level = alerts.some(a => a.level === 'red') ? ' bad'
       : alerts.length ? ' warn' : '';
     if (summary) {
+      // 收合摘要也要顯示更新時間與離線提示，舊資料不看似即時
+      const meta = (weatherUpdatedAt > 0
+          ? '<span class="wx-sum-meta">' + escapeHtml(t('wxUpdated',
+              { time: wxFmtTime(weatherUpdatedAt) })) + '</span>' : '') +
+        (weatherStale
+          ? '<span class="wx-sum-meta wx-sum-offline">' +
+            escapeHtml(t('wxOfflineHint')) + '</span>' : '');
       summary.innerHTML = '<div class="wx-summary' + level + '">' +
         item(wxShow(cur.temperature_2m, 1, '°C') + ' ' +
           t(wxCodeKey(cur.weather_code))) + sep +
@@ -4804,7 +4894,7 @@ function renderWeather() {
         item(t('wxGust') + ' ' + wxWindShow(cur.wind_gusts_10m)) + sep +
         item(alerts.length
           ? t('wxSummaryAlerts', { n: alerts.length })
-          : t('wxSummaryNoAlert')) +
+          : t('wxSummaryNoAlert')) + meta +
         '</div>';
     }
     body.innerHTML = '';
@@ -4820,8 +4910,7 @@ function renderWeather() {
   alerts.forEach(a => {
     let line;
     if (a.type === 'rain') {
-      line = t('wxAlertRain', { time: wxFmtDay(
-        new Date(a.startMs + 8 * 3600e3).toISOString().slice(0, 10)),
+      line = t('wxAlertRain', { time: wxFmtTime(a.startMs),
         prob: fmt(a.prob), mm: fmt(a.mm, 1) });
     } else {
       const key = a.type === 'gust' ? 'wxAlertGust'
@@ -4873,17 +4962,23 @@ function renderWeather() {
     escapeHtml(t('wxDailyTitle')) + '</h2><div class="wx-days">';
   (daily.time || []).slice(0, 7).forEach((day, i) => {
     const line = (labelKey, value, nowrap) => '<span>' +
-      escapeHtml(t(labelKey)) + ' <span' +
-      (nowrap ? ' class="wx-nowrap"' : '') + '>' +
+      '<span class="wx-day-label">' + escapeHtml(t(labelKey)) +
+      '</span> <span class="wx-day-value' +
+      (nowrap ? ' wx-nowrap' : '') + '">' +
       escapeHtml(value) + '</span></span>';
+    // 最大陣風：單位/級數縮小且可在其間斷行，320px 不溢出
+    const gustLine = '<span><span class="wx-day-label">' +
+      escapeHtml(t('wxMaxGust')) +
+      '</span> <span class="wx-day-value">' +
+      wxWindHtml(daily.wind_gusts_10m_max &&
+        daily.wind_gusts_10m_max[i]) + '</span></span>';
     html += '<div class="wx-day"><div class="wx-date">' +
       escapeHtml(wxFmtDay(day)) + '</div>' +
       line('wxHigh', wxShow(daily.temperature_2m_max &&
         daily.temperature_2m_max[i], 1, '°C'), true) +
       line('wxLow', wxShow(daily.temperature_2m_min &&
         daily.temperature_2m_min[i], 1, '°C'), true) +
-      line('wxMaxGust', wxWindShow(daily.wind_gusts_10m_max &&
-        daily.wind_gusts_10m_max[i])) +
+      gustLine +
       line('wxMainWindDir', wxDirText(
         daily.wind_direction_10m_dominant &&
         daily.wind_direction_10m_dominant[i], true)) +
@@ -5001,7 +5096,7 @@ async function loadWeather(force) {
     try {
       const res = await fetch(
         'https://api.open-meteo.com/v1/forecast?' + qs.toString(),
-        { signal: controller.signal });
+        { signal: controller.signal, cache: 'no-store' });
       if (!res.ok) throw new Error('OPEN_METEO_' + res.status);
       data = await res.json();
     } finally {
@@ -5097,8 +5192,9 @@ function readWeatherParamsForm() {
     showBanner('error', t('wxErrParams'));
     return null;
   }
-  if (vals.gustRed < vals.gustWarn || vals.heatRed < vals.heatWarn ||
-      vals.coldRed > vals.coldWarn) {
+  // 紅色門檻須嚴格大於（陣風/高溫）/小於（低溫）警告門檻，相等擋下
+  if (vals.gustRed <= vals.gustWarn || vals.heatRed <= vals.heatWarn ||
+      vals.coldRed >= vals.coldWarn) {
     showBanner('error', t('wxErrOrder'));
     return null;
   }
@@ -5147,7 +5243,7 @@ async function fetchStatsData(mods) {
 
 function renderDashboardOverview() {
   if (guardClear(tabAllowed('overview'), ['dashOverview', 'dashOverviewDate'])) {
-    clearWeather(); return;
+    clearWeather(true); return;
   }
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
@@ -5898,13 +5994,14 @@ function clearUnauthorizedCaches() {
     clearFormIn('settingsView', ['editRole', 'editStatus', 'newRole']);
     if ($('codeDirty')) $('codeDirty').classList.add('hidden');
     if ($('accountEditor')) $('accountEditor').classList.add('hidden');
+    if ($('settingsTabbar')) $('settingsTabbar').classList.remove('hidden');
     if ($('accountListCard')) $('accountListCard').classList.remove('hidden');
     if ($('accountCreateCard')) $('accountCreateCard').classList.remove('hidden');
   }
   if (!tabAllowed('overview')) {
     clearEls(['dashOverview']);
     clearTextEls(['dashOverviewDate']);
-    clearWeather(); // 天氣卡清除不回填（快取保留，重新開通後再載入）
+    clearWeather(true); // 權限收回：天氣卡與快取一併清除，不回填
   }
 }
 // 登出/逾時：清空主要容器 DOM 與表單欄位（保留離線佇列與語言設定），
@@ -8099,12 +8196,14 @@ function renderWeeklySettlements(sales) {
       settleRow(t('depositRemain'), '', '$' + fmt(depositBefore - depositDeduct)) +
       '</div>' +
       (st.saved
-        ? '<label>' + t('collectStatus') + '</label><select data-settle-status="' +
+        ? '<label class="field" style="margin-top:10px"><span>' +
+          t('collectStatus') +
+          '</span><select class="field-input" data-settle-status="' +
           ws + '">' +
           ['待收款', '已結清'].map(v => '<option value="' + v + '"' +
             (st.status === v ? ' selected' : '') + '>' +
             (v === '待收款' ? t('pendingCollect') : t('settledPaid')) +
-            '</option>').join('') + '</select>'
+            '</option>').join('') + '</select></label>'
         : '<button class="primary" data-settle-week="' + ws +
           '" style="margin-top:10px">' + t('settleSave') + '</button>') +
       '</div>';
@@ -9466,6 +9565,12 @@ function switchSettingTab(key) {
   if (!SETTING_PAGES.some(p => p.key === key)) key = 'accounts';
   currentSettingTab = key;
   const allowed = userRole === 'admin';
+  // 帳號編輯中（專用流程）子頁籤列保持隱藏，切回帳號頁也不露出
+  if ($('settingsTabbar')) {
+    $('settingsTabbar').classList.toggle('hidden',
+      allowed && key === 'accounts' && !!editingAccount &&
+      !$('accountEditor').classList.contains('hidden'));
+  }
   SETTING_PAGES.forEach(p => {
     $(p.btn).classList.toggle('hidden', !allowed);
     $(p.btn).classList.toggle('active', allowed && p.key === key);
@@ -9864,6 +9969,10 @@ function setAccountEditMode(on) {
   $('accountEditor').classList.toggle('hidden', !on);
   $('accountListCard').classList.toggle('hidden', on);
   $('accountCreateCard').classList.toggle('hidden', on);
+  // 專用流程頁只顯示編輯本身：設定子頁籤列一併隱藏，返回列表才恢復
+  if ($('settingsTabbar')) {
+    $('settingsTabbar').classList.toggle('hidden', on);
+  }
   if (on) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -10446,12 +10555,17 @@ function setChangePwMode(on) {
   if (on) {
     $('tabbar').classList.add('hidden');
     $('noPermView').classList.add('hidden');
+    // 專用流程頁只顯示本身：表頭操作者列（變更密碼/登出）一併隱藏
+    $('headerUser').classList.add('hidden');
     TAB_PAGES.forEach(p => $(p.view).classList.add('hidden'));
     updateSubtitle();
+    syncHeaderHeight();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } else if (!token) {
     showLogin();
   } else {
+    $('headerUser').classList.remove('hidden');
+    syncHeaderHeight();
     // 重新判斷權限：目前頁仍可用才回原頁，否則第一個可用頁，
     // 完全無權限回無權限畫面（不進填報）
     applyPermissions();
