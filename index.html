@@ -468,26 +468,83 @@
     .donut-legend { width: 100%; }
   }
 
-  /* 天氣卡：逐項換行、護眼大字；警示列沿用 alert-item（警告黃/紅色） */
-  .wx-meta { font-size: 15px; color: var(--muted); margin-bottom: 10px; }
+  /* 天氣卡（緊湊版）：數值不拆行、單位/級數縮小、風向與風速/陣風同組 */
+  #weatherCard { padding: 13px; }
+  #weatherCard h2 { margin-bottom: 8px; }
+  .wx-meta { font-size: 14px; line-height: 1.4; color: var(--muted); margin-bottom: 7px; }
   .wx-meta span { display: block; overflow-wrap: anywhere; }
   .wx-offline {
-    background: var(--warn-bg); color: var(--warn-text); font-size: 16px;
-    border-radius: 8px; padding: 10px 13px; margin-bottom: 10px;
+    background: var(--warn-bg); color: var(--warn-text); font-size: 15px;
+    border-radius: 8px; padding: 8px 11px; margin-bottom: 8px;
   }
+  #weatherBody .alert-item { padding: 9px 11px; margin-bottom: 8px; line-height: 1.45; }
   #weatherBody .alert-item span { display: block; overflow-wrap: anywhere; }
   .wx-no-alert {
-    background: var(--ok-bg); color: var(--ok-text); font-size: 16px;
-    border-radius: 8px; padding: 10px 13px; margin-bottom: 10px;
+    background: var(--ok-bg); color: var(--ok-text); font-size: 15px;
+    border-radius: 8px; padding: 8px 11px; margin-bottom: 8px;
   }
-  .wx-days { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .wx-grid { gap: 8px; }
+  .wx-grid .stat { padding: 9px 11px; min-width: 0; }
+  .wx-grid .stat .label {
+    font-size: 14px; line-height: 1.3; margin-bottom: 2px;
+    overflow-wrap: anywhere;
+  }
+  .wx-grid .stat .value {
+    font-size: clamp(19px, 5.4vw, 24px); line-height: 1.2;
+    white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px;
+  }
+  .wx-grid .stat.wide .value { white-space: normal; overflow-wrap: anywhere; }
+  .wx-unit { font-size: 0.62em; font-weight: 700; }
+  .wx-level { font-size: 0.68em; font-weight: 700; }
+  .wx-code { font-size: 0.7em; font-weight: 700; }
+  .wx-nowrap { white-space: nowrap; }
+  .wx-wind-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 10px; margin-top: 5px; min-width: 0;
+  }
+  .wx-wind-row .wx-wind-label {
+    font-size: 15px; color: var(--muted); min-width: 0; overflow-wrap: anywhere;
+  }
+  .wx-wind-row .wx-wind-value {
+    font-size: clamp(18px, 5vw, 22px); font-weight: 800;
+    color: var(--green-dark); white-space: nowrap; letter-spacing: -0.3px;
+  }
+  .wx-days { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .wx-day {
-    border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    border: 1px solid var(--border); border-radius: 14px; padding: 10px;
     background: linear-gradient(180deg, #ffffff, #f4f9f4); min-width: 0;
   }
-  .wx-day .wx-date { font-size: 17px; font-weight: 700; color: var(--green-dark); margin-bottom: 6px; }
-  .wx-day span { display: block; font-size: 16px; overflow-wrap: anywhere; }
-  .wx-hour .sv span { display: block; }
+  .wx-day .wx-date { font-size: 16px; font-weight: 700; color: var(--green-dark); margin-bottom: 4px; }
+  .wx-day > span {
+    display: block; font-size: 15px; line-height: 1.45;
+    overflow-wrap: anywhere; word-break: normal;
+  }
+  .wx-hour .sv > span { display: block; overflow-wrap: anywhere; word-break: normal; }
+  #weatherHourlyToggle { margin-top: 10px; }
+  #weatherBody { margin-top: 8px; }
+  .wx-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .wx-head h2 { margin-bottom: 0; }
+  .wx-toggle {
+    flex: none; min-height: 44px; padding: 8px 14px; border-radius: 999px;
+    border: 1.5px solid var(--green); background: #f0fdf4;
+    color: var(--green-dark); font-size: 16px; font-weight: 700;
+    font-family: inherit; cursor: pointer; white-space: nowrap;
+  }
+  .wx-summary {
+    margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+    background: #f4f9f4; border: 1px solid var(--border);
+    font-size: 16px; line-height: 1.5; color: var(--text);
+    display: flex; flex-wrap: wrap; align-items: baseline;
+  }
+  .wx-summary.warn { background: var(--warn-bg); color: var(--warn-text); border-color: #f59e0b; }
+  .wx-summary.bad { background: var(--error-bg); color: var(--error-text); border-color: #dc2626; }
+  .wx-summary .wx-sum-item {
+    white-space: nowrap; font-weight: 700;
+    min-width: 0; max-width: 100%; overflow-wrap: anywhere;
+  }
+  .wx-summary .wx-sum-sep { color: var(--muted); margin: 0 6px; }
   /* 參數頁（含天氣區）：欄位框固定等高對齊，比照批次表單 */
   #subSetParams .grid2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -608,7 +665,12 @@
   <!-- 營運總覽 -->
   <section id="overviewView" class="hidden">
     <div class="card" id="weatherCard">
-      <h2 data-i18n="weatherTitle">天氣</h2>
+      <div class="wx-head">
+        <h2 data-i18n="weatherTitle">天氣</h2>
+        <button class="wx-toggle" id="weatherToggle" type="button"
+          aria-expanded="false">▸ 展開</button>
+      </div>
+      <div id="weatherSummary"></div>
       <div id="weatherBody"></div>
     </div>
     <div class="card">
@@ -1716,6 +1778,7 @@ const I18N = {
     wxHourlyTitle: "未來 24 小時",
     wxShowHourly: "展開逐小時",
     wxHideHourly: "收合逐小時",
+    wxExpand: "展開", wxCollapse: "收合", wxSummaryAlerts: "警示 {n} 則", wxSummaryNoAlert: "無警示",
     wxHigh: "最高溫",
     wxLow: "最低溫",
     wxMaxGust: "最大陣風",
@@ -1986,6 +2049,7 @@ const I18N = {
     wxHourlyTitle: "24 giờ tới",
     wxShowHourly: "Mở theo giờ",
     wxHideHourly: "Thu gọn theo giờ",
+    wxExpand: "Mở rộng", wxCollapse: "Thu gọn", wxSummaryAlerts: "{n} cảnh báo", wxSummaryNoAlert: "Không cảnh báo",
     wxHigh: "Nhiệt độ cao nhất",
     wxLow: "Nhiệt độ thấp nhất",
     wxMaxGust: "Gió giật lớn nhất",
@@ -2257,6 +2321,7 @@ const I18N = {
     wxHourlyTitle: "24 jam ke depan",
     wxShowHourly: "Tampilkan per jam",
     wxHideHourly: "Sembunyikan per jam",
+    wxExpand: "Perluas", wxCollapse: "Ciutkan", wxSummaryAlerts: "{n} peringatan", wxSummaryNoAlert: "Tidak ada peringatan",
     wxHigh: "Suhu tertinggi",
     wxLow: "Suhu terendah",
     wxMaxGust: "Hembusan terbesar",
@@ -2528,6 +2593,7 @@ const I18N = {
     wxHourlyTitle: "Next 24 hours",
     wxShowHourly: "Show hourly",
     wxHideHourly: "Hide hourly",
+    wxExpand: "Expand", wxCollapse: "Collapse", wxSummaryAlerts: "{n} alert(s)", wxSummaryNoAlert: "No alerts",
     wxHigh: "High",
     wxLow: "Low",
     wxMaxGust: "Max gusts",
@@ -2798,6 +2864,7 @@ const I18N = {
     wxHourlyTitle: "24 ชั่วโมงข้างหน้า",
     wxShowHourly: "แสดงรายชั่วโมง",
     wxHideHourly: "ซ่อนรายชั่วโมง",
+    wxExpand: "ขยาย", wxCollapse: "ย่อ", wxSummaryAlerts: "แจ้งเตือน {n} รายการ", wxSummaryNoAlert: "ไม่มีการแจ้งเตือน",
     wxHigh: "อุณหภูมิสูงสุด",
     wxLow: "อุณหภูมิต่ำสุด",
     wxMaxGust: "ลมกระโชกสูงสุด",
@@ -3069,6 +3136,7 @@ const I18N = {
     wxHourlyTitle: "Susunod na 24 oras",
     wxShowHourly: "Ipakita bawat oras",
     wxHideHourly: "Itago bawat oras",
+    wxExpand: "Palawakin", wxCollapse: "Paliitin", wxSummaryAlerts: "{n} babala", wxSummaryNoAlert: "Walang babala",
     wxHigh: "Pinakamataas",
     wxLow: "Pinakamababa",
     wxMaxGust: "Pinakamalakas na bugso",
@@ -3133,6 +3201,8 @@ let weatherLastAttemptAt = 0;
 let weatherStale = false;
 let weatherLoadFailed = false;
 let weatherHourlyOpen = false;
+let weatherCollapsed = true; // 預設收合；使用者展開後記住（存 '0'）
+try { weatherCollapsed = localStorage.getItem('zx_weather_collapsed') !== '0'; } catch (e) {}
 let weatherLoading = false;
 let weatherGen = 0;
 let transferBusy = false;
@@ -4614,6 +4684,14 @@ function wxWindShow(v) {
   if (n === null) return '—';
   return fmt(n, 0) + ' km/h (' + t('wxBeaufort', { n: wxBeaufort(n) }) + ')';
 }
+// 目前天氣數值 HTML：數字大、單位與級數縮小，整組不拆行
+function wxWindHtml(v) {
+  const n = wxVal(v);
+  if (n === null) return '—';
+  return escapeHtml(fmt(n, 0)) + ' <span class="wx-unit">km/h</span> ' +
+    '<span class="wx-level">(' +
+    escapeHtml(t('wxBeaufort', { n: wxBeaufort(n) })) + ')</span>';
+}
 // 十六方位：0° 北風、45° 東北風，依此類推；withDeg 附角度
 function wxDirText(deg, withDeg) {
   const n = wxVal(deg);
@@ -4638,7 +4716,7 @@ function clearWeather(removeCache) {
   if (removeCache) {
     try { localStorage.removeItem(WEATHER_CACHE_KEY); } catch (e) {}
   }
-  clearEls(['weatherBody']);
+  clearEls(['weatherBody', 'weatherSummary']);
   if ($('weatherCard')) $('weatherCard').classList.add('hidden');
 }
 function wxReadCache() {
@@ -4655,17 +4733,38 @@ function wxSaveCache() {
     }));
   } catch (e) {}
 }
+// 天氣卡展開/收合：狀態記 localStorage，收合只顯示一行摘要
+function wxSyncToggle() {
+  const btn = $('weatherToggle');
+  if (!btn) return;
+  btn.textContent = (weatherCollapsed ? '▸ ' : '▾ ') +
+    t(weatherCollapsed ? 'wxExpand' : 'wxCollapse');
+  btn.setAttribute('aria-expanded', weatherCollapsed ? 'false' : 'true');
+  btn.onclick = () => {
+    weatherCollapsed = !weatherCollapsed;
+    try {
+      localStorage.setItem('zx_weather_collapsed',
+        weatherCollapsed ? '1' : '0');
+    } catch (e) {}
+    renderWeather();
+  };
+}
 function renderWeather() {
   const card = $('weatherCard'), body = $('weatherBody');
+  const summary = $('weatherSummary');
   if (!card || !body) return;
   // 總覽權限把關：無權限清空並隱藏，不以快取回填
   if (!token || !tabAllowed('overview')) {
     body.innerHTML = '';
+    if (summary) summary.innerHTML = '';
     card.classList.add('hidden');
     return;
   }
   card.classList.remove('hidden');
+  wxSyncToggle();
   if (!weatherData) {
+    if (summary) summary.innerHTML = '';
+    body.classList.remove('hidden');
     body.innerHTML = '<div class="' +
       (weatherLoadFailed ? 'alert-item bad' : 'empty-state') + '">' +
       escapeHtml(t(weatherLoadFailed ? 'wxLoadFailed' : 'loading')) + '</div>';
@@ -4690,6 +4789,30 @@ function renderWeather() {
       escapeHtml(t('wxOfflineHint')) + '</div>';
   }
   const alerts = computeWeatherAlerts(weatherData, p, now);
+  if (weatherCollapsed) {
+    const item = txt => '<span class="wx-sum-item">' +
+      escapeHtml(txt) + '</span>';
+    const sep = '<span class="wx-sum-sep">|</span>';
+    const level = alerts.some(a => a.level === 'red') ? ' bad'
+      : alerts.length ? ' warn' : '';
+    if (summary) {
+      summary.innerHTML = '<div class="wx-summary' + level + '">' +
+        item(wxShow(cur.temperature_2m, 1, '°C') + ' ' +
+          t(wxCodeKey(cur.weather_code))) + sep +
+        item(wxDirText(cur.wind_direction_10m, false) + ' ' +
+          wxWindShow(cur.wind_speed_10m)) + sep +
+        item(t('wxGust') + ' ' + wxWindShow(cur.wind_gusts_10m)) + sep +
+        item(alerts.length
+          ? t('wxSummaryAlerts', { n: alerts.length })
+          : t('wxSummaryNoAlert')) +
+        '</div>';
+    }
+    body.innerHTML = '';
+    body.classList.add('hidden');
+    return;
+  }
+  if (summary) summary.innerHTML = '';
+  body.classList.remove('hidden');
   if (!alerts.length) {
     html += '<div class="wx-no-alert">' +
       escapeHtml(t('wxNoAlerts')) + '</div>';
@@ -4728,39 +4851,46 @@ function renderWeather() {
         hourly.precipitation_probability[i]);
     }
   });
-  html += '<div class="stat-grid">' +
+  const windRow = (labelKey, v) =>
+    '<div class="wx-wind-row"><span class="wx-wind-label">' +
+    escapeHtml(t(labelKey)) + '</span><span class="wx-wind-value">' +
+    wxWindHtml(v) + '</span></div>';
+  html += '<div class="stat-grid wx-grid">' +
     stat('wxTemp', escapeHtml(wxShow(cur.temperature_2m, 1, '°C')) +
-      ' <span style="font-size:17px">' +
+      ' <span class="wx-code">' +
       escapeHtml(t(wxCodeKey(cur.weather_code))) + '</span>', true) +
     stat('wxApparent', escapeHtml(wxShow(cur.apparent_temperature, 1, '°C'))) +
     stat('wxHumidity', escapeHtml(wxShow(cur.relative_humidity_2m, 0, '%'))) +
-    stat('wxWind', escapeHtml(wxWindShow(cur.wind_speed_10m))) +
-    stat('wxGust', escapeHtml(wxWindShow(cur.wind_gusts_10m))) +
-    stat('wxWindDir', escapeHtml(wxDirText(cur.wind_direction_10m, true)),
-      true) +
+    '<div class="stat wide"><div class="label">' +
+    escapeHtml(t('wxWindDir')) + '</div><div class="value">' +
+    escapeHtml(wxDirText(cur.wind_direction_10m, true)) + '</div>' +
+    windRow('wxWind', cur.wind_speed_10m) +
+    windRow('wxGust', cur.wind_gusts_10m) + '</div>' +
     stat('wxRainProb', escapeHtml(wxShow(curProb, 0, '%'))) +
     stat('wxPrecip', escapeHtml(wxShow(cur.precipitation, 1, ' mm'))) +
     '</div>';
-  html += '<h2 style="margin-top:16px">' +
+  html += '<h2 style="margin-top:12px">' +
     escapeHtml(t('wxDailyTitle')) + '</h2><div class="wx-days">';
   (daily.time || []).slice(0, 7).forEach((day, i) => {
-    const line = (labelKey, value) => '<span>' +
-      escapeHtml(t(labelKey)) + ' ' + escapeHtml(value) + '</span>';
+    const line = (labelKey, value, nowrap) => '<span>' +
+      escapeHtml(t(labelKey)) + ' <span' +
+      (nowrap ? ' class="wx-nowrap"' : '') + '>' +
+      escapeHtml(value) + '</span></span>';
     html += '<div class="wx-day"><div class="wx-date">' +
       escapeHtml(wxFmtDay(day)) + '</div>' +
       line('wxHigh', wxShow(daily.temperature_2m_max &&
-        daily.temperature_2m_max[i], 1, '°C')) +
+        daily.temperature_2m_max[i], 1, '°C'), true) +
       line('wxLow', wxShow(daily.temperature_2m_min &&
-        daily.temperature_2m_min[i], 1, '°C')) +
+        daily.temperature_2m_min[i], 1, '°C'), true) +
       line('wxMaxGust', wxWindShow(daily.wind_gusts_10m_max &&
         daily.wind_gusts_10m_max[i])) +
       line('wxMainWindDir', wxDirText(
         daily.wind_direction_10m_dominant &&
         daily.wind_direction_10m_dominant[i], true)) +
       line('wxRainProb', wxShow(daily.precipitation_probability_max &&
-        daily.precipitation_probability_max[i], 0, '%')) +
+        daily.precipitation_probability_max[i], 0, '%'), true) +
       line('wxRainMm', wxShow(daily.precipitation_sum &&
-        daily.precipitation_sum[i], 1, ' mm')) +
+        daily.precipitation_sum[i], 1, ' mm'), true) +
       '</div>';
   });
   html += '</div>';
@@ -4768,7 +4898,7 @@ function renderWeather() {
     escapeHtml(t(weatherHourlyOpen ? 'wxHideHourly' : 'wxShowHourly')) +
     '</button>';
   if (weatherHourlyOpen) {
-    html += '<h2 style="margin-top:16px">' +
+    html += '<h2 style="margin-top:12px">' +
       escapeHtml(t('wxHourlyTitle')) + '</h2>';
     let shown = 0;
     (hourly.time || []).forEach((ts, i) => {
