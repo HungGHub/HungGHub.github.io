@@ -887,17 +887,12 @@
           <div class="ref"></div>
           <input type="number" inputmode="numeric" min="0" step="1" id="batchEntryCount" value="0" />
         </div>
-        <div class="house">
-          <div class="name" data-i18n="cullCount">淘汰數</div>
-          <div class="ref"></div>
-          <input type="number" inputmode="numeric" min="0" step="1" id="batchCullCount" value="0" />
-        </div>
-      </div>
-      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="entryDate">入雞日</span>
           <input type="date" id="batch_entryDate" />
         </label>
+      </div>
+      <div class="grid2" style="margin-top:0">
         <label class="field">
           <span data-i18n="firstEggDate">初產日</span>
           <input type="date" id="batch_firstEggDate" />
@@ -981,6 +976,11 @@
           <span data-i18n="cullDate">淘汰日</span>
           <input type="date" id="batch_cullDate" />
         </label>
+        <div class="house">
+          <div class="name" data-i18n="cullCount">淘汰數</div>
+          <div class="ref"></div>
+          <input type="number" inputmode="numeric" min="0" step="1" id="batchCullCount" value="0" />
+        </div>
       </div>
     </div>
     <button class="primary" id="saveBatchBtn" data-i18n="saveBatch">儲存批次</button>
