@@ -442,7 +442,7 @@
   <div class="header-top">
     <div>
       <div class="title"><svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#ffffff" fill-opacity="0.18"/><ellipse cx="256" cy="276" rx="128" ry="162" fill="#fff7e6"/><ellipse cx="256" cy="300" rx="64" ry="64" fill="#f59e0b"/></svg><span data-i18n="appTitle">振馨畜牧場管理系統</span></div>
-      <div class="subtitle" id="pageSubtitle">每日填報</div>
+      <div class="subtitle" id="pageSubtitle">登入</div>
     </div>
     <select id="langSelect" aria-label="Language">
       <option value="zh-TW">繁體中文</option>
@@ -484,10 +484,10 @@
   </section>
 
   <nav class="tabbar hidden" id="tabbar">
-    <button id="tabOverview" data-i18n="dashOverview">營運總覽</button>
-    <button id="tabReport" data-i18n="tabReport">每日填報</button>
-    <button id="tabEntry" data-i18n="tabEntry">業務登錄</button>
-    <button id="tabDashboard" data-i18n="tabDashboard">綜合統計</button>
+    <button id="tabOverview" data-i18n="dashOverview">總覽</button>
+    <button id="tabReport" data-i18n="tabReport">填報</button>
+    <button id="tabEntry" data-i18n="tabEntry">登錄</button>
+    <button id="tabDashboard" data-i18n="tabDashboard">統計</button>
     <button id="tabFinance" data-i18n="tabFinance">財務</button>
     <button id="tabSettings" data-i18n="tabSettings">設定</button>
   </nav>
@@ -537,7 +537,7 @@
   <!-- 營運總覽 -->
   <section id="overviewView" class="hidden">
     <div class="card">
-      <h2 data-i18n="dashOverview">營運總覽</h2>
+      <h2 data-i18n="dashOverview">總覽</h2>
       <div id="dashOverviewDate" style="font-size:15px;color:var(--muted);margin:-6px 0 10px"></div>
       <div class="stat-grid" id="dashOverview"></div>
     </div>
@@ -1323,7 +1323,7 @@ const I18N = {
     todayPrice: '今日產地價', pricePerJin: '元/斤', estAmount: '預估金額',
     recentSales: '最近銷售', noSales: '尚無銷售紀錄', pendingAmount: '待對帳金額',
     todaySales: '今日銷售', salesTrend: '每日銷售額', customerShare: '客戶占比',
-    statusBreakdown: '對帳狀態', statusBreakdown3m: '對帳狀態（近三個月）', monthlySales: '月度銷售', weeklySettlement: '週蛋款結算', collectStatus: '收款狀態', eggDeposit: '蛋款預存', totalBoxesLabel: '總箱數', showMoreWeeks: '顯示更多週', depositMethod: '預付方式', methodCash: '全現金', methodCheck: '全支票', methodMixed: '現金＋支票', checkNo: '支票號碼', checkDue: '支票到期日', addCheck: '新增支票', weekEggAmount: '當週蛋款', actSaveDeposit: '預存存入', tabFinance: '財務', finDeposit: '預存', finHR: '人事', permHR: '人事', cashAmount: '現金金額', finSettle: '結算', actSaveWeeklySettlement: '週結算存檔', checkAmount: '支票金額', depositBalance: '前存餘額', depositIn: '存入', depositDeduct: '前存扣抵', depositRemain: '剩餘前存', settledPaid: '已結清', settleSave: '結算存檔', settledSaved: '已結算存檔', trialCalc: '試算', pendingCollect: '待收款', oldPriceBoxes: '舊價', newPriceBoxes: '新價', brokenDeductLine: '破蛋扣款', eggDeductLine: '蛋款扣抵', receivable: '應收總額', amount: '金額',
+    statusBreakdown: '對帳狀態', statusBreakdown3m: '對帳狀態（近三個月）', monthlySales: '月度銷售', weeklySettlement: '週蛋款結算', collectStatus: '收款狀態', eggDeposit: '蛋款預存', totalBoxesLabel: '總箱數', showMoreWeeks: '顯示更多週', showMore: '顯示更多', depositSaved: '預存已存入', collectStatusSaved: '收款狀態已更新', overviewLimited: '此帳號可查看的總覽項目有限，請至統計頁查看明細', noPermissionTitle: '無權限', queueForbiddenPaused: '權限暫時未開放，權限恢復後會自動重送', queuePausedCount: '{n} 筆待權限恢復', modeOverwrite: '覆寫', depositMethod: '預付方式', methodCash: '全現金', methodCheck: '全支票', methodMixed: '現金＋支票', checkNo: '支票號碼', checkDue: '支票到期日', addCheck: '新增支票', weekEggAmount: '當週蛋款', actSaveDeposit: '預存存入', tabFinance: '財務', finDeposit: '預存', finHR: '人事', permHR: '人事', cashAmount: '現金金額', finSettle: '結算', actSaveWeeklySettlement: '週結算存檔', checkAmount: '支票金額', depositBalance: '前存餘額', depositIn: '存入', depositDeduct: '前存扣抵', depositRemain: '剩餘前存', settledPaid: '已結清', settleSave: '結算存檔', settledSaved: '已結算存檔', trialCalc: '試算', pendingCollect: '待收款', oldPriceBoxes: '舊價', newPriceBoxes: '新價', brokenDeductLine: '破蛋扣款', eggDeductLine: '蛋款扣抵', receivable: '應收總額', amount: '金額',
     needAdmin: '非「待對帳」狀態需管理者登錄', customerRequired: '請選擇出貨對象',
     boxesRequired: '正常蛋與破蛋箱數不可同時為 0',
     confirmNoPrice: '該日尚未設定產地價格，金額將以 0 計算。確定要登錄嗎？',
@@ -1508,7 +1508,7 @@ const I18N = {
     todayPrice: 'Giá hôm nay', pricePerJin: 'đồng/cân', estAmount: 'Ước tính',
     recentSales: 'Bán gần đây', noSales: 'Chưa có bán hàng', pendingAmount: 'Chưa đối soát',
     todaySales: 'Bán hôm nay', salesTrend: 'Doanh thu ngày', customerShare: 'Theo khách',
-    statusBreakdown: 'Trạng thái', statusBreakdown3m: 'Trạng thái (3 tháng gần đây)', monthlySales: 'Bán theo tháng', weeklySettlement: 'Quyết toán tuần', collectStatus: 'Thu tiền', eggDeposit: 'Tiền cọc trứng', totalBoxesLabel: 'Tổng thùng', showMoreWeeks: 'Xem thêm tuần', depositMethod: 'Hình thức', methodCash: 'Tiền mặt', methodCheck: 'Séc', methodMixed: 'Mặt + Séc', checkNo: 'Số séc', checkDue: 'Ngày đáo hạn', addCheck: 'Thêm séc', weekEggAmount: 'Tiền trứng tuần', actSaveDeposit: 'Nạp cọc', tabFinance: 'Tài chính', finDeposit: 'Cọc', cashAmount: 'Tiền mặt', finSettle: 'Quyết toán', actSaveWeeklySettlement: 'Kết toán tuần', checkAmount: 'Số tiền séc', depositBalance: 'Số dư', depositIn: 'Nạp', depositDeduct: 'Khấu trừ cọc', depositRemain: 'Còn lại', settledPaid: 'Đã thu', settleSave: 'Lưu quyết toán', settledSaved: 'Đã lưu', trialCalc: 'Tạm tính', pendingCollect: 'Chờ thu', oldPriceBoxes: 'Giá cũ', newPriceBoxes: 'Giá mới', brokenDeductLine: 'Trừ trứng vỡ', eggDeductLine: 'Khấu trừ', receivable: 'Phải thu', amount: 'Số tiền',
+    statusBreakdown: 'Trạng thái', statusBreakdown3m: 'Trạng thái (3 tháng gần đây)', monthlySales: 'Bán theo tháng', weeklySettlement: 'Quyết toán tuần', collectStatus: 'Thu tiền', eggDeposit: 'Tiền cọc trứng', totalBoxesLabel: 'Tổng thùng', showMoreWeeks: 'Xem thêm tuần', showMore: 'Xem thêm', depositSaved: 'Đã lưu tiền gửi trước', collectStatusSaved: 'Đã cập nhật trạng thái thu tiền', overviewLimited: 'Tài khoản này chỉ xem được một số mục tổng quan, vui lòng xem chi tiết ở trang thống kê', noPermissionTitle: 'Không có quyền', queueForbiddenPaused: 'Quyền tạm thời chưa mở, sẽ tự gửi lại khi quyền được khôi phục', queuePausedCount: '{n} mục chờ khôi phục quyền', modeOverwrite: 'Ghi đè', depositMethod: 'Hình thức', methodCash: 'Tiền mặt', methodCheck: 'Séc', methodMixed: 'Mặt + Séc', checkNo: 'Số séc', checkDue: 'Ngày đáo hạn', addCheck: 'Thêm séc', weekEggAmount: 'Tiền trứng tuần', actSaveDeposit: 'Nạp cọc', tabFinance: 'Tài chính', finDeposit: 'Cọc', cashAmount: 'Tiền mặt', finSettle: 'Quyết toán', actSaveWeeklySettlement: 'Kết toán tuần', checkAmount: 'Số tiền séc', depositBalance: 'Số dư', depositIn: 'Nạp', depositDeduct: 'Khấu trừ cọc', depositRemain: 'Còn lại', settledPaid: 'Đã thu', settleSave: 'Lưu quyết toán', settledSaved: 'Đã lưu', trialCalc: 'Tạm tính', pendingCollect: 'Chờ thu', oldPriceBoxes: 'Giá cũ', newPriceBoxes: 'Giá mới', brokenDeductLine: 'Trừ trứng vỡ', eggDeductLine: 'Khấu trừ', receivable: 'Phải thu', amount: 'Số tiền',
     needAdmin: 'Trạng thái khác cần quản trị viên', customerRequired: 'Chọn khách hàng',
     boxesRequired: 'Số thùng không được đều bằng 0',
     confirmNoPrice: 'Ngày này chưa có giá, số tiền sẽ bằng 0. Vẫn lưu?',
@@ -1694,7 +1694,7 @@ const I18N = {
     todayPrice: 'Harga Hari Ini', pricePerJin: '/jin', estAmount: 'Perkiraan',
     recentSales: 'Penjualan Terakhir', noSales: 'Belum ada penjualan', pendingAmount: 'Belum Rekonsiliasi',
     todaySales: 'Penjualan Hari Ini', salesTrend: 'Penjualan Harian', customerShare: 'Per Pelanggan',
-    statusBreakdown: 'Status', statusBreakdown3m: 'Status (3 bulan terakhir)', monthlySales: 'Penjualan Bulanan', weeklySettlement: 'Penyelesaian Mingguan', collectStatus: 'Status Bayar', eggDeposit: 'Deposit Telur', totalBoxesLabel: 'Total Kotak', showMoreWeeks: 'Tampilkan Lagi', depositMethod: 'Cara Bayar', methodCash: 'Tunai', methodCheck: 'Cek', methodMixed: 'Tunai + Cek', checkNo: 'Nomor Cek', checkDue: 'Jatuh Tempo', addCheck: 'Tambah Cek', weekEggAmount: 'Telur Minggu Ini', actSaveDeposit: 'Deposit', tabFinance: 'Keuangan', finDeposit: 'Deposit', cashAmount: 'Cash', finSettle: 'Settlement', actSaveWeeklySettlement: 'Settlement', checkAmount: 'Jumlah Cek', depositBalance: 'Saldo', depositIn: 'Setor', depositDeduct: 'Potong Deposit', depositRemain: 'Sisa', settledPaid: 'Lunas', settleSave: 'Simpan', settledSaved: 'Tersimpan', trialCalc: 'Perkiraan', pendingCollect: 'Belum Diterima', oldPriceBoxes: 'Harga Lama', newPriceBoxes: 'Harga Baru', brokenDeductLine: 'Potongan Pecah', eggDeductLine: 'Potongan Telur', receivable: 'Piutang', amount: 'Jumlah',
+    statusBreakdown: 'Status', statusBreakdown3m: 'Status (3 bulan terakhir)', monthlySales: 'Penjualan Bulanan', weeklySettlement: 'Penyelesaian Mingguan', collectStatus: 'Status Bayar', eggDeposit: 'Deposit Telur', totalBoxesLabel: 'Total Kotak', showMoreWeeks: 'Tampilkan Lagi', showMore: 'Tampilkan lebih banyak', depositSaved: 'Deposit tersimpan', collectStatusSaved: 'Status penerimaan diperbarui', overviewLimited: 'Akun ini hanya dapat melihat sebagian ringkasan, lihat detail di halaman statistik', noPermissionTitle: 'Tidak ada izin', queueForbiddenPaused: 'Izin sementara belum dibuka, akan dikirim ulang otomatis setelah izin dipulihkan', queuePausedCount: '{n} item menunggu izin dipulihkan', modeOverwrite: 'Timpa', depositMethod: 'Cara Bayar', methodCash: 'Tunai', methodCheck: 'Cek', methodMixed: 'Tunai + Cek', checkNo: 'Nomor Cek', checkDue: 'Jatuh Tempo', addCheck: 'Tambah Cek', weekEggAmount: 'Telur Minggu Ini', actSaveDeposit: 'Deposit', tabFinance: 'Keuangan', finDeposit: 'Deposit', cashAmount: 'Cash', finSettle: 'Settlement', actSaveWeeklySettlement: 'Settlement', checkAmount: 'Jumlah Cek', depositBalance: 'Saldo', depositIn: 'Setor', depositDeduct: 'Potong Deposit', depositRemain: 'Sisa', settledPaid: 'Lunas', settleSave: 'Simpan', settledSaved: 'Tersimpan', trialCalc: 'Perkiraan', pendingCollect: 'Belum Diterima', oldPriceBoxes: 'Harga Lama', newPriceBoxes: 'Harga Baru', brokenDeductLine: 'Potongan Pecah', eggDeductLine: 'Potongan Telur', receivable: 'Piutang', amount: 'Jumlah',
     needAdmin: 'Status selain menunggu perlu admin', customerRequired: 'Pilih pelanggan',
     boxesRequired: 'Kotak tidak boleh keduanya 0',
     confirmNoPrice: 'Harga hari itu belum diatur, jumlah akan 0. Tetap simpan?',
@@ -1880,7 +1880,7 @@ const I18N = {
     todayPrice: "Today's Price", pricePerJin: '/jin', estAmount: 'Estimated',
     recentSales: 'Recent Sales', noSales: 'No sales yet', pendingAmount: 'Pending Amount',
     todaySales: 'Sales Today', salesTrend: 'Daily Sales', customerShare: 'By Customer',
-    statusBreakdown: 'By Status', statusBreakdown3m: 'By Status (last 3 months)', monthlySales: 'Monthly Sales', weeklySettlement: 'Weekly Settlement', collectStatus: 'Collection', eggDeposit: 'Egg Deposit', totalBoxesLabel: 'Total Boxes', showMoreWeeks: 'Show More Weeks', depositMethod: 'Method', methodCash: 'Cash', methodCheck: 'Check', methodMixed: 'Cash + Check', checkNo: 'Check No.', checkDue: 'Check Due', addCheck: 'Add Check', weekEggAmount: 'Weekly Eggs', actSaveDeposit: 'Deposit', tabFinance: 'Finance', finDeposit: 'Deposit', cashAmount: 'Cash', finSettle: 'Settlement', actSaveWeeklySettlement: 'Weekly Settlement', checkAmount: 'Check Amount', depositBalance: 'Balance', depositIn: 'Deposit', depositDeduct: 'Deposit Deduction', depositRemain: 'Remaining', settledPaid: 'Paid', settleSave: 'Save Settlement', settledSaved: 'Saved', trialCalc: 'Estimate', pendingCollect: 'Pending', oldPriceBoxes: 'Old Price', newPriceBoxes: 'New Price', brokenDeductLine: 'Broken Deduction', eggDeductLine: 'Egg Deduction', receivable: 'Receivable', amount: 'Amount',
+    statusBreakdown: 'By Status', statusBreakdown3m: 'By Status (last 3 months)', monthlySales: 'Monthly Sales', weeklySettlement: 'Weekly Settlement', collectStatus: 'Collection', eggDeposit: 'Egg Deposit', totalBoxesLabel: 'Total Boxes', showMoreWeeks: 'Show More Weeks', showMore: 'Show More', depositSaved: 'Deposit saved', collectStatusSaved: 'Collection status updated', overviewLimited: 'This account can view only part of the overview; see the statistics page for details', noPermissionTitle: 'No Permission', queueForbiddenPaused: 'Permission is temporarily unavailable; will resend automatically when permission is restored', queuePausedCount: '{n} waiting for permission', modeOverwrite: 'Overwrite', depositMethod: 'Method', methodCash: 'Cash', methodCheck: 'Check', methodMixed: 'Cash + Check', checkNo: 'Check No.', checkDue: 'Check Due', addCheck: 'Add Check', weekEggAmount: 'Weekly Eggs', actSaveDeposit: 'Deposit', tabFinance: 'Finance', finDeposit: 'Deposit', cashAmount: 'Cash', finSettle: 'Settlement', actSaveWeeklySettlement: 'Weekly Settlement', checkAmount: 'Check Amount', depositBalance: 'Balance', depositIn: 'Deposit', depositDeduct: 'Deposit Deduction', depositRemain: 'Remaining', settledPaid: 'Paid', settleSave: 'Save Settlement', settledSaved: 'Saved', trialCalc: 'Estimate', pendingCollect: 'Pending', oldPriceBoxes: 'Old Price', newPriceBoxes: 'New Price', brokenDeductLine: 'Broken Deduction', eggDeductLine: 'Egg Deduction', receivable: 'Receivable', amount: 'Amount',
     needAdmin: 'Non-pending status requires admin', customerRequired: 'Select a customer',
     boxesRequired: 'Boxes cannot both be 0',
     confirmNoPrice: 'No price set for that date; amount will be 0. Save anyway?',
@@ -2065,7 +2065,7 @@ const I18N = {
     todayPrice: 'ราคาวันนี้', pricePerJin: '/จิน', estAmount: 'ประมาณการ',
     recentSales: 'การขายล่าสุด', noSales: 'ยังไม่มีการขาย', pendingAmount: 'รอตรวจสอบ',
     todaySales: 'ขายวันนี้', salesTrend: 'ยอดขายรายวัน', customerShare: 'ตามลูกค้า',
-    statusBreakdown: 'ตามสถานะ', statusBreakdown3m: 'ตามสถานะ (3 เดือนล่าสุด)', monthlySales: 'ยอดขายรายเดือน', weeklySettlement: 'สรุปรายสัปดาห์', collectStatus: 'สถานะรับเงิน', eggDeposit: 'เงินฝากค่าไข่', totalBoxesLabel: 'กล่องรวม', showMoreWeeks: 'แสดงเพิ่ม', depositMethod: 'วิธีจ่าย', methodCash: 'เงินสด', methodCheck: 'เช็ค', methodMixed: 'สด + เช็ค', checkNo: 'เลขเช็ค', checkDue: 'วันครบกำหนด', addCheck: 'เพิ่มเช็ค', weekEggAmount: 'ค่าไข่สัปดาห์', actSaveDeposit: 'ฝากเงิน', tabFinance: 'การเงิน', finDeposit: 'เงินฝาก', cashAmount: 'เงินสด', finSettle: 'สรุป', actSaveWeeklySettlement: 'สรุปสัปดาห์', checkAmount: 'จำนวนเช็ค', depositBalance: 'ยอดคงเหลือ', depositIn: 'ฝาก', depositDeduct: 'หักเงินฝาก', depositRemain: 'คงเหลือ', settledPaid: 'ชำระแล้ว', settleSave: 'บันทึก', settledSaved: 'บันทึกแล้ว', trialCalc: 'ประมาณ', pendingCollect: 'รอรับ', oldPriceBoxes: 'ราคาเก่า', newPriceBoxes: 'ราคาใหม่', brokenDeductLine: 'หักไข่แตก', eggDeductLine: 'หักจากค่าไข่', receivable: 'ยอดรับ', amount: 'จำนวนเงิน',
+    statusBreakdown: 'ตามสถานะ', statusBreakdown3m: 'ตามสถานะ (3 เดือนล่าสุด)', monthlySales: 'ยอดขายรายเดือน', weeklySettlement: 'สรุปรายสัปดาห์', collectStatus: 'สถานะรับเงิน', eggDeposit: 'เงินฝากค่าไข่', totalBoxesLabel: 'กล่องรวม', showMoreWeeks: 'แสดงเพิ่ม', showMore: 'แสดงเพิ่มเติม', depositSaved: 'บันทึกเงินฝากล่วงหน้าแล้ว', collectStatusSaved: 'อัปเดตสถานะการรับเงินแล้ว', overviewLimited: 'บัญชีนี้ดูภาพรวมได้เพียงบางส่วน โปรดดูรายละเอียดในหน้าสถิติ', noPermissionTitle: 'ไม่มีสิทธิ์', queueForbiddenPaused: 'สิทธิ์ยังไม่เปิดชั่วคราว จะส่งซ้ำอัตโนมัติเมื่อสิทธิ์กลับมา', queuePausedCount: '{n} รายการรอสิทธิ์กลับมา', modeOverwrite: 'เขียนทับ', depositMethod: 'วิธีจ่าย', methodCash: 'เงินสด', methodCheck: 'เช็ค', methodMixed: 'สด + เช็ค', checkNo: 'เลขเช็ค', checkDue: 'วันครบกำหนด', addCheck: 'เพิ่มเช็ค', weekEggAmount: 'ค่าไข่สัปดาห์', actSaveDeposit: 'ฝากเงิน', tabFinance: 'การเงิน', finDeposit: 'เงินฝาก', cashAmount: 'เงินสด', finSettle: 'สรุป', actSaveWeeklySettlement: 'สรุปสัปดาห์', checkAmount: 'จำนวนเช็ค', depositBalance: 'ยอดคงเหลือ', depositIn: 'ฝาก', depositDeduct: 'หักเงินฝาก', depositRemain: 'คงเหลือ', settledPaid: 'ชำระแล้ว', settleSave: 'บันทึก', settledSaved: 'บันทึกแล้ว', trialCalc: 'ประมาณ', pendingCollect: 'รอรับ', oldPriceBoxes: 'ราคาเก่า', newPriceBoxes: 'ราคาใหม่', brokenDeductLine: 'หักไข่แตก', eggDeductLine: 'หักจากค่าไข่', receivable: 'ยอดรับ', amount: 'จำนวนเงิน',
     needAdmin: 'สถานะอื่นต้องใช้ผู้ดูแล', customerRequired: 'เลือกลูกค้า',
     boxesRequired: 'จำนวนกล่องต้องไม่เป็น 0 ทั้งคู่',
     confirmNoPrice: 'วันนั้นยังไม่ตั้งราคา จำนวนเงินจะเป็น 0 บันทึกหรือไม่?',
@@ -2251,7 +2251,7 @@ const I18N = {
     todayPrice: 'Presyo Ngayon', pricePerJin: '/jin', estAmount: 'Tinataya',
     recentSales: 'Kamakailang Benta', noSales: 'Wala pang benta', pendingAmount: 'Pending na Halaga',
     todaySales: 'Benta Ngayon', salesTrend: 'Araw-araw na Benta', customerShare: 'Ayon sa Customer',
-    statusBreakdown: 'Ayon sa Status', statusBreakdown3m: 'Ayon sa Status (huling 3 buwan)', monthlySales: 'Buwanang Benta', weeklySettlement: 'Lingguhang Settlement', collectStatus: 'Koleksyon', eggDeposit: 'Deposito ng Itlog', totalBoxesLabel: 'Kabuuang Kahon', showMoreWeeks: 'Magpakita Pa', depositMethod: 'Paraan', methodCash: 'Cash', methodCheck: 'Tseke', methodMixed: 'Cash + Tseke', checkNo: 'Numero ng Tseke', checkDue: 'Due Date', addCheck: 'Magdagdag ng Check', weekEggAmount: 'Itlog ng Linggo', actSaveDeposit: 'Pagdeposito', tabFinance: 'Pinansya', finDeposit: 'Deposito', cashAmount: 'Halaga ng Cash', finSettle: 'Pag-settle', actSaveWeeklySettlement: 'Na-save ang Lingguhang Settlement', checkAmount: 'Halaga ng Check', depositBalance: 'Balanse', depositIn: 'Magdeposito', depositDeduct: 'Bawas Deposito', depositRemain: 'Natitira', settledPaid: 'Bayad Na', settleSave: 'I-save', settledSaved: 'Na-save', trialCalc: 'Tantiya', pendingCollect: 'Nakabinbin', oldPriceBoxes: 'Lumang Presyo', newPriceBoxes: 'Bagong Presyo', brokenDeductLine: 'Bawas Basag', eggDeductLine: 'Bawas Itlog', receivable: 'Sisingilin', amount: 'Halaga',
+    statusBreakdown: 'Ayon sa Status', statusBreakdown3m: 'Ayon sa Status (huling 3 buwan)', monthlySales: 'Buwanang Benta', weeklySettlement: 'Lingguhang Settlement', collectStatus: 'Koleksyon', eggDeposit: 'Deposito ng Itlog', totalBoxesLabel: 'Kabuuang Kahon', showMoreWeeks: 'Magpakita Pa', showMore: 'Magpakita pa', depositSaved: 'Na-save ang deposit', collectStatusSaved: 'Na-update ang status ng koleksyon', overviewLimited: 'Bahagi lang ng buod ang makikita ng account na ito; tingnan ang detalye sa statistics page', noPermissionTitle: 'Walang Permission', queueForbiddenPaused: 'Pansamantalang hindi pa bukas ang permission; awtomatikong ipapadala ulit kapag naibalik ito', queuePausedCount: '{n} naghihintay ng permission', modeOverwrite: 'I-overwrite', depositMethod: 'Paraan', methodCash: 'Cash', methodCheck: 'Tseke', methodMixed: 'Cash + Tseke', checkNo: 'Numero ng Tseke', checkDue: 'Due Date', addCheck: 'Magdagdag ng Check', weekEggAmount: 'Itlog ng Linggo', actSaveDeposit: 'Pagdeposito', tabFinance: 'Pinansya', finDeposit: 'Deposito', cashAmount: 'Halaga ng Cash', finSettle: 'Pag-settle', actSaveWeeklySettlement: 'Na-save ang Lingguhang Settlement', checkAmount: 'Halaga ng Check', depositBalance: 'Balanse', depositIn: 'Magdeposito', depositDeduct: 'Bawas Deposito', depositRemain: 'Natitira', settledPaid: 'Bayad Na', settleSave: 'I-save', settledSaved: 'Na-save', trialCalc: 'Tantiya', pendingCollect: 'Nakabinbin', oldPriceBoxes: 'Lumang Presyo', newPriceBoxes: 'Bagong Presyo', brokenDeductLine: 'Bawas Basag', eggDeductLine: 'Bawas Itlog', receivable: 'Sisingilin', amount: 'Halaga',
     needAdmin: 'Kailangan ng admin para sa ibang status', customerRequired: 'Pumili ng customer',
     boxesRequired: 'Hindi maaaring parehong 0 ang kahon',
     confirmNoPrice: 'Walang presyo sa petsang iyon; magiging 0 ang halaga. I-save pa rin?',
@@ -3642,9 +3642,46 @@ function renderDashboardOverview() {
       expenseByMonth(prevPrefix));
   }
 
+  // 僅損耗/飼料/雜項等權限：補對應子項卡，不誤顯「尚未開放任何功能」
+  const needOverviewFallback = !html;
+  if (needOverviewFallback && can('dashboard', 'lossStats') && statsData) {
+    const lossOf = list => list.reduce((s, d) => s + dayLossTotal(d), 0);
+    html += stat(t('todayLoss'),
+      fmt(lossOf(statsData.days.filter(d => d.date === todayStr))) +
+        ' ' + t('birdsUnit'), [todayStr]);
+    html += stat(t('thisMonthLoss'),
+      fmt(lossOf(statsData.days.filter(d =>
+        d.date.startsWith(monthPrefix)))) + ' ' + t('birdsUnit'),
+      [monthPrefix]);
+  }
+  if (needOverviewFallback && can('dashboard', 'feedStats') && feedStatsData) {
+    const feedCard = (label, prefix) => {
+      const list = (feedStatsData.feeds || [])
+        .filter(f => f.date.startsWith(prefix));
+      return stat(label, '$' + fmt(feedActualForList(list)),
+        [prefix, fmt(list.reduce((s, f) => s + (f.weight || 0), 0)) + ' kg']);
+    };
+    html += feedCard(t('thisMonthFeedCost'), monthPrefix);
+    html += feedCard(t('lastMonthFeedCost'), prevMonthPrefix);
+  }
+  if (needOverviewFallback && can('dashboard', 'expenseStats') && expenseStatsData) {
+    const sumMonth = rows => (rows || [])
+      .filter(r => r.date.startsWith(monthPrefix))
+      .reduce((s, r) => s + (r.amount || 0), 0);
+    const pending = (expenseStatsData.expenses || [])
+      .filter(e => e.status === '待請款/未付' ||
+        canonicalStatus(e.status) === '已對帳（未付款）')
+      .reduce((s, e) => s + (e.amount || 0), 0);
+    html += stat(t('monthExpense'),
+      '$' + fmt(sumMonth(expenseStatsData.expenses)), [monthPrefix]);
+    html += stat(t('monthIncome'),
+      incomeStatsData ? '$' + fmt(sumMonth(incomeStatsData.incomes)) : '—',
+      [monthPrefix]);
+    html += stat(t('pendingExpense'), '$' + fmt(pending), [], true);
+  }
   $('dashOverviewDate').textContent = todayStr;
   $('dashOverview').innerHTML = html ||
-    '<div class="empty-state">' + escapeHtml(t('noPermissionAny')) + '</div>';
+    '<div class="empty-state">' + escapeHtml(t('overviewLimited')) + '</div>';
 }
 
 // ---------- 離線佇列 ----------
@@ -3681,11 +3718,11 @@ function newClientId() {
 // 填報送出＋確認迴圈：產量變化（EGG_CHANGE_CONFIRM）與同日重複
 // （DUPLICATE_DATE）分開提示、旗標並存重送；clientId 全程不變供後端去重。
 // 使用者取消回 null。
-async function submitReportConfirmed(payload) {
+async function submitReportConfirmed(payload, opts) {
   const flags = {};
   for (let attempt = 0; attempt < 3; attempt++) {
     const result = await api('submitReport',
-      Object.assign({}, payload, flags));
+      Object.assign({}, payload, flags), opts);
     if (!result.requiresConfirmation) return result;
     if (result.confirmCode === 'EGG_CHANGE_CONFIRM' ||
         result.kind === 'eggChangeConfirm') {
@@ -3724,12 +3761,16 @@ function updatePendingInfo() {
   const q = queueVisibleItems(loadQueue());
   const legacy = q.filter(item => !item.username).length;
   const expired = queueExpiredCount(q);
-  const failed = q.filter(item => item.failedPermanent).length;
+  const failed = q.filter(item => item.failedPermanent &&
+    item.failCode !== 'FORBIDDEN').length;
+  const paused = q.filter(item => item.forbiddenPaused ||
+    (item.failedPermanent && item.failCode === 'FORBIDDEN')).length;
   $('pendingInfo').textContent = q.length > 0
     ? t('pendingSync', { n: q.length }) +
       (legacy > 0 ? t('queueLegacyCount', { n: legacy }) : '') +
       (expired > 0 ? t('queueExpired', { n: expired }) : '') +
-      (failed > 0 ? '（' + t('queueFailedCount', { n: failed }) + '）' : '')
+      (failed > 0 ? '（' + t('queueFailedCount', { n: failed }) + '）' : '') +
+      (paused > 0 ? '（' + t('queuePausedCount', { n: paused }) + '）' : '')
     : '';
   const btn = $('pendingManageBtn');
   if (btn) {
@@ -3771,12 +3812,23 @@ function manageQueue() {
     const date = (item.payload && item.payload.date) || '';
     const prefix = (!item.username
         ? t('queueLegacyItem') + '\n' : '') +
-      (item.failedPermanent
+      (item.forbiddenPaused ||
+          (item.failedPermanent && item.failCode === 'FORBIDDEN')
+        ? t('queueForbiddenPaused') + '\n'
+        : item.failedPermanent
         ? t('queueFailedPermanent', { error: item.failCode || '' }) + '\n' : '');
     if (!confirm(prefix + t('queueDeleteConfirm',
         { date: date, part: part }))) {
-      if (item.confirmSkipped &&
-          patchQueueItem(item, x => { delete x.confirmSkipped; })) {
+      // 取消刪除＝保留並解除待處理（跳過確認/權限暫停/永久失敗），
+      // 下一步立即重試；仍失敗會重新標記，不會遺失
+      if ((item.confirmSkipped || item.forbiddenPaused ||
+            item.failedPermanent) &&
+          patchQueueItem(item, x => {
+            delete x.confirmSkipped;
+            delete x.forbiddenPaused;
+            delete x.failedPermanent;
+            delete x.failCode;
+          })) {
         retry = true;
       }
       return;
@@ -3790,16 +3842,35 @@ let flushingQueue = false;
 async function flushQueue() {
   if (!token || flushingQueue) return;
   flushingQueue = true;
+  // 綁定啟動帳號/token：送出途中登出/切換帳號即停，絕不以新帳號
+  // token 送舊帳號填報（操作者歸屬不可寫錯人）
+  const startUsername = currentUsername;
+  const startToken = token;
+  const sameIdentity = () =>
+    currentUsername === startUsername && token === startToken;
   try {
   updatePendingInfo(); // 過期項目保留並警告，不自動刪除
   // 只送出目前登入者自己的佇列，避免操作者名稱寫錯人
-  // 永久錯誤（待處理）與使用者已跳過重複確認者不自動重送、不反覆彈確認
-  // 每步以 loadQueue() 重讀再精確更新單筆（patch/removeQueueItem），
-  // 送出期間新入列的項目不會被開始時的舊陣列覆寫遺失
+  // 驗證永久錯誤與使用者已跳過重複確認者不自動重送、不反覆彈確認；
+  // 權限暫停（forbiddenPaused，含舊版 FORBIDDEN 永久失敗）權限恢復
+  // 後自動重送。每步以 loadQueue() 重讀再精確更新單筆
+  // （patch/removeQueueItem），送出期間新入列項目不被舊陣列覆寫遺失
   const mine = queueVisibleItems(loadQueue()).filter(item =>
-    !item.failedPermanent && !item.confirmSkipped);
+    !item.confirmSkipped &&
+    !(item.failedPermanent && item.failCode !== 'FORBIDDEN'));
   let sentAny = false;
   for (const item of mine) {
+    if (!sameIdentity()) break;
+    if (item.username && item.username !== startUsername) continue;
+    // 該分項權限目前未開放：暫停待恢復，不送出也不標永久失敗
+    const part = item.payload && item.payload.part === 'loss'
+      ? 'reportLoss' : 'reportEgg';
+    if (!can('report', part)) {
+      if (!item.forbiddenPaused) {
+        patchQueueItem(item, x => { x.forbiddenPaused = true; });
+      }
+      continue;
+    }
     try {
       // 舊佇列無 username：送出前確認以目前帳號送出，取消保留待處理
       // （標記跳過不反覆彈窗；佇列管理取消刪除可解除後再確認）
@@ -3810,6 +3881,7 @@ async function flushQueue() {
         patchQueueItem(item, x => { x.confirmSkipped = true; });
         continue;
       }
+      if (!sameIdentity()) break;
       if (item.payload && !item.payload.clientId) {
         item.payload.clientId = newClientId();
         const cid = item.payload.clientId;
@@ -3817,33 +3889,52 @@ async function flushQueue() {
           if (x.payload) x.payload.clientId = cid;
         });
       }
-      const result = await submitReportConfirmed(item.payload);
+      const result = await submitReportConfirmed(item.payload,
+        { token: startToken });
       if (!result) {
-        // 跳過此筆且之後自動送出不再彈確認；到佇列管理取消刪除可解除
+        // 使用者取消確認：未送出，保留佇列；同帳號時標記跳過不再
+        // 反覆彈窗（佇列管理取消刪除可解除），已切帳號則原樣保留
+        if (!sameIdentity()) break;
         item.confirmSkipped = true;
         patchQueueItem(item, x => { x.confirmSkipped = true; });
         continue;
       }
       removeQueueItem(item);
+      if (!sameIdentity()) break; // 已送出成功，後續項目留給原帳號下次登入
       sentAny = true;
       updateStatusAfterSubmit(item.payload, result);
     } catch (err) {
+      if (!sameIdentity()) break; // 舊 session 失效不影響新帳號畫面
       if (err.code === 'AUTH_REQUIRED') { handleSessionExpired(); break; }
-      // 永久性錯誤（驗證/權限）：標記待處理停在佇列（顯示刪除入口），
-      // 不再自動重送；繼續送後續。BUSY/網路錯誤停下等下次。
-      if (err.code === 'VALIDATION' || err.code === 'FORBIDDEN') {
+      // 權限被收回：暫停待恢復自動重送，不標永久失敗；停下本輪
+      // （同分項後續多半也無權限，避免連續被擋）
+      if (err.code === 'FORBIDDEN') {
+        patchQueueItem(item, x => {
+          x.forbiddenPaused = true;
+          delete x.failedPermanent;
+          delete x.failCode;
+        });
+        break;
+      }
+      // 驗證永久錯誤：標記待處理停在佇列（佇列管理可解除重試），
+      // 繼續送後續。BUSY/網路錯誤停下等下次。
+      if (err.code === 'VALIDATION') {
         item.failedPermanent = true;
         item.failCode = err.code;
         patchQueueItem(item, x => {
           x.failedPermanent = true;
           x.failCode = err.code;
+          delete x.forbiddenPaused;
         });
         continue;
       }
       break;
     }
   }
-  if (sentAny) { markDirty('egg'); scheduleStatsRefresh(10000); }
+  if (sentAny && sameIdentity()) {
+    markDirty('egg'); scheduleStatsRefresh(10000);
+  }
+  updatePendingInfo();
   } finally {
     flushingQueue = false;
   }
@@ -3893,6 +3984,7 @@ function showReport() {
     TAB_PAGES.forEach(p => $(p.view).classList.add('hidden'));
     $('tabbar').classList.add('hidden');
     $('noPermView').classList.remove('hidden');
+    updateSubtitle();
   }
   updatePendingInfo(); // 依目前登入帳號重新計數待送出佇列
   syncHeaderHeight(); // 操作者列顯示後表頭變高，重新同步
@@ -4146,6 +4238,12 @@ function applyPermissions() {
   applyStatPermissions();
   applyEntryPermissions();
   applyReportPermissions();
+  // 財務子頁籤同步（原頁開通/收回即時反映，不必離開再回來）
+  if ($('finTabSettle')) {
+    $('finTabSettle').classList.toggle('hidden', !can('finance', 'settle'));
+    $('finTabDeposit').classList.toggle('hidden', !can('finance', 'deposit'));
+    $('finTabHR').classList.toggle('hidden', !can('finance', 'hr'));
+  }
   clearUnauthorizedCaches();
   // 分項權限新開通：格子先前已被清，重建（值由 refreshPermissions
   // 補抓 getStatus 後帶入；啟動期則由 loadStatus 帶入）
@@ -4191,6 +4289,16 @@ function applyPermissions() {
 }
 let currentTab = 'report';
 function updateSubtitle() {
+  // 專用流程頁副標題跟隨目前畫面與語言，不殘留上一頁麵包屑
+  if ($('changePwView') && !$('changePwView').classList.contains('hidden')) {
+    $('pageSubtitle').textContent = t('changePassword');
+    return;
+  }
+  if (token && $('noPermView') &&
+      !$('noPermView').classList.contains('hidden')) {
+    $('pageSubtitle').textContent = t('noPermissionTitle');
+    return;
+  }
   // 未登入（含切語言時呼叫）副標題顯示登入/申請帳號，不顯示分頁麵包屑
   if (!token) {
     $('pageSubtitle').textContent = t($('applyForm') &&
@@ -4257,6 +4365,14 @@ async function refreshPermissions(force) {
     }
     applyPermissions();
     handleAdminDowngrade(beforeRole);
+    handleAdminUpgrade(beforeRole);
+    // 離線佇列權限暫停項目：權限恢復後自動重送（免重新登入）
+    if ((can('report', 'reportEgg') || can('report', 'reportLoss')) &&
+        queueVisibleItems(loadQueue()).some(item =>
+          item.forbiddenPaused ||
+          (item.failedPermanent && item.failCode === 'FORBIDDEN'))) {
+      flushQueue();
+    }
     // 權限開通（原本無任何頁面）或目前頁權限被收回：自動進可用頁，
     // 不需重新登入；仍無權限則留在無權限畫面等下次定時刷新
     if (!tabAllowed(currentTab) || !hadAnyTab) {
@@ -4366,8 +4482,10 @@ async function loadStatus(prefill) {
     localStorage.setItem('zx_perms', JSON.stringify(permissions));
     applyPermissions();
     handleAdminDowngrade(beforeRole);
-  } else if (beforeRole === 'admin' && userRole !== 'admin') {
+    handleAdminUpgrade(beforeRole);
+  } else {
     handleAdminDowngrade(beforeRole);
+    handleAdminUpgrade(beforeRole);
   }
   if (!$('reportDate').value) {
     $('reportDate').value = statusData.serverDate.replace(/\//g, '-');
@@ -4980,6 +5098,44 @@ function buildTrendHouseOptions() {
   trendHouse = sel.value;
 }
 
+// 圖表 viewBox 寬依實際容器寬（main max 560 − padding 60，上限 500）：
+// 320px 螢幕圖寬約 260，viewBox 同步縮至 260，font-size 14 有效字級
+// 約 14px（≥13px 目標），不再被 520 viewBox 縮成約 7px
+function chartWidth() {
+  const vw = document.documentElement.clientWidth ||
+    window.innerWidth || 520;
+  return Math.max(260, Math.min(500, vw - 60));
+}
+// 標籤稀疏化：最多 max 個、含首尾均勻分布，避免窄螢幕標籤重疊
+function chartLabelSet(n, max) {
+  const set = new Set();
+  if (n <= max) { for (let i = 0; i < n; i++) set.add(i); return set; }
+  for (let i = 0; i < max; i++) {
+    set.add(Math.round(i * (n - 1) / (max - 1)));
+  }
+  return set;
+}
+let lastChartWidth = chartWidth();
+let chartResizeTimer = null;
+window.addEventListener('resize', () => {
+  if (chartResizeTimer) clearTimeout(chartResizeTimer);
+  chartResizeTimer = setTimeout(() => {
+    const w = chartWidth();
+    if (Math.abs(w - lastChartWidth) < 40) return;
+    lastChartWidth = w;
+    if (currentTab !== 'dashboard') return;
+    if (currentStatTab === 'stats' && statsData) renderStats();
+    else if (currentStatTab === 'loss' && statsData) renderLossStats();
+    else if (currentStatTab === 'salesStats' && salesStatsData) {
+      renderSalesStats();
+    } else if (currentStatTab === 'feedStats' && feedStatsData) {
+      renderFeedStats();
+    } else if (currentStatTab === 'expenseStats' && expenseStatsData) {
+      renderExpenseStats();
+    }
+  }, 200);
+});
+
 function renderTrend() {
   if (guardClear(can('dashboard', 'stats'), ['trendChart', 'trendNote'])) { return; }
   if (!statsData) return;
@@ -4997,16 +5153,19 @@ function renderTrend() {
     $('trendNote').textContent = '';
     return;
   }
-  const W = 520, H = 200, padL = 36, padR = 10, padT = 14, padB = 26;
+  const W = chartWidth(), H = 200, padL = 36, padR = 10, padT = 14, padB = 26;
   const values = days.map(valueOf);
   const maxV = Math.max.apply(null, values) * 1.15 || 1;
   const x = i => padL + (W - padL - padR) * (days.length === 1 ? 0.5 : i / (days.length - 1));
   const y = v => padT + (H - padT - padB) * (1 - v / maxV);
   const points = values.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ');
+  const valueLabels = chartLabelSet(values.length, W < 360 ? 5 : 8);
   const dots = values.map((v, i) =>
     '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3" fill="#166534"/>' +
-    '<text x="' + x(i).toFixed(1) + '" y="' + (y(v) - 7).toFixed(1) +
-    '" font-size="14" text-anchor="middle" fill="#374151">' + fmt(v) + '</text>').join('');
+    (valueLabels.has(i)
+      ? '<text x="' + x(i).toFixed(1) + '" y="' + (y(v) - 7).toFixed(1) +
+        '" font-size="14" text-anchor="middle" fill="#374151">' + fmt(v) + '</text>'
+      : '')).join('');
   const labelIdx = [0, Math.floor((days.length - 1) / 2), days.length - 1]
     .filter((v, i, a) => a.indexOf(v) === i);
   const labels = labelIdx.map(i =>
@@ -5227,6 +5386,13 @@ function handleAdminDowngrade(beforeRole) {
     try { recentRenderers[k](); } catch (e) { /* 列表未載入時略過 */ }
   });
 }
+// 管理者升級（原頁免重登）：重繪已載入最近列表，編輯按鈕立即出現
+function handleAdminUpgrade(beforeRole) {
+  if (beforeRole === 'admin' || userRole !== 'admin') return;
+  Object.keys(recentRenderers).forEach(k => {
+    try { recentRenderers[k](); } catch (e) { /* 列表未載入時略過 */ }
+  });
+}
 
 // 切語言保留紀錄編輯未送修改：擷取欄位值，重繪後以新語言重開編輯並還原
 function captureRecordEdit() {
@@ -5313,6 +5479,9 @@ async function submitRecordEdit() {
   } else return;
 
   const btn = document.querySelector('[data-edit-save]');
+  if (btn && btn.disabled) return;
+  const cancelBtn = document.querySelector('[data-edit-cancel]');
+  if (cancelBtn) cancelBtn.disabled = true;
   if (btn) setBtnBusy(btn, true, 'processing');
   showBanner('', '');
   try {
@@ -5372,6 +5541,7 @@ async function submitRecordEdit() {
       showBanner('error', errText(err));
     }
   } finally {
+    if (cancelBtn) cancelBtn.disabled = false;
     if (btn) setBtnBusy(btn, false);
   }
 }
@@ -5978,7 +6148,7 @@ function renderEggDeposit() {
     }).join('') +
     (deposits.length > depositShowCount
       ? '<button class="secondary" id="depositMoreBtn" style="margin-top:10px">' +
-        t('showMoreWeeks') + '（' + depositShowCount + ' / ' + deposits.length +
+        t('showMore') + '（' + depositShowCount + ' / ' + deposits.length +
         '）</button>' : '');
   const depMore = $('depositMoreBtn');
   if (depMore) depMore.onclick = () => {
@@ -6058,6 +6228,7 @@ function renderEggDeposit() {
         if (data && data.deposits) salesStatsData.deposits = data.deposits;
         renderFinanceSections();
       }
+      showBanner('ok', t('depositSaved') + ' $' + fmt(amount));
     } catch (err) {
       if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
       else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermissionPage'));
@@ -6205,6 +6376,8 @@ document.addEventListener('change', async e => {
       renderFinanceSections();
       if (tabAllowed('overview')) renderDashboardOverview();
     }
+    showBanner('ok', t('collectStatusSaved') + '（' +
+      dispVal(sel.value) + '）');
   } catch (err) {
     sel.disabled = false;
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -6242,6 +6415,8 @@ document.addEventListener('click', async e => {
       renderFinanceSections();
       if (tabAllowed('overview')) renderDashboardOverview();
     }
+    showBanner('ok', t('settledSaved') + '（' + range.start + ' ~ ' +
+      range.end + '）');
   } catch (err) {
     setBtnBusy(btn, false);
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -6270,8 +6445,9 @@ function renderSalesTrend() {
     $('salesTrendNote').textContent = '';
     return;
   }
-  const W = 520, H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
+  const W = chartWidth(), H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
   const values = dates.map(d => byDate[d]);
+  const salesLabels = chartLabelSet(dates.length, W < 360 ? 5 : 8);
   const maxV = Math.max.apply(null, values) * 1.15 || 1;
   const slot = (W - padL - padR) / dates.length;
   const barW = Math.min(slot * 0.62, 44);
@@ -6282,10 +6458,12 @@ function renderSalesTrend() {
     const x = padL + slot * i + (slot - barW) / 2;
     const y = H - padB - h;
     bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
-      '" height="' + h.toFixed(1) + '" rx="5" fill="#166534"/>' +
-      '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) +
-      '" font-size="14" text-anchor="middle" fill="#374151">' + fmt(v / 1000, v >= 10000 ? 0 : 1) + 'k</text>';
-    if (dates.length <= 10 || i % Math.ceil(dates.length / 8) === 0 || i === dates.length - 1) {
+      '" height="' + h.toFixed(1) + '" rx="5" fill="#166534"/>';
+    if (salesLabels.has(i)) {
+      bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) +
+        '" font-size="14" text-anchor="middle" fill="#374151">' + fmt(v / 1000, v >= 10000 ? 0 : 1) + 'k</text>';
+    }
+    if (salesLabels.has(i)) {
       bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
         '" font-size="14" text-anchor="middle" fill="#6b7280">' + d.slice(5) + '</text>';
     }
@@ -6625,8 +6803,9 @@ function renderFeedMonthlyChart(feeds) {
     $('feedTrendNote').textContent = '';
     return;
   }
-  const W = 520, H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
+  const W = chartWidth(), H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
   const values = months.map(m => byMonth[m]);
+  const feedLabels = chartLabelSet(months.length, W < 360 ? 4 : 12);
   const maxV = Math.max.apply(null, values) * 1.15 || 1;
   const slot = (W - padL - padR) / months.length;
   const barW = Math.min(slot * 0.62, 52);
@@ -6637,11 +6816,13 @@ function renderFeedMonthlyChart(feeds) {
     const x = padL + slot * i + (slot - barW) / 2;
     const y = H - padB - h;
     bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
-      '" height="' + h.toFixed(1) + '" rx="5" fill="#166534"/>' +
-      '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) +
-      '" font-size="14" text-anchor="middle" fill="#374151">' + fmt(v / 10000, 1) + t('tenThousand') + '</text>' +
-      '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
-      '" font-size="14" text-anchor="middle" fill="#6b7280">' + m.slice(5) + '</text>';
+      '" height="' + h.toFixed(1) + '" rx="5" fill="#166534"/>';
+    if (feedLabels.has(i)) {
+      bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) +
+        '" font-size="14" text-anchor="middle" fill="#374151">' + fmt(v / 10000, 1) + t('tenThousand') + '</text>' +
+        '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
+        '" font-size="14" text-anchor="middle" fill="#6b7280">' + m.slice(5) + '</text>';
+    }
   });
   $('feedTrendChart').innerHTML =
     '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + bars + '</svg>';
@@ -6658,16 +6839,23 @@ function renderFeedPriceChart(feeds) {
     $('feedPriceChart').innerHTML = '<div class="empty-state">' + t('noData') + '</div>';
     return;
   }
-  const W = 520, H = 190, padL = 44, padR = 14, padT = 22, padB = 26;
+  const W = chartWidth(), H = 190, padL = 44, padR = 14, padT = 22, padB = 26;
   const values = points0.map(f => f.price);
   let minV = Math.min.apply(null, values), maxV = Math.max.apply(null, values);
   if (maxV - minV < 0.5) { maxV += 0.25; minV -= 0.25; }
   const x = i => padL + (W - padL - padR) * i / (points0.length - 1);
   const y = v => padT + (H - padT - padB) * (1 - (v - minV) / (maxV - minV));
   const pts = points0.map((f, i) => x(i).toFixed(1) + ',' + y(f.price).toFixed(1)).join(' ');
+  // 價格變化標籤過多時均勻取最多 6 個（含首尾），窄螢幕不重疊
+  const priceCandidates = points0.map((f, i) => i).filter(i =>
+    i === 0 || i === points0.length - 1 ||
+    points0[i].price !== points0[i - 1].price);
+  const priceLabelIdx = new Set([...chartLabelSet(
+    priceCandidates.length, W < 360 ? 6 : 10)]
+    .map(j => priceCandidates[j]));
   let labels = '';
   points0.forEach((f, i) => {
-    if (i === 0 || i === points0.length - 1 || f.price !== points0[i - 1].price) {
+    if (priceLabelIdx.has(i)) {
       labels += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(f.price).toFixed(1) +
         '" r="4" fill="#166534"/>' +
         '<text x="' + x(i).toFixed(1) + '" y="' + (y(f.price) - 9).toFixed(1) +
@@ -6997,7 +7185,9 @@ function renderExpenseStats() {
   const yearIncome = sum(incomes.filter(e => e.date.startsWith(yearPrefix)));
   const yearExpense = sum(expenses.filter(e => e.date.startsWith(yearPrefix)));
   const pendingIncome = sum(incomes.filter(e => e.status === '待收款'));
-  const pendingExpense = sum(expenses.filter(e => e.status === '待請款/未付'));
+  const pendingExpense = sum(expenses.filter(e =>
+    e.status === '待請款/未付' ||
+    canonicalStatus(e.status) === '已對帳（未付款）'));
   const net = monthIncome - monthExpense;
 
   const stat = (label, value, sub, wide) =>
@@ -7037,7 +7227,9 @@ function renderExpenseMonthlyChart(expenses, incomes) {
     $('expenseTrendNote').textContent = '';
     return;
   }
-  const W = 520, H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
+  const W = chartWidth(), H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
+  const expenseValueLabels = chartLabelSet(months.length, W < 360 ? 4 : 12);
+  const expenseDateLabels = chartLabelSet(months.length, W < 360 ? 6 : 12);
   const maxV = Math.max.apply(null,
     months.map(m => Math.max(byMonth[m].income, byMonth[m].expense))) * 1.15 || 1;
   const slot = (W - padL - padR) / months.length;
@@ -7051,14 +7243,16 @@ function renderExpenseMonthlyChart(expenses, incomes) {
       const y = H - padB - h;
       bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
         '" height="' + h.toFixed(1) + '" rx="4" fill="' + color + '"/>';
-      if (v > 0) {
+      if (v > 0 && expenseValueLabels.has(i)) {
         bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) +
           '" font-size="14" text-anchor="middle" fill="#374151">' +
           (v >= 10000 ? fmt(v / 10000, 1) + t('tenThousand') : fmt(v)) + '</text>';
       }
     });
-    bars += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) +
-      '" font-size="14" text-anchor="middle" fill="#6b7280">' + m.slice(5) + '</text>';
+    if (expenseDateLabels.has(i)) {
+      bars += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) +
+        '" font-size="14" text-anchor="middle" fill="#6b7280">' + m.slice(5) + '</text>';
+    }
   });
   $('expenseTrendChart').innerHTML =
     '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + bars + '</svg>';
@@ -7173,6 +7367,12 @@ let incomeContext = null;
 let incomeStatsData = null;
 
 function setExpenseMode(mode) {
+  if (mode !== expenseMode) {
+    // 支出/收入共用欄位：切模式清空金額/明細/對象/備註，避免誤登
+    // 到另一模式；日期保留（同日補登常見）
+    ['expenseItem', 'expenseVendor', 'expenseAmount', 'expenseNote']
+      .forEach(id => { if ($(id)) $(id).value = ''; });
+  }
   expenseMode = mode;
   $('modeExpense').classList.toggle('active', mode === 'expense');
   $('modeIncome').classList.toggle('active', mode === 'income');
@@ -7383,8 +7583,9 @@ function renderLossTrend(days) {
     $('lossTrendNote').textContent = '';
     return;
   }
-  const W = 520, H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
+  const W = chartWidth(), H = 210, padL = 8, padR = 8, padT = 26, padB = 26;
   const values = recent.map(dayLossTotal);
+  const lossLabels = chartLabelSet(recent.length, W < 360 ? 5 : 7);
   const maxV = Math.max.apply(null, values) * 1.15 || 1;
   const slot = (W - padL - padR) / recent.length;
   const barW = Math.min(slot * 0.62, 40);
@@ -7398,11 +7599,11 @@ function renderLossTrend(days) {
     bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
       '" height="' + Math.max(h, 2).toFixed(1) + '" rx="4" fill="' +
       (high ? '#dc2626' : '#166534') + '"/>';
-    if (v > 0 && (recent.length <= 14 || v === Math.max.apply(null, values))) {
+    if (v > 0 && (recent.length <= (W < 360 ? 7 : 14) || v === Math.max.apply(null, values))) {
       bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) +
         '" font-size="14" text-anchor="middle" fill="#374151">' + v + '</text>';
     }
-    if (i % Math.ceil(recent.length / 7) === 0 || i === recent.length - 1) {
+    if (lossLabels.has(i)) {
       bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
         '" font-size="14" text-anchor="middle" fill="#6b7280">' + d.date.slice(5) + '</text>';
     }
@@ -7529,10 +7730,19 @@ async function loadAuditLogs() {
     settingsError(err);
   }
 }
+// 後端日誌動作名（appendAuditLog）與前端 API 名對照：後端實際寫入
+// resetPassword 等 28 種（已核對 Code.gs），act* 六語齊全；別名防
+// 歷史/API 名（resetAccountPassword、updatePrice）顯示英文原文
+const ACT_ALIASES = {
+  resetAccountPassword: 'resetPassword',
+  updatePrice: 'savePrice'
+};
 function actLabel(action) {
-  const key = 'act' + action.charAt(0).toUpperCase() + action.slice(1);
+  const name = ACT_ALIASES[action] || String(action || '');
+  if (!name) return '';
+  const key = 'act' + name.charAt(0).toUpperCase() + name.slice(1);
   const label = t(key);
-  return label === key ? action : label;
+  return label === key ? name : label;
 }
 function fmtLogTime(s) {
   const d = new Date(s);
@@ -7673,7 +7883,7 @@ function renderAuditLogs() {
     '<div class="deposit-entry"><div class="de-head">' +
     '<span class="de-title">' + escapeHtml(fmtLogTime(l.time)) + '</span>' +
     '<span class="status-chip">' + escapeHtml(actLabel(l.action)) +
-    (l.mode ? '・' + escapeHtml(t(l.mode === 'append' ? 'modeAppend' : l.mode === 'auth' ? 'modeAuth' : 'modeUpdate')) : '') +
+    (l.mode ? '・' + escapeHtml(t(l.mode === 'append' ? 'modeAppend' : l.mode === 'auth' ? 'modeAuth' : l.mode === 'overwrite' ? 'modeOverwrite' : 'modeUpdate')) : '') +
     '</span></div>' +
     '<div style="margin-top:6px;font-size:16px;line-height:1.6">' +
     escapeHtml(dispSummary(l.summary)) + '</div>' +
@@ -7684,7 +7894,7 @@ function renderAuditLogs() {
   ).join('') : '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>') +
     (all.length > auditShowCount
       ? '<button type="button" class="add-check-btn" id="auditMoreBtn">＋ ' +
-        t('showMoreWeeks') + '（' + auditShowCount + ' / ' + all.length +
+        t('showMore') + '（' + auditShowCount + ' / ' + all.length +
         '）</button>' : '');
   const more = $('auditMoreBtn');
   if (more) more.onclick = () => { auditShowCount += 20; renderAuditLogs(); };
@@ -8181,6 +8391,7 @@ function settingsError(err) {
 // ---------- 初始化 ----------
 $('langSelect').addEventListener('change', e => {
   const savedEdit = captureRecordEdit();
+  const savedEmployee = captureEmployeeForm();
   lang = e.target.value;
   localStorage.setItem('zx_lang', lang);
   applyI18n();
@@ -8212,6 +8423,7 @@ $('langSelect').addEventListener('change', e => {
   }
   refreshSettingsLabels();
   if (hrData && can('finance', 'hr')) renderHR();
+  if (can('finance', 'hr')) restoreEmployeeForm(savedEmployee);
   if (statsData && can('dashboard', 'stats')) renderStats();
   if (statsData && can('dashboard', 'lossStats')) renderLossStats();
   restoreRecordEdit(savedEdit);
@@ -8305,6 +8517,7 @@ function setChangePwMode(on) {
     $('tabbar').classList.add('hidden');
     $('noPermView').classList.add('hidden');
     TAB_PAGES.forEach(p => $(p.view).classList.add('hidden'));
+    updateSubtitle();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } else if (!token) {
     showLogin();
@@ -8574,7 +8787,7 @@ function applyPagination(parent) {
   if (!state) return;
   state.cards.forEach((c, i) =>
     c.classList.toggle('hidden', i >= state.shown));
-  const text = '＋ ' + t('showMoreWeeks') + '（' +
+  const text = '＋ ' + t('showMore') + '（' +
     Math.min(state.shown, state.cards.length) + ' / ' +
     state.cards.length + '）';
   if (state.btn.textContent !== text) state.btn.textContent = text;
@@ -8881,6 +9094,37 @@ function renderHR() {
   });
   renderPayroll();
   if (attFocusId && $(attFocusId)) $(attFocusId).focus();
+}
+// 員工表單切語言：擷取未送輸入，以新語言重建標籤後還原
+function captureEmployeeForm() {
+  const form = $('hrEmployeeForm');
+  if (!form || form.classList.contains('hidden') || !form.innerHTML) {
+    return null;
+  }
+  const values = {};
+  form.querySelectorAll('input, select, textarea').forEach(el => {
+    if (el.id) values[el.id] = el.value;
+  });
+  return { values: values,
+    focusId: form.contains(document.activeElement)
+      ? document.activeElement.id : '' };
+}
+function restoreEmployeeForm(saved) {
+  if (!saved) return;
+  const v = saved.values;
+  fillEmployeeForm({
+    row: v.empRow, name: v.empName, account: v.empAccount,
+    hireDate: v.empHire, status: v.empStatus, leaveDate: v.empLeave,
+    payType: v.empPayType, monthly: v.empMonthly, hourly: v.empHourly,
+    daily: v.empDaily, pieceRate: v.empPiece,
+    pieceSource: v.empPieceSource, houses: v.empHouses,
+    floorPay: v.empFloor, payDay: v.empPayDay, laborSelf: v.empLabor,
+    healthSelf: v.empHealth, pensionSelf: v.empPension,
+    employerCost: v.empEmployer, attendanceBonus: v.empAttBonus,
+    seniorityBonus: v.empSenBonus, incentiveBonus: v.empIncBonus,
+    note: v.empNote
+  });
+  if (saved.focusId && $(saved.focusId)) $(saved.focusId).focus();
 }
 function fillEmployeeForm(e) {
   if (guardClear(can('finance', 'hr'), ['hrEmployeeForm'])) {
