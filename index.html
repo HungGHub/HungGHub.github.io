@@ -1442,6 +1442,7 @@ const I18N = {
     eggPrice: '產地價格（元/斤）', savePrice: '登錄蛋價', priceSaved: '蛋價已登錄',
     recentPrices: '最近蛋價', priceRequired: '價格必須大於 0',
     priceJumpWarn: '新價格 {price} 與最近價格 {latest} 相差超過 25%，確定要登錄嗎？',
+    priceFutureDateWarn: '價格日期 {date} 是未來日期，將作為預先登錄，確定要儲存嗎？', logHouseAssign: '歸屬棟別',
     tabBatch: '批次', batchList: '批次總覽', editBatch: '新增／編輯批次',
     newBatch: '＋ 新增批次', breed: '品種', entryDate: '入雞日',
     entryCount: '入雞隻數', firstEggDate: '初產日', cullDate: '淘汰日',
@@ -1628,6 +1629,7 @@ const I18N = {
     eggPrice: 'Giá trứng', savePrice: 'Lưu giá', priceSaved: 'Đã lưu giá',
     recentPrices: 'Giá gần đây', priceRequired: 'Giá phải lớn hơn 0',
     priceJumpWarn: 'Giá mới {price} chênh hơn 25% so với {latest}, xác nhận?',
+    priceFutureDateWarn: 'Ngày giá {date} là ngày trong tương lai và sẽ được lưu trước. Vẫn lưu?', logHouseAssign: 'Chuồng được phân bổ',
     tabBatch: 'Đàn', batchList: 'Tổng quan đàn', editBatch: 'Thêm/Sửa đàn',
     newBatch: '＋ Đàn mới', breed: 'Giống', entryDate: 'Ngày nhập',
     entryCount: 'Số gà nhập', firstEggDate: 'Ngày đẻ đầu', cullDate: 'Ngày loại',
@@ -1815,6 +1817,7 @@ const I18N = {
     eggPrice: 'Harga Telur', savePrice: 'Simpan Harga', priceSaved: 'Harga tersimpan',
     recentPrices: 'Harga Terakhir', priceRequired: 'Harga harus lebih dari 0',
     priceJumpWarn: 'Harga baru {price} berbeda lebih dari 25% dari {latest}, yakin?',
+    priceFutureDateWarn: 'Tanggal harga {date} adalah tanggal mendatang dan akan disimpan sebagai pra-entri. Tetap simpan?', logHouseAssign: 'Kandang yang Ditetapkan',
     tabBatch: 'Batch', batchList: 'Daftar Batch', editBatch: 'Tambah/Edit Batch',
     newBatch: '＋ Batch Baru', breed: 'Jenis', entryDate: 'Tanggal Masuk',
     entryCount: 'Jumlah Masuk', firstEggDate: 'Telur Pertama', cullDate: 'Tanggal Afkir',
@@ -2002,6 +2005,7 @@ const I18N = {
     eggPrice: 'Egg Price', savePrice: 'Save Price', priceSaved: 'Price saved',
     recentPrices: 'Recent Prices', priceRequired: 'Price must be over 0',
     priceJumpWarn: 'New price {price} differs over 25% from {latest}. Confirm?',
+    priceFutureDateWarn: 'Price date {date} is in the future and will be saved as a pre-entry. Save anyway?', logHouseAssign: 'House Assignment',
     tabBatch: 'Batch', batchList: 'Batches', editBatch: 'Add / Edit Batch',
     newBatch: '＋ New Batch', breed: 'Breed', entryDate: 'Entry Date',
     entryCount: 'Birds In', firstEggDate: 'First Egg Date', cullDate: 'Cull Date',
@@ -2188,6 +2192,7 @@ const I18N = {
     eggPrice: 'ราคาไข่', savePrice: 'บันทึกราคา', priceSaved: 'บันทึกแล้ว',
     recentPrices: 'ราคาล่าสุด', priceRequired: 'ราคาต้องมากกว่า 0',
     priceJumpWarn: 'ราคาใหม่ {price} ต่างจาก {latest} เกิน 25% ยืนยัน?',
+    priceFutureDateWarn: 'วันที่ราคา {date} เป็นวันในอนาคตและจะบันทึกไว้ล่วงหน้า บันทึกหรือไม่?', logHouseAssign: 'เล้าที่กำหนด',
     tabBatch: 'รุ่น', batchList: 'รายการรุ่น', editBatch: 'เพิ่ม/แก้ไขรุ่น',
     newBatch: '＋ รุ่นใหม่', breed: 'สายพันธุ์', entryDate: 'วันเข้าเล้า',
     entryCount: 'จำนวนเข้า', firstEggDate: 'วันไข่แรก', cullDate: 'วันปลด',
@@ -2375,6 +2380,7 @@ const I18N = {
     eggPrice: 'Presyo ng Itlog', savePrice: 'I-save ang Presyo', priceSaved: 'Na-save na',
     recentPrices: 'Kamakailang Presyo', priceRequired: 'Dapat higit sa 0 ang presyo',
     priceJumpWarn: 'Ang bagong presyo {price} ay higit 25% ang layo sa {latest}. Kumpirmahin?',
+    priceFutureDateWarn: 'Ang petsa ng presyo na {date} ay nasa hinaharap at i-save bilang paunang entry. I-save pa rin?', logHouseAssign: 'Kulungang Itinalaga',
     tabBatch: 'Batch', batchList: 'Mga Batch', editBatch: 'Magdagdag/Edit Batch',
     newBatch: '＋ Bagong Batch', breed: 'Lahi', entryDate: 'Petsa ng Pasok',
     entryCount: 'Bilang ng Pasok', firstEggDate: 'Unang Itlog', cullDate: 'Petsa ng Cull',
@@ -3231,11 +3237,36 @@ function renderRecentPrices() {
       t(all.length ? 'noRecordsInRange' : 'noData') + '</div>';
 }
 
+// 蛋價未來日期：保留預登不擋下，送出前先確認（新增與編輯既有未來
+// 日期皆適用；編輯日期欄位雖鎖定，預登的未來日期仍會走到這裡）。
+// 以伺服器日期為準（priceContext.serverDate），無 context 時退回本機日期。
+function confirmFuturePriceDate(dateStr) {
+  const norm = v => {
+    const parts = String(v || '').replace(/-/g, '/').split('/');
+    return parts.length === 3
+      ? parts[0] + '/' + parts[1].padStart(2, '0') + '/' +
+        parts[2].padStart(2, '0')
+      : '';
+  };
+  const date = norm(dateStr);
+  if (!date) return true;
+  let today = norm(priceContext && priceContext.serverDate);
+  if (!today) {
+    const d = new Date();
+    today = d.getFullYear() + '/' +
+      String(d.getMonth() + 1).padStart(2, '0') + '/' +
+      String(d.getDate()).padStart(2, '0');
+  }
+  return date <= today ||
+    confirm(t('priceFutureDateWarn', { date: date }));
+}
+
 async function doSavePrice() {
   if (!requireField('priceDate', 'priceDate')) return;
   if (!requireField('priceValue', 'eggPrice')) return;
   const price = num('priceValue');
   if (price <= 0) { showBanner('error', t('priceRequired')); return; }
+  if (!confirmFuturePriceDate($('priceDate').value)) return;
   const payload = {
     date: $('priceDate').value.replace(/-/g, '/'),
     price: price
@@ -5876,6 +5907,7 @@ async function submitRecordEdit() {
     action = 'savePrice';
     payload = { date: editDate('efDate'), price: editNum('efPrice') };
     if (payload.price <= 0) { showBanner('error', t('priceRequired')); return; }
+    if (!confirmFuturePriceDate(payload.date)) return;
   } else return;
 
   const btn = document.querySelector('[data-edit-save]');
@@ -8173,6 +8205,8 @@ function dispSheetName(name) {
   return SHEET_NAME_KEYS[s] ? t(SHEET_NAME_KEYS[s]) : s;
 }
 // 操作紀錄摘要已知詞彙對照（欄位/狀態/單位/權限標籤，重用既有 key）。
+// 「歸屬棟別/歸屬」用摘要專用完整譯名 logHouseAssign，不用 UI 短標籤
+// houseAssign（僅「House/Chuồng…」），避免與後接棟別值連讀成 House House 1。
 // 只在詞彙邊界（前為開頭或分隔符、後為分隔符/數字/箭頭）替換，
 // 避免改動專有名詞（客戶/廠商/明細/備註內容）與數字；未知片段保留原文。
 const SUMMARY_TERM_KEYS = [
@@ -8201,7 +8235,7 @@ const SUMMARY_TERM_KEYS = [
   ['日期', 'date'], ['客戶', 'customer'], ['狀態', 'statusGeneric'],
   ['備註', 'note'], ['廠商', 'vendorGeneric'], ['產品', 'product'],
   ['單價', 'logUnitPrice'], ['運費', 'freight'], ['大類', 'category'],
-  ['明細', 'itemDetail'], ['歸屬', 'houseAssign'], ['金額', 'amount'],
+  ['明細', 'itemDetail'], ['歸屬', 'logHouseAssign'], ['金額', 'amount'],
   ['角色', 'role'], ['管理者', 'roleAdmin'], ['操作員', 'roleOperator'],
   ['品種', 'breed'], ['員工', 'logEmployee'], ['批次', 'tabBatch'],
   ['財務', 'tabFinance'], ['結算', 'finSettle'], ['預存', 'finDeposit'],
@@ -8229,7 +8263,7 @@ const SUMMARY_TERM_KEYS = [
   ['移入刪除', 'actDeleteTransfer'], ['累計移入', 'transferNet'],
   ['移入隻數', 'transferCount'], ['移入棟別', 'transferHouse'],
   ['來源棟別', 'transferSourceHouse'],
-  ['歸屬棟別', 'houseAssign'], ['入雞隻數', 'entryCount'],
+  ['歸屬棟別', 'logHouseAssign'], ['入雞隻數', 'entryCount'],
   ['入雞日', 'entryDate'], ['初產日', 'firstEggDate'],
   ['淘汰日', 'cullDate'], ['淘汰數', 'cullCount'],
   ['防疫日 ND-IC-POX', 'vaccine1'], ['防疫日 ILT', 'vaccine2'],
