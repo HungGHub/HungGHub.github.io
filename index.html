@@ -391,6 +391,38 @@
     color: var(--text); outline: none; font-family: inherit; resize: vertical;
   }
   textarea.field-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
+  /* 批次／移入表單：所有欄位框統一尺寸。
+     原生 date 的內部高度與 select/number 的 line-height 計算不同，
+     只設 min-height 會差約 5px；改固定 height＋上下 padding 0 強制等高。 */
+  #subBatch .grid2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px; align-items: stretch;
+  }
+  #subBatch label.field { min-width: 0; margin-bottom: 12px; }
+  #subBatch .grid2 > label.field {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    height: 100%;
+  }
+  #subBatch label.field > span {
+    flex: none; min-height: 21px; line-height: 1.4; margin-bottom: 6px;
+  }
+  #subBatch input[type="date"], #subBatch input[type="number"],
+  #subBatch input[type="text"], #subBatch select.field-input {
+    display: block; width: 100%; min-width: 0; max-width: 100%;
+    height: 56px; min-height: 56px; max-height: 56px;
+    box-sizing: border-box; margin: 0; padding: 0 13px;
+    font-family: inherit; font-size: 18px; font-weight: 400;
+    line-height: 1.2; vertical-align: top;
+  }
+  #subBatch textarea.field-input {
+    display: block; width: 100%; min-width: 0; max-width: 100%;
+    height: 99px; min-height: 99px; box-sizing: border-box;
+    margin: 0; padding: 12px 13px;
+    font-family: inherit; font-size: 16px; line-height: 1.5;
+  }
+  #subBatch button.primary, #subBatch button.secondary {
+    min-height: 60px; box-sizing: border-box;
+  }
   .code-item-row { display: flex; gap: 8px; align-items: center; }
   .code-item-row .code-item-no { color: var(--muted); font-size: 16px; flex: none; }
   input.code-item-input {
