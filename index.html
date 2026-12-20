@@ -280,7 +280,7 @@
     background: linear-gradient(180deg, #ffffff, #f4f9f4);
   }
   .stat .label { font-size: 15px; color: var(--muted); margin-bottom: 4px; }
-  .stat .value { font-size: clamp(13px, 4.6vw, 28px); font-weight: 800; color: var(--green-dark); white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; line-height: 1.25; min-width: 0; }
+  .stat .value { font-size: clamp(13px, 4.6vw, 28px); font-weight: 800; color: var(--green-dark); white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; line-height: 1.25; min-width: 0; }
   .stat .sub { font-size: 15px; color: var(--muted); margin-top: 4px; }
   .stat .sub span { display: block; min-width: 0; overflow-wrap: break-word; }
   .up { color: #15803d; } .down { color: #b91c1c; }
@@ -301,7 +301,7 @@
   }
   .house-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .house-head .hname { font-size: 17px; font-weight: 700; }
-  .house-head .hrate { font-size: clamp(16px, 5.4vw, 24px); font-weight: 800; color: var(--green-dark); white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
+  .house-head .hrate { font-size: clamp(16px, 5.4vw, 24px); font-weight: 800; color: var(--green-dark); white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
   .house-head .hrate.low { color: #b91c1c; }
   .status-chip {
     font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
@@ -342,7 +342,7 @@
     display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
   }
   .deposit-entry .de-title { font-size: 16px; color: var(--muted); }
-  .deposit-entry .de-amount { font-size: clamp(14px, 4.6vw, 17px); font-weight: 700; white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
+  .deposit-entry .de-amount { font-size: clamp(14px, 4.6vw, 17px); font-weight: 700; white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
   .deposit-entry .de-detail {
     font-size: 15px; color: var(--muted); margin-top: 4px; line-height: 1.6;
     overflow-wrap: anywhere;
@@ -357,8 +357,8 @@
     font-size: 16px;
   }
   .settle-row .sl { color: var(--muted); white-space: normal; overflow-wrap: anywhere; min-width: 0; flex: 1 1 auto; }
-  .settle-row .sc { color: var(--muted); font-size: 15px; text-align: right; }
-  .settle-row .sv { font-weight: 700; white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
+  .settle-row .sc { color: var(--muted); font-size: 15px; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+  .settle-row .sv { font-weight: 700; white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
   .settle-row.total { border-bottom: none; font-size: 18px; }
   .settle-row.total .sl { color: var(--green-dark); font-weight: 700; }
   .bgroup { margin-top: 12px; }
@@ -379,7 +379,7 @@
   }
   .month-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
   .month-head .mname { font-size: 18px; font-weight: 700; }
-  .month-head .mtotal { font-size: clamp(16px, 5.4vw, 24px); font-weight: 800; color: var(--green-dark); white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
+  .month-head .mtotal { font-size: clamp(16px, 5.4vw, 24px); font-weight: 800; color: var(--green-dark); white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
   .month-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .month-grid > div {
     background: #eef5ee; border: 1px solid #d8e6d8; border-radius: 10px;
@@ -387,7 +387,7 @@
   }
   .month-grid > div { text-align: center; }
   .month-grid .label { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
-  .month-grid .value { font-size: clamp(12px, 3.5vw, 17px); font-weight: 700; white-space: nowrap; overflow-wrap: normal; line-height: 1.25; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+  .month-grid .value { font-size: clamp(12px, 3.5vw, 17px); font-weight: 700; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; min-width: 0; }
   .alert-item {
     border-left: 4px solid #f59e0b; background: var(--warn-bg); color: var(--warn-text);
     border-radius: 8px; padding: 11px 13px; margin-bottom: 8px; font-size: 16px;
@@ -462,7 +462,7 @@
   .sale-row .s-main { font-size: 16px; font-weight: 600; }
   .sale-row .s-sub { font-size: 15px; color: var(--muted); }
   .sale-row .s-sub span { display: block; min-width: 0; overflow-wrap: break-word; }
-  .sale-row .s-amt { font-size: clamp(15px, 5vw, 19px); font-weight: 800; color: var(--green-dark); white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; }
+  .sale-row .s-amt { font-size: clamp(15px, 5vw, 19px); font-weight: 800; color: var(--green-dark); white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
   .sale-row .s-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
   .recent-filter { margin-bottom: 10px; }
   /* 最近紀錄篩選列無橫捲：三鈕等寬、長標籤斷行不截斷 */
@@ -491,7 +491,7 @@
   .donut-legend { flex: 1; min-width: 0; font-size: 15px; }
   .donut-legend .li { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
   .donut-legend .dot { width: 14px; height: 14px; border-radius: 4px; flex: none; margin-top: 2px; }
-  .donut-legend .lv { margin-left: auto; flex: 0 1 auto; min-width: 0; font-weight: 700; white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; }
+  .donut-legend .lv { margin-left: auto; flex: 0 1 auto; min-width: 0; font-weight: 700; white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; }
   .donut-legend .li > span:nth-child(2) {
     flex: 1 1 auto; min-width: 0; word-break: normal; overflow-wrap: break-word;
   }
@@ -530,7 +530,7 @@
   }
   .wx-grid .stat .value {
     font-size: clamp(19px, 5.4vw, 24px); line-height: 1.2;
-    white-space: nowrap; overflow-wrap: normal; letter-spacing: -0.3px;
+    white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px;
   }
   .wx-grid .stat.wide .value { white-space: normal; overflow-wrap: break-word; }
   .wx-unit { font-size: 0.62em; font-weight: 700; }
@@ -546,7 +546,7 @@
   }
   .wx-wind-row .wx-wind-value {
     font-size: clamp(18px, 5vw, 22px); font-weight: 800;
-    color: var(--green-dark); white-space: nowrap; letter-spacing: -0.3px;
+    color: var(--green-dark); white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; min-width: 0;
   }
   .wx-days { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .wx-day {
@@ -628,7 +628,7 @@
       <div class="title"><svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#ffffff" fill-opacity="0.18"/><ellipse cx="256" cy="276" rx="128" ry="162" fill="#fff7e6"/><ellipse cx="256" cy="300" rx="64" ry="64" fill="#f59e0b"/></svg><span data-i18n="appTitle">振馨畜牧場管理系統</span></div>
       <div class="subtitle" id="pageSubtitle">登入</div>
     </div>
-    <select id="langSelect" aria-label="Language">
+    <select id="langSelect" aria-label="語言">
       <option value="zh-TW">繁體中文</option>
       <option value="vi">Tiếng Việt</option>
       <option value="id">Bahasa Indonesia</option>
@@ -647,7 +647,7 @@
 </header>
 
 <main>
-  <div id="banner" class="banner"></div>
+  <div id="banner" class="banner" role="status" aria-live="polite"></div>
 
   <section id="changePwView" class="card hidden">
     <h2 data-i18n="changePassword">變更密碼</h2>
@@ -1054,8 +1054,11 @@
       <div id="recentTransfers"></div>
     </div>
     <div class="card">
-      <h2 data-i18n="editBatch">新增／編輯批次</h2>
-      <label class="field">
+      <h2 id="batchFormTitle" data-i18n="editBatch">新增／編輯批次</h2>
+      <div id="batchEditAdminHint" class="hidden" style="font-size:15px;color:var(--muted);margin-bottom:12px">
+        <span data-i18n="batchEditAdminOnly">既有批次編輯僅限管理者，可新增批次。</span>
+      </div>
+      <label class="field" id="batchSelectWrap">
         <span data-i18n="tabBatch">批次</span>
         <select class="field-input" id="batchSelect"></select>
       </label>
@@ -1597,7 +1600,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyx4U1nbUoskiIg07Ab3JtJ
 
 const I18N = {
   'zh-TW': {
-    appTitle: '振馨畜牧場管理系統',
+    appTitle: '振馨畜牧場管理系統', languageLabel: '語言',
     dailyReport: '每日填報', login: '登入', logout: '登出', username: '帳號', password: '密碼',
     date: '日期', eggsTitle: '產蛋紀錄', lossTitle: '損耗紀錄', boxes: '箱', birds: '隻',
     house: '第{n}棟', washEggs: '洗蛋', brokenEggs: '破蛋', total: '合計',
@@ -1623,7 +1626,7 @@ const I18N = {
     alertLowRate: '{house}產蛋率連續 {days} 天低於 70%（今日 {rate}%）',
     alertBrokenHigh: '今日破蛋率 {rate}%，明顯高於近30天平均 {avg}%',
     month: '月份', recordDays: '天數', recordsCount: '筆數', daysUnit: '天', fcrUnit: '公斤', recordsUnit: '筆', totalJin: '總台斤',
-    normalEggs: '正常蛋', noPermissionPage: '此帳號沒有使用此頁面的權限', appUpdateReady: '系統已更新，請重新整理使用新版',
+    normalEggs: '正常蛋', noPermissionPage: '此帳號沒有使用此頁面的權限', appUpdateReady: '系統已更新，點此重新整理使用新版',
     lastWeekTotal: '上週累計', lastMonthTotal: '上月累計',
     tabSales: '銷售', tabSalesStats: '銷售', customer: '出貨對象',
     statusRecon: '對帳狀態', note: '備註', saveSale: '登錄銷售', saleSaved: '銷售已登錄',
@@ -1673,7 +1676,7 @@ const I18N = {
     recentPrices: '最近蛋價', priceRequired: '價格必須大於 0',
     priceJumpWarn: '新價格 {price} 與最近價格 {latest} 相差超過 25%，確定要登錄嗎？',
     priceFutureDateWarn: '價格日期 {date} 是未來日期，將作為預先登錄，確定要儲存嗎？', logHouseAssign: '歸屬棟別',
-    tabBatch: '批次', batchList: '批次總覽', editBatch: '新增／編輯批次',
+    tabBatch: '批次', batchList: '批次總覽', editBatch: '新增／編輯批次', addBatchTitle: '新增批次', batchEditAdminOnly: '既有批次編輯僅限管理者，可新增批次。',
     newBatch: '＋ 新增批次', breed: '品種', entryDate: '入雞日',
     entryCount: '入雞隻數', firstEggDate: '初產日', cullDate: '淘汰日',
     cullCount: '淘汰數', remainingBirds: '在養隻數', totalLoss: '累計損耗',
@@ -1865,7 +1868,7 @@ const I18N = {
     wxErrOrder: "紅色門檻須比警告門檻更嚴格，不可相等（陣風與高溫較高、低溫較低）"
   },
   'vi': {
-    appTitle: 'Hệ thống quản lý trang trại chăn nuôi Zhenxin',
+    appTitle: 'Hệ thống quản lý trang trại chăn nuôi Zhenxin', languageLabel: 'Ngôn ngữ',
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
     username: 'Tài khoản', password: 'Mật khẩu', date: 'Ngày',
     eggsTitle: 'Sản lượng trứng', lossTitle: 'Hao hụt (gà chết)', boxes: 'thùng', birds: 'con',
@@ -1894,7 +1897,7 @@ const I18N = {
     alertLowRate: '{house}: tỷ lệ đẻ dưới 70% trong {days} ngày (hôm nay {rate}%)',
     alertBrokenHigh: 'Tỷ lệ vỡ hôm nay {rate}%, cao hơn TB 30 ngày {avg}%',
     month: 'Tháng', recordDays: 'Ngày', recordsCount: 'Số đơn', daysUnit: 'ngày', fcrUnit: 'kg/kg', recordsUnit: 'đơn', totalJin: 'Tổng cân',
-    normalEggs: 'Trứng thường', noPermissionPage: 'Tài khoản không có quyền xem trang này', appUpdateReady: 'Hệ thống đã cập nhật, vui lòng tải lại trang',
+    normalEggs: 'Trứng thường', noPermissionPage: 'Tài khoản không có quyền xem trang này', appUpdateReady: 'Hệ thống đã cập nhật, chạm vào đây để tải lại trang',
     lastWeekTotal: 'Tuần trước', lastMonthTotal: 'Tháng trước',
     tabSales: 'Bán hàng', tabSalesStats: 'Bán hàng', customer: 'Khách hàng',
     statusRecon: 'Trạng thái đối chiếu', note: 'Ghi chú', saveSale: 'Lưu bán hàng', saleSaved: 'Đã lưu',
@@ -1944,7 +1947,7 @@ const I18N = {
     recentPrices: 'Giá gần đây', priceRequired: 'Giá phải lớn hơn 0',
     priceJumpWarn: 'Giá mới {price} chênh hơn 25% so với {latest}, xác nhận?',
     priceFutureDateWarn: 'Ngày giá {date} là ngày trong tương lai và sẽ được lưu trước. Vẫn lưu?', logHouseAssign: 'Chuồng được phân bổ',
-    tabBatch: 'Đàn', batchList: 'Tổng quan đàn', editBatch: 'Thêm/Sửa đàn',
+    tabBatch: 'Đàn', batchList: 'Tổng quan đàn', editBatch: 'Thêm/Sửa đàn', addBatchTitle: 'Thêm đàn', batchEditAdminOnly: 'Chỉ quản trị viên mới sửa được đàn hiện có; bạn có thể thêm đàn mới.',
     newBatch: '＋ Đàn mới', breed: 'Giống', entryDate: 'Ngày nhập',
     entryCount: 'Số gà nhập', firstEggDate: 'Ngày đẻ đầu', cullDate: 'Ngày loại',
     cullCount: 'Số loại', remainingBirds: 'Hiện có', totalLoss: 'Hao hụt',
@@ -2136,7 +2139,7 @@ const I18N = {
     wxErrOrder: "Ngưỡng đỏ phải nghiêm ngặt hơn ngưỡng cảnh báo, không được bằng nhau (gió giật/nóng cao hơn, lạnh thấp hơn)"
   },
   'id': {
-    appTitle: 'Sistem Manajemen Peternakan Zhenxin',
+    appTitle: 'Sistem Manajemen Peternakan Zhenxin', languageLabel: 'Bahasa',
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
     username: 'Akun', password: 'Kata sandi', date: 'Tanggal',
     eggsTitle: 'Produksi Telur', lossTitle: 'Kematian Ayam', boxes: 'kotak', birds: 'ekor',
@@ -2166,7 +2169,7 @@ const I18N = {
     alertLowRate: '{house}: produksi di bawah 70% selama {days} hari (hari ini {rate}%)',
     alertBrokenHigh: 'Telur pecah hari ini {rate}%, jauh di atas rata-rata 30 hari {avg}%',
     month: 'Bulan', recordDays: 'Hari', recordsCount: 'Transaksi', daysUnit: 'hari', fcrUnit: 'kg/kg', recordsUnit: 'transaksi', totalJin: 'Total jin',
-    normalEggs: 'Telur normal', noPermissionPage: 'Akun ini tidak punya akses ke halaman ini', appUpdateReady: 'Sistem telah diperbarui, muat ulang halaman',
+    normalEggs: 'Telur normal', noPermissionPage: 'Akun ini tidak punya akses ke halaman ini', appUpdateReady: 'Sistem telah diperbarui, ketuk untuk memuat ulang halaman',
     lastWeekTotal: 'Minggu Lalu', lastMonthTotal: 'Bulan Lalu',
     tabSales: 'Penjualan', tabSalesStats: 'Penjualan', customer: 'Pelanggan',
     statusRecon: 'Status Rekonsiliasi', note: 'Catatan', saveSale: 'Simpan Penjualan', saleSaved: 'Tersimpan',
@@ -2216,7 +2219,7 @@ const I18N = {
     recentPrices: 'Harga Terakhir', priceRequired: 'Harga harus lebih dari 0',
     priceJumpWarn: 'Harga baru {price} berbeda lebih dari 25% dari {latest}, yakin?',
     priceFutureDateWarn: 'Tanggal harga {date} adalah tanggal mendatang dan akan disimpan sebagai pra-entri. Tetap simpan?', logHouseAssign: 'Kandang yang Ditetapkan',
-    tabBatch: 'Batch', batchList: 'Daftar Batch', editBatch: 'Tambah/Edit Batch',
+    tabBatch: 'Batch', batchList: 'Daftar Batch', editBatch: 'Tambah/Edit Batch', addBatchTitle: 'Tambah Batch', batchEditAdminOnly: 'Mengedit batch yang ada hanya untuk admin; Anda dapat menambah batch baru.',
     newBatch: '＋ Batch Baru', breed: 'Jenis', entryDate: 'Tanggal Masuk',
     entryCount: 'Jumlah Masuk', firstEggDate: 'Telur Pertama', cullDate: 'Tanggal Afkir',
     cullCount: 'Jumlah Afkir', remainingBirds: 'Sisa Ayam', totalLoss: 'Total Mati',
@@ -2408,7 +2411,7 @@ const I18N = {
     wxErrOrder: "Ambang merah harus lebih ketat dari ambang peringatan dan tidak boleh sama (hembusan/panas lebih tinggi, dingin lebih rendah)"
   },
   'en': {
-    appTitle: 'Zhenxin Livestock Farm Management System',
+    appTitle: 'Zhenxin Livestock Farm Management System', languageLabel: 'Language',
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
     username: 'Username', password: 'Password', date: 'Date',
     eggsTitle: 'Egg Production', lossTitle: 'Loss (Dead Birds)', boxes: 'boxes', birds: 'birds',
@@ -2438,7 +2441,7 @@ const I18N = {
     alertLowRate: '{house}: egg rate below 70% for {days} days (today {rate}%)',
     alertBrokenHigh: 'Broken rate today {rate}%, well above 30-day average {avg}%',
     month: 'Month', recordDays: 'Days', recordsCount: 'Records', daysUnit: 'days', fcrUnit: 'kg/kg', recordsUnit: 'records', totalJin: 'Total jin',
-    normalEggs: 'Normal eggs', noPermissionPage: 'This account has no access to this page', appUpdateReady: 'System updated, please reload the page',
+    normalEggs: 'Normal eggs', noPermissionPage: 'This account has no access to this page', appUpdateReady: 'System updated, tap to reload the page',
     lastWeekTotal: 'Last Week', lastMonthTotal: 'Last Month',
     tabSales: 'Sales', tabSalesStats: 'Sales', customer: 'Customer',
     statusRecon: 'Reconciliation Status', note: 'Note', saveSale: 'Save Sale', saleSaved: 'Sale saved',
@@ -2488,7 +2491,7 @@ const I18N = {
     recentPrices: 'Recent Prices', priceRequired: 'Price must be over 0',
     priceJumpWarn: 'New price {price} differs over 25% from {latest}. Confirm?',
     priceFutureDateWarn: 'Price date {date} is in the future and will be saved as a pre-entry. Save anyway?', logHouseAssign: 'House Assignment',
-    tabBatch: 'Batch', batchList: 'Batches', editBatch: 'Add / Edit Batch',
+    tabBatch: 'Batch', batchList: 'Batches', editBatch: 'Add / Edit Batch', addBatchTitle: 'Add Batch', batchEditAdminOnly: 'Editing existing batches is admin only; you can add a new batch.',
     newBatch: '＋ New Batch', breed: 'Breed', entryDate: 'Entry Date',
     entryCount: 'Birds In', firstEggDate: 'First Egg Date', cullDate: 'Cull Date',
     cullCount: 'Culled', remainingBirds: 'Birds On Hand', totalLoss: 'Total Loss',
@@ -2680,7 +2683,7 @@ const I18N = {
     wxErrOrder: "Red thresholds must be stricter than warning thresholds and cannot be equal (higher for gusts/heat, lower for cold)."
   },
   'th': {
-    appTitle: 'ระบบจัดการฟาร์มปศุสัตว์ Zhenxin',
+    appTitle: 'ระบบจัดการฟาร์มปศุสัตว์ Zhenxin', languageLabel: 'ภาษา',
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
     username: 'ชื่อผู้ใช้', password: 'รหัสผ่าน', date: 'วันที่',
     eggsTitle: 'บันทึกไข่', lossTitle: 'การสูญเสีย (ไก่ตาย)', boxes: 'กล่อง', birds: 'ตัว',
@@ -2709,7 +2712,7 @@ const I18N = {
     alertLowRate: '{house}: อัตราการไข่ต่ำกว่า 70% มา {days} วัน (วันนี้ {rate}%)',
     alertBrokenHigh: 'อัตราไข่แตกวันนี้ {rate}% สูงกว่าค่าเฉลี่ย 30 วัน {avg}% มาก',
     month: 'เดือน', recordDays: 'วัน', recordsCount: 'รายการ', daysUnit: 'วัน', fcrUnit: 'กก./กก.', recordsUnit: 'รายการ', totalJin: 'รวมจิน',
-    normalEggs: 'ไข่ปกติ', noPermissionPage: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้', appUpdateReady: 'ระบบอัปเดตแล้ว โปรดโหลดหน้าใหม่',
+    normalEggs: 'ไข่ปกติ', noPermissionPage: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้', appUpdateReady: 'ระบบอัปเดตแล้ว แตะเพื่อโหลดหน้าใหม่',
     lastWeekTotal: 'สัปดาห์ก่อน', lastMonthTotal: 'เดือนก่อน',
     tabSales: 'การขาย', tabSalesStats: 'การขาย', customer: 'ลูกค้า',
     statusRecon: 'สถานะการกระทบยอด', note: 'หมายเหตุ', saveSale: 'บันทึกการขาย', saleSaved: 'บันทึกแล้ว',
@@ -2759,7 +2762,7 @@ const I18N = {
     recentPrices: 'ราคาล่าสุด', priceRequired: 'ราคาต้องมากกว่า 0',
     priceJumpWarn: 'ราคาใหม่ {price} ต่างจาก {latest} เกิน 25% ยืนยัน?',
     priceFutureDateWarn: 'วันที่ราคา {date} เป็นวันในอนาคตและจะบันทึกไว้ล่วงหน้า บันทึกหรือไม่?', logHouseAssign: 'เล้าที่กำหนด',
-    tabBatch: 'รุ่น', batchList: 'รายการรุ่น', editBatch: 'เพิ่ม/แก้ไขรุ่น',
+    tabBatch: 'รุ่น', batchList: 'รายการรุ่น', editBatch: 'เพิ่ม/แก้ไขรุ่น', addBatchTitle: 'เพิ่มรุ่น', batchEditAdminOnly: 'การแก้ไขรุ่นเดิมทำได้เฉพาะผู้ดูแลระบบ คุณสามารถเพิ่มรุ่นใหม่ได้',
     newBatch: '＋ รุ่นใหม่', breed: 'สายพันธุ์', entryDate: 'วันเข้าเล้า',
     entryCount: 'จำนวนเข้า', firstEggDate: 'วันไข่แรก', cullDate: 'วันปลด',
     cullCount: 'จำนวนปลด', remainingBirds: 'คงเหลือ', totalLoss: 'ตายสะสม',
@@ -2951,7 +2954,7 @@ const I18N = {
     wxErrOrder: "เกณฑ์แดงต้องเข้มกว่าเกณฑ์เตือนและเท่ากันไม่ได้ (ลมกระโชก/ร้อนสูงกว่า หนาวต่ำกว่า)"
   },
   'fil': {
-    appTitle: 'Sistema ng Pamamahala ng Zhenxin Livestock Farm',
+    appTitle: 'Sistema ng Pamamahala ng Zhenxin Livestock Farm', languageLabel: 'Wika',
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
     username: 'Username', password: 'Password', date: 'Petsa',
     eggsTitle: 'Produksyon ng Itlog', lossTitle: 'Pagkamatay ng Manok', boxes: 'kahon', birds: 'manok',
@@ -2981,7 +2984,7 @@ const I18N = {
     alertLowRate: '{house}: egg rate below 70% sa loob ng {days} araw (ngayon {rate}%)',
     alertBrokenHigh: 'Basag na rate ngayon {rate}%, mas mataas sa 30-araw na avg {avg}%',
     month: 'Buwan', recordDays: 'Araw', recordsCount: 'Transaksyon', daysUnit: 'araw', fcrUnit: 'kg/kg', recordsUnit: 'transaksyon', totalJin: 'Kabuuang jin',
-    normalEggs: 'Normal na itlog', noPermissionPage: 'Walang access ang account na ito sa pahinang ito', appUpdateReady: 'Na-update ang sistema, i-reload ang pahina',
+    normalEggs: 'Normal na itlog', noPermissionPage: 'Walang access ang account na ito sa pahinang ito', appUpdateReady: 'Na-update ang sistema, i-tap para i-reload ang pahina',
     lastWeekTotal: 'Nakaraang Linggo', lastMonthTotal: 'Nakaraang Buwan',
     tabSales: 'Benta', tabSalesStats: 'Pagbebenta', customer: 'Customer',
     statusRecon: 'Status ng Reconciliation', note: 'Tala', saveSale: 'I-save ang Benta', saleSaved: 'Na-save na',
@@ -3031,7 +3034,7 @@ const I18N = {
     recentPrices: 'Kamakailang Presyo', priceRequired: 'Dapat higit sa 0 ang presyo',
     priceJumpWarn: 'Ang bagong presyo {price} ay higit 25% ang layo sa {latest}. Kumpirmahin?',
     priceFutureDateWarn: 'Ang petsa ng presyo na {date} ay nasa hinaharap at i-save bilang paunang entry. I-save pa rin?', logHouseAssign: 'Kulungang Itinalaga',
-    tabBatch: 'Batch', batchList: 'Mga Batch', editBatch: 'Magdagdag/Edit Batch',
+    tabBatch: 'Batch', batchList: 'Mga Batch', editBatch: 'Magdagdag/Edit Batch', addBatchTitle: 'Magdagdag ng Batch', batchEditAdminOnly: 'Admin lang ang maaaring mag-edit ng existing batch; maaari kang magdagdag ng bagong batch.',
     newBatch: '＋ Bagong Batch', breed: 'Lahi', entryDate: 'Petsa ng Pasok',
     entryCount: 'Bilang ng Pasok', firstEggDate: 'Unang Itlog', cullDate: 'Petsa ng Cull',
     cullCount: 'Na-cull', remainingBirds: 'Natitira', totalLoss: 'Kabuuang Namatay',
@@ -3441,6 +3444,23 @@ function fetchContextOnce(key, action, payload) {
   return p;
 }
 const contextInFlight = {};
+// 設定頁短快取（30 秒）：快速切換子頁不重抓後端；自己儲存後強制
+// 重抓或更新快取，逾時再進自動抓最新（他人異動最多延遲 30 秒）
+const SETTINGS_CACHE_TTL_MS = 30000;
+const settingsCacheAt = {};
+let discountCache = {}; // 'month:vendor' -> getDiscount 回應
+let paramsCacheData = null;
+function settingsCacheFresh(key) {
+  return !!settingsCacheAt[key] &&
+    Date.now() - settingsCacheAt[key] < SETTINGS_CACHE_TTL_MS;
+}
+function markSettingsCache(key) { settingsCacheAt[key] = Date.now(); }
+function invalidateSettingsCache(key) { delete settingsCacheAt[key]; }
+function clearSettingsCache() {
+  Object.keys(settingsCacheAt).forEach(k => delete settingsCacheAt[k]);
+  discountCache = {};
+  paramsCacheData = null;
+}
 // 載入中提示（容器空白時才顯示，不覆蓋既有資料）；失敗時清除提示
 function setContextLoading(id, on) {
   const el = $(id);
@@ -3502,6 +3522,12 @@ function applyI18n() {
     el.textContent = t('house', { n: el.dataset.house });
   });
   $('langSelect').value = lang;
+  $('langSelect').setAttribute('aria-label', t('languageLabel'));
+  syncBatchFormUi();
+  if (bannerIsUpdate) {
+    showBanner('ok', t('appUpdateReady'),
+      { persistent: true, reloadOnClick: true });
+  }
   // data-i18n 會把送出鈕/登入標題重置為通用文字，依目前模式還原
   const sb = $('submitBtn');
   if (sb) sb.textContent = sb.disabled ? t('submitting')
@@ -3522,15 +3548,34 @@ function applyI18n() {
 }
 
 let bannerTimer = null;
-function showBanner(kind, message) {
+let bannerIsUpdate = false;
+let appUpdatePending = false;
+function showBanner(kind, message, opts) {
+  opts = opts || {};
   const b = $('banner');
   b.className = 'banner' + (kind ? ' ' + kind : '');
   b.textContent = message || '';
+  bannerIsUpdate = !!opts.reloadOnClick;
   if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
   if (!kind) { b.style.display = 'none'; return; }
   b.style.display = 'block';
-  bannerTimer = setTimeout(() => { b.style.display = 'none'; },
-    kind === 'error' ? 8000 : 4500);
+  // persistent（如新版提示）不自動消失，點按才處理，避免錯過；
+  // 一般提示消失後若有待顯示的新版提示，重新顯示不被蓋掉
+  if (!opts.persistent) {
+    bannerTimer = setTimeout(() => {
+      b.style.display = 'none';
+      bannerIsUpdate = false;
+      if (appUpdatePending) showAppUpdateBanner();
+    }, kind === 'error' ? 8000 : 4500);
+  }
+}
+// 新版提示只顯示一則（controllerchange 與 updatefound 兩路徑去重），
+// 常駐至點按重新整理為止
+function showAppUpdateBanner() {
+  if (bannerIsUpdate) return;
+  appUpdatePending = true;
+  showBanner('ok', t('appUpdateReady'),
+    { persistent: true, reloadOnClick: true });
 }
 function showToast(message, kind) { showBanner(kind || 'ok', message); }
 
@@ -3751,6 +3796,7 @@ function clearCachedData() {
   hrAttClearNext = false;
   editingTransferRow = 0;
   dirtyModules.clear();
+  clearSettingsCache();
   Object.keys(moduleLoading).forEach(k => delete moduleLoading[k]);
   Object.keys(codeDirtyKeys).forEach(k => delete codeDirtyKeys[k]);
   Object.keys(codeItemOrigins).forEach(k => delete codeItemOrigins[k]);
@@ -3854,7 +3900,8 @@ function renderStatus() {
       ['eggSubmitInfo', 'lossSubmitInfo'])) return;
   const dateVal = $('reportDate').value;
   const isToday = dateVal === statusData.serverDate.replace(/\//g, '-');
-  if (isToday && statusData.today) {
+  // 新版常駐提示顯示中不被今日已填報警告蓋掉（切語言重繪亦然）
+  if (isToday && statusData.today && !bannerIsUpdate) {
     showBanner('warn', t('todaySubmitted', { name: statusData.today.operatorName || operatorName }));
   } else if ($('banner').className.indexOf('warn') >= 0) {
     showBanner('', '');
@@ -4084,7 +4131,29 @@ const BATCH_DATE_FIELDS = [
   ['molt3Stop', 'molt3Stop'], ['molt3Start', 'molt3Start'], ['molt3Vaccine', 'molt3Vaccine']
 ];
 
+// 既有批次編輯限管理者（後端把關）；新增維持批次權限。
+// 管理者判斷比照移入：userRole 優先，未載入時以 context role 為準
+function isBatchAdmin() {
+  if (userRole) return userRole === 'admin';
+  return !!(batchContext && batchContext.role === 'admin');
+}
+// 非管理者：標題只顯示新增、隱藏既有批次下拉、顯示說明；
+// 管理者：新增／編輯與下拉照常
+function syncBatchFormUi() {
+  const title = $('batchFormTitle');
+  if (!title) return;
+  const admin = isBatchAdmin();
+  title.textContent = t(admin ? 'editBatch' : 'addBatchTitle');
+  if ($('batchSelectWrap')) {
+    $('batchSelectWrap').classList.toggle('hidden', !admin);
+  }
+  if ($('batchEditAdminHint')) {
+    $('batchEditAdminHint').classList.toggle('hidden', admin);
+  }
+}
+
 async function loadBatchContext() {
+  syncBatchFormUi();
   if (!can('entry', 'batch')) { buildBatchView(); return; } // 無權限不抓取，入口把關清空 DOM
   if (batchContext) { buildBatchView(); return; }
   setContextLoading('batchCards', true);
@@ -4199,12 +4268,16 @@ function buildBatchView(preserveForm) {
   }
   renderTransfers();
 
+  syncBatchFormUi();
   const sel = $('batchSelect');
   const cur = sel.value;
+  // 非管理者只保留新增選項，不提供既有批次編輯入口
   sel.innerHTML = '<option value="0">' + t('newBatch') + '</option>' +
-    batches.map(b => '<option value="' + escapeHtml(b.rowNumber) + '">' + escapeHtml(dispVal(b.house)) + '（' +
-      escapeHtml(b.entryDate || '') + (b.cullDate ? '，' + t('cullDate') + ' ' + escapeHtml(b.cullDate) : '') +
-      '）</option>').join('');
+    (isBatchAdmin()
+      ? batches.map(b => '<option value="' + escapeHtml(b.rowNumber) + '">' + escapeHtml(dispVal(b.house)) + '（' +
+          escapeHtml(b.entryDate || '') + (b.cullDate ? '，' + t('cullDate') + ' ' + escapeHtml(b.cullDate) : '') +
+          '）</option>').join('')
+      : '');
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : '0';
   const breedSel = $('batchBreed');
   breedSel.innerHTML = batchContext.breeds
@@ -4226,7 +4299,9 @@ function fillBatchForm() {
   if (guardClear(can('entry', 'batch'),
       ['batchCards', 'batchHistoryCards', 'recentTransfers'])) { return; }
   if (!batchContext) return;
-  const row = Number($('batchSelect').value) || 0;
+  let row = Number($('batchSelect').value) || 0;
+  // 非管理者強制回新增（降級/舊 DOM 殘留既有批次時不帶入編輯）
+  if (row && !isBatchAdmin()) { row = 0; $('batchSelect').value = '0'; }
   const b = batchContext.batches.find(x => x.rowNumber === row);
   $('batchHouse').value = b ? b.house : '第1棟';
   if (b && b.breed) $('batchBreed').value = b.breed;
@@ -4239,6 +4314,11 @@ function fillBatchForm() {
 
 async function doSaveBatch() {
   if (!requirePerm('entry', 'batch')) return;
+  // 既有批次（rowNumber 非 0）編輯限管理者，儲存前先擋下
+  if ((Number($('batchSelect').value) || 0) && !isBatchAdmin()) {
+    showBanner('error', t('batchEditAdminOnly'));
+    return;
+  }
   if (!requireField('batchHouse', 'houseAssign')) return;
   if (!requireField('batchBreed', 'breed')) return;
   if (!requireField('batch_entryDate', 'entryDate')) return;
@@ -4264,12 +4344,20 @@ async function doSaveBatch() {
     markDirty('egg'); // 批次影響在養隻數/產蛋率/總覽（原漏刷新）
     refreshStatsCaches().catch(() => {});
     await loadBatchContext();
-    $('batchSelect').value = String(result.rowNumber);
+    if (isBatchAdmin()) {
+      $('batchSelect').value = String(result.rowNumber);
+    } else {
+      // 非管理者新增後回新增表單，不停留在剛建立的既有批次（編輯限管理者）
+      $('batchSelect').value = '0';
+    }
     fillBatchForm();
   } catch (err) {
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermissionPage'));
-    else showBanner('error', errText(err));
+    else if (err.code === 'FORBIDDEN') {
+      showBanner('error',
+        err.detail && err.detail.kind === 'adminEditOnly'
+          ? t('batchEditAdminOnly') : t('noPermissionPage'));
+    } else showBanner('error', errText(err));
   } finally {
     setBtnBusy(btn, false);
   }
@@ -6031,6 +6119,7 @@ function clearUnauthorizedCaches() {
   }
   if (userRole !== 'admin') {
     settingsAccounts = null; codeLists = null; auditLogs = null;
+    clearSettingsCache();
     editingAccount = null;
     discountLockedPrice = '';
     discountHintState = null;
@@ -6096,6 +6185,7 @@ function clearSessionDom() {
 }
 function applyPermissions() {
   $('operatorName').textContent = operatorName;
+  syncBatchFormUi();
   const allowed = TAB_PAGES.filter(p => tabAllowed(p.key));
   $('tabbar').classList.toggle('hidden', allowed.length < 2);
   TAB_PAGES.forEach(p => $(p.btn).classList.toggle('hidden', !tabAllowed(p.key)));
@@ -6336,7 +6426,24 @@ function handleSessionExpired() {
   showBanner('error', t('sessionExpired'));
 }
 
-async function loadStatus(prefill) {
+// getStatus 去重：啟動/登入的 loadStatus 與 switchTab 觸發的
+// refreshPermissions 補抓競態時共用同一請求，不重複往返後端
+let statusInFlight = null;
+function loadStatus(prefill) {
+  if (statusInFlight) {
+    // 已有請求進行中：需要 prefill 的呼叫端等完成後再帶入今日值
+    return prefill
+      ? statusInFlight.then(() => {
+          prefillFromToday(); updateTotals(); renderStatus();
+        })
+      : statusInFlight;
+  }
+  const p = loadStatusOnce(prefill)
+    .finally(() => { if (statusInFlight === p) statusInFlight = null; });
+  statusInFlight = p;
+  return p;
+}
+async function loadStatusOnce(prefill) {
   const beforeRole = userRole;
   statusData = await api('getStatus', {});
   lastPermRefreshAt = Date.now();
@@ -6827,6 +6934,14 @@ function fmt(n, digits) {
     minimumFractionDigits: digits || 0, maximumFractionDigits: digits || 0
   });
 }
+// 蛋價顯示防呆：封存列缺 oldPrice/newPrice 時顯示 —，不顯示 undefined；
+// 保留原小數位（不以 fmt 四捨五入）
+function fmtPrice(n) {
+  if (n === null || n === undefined || n === '' || !isFinite(Number(n))) {
+    return '—';
+  }
+  return String(Number(n));
+}
 function pctChange(now, before) {
   if (!before) return '';
   const pct = (now - before) / before * 100;
@@ -7285,6 +7400,11 @@ function handleAdminDowngrade(beforeRole) {
   if (beforeRole !== 'admin' || userRole === 'admin') return;
   closeRecordEdit();
   if (editingTransferRow) resetTransferForm();
+  // 批次編輯入口一併收回：重建為新增表單，不留既有批次資料待存
+  syncBatchFormUi();
+  if (batchContext && can('entry', 'batch')) {
+    try { buildBatchView(); } catch (e) { /* 批次未載入時略過 */ }
+  }
   try { renderTransfers(); } catch (e) { /* 批次未載入時略過 */ }
   Object.keys(recentRenderers).forEach(k => {
     try { recentRenderers[k](); } catch (e) { /* 列表未載入時略過 */ }
@@ -7293,6 +7413,11 @@ function handleAdminDowngrade(beforeRole) {
 // 管理者升級（原頁免重登）：重繪已載入最近列表，編輯按鈕立即出現
 function handleAdminUpgrade(beforeRole) {
   if (beforeRole === 'admin' || userRole !== 'admin') return;
+  // 批次編輯入口恢復（保留未送出的新增表單輸入）
+  syncBatchFormUi();
+  if (batchContext && can('entry', 'batch')) {
+    try { buildBatchView(true); } catch (e) { /* 批次未載入時略過 */ }
+  }
   try { renderTransfers(); } catch (e) { /* 批次未載入時略過 */ }
   Object.keys(recentRenderers).forEach(k => {
     try { recentRenderers[k](); } catch (e) { /* 列表未載入時略過 */ }
@@ -7802,9 +7927,9 @@ function settlementDetailLines(st) {
   const lines = [];
   if (st.newBoxes > 0) {
     lines.push(t('oldPriceBoxes') + ' ' + fmt(st.oldBoxes) + ' ' + t('boxesUnit') +
-      ' × ' + st.oldPrice);
+      ' × ' + fmtPrice(st.oldPrice));
     lines.push(t('newPriceBoxes') + ' ' + fmt(st.newBoxes) + ' ' + t('boxesUnit') +
-      ' × ' + st.newPrice);
+      ' × ' + fmtPrice(st.newPrice));
   }
   if (st.brokenBoxes > 0) {
     const total = st.brokenDeductTotal != null
@@ -7813,7 +7938,7 @@ function settlementDetailLines(st) {
       t('boxesUnit') + ' -$' + fmt(total));
   }
   (st.eggDeductions || []).forEach(e => {
-    lines.push(t('eggDeductLine') + ' ' + e.item +
+    lines.push(t('eggDeductLine') + (e.item ? ' ' + e.item : '') +
       ' -$' + fmt(e.amount));
   });
   if (st.saved && ((st.eggDeductions || []).length ||
@@ -8210,13 +8335,13 @@ function renderWeeklySettlements(sales) {
         '（' + t('brokenBoxesNote').replace('{n}', fmt(st.brokenBoxes)) + '）', '') +
       (st.newBoxes > 0
         ? settleRow(t('oldPriceBoxes'), fmt(st.oldBoxes) + ' ' + t('boxesUnit') +
-            ' × ' + st.oldPrice + ' × 20',
+            ' × ' + fmtPrice(st.oldPrice) + ' × 20',
             '$' + fmt(st.oldBoxes * st.oldPrice * 20)) +
           settleRow(t('newPriceBoxes'), fmt(st.newBoxes) + ' ' + t('boxesUnit') +
-            ' × ' + st.newPrice + ' × 20',
+            ' × ' + fmtPrice(st.newPrice) + ' × 20',
             '$' + fmt(st.newBoxes * st.newPrice * 20))
         : settleRow(t('weekEggAmount'), fmt(st.oldBoxes) + ' ' + t('boxesUnit') +
-            ' × ' + st.oldPrice + ' × 20',
+            ' × ' + fmtPrice(st.oldPrice) + ' × 20',
             '$' + fmt(st.oldBoxes * st.oldPrice * 20))) +
       (st.brokenBoxes > 0
         ? settleRow(t('brokenDeductLine'), fmt(st.brokenBoxes) + ' ' +
@@ -8227,7 +8352,7 @@ function renderWeeklySettlements(sales) {
               ? st.brokenDeductTotal
               : st.brokenBoxes * st.brokenDeduction)) : '') +
       (st.eggDeductions || []).map(e =>
-        settleRow(t('eggDeductLine'), e.item,
+        settleRow(t('eggDeductLine'), e.item || '',
           '-$' + fmt(e.amount))).join('') +
       (st.saved && !(st.eggDeductions || []).length &&
           (st.eggDeductTotal || 0) > 0
@@ -9642,14 +9767,19 @@ function switchSettingTab(key) {
 
 let auditLogs = null;
 let auditShowCount = 20;
-async function loadAuditLogs() {
+async function loadAuditLogs(force) {
   if (userRole !== 'admin') { renderAuditLogs(); return; }
   $('logSearch').placeholder = t('logSearch');
+  if (!force && auditLogs && settingsCacheFresh('auditLogs')) {
+    renderAuditLogs();
+    return;
+  }
   setContextLoading('auditLogList', true);
   try {
     const data = await fetchContextOnce('auditLogs', 'getAuditLog');
     if (userRole !== 'admin') { auditLogs = null; renderAuditLogs(); return; }
     auditLogs = data.logs || [];
+    markSettingsCache('auditLogs');
     renderAuditLogs();
   } catch (err) {
     setContextLoading('auditLogList', false);
@@ -9966,8 +10096,12 @@ function renderAuditLogs() {
   if (more) more.onclick = () => { auditShowCount += 20; renderAuditLogs(); };
 }
 
-async function loadAccounts() {
+async function loadAccounts(force) {
   if (userRole !== 'admin') { renderAccounts(); return; }
+  if (!force && settingsAccounts && settingsCacheFresh('accounts')) {
+    renderAccounts();
+    return;
+  }
   setContextLoading('accountList', true);
   try {
     const data = await fetchContextOnce('accounts', 'getAccounts');
@@ -9975,6 +10109,7 @@ async function loadAccounts() {
       settingsAccounts = null; renderAccounts(); return;
     }
     settingsAccounts = data.accounts;
+    markSettingsCache('accounts');
     renderAccounts();
   } catch (err) {
     setContextLoading('accountList', false);
@@ -10019,7 +10154,8 @@ async function approveAccount(rowNumber, btn) {
       status: '啟用', permissions: a.permissions
     });
     showBanner('ok', t('approvedHint'));
-    loadAccounts();
+    invalidateSettingsCache('auditLogs');
+    loadAccounts(true);
   } catch (err) { settingsError(err); } finally { setBtnBusy(btn, false); }
 }
 
@@ -10036,7 +10172,8 @@ async function deleteAccount(rowNumber, isReject, btn) {
     await api('deleteAccount', { rowNumber });
     showBanner('ok', t(isReject ? 'rejectedDone' : 'accountDeleted'));
     setAccountEditMode(false);
-    loadAccounts();
+    invalidateSettingsCache('auditLogs');
+    loadAccounts(true);
   } catch (err) { settingsError(err); } finally { setBtnBusy(btn, false); }
 }
 
@@ -10098,7 +10235,8 @@ async function saveAccountEditor() {
     });
     showBanner('ok', t('accountSaved'));
     setAccountEditMode(false);
-    loadAccounts();
+    invalidateSettingsCache('auditLogs');
+    loadAccounts(true);
   } catch (err) { settingsError(err); } finally {
     setBtnBusy($('saveAccountBtn'), false);
   }
@@ -10116,6 +10254,7 @@ async function resetAccountPassword() {
       rowNumber: editingAccount.rowNumber, newPassword: pw
     });
     showBanner('ok', t('passwordReset'));
+    invalidateSettingsCache('auditLogs');
   } catch (err) { settingsError(err); } finally {
     setBtnBusy($('resetPwBtn'), false);
   }
@@ -10139,7 +10278,8 @@ async function createAccount() {
     $('newUsername').value = '';
     $('newOperatorName').value = '';
     $('newAccountPassword').value = '';
-    loadAccounts();
+    invalidateSettingsCache('auditLogs');
+    loadAccounts(true);
   } catch (err) { settingsError(err); } finally {
     setBtnBusy($('createAccountBtn'), false);
   }
@@ -10168,10 +10308,15 @@ function buildCodeListSelect() {
   sel.value = currentCodeKey;
 }
 
-async function loadCodeLists() {
+async function loadCodeLists(force) {
   if (userRole !== 'admin') { renderCodeItems(); return; }
   // 有未儲存編輯時不重抓覆蓋（切走再回來保留編輯與未儲存提示）
   if (codeLists && Object.keys(codeDirtyKeys).some(k => codeDirtyKeys[k])) {
+    buildCodeListSelect();
+    renderCodeItems();
+    return;
+  }
+  if (!force && codeLists && settingsCacheFresh('codeLists')) {
     buildCodeListSelect();
     renderCodeItems();
     return;
@@ -10181,6 +10326,7 @@ async function loadCodeLists() {
     const data = await fetchContextOnce('codeLists', 'getCodeLists');
     if (userRole !== 'admin') { codeLists = null; renderCodeItems(); return; }
     codeLists = data.lists;
+    markSettingsCache('codeLists');
     Object.keys(CODE_LIST_LABELS).forEach(k => {
       codeLists[k] = codeLists[k] || [];
       codeItemOrigins[k] = codeLists[k].slice();
@@ -10313,6 +10459,8 @@ async function saveCodeList() {
     codeLists[key] = items;
     codeItemOrigins[key] = items.slice();
     delete codeDirtyKeys[key];
+    markSettingsCache('codeLists'); // 本地已是最新，短時間切回不重抓
+    invalidateSettingsCache('auditLogs');
     renderCodeItems();
     let msg = t('codeSaved', { name: t(CODE_LIST_LABELS[key]) });
     if (renames.length && result &&
@@ -10330,7 +10478,38 @@ async function saveCodeList() {
   }
 }
 
-async function loadDiscount() {
+// 套用 getDiscount 回應到表單；回傳 false 表示下拉廠商與回應廠商
+// 不一致（首次未選廠商/廠商已移除），需以目前下拉值重抓一次
+function applyDiscountData(data, forceApply) {
+  const vendorSel = $('discountVendor');
+  const cur = vendorSel.value || data.vendor || '';
+  vendorSel.innerHTML = (data.vendors || [])
+    .map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(dispVal(v)) + '</option>').join('');
+  vendorSel.value = (data.vendors || []).indexOf(cur) >= 0
+    ? cur : ((data.vendors || [])[0] || '');
+  if (!forceApply && vendorSel.value !== data.vendor) return false;
+  const month = data.month || $('discountMonth').value.replace('-', '/');
+  const d = data.discount || data.suggested || {};
+  $('discCondition').value = d.condition !== undefined ? d.condition : '';
+  $('discFreight').value = d.freight !== undefined ? d.freight : '';
+  $('discPriceCut').value = d.priceCut !== undefined ? d.priceCut : '';
+  $('discFreeze').value = d.freeze !== undefined ? d.freeze : '';
+  $('discSpecialRate').value = d.specialRate !== undefined ? d.specialRate : '';
+  $('discProject').value = d.project !== undefined ? d.project : '';
+  $('discTail').value = d.tail !== undefined ? d.tail : '';
+  discountLockedPrice = d.lockedPrice !== undefined ? d.lockedPrice : '';
+  $('discNote').value = d.note || '';
+  discountHintState = { exists: !!data.discount, month: month,
+    vendor: data.vendor };
+  $('discountHint').textContent = t(data.discount ? 'discountExists' : 'discountNew',
+    { month: month, vendor: data.vendor });
+  if (data.vendor) {
+    try { localStorage.setItem('zx_discount_vendor', data.vendor); } catch (e) {}
+  }
+  return true;
+}
+
+async function loadDiscount(force, retried) {
   if (userRole !== 'admin') return;
   const monthInput = $('discountMonth');
   if (!monthInput.value) {
@@ -10338,7 +10517,22 @@ async function loadDiscount() {
     monthInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
   }
   const month = monthInput.value.replace('-', '/');
-  const reqVendor = $('discountVendor').value || '';
+  // 廠商未選時先帶上次廠商（或已載入代碼表的第一廠商），
+  // 避免首次進入先抓空廠商再抓一次
+  let reqVendor = $('discountVendor').value || '';
+  if (!reqVendor) {
+    try { reqVendor = localStorage.getItem('zx_discount_vendor') || ''; } catch (e) {}
+  }
+  if (!reqVendor && codeLists && codeLists.vendor && codeLists.vendor.length) {
+    reqVendor = codeLists.vendor[0];
+  }
+  const cacheKey = month + ':' + reqVendor;
+  if (!force && reqVendor && discountCache[cacheKey] &&
+      settingsCacheFresh('discount:' + cacheKey)) {
+    if (applyDiscountData(discountCache[cacheKey])) return;
+    // 快取廠商已不在清單：下拉已切到第一廠商，往下重抓
+    reqVendor = $('discountVendor').value || '';
+  }
   if (!$('discountHint').textContent) {
     $('discountHint').textContent = t('loading');
   }
@@ -10347,26 +10541,12 @@ async function loadDiscount() {
       'discount:' + month + ':' + reqVendor, 'getDiscount',
       { month, vendor: reqVendor });
     if (userRole !== 'admin') return; // 抓取途中被降級，不回填表單
-    const vendorSel = $('discountVendor');
-    const cur = vendorSel.value;
-    vendorSel.innerHTML = data.vendors
-      .map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(dispVal(v)) + '</option>').join('');
-    vendorSel.value = data.vendors.indexOf(cur) >= 0 ? cur : (data.vendors[0] || '');
-    if (vendorSel.value !== data.vendor) { loadDiscount(); return; }
-    const d = data.discount || data.suggested || {};
-    $('discCondition').value = d.condition !== undefined ? d.condition : '';
-    $('discFreight').value = d.freight !== undefined ? d.freight : '';
-    $('discPriceCut').value = d.priceCut !== undefined ? d.priceCut : '';
-    $('discFreeze').value = d.freeze !== undefined ? d.freeze : '';
-    $('discSpecialRate').value = d.specialRate !== undefined ? d.specialRate : '';
-    $('discProject').value = d.project !== undefined ? d.project : '';
-    $('discTail').value = d.tail !== undefined ? d.tail : '';
-    discountLockedPrice = d.lockedPrice !== undefined ? d.lockedPrice : '';
-    $('discNote').value = d.note || '';
-    discountHintState = { exists: !!data.discount, month: month,
-      vendor: data.vendor };
-    $('discountHint').textContent = t(data.discount ? 'discountExists' : 'discountNew',
-      { month: month, vendor: data.vendor });
+    if (!applyDiscountData(data, retried)) {
+      loadDiscount(force, true);
+      return;
+    }
+    discountCache[month + ':' + data.vendor] = data;
+    markSettingsCache('discount:' + month + ':' + data.vendor);
   } catch (err) {
     if ($('discountHint').textContent === t('loading')) {
       $('discountHint').textContent = '';
@@ -10394,35 +10574,46 @@ async function saveDiscount() {
       note: $('discNote').value
     });
     showBanner('ok', t('discountSaved'));
+    invalidateSettingsCache('auditLogs');
     markDirty('feed');
     refreshStatsCaches().catch(() => {});
-    loadDiscount();
+    loadDiscount(true);
   } catch (err) { settingsError(err); } finally {
     setBtnBusy($('saveDiscountBtn'), false);
   }
 }
 
-async function loadParams() {
+function applyParamsData(data) {
+  $('paramBrokenDeduction').value = data.brokenDeduction;
+  const loadedWeather = normalizeWeatherParams(data.weather);
+  // 座標與天氣卡快取不同（他人已改）：舊地點天氣作廢，避免標錯位置
+  if (weatherData && weatherParams &&
+      (Math.abs(weatherParams.lat - loadedWeather.lat) >= 1e-9 ||
+       Math.abs(weatherParams.lng - loadedWeather.lng) >= 1e-9)) {
+    weatherData = null;
+    weatherUpdatedAt = 0;
+    weatherLastLoadAt = 0;
+    weatherLastAttemptAt = 0;
+    weatherStale = false;
+    try { localStorage.removeItem(WEATHER_CACHE_KEY); } catch (e) {}
+  }
+  weatherParams = loadedWeather;
+  fillWeatherParamsForm(weatherParams);
+}
+
+async function loadParams(force) {
   if (userRole !== 'admin') return;
+  if (!force && paramsCacheData && settingsCacheFresh('params')) {
+    applyParamsData(paramsCacheData);
+    return;
+  }
   $('paramBrokenDeduction').placeholder = t('loading');
   try {
     const data = await fetchContextOnce('params', 'getParams');
     if (userRole !== 'admin') return;
-    $('paramBrokenDeduction').value = data.brokenDeduction;
-    const loadedWeather = normalizeWeatherParams(data.weather);
-    // 座標與天氣卡快取不同（他人已改）：舊地點天氣作廢，避免標錯位置
-    if (weatherData && weatherParams &&
-        (Math.abs(weatherParams.lat - loadedWeather.lat) >= 1e-9 ||
-         Math.abs(weatherParams.lng - loadedWeather.lng) >= 1e-9)) {
-      weatherData = null;
-      weatherUpdatedAt = 0;
-      weatherLastLoadAt = 0;
-      weatherLastAttemptAt = 0;
-      weatherStale = false;
-      try { localStorage.removeItem(WEATHER_CACHE_KEY); } catch (e) {}
-    }
-    weatherParams = loadedWeather;
-    fillWeatherParamsForm(weatherParams);
+    paramsCacheData = data;
+    markSettingsCache('params');
+    applyParamsData(data);
   } catch (err) { settingsError(err); }
 }
 
@@ -10446,6 +10637,12 @@ async function saveParams() {
       weather: weather
     });
     showBanner('ok', t('paramsSaved'));
+    paramsCacheData = {
+      brokenDeduction: Number($('paramBrokenDeduction').value),
+      weather: weather
+    };
+    markSettingsCache('params');
+    invalidateSettingsCache('auditLogs');
     // 天氣參數即時生效：座標變了舊天氣作廢，座標未變以新門檻重算警示
     const coordsChanged = !weatherParams ||
       Math.abs(weatherParams.lat - weather.lat) >= 1e-9 ||
@@ -10627,8 +10824,8 @@ $('addCodeItemBtn').addEventListener('click', () => {
   renderCodeItems();
 });
 $('saveCodeListBtn').addEventListener('click', saveCodeList);
-$('discountMonth').addEventListener('change', loadDiscount);
-$('discountVendor').addEventListener('change', loadDiscount);
+$('discountMonth').addEventListener('change', () => loadDiscount());
+$('discountVendor').addEventListener('change', () => loadDiscount());
 $('saveDiscountBtn').addEventListener('click', saveDiscount);
 $('saveParamsBtn').addEventListener('click', saveParams);
 function setChangePwMode(on) {
@@ -10844,7 +11041,11 @@ setInterval(() => {
   }
 }, 30000);
 
-$('banner').addEventListener('click', () => showBanner('', ''));
+$('banner').addEventListener('click', () => {
+  if (bannerIsUpdate) { location.reload(); return; }
+  showBanner('', '');
+  if (appUpdatePending) showAppUpdateBanner();
+});
 applyI18n();
 if (token) {
   showReport();
@@ -10866,14 +11067,14 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v209';
+const APP_VERSION = 'v210';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION; })();
 if ('serviceWorker' in navigator) {
   // 新版 SW 接管後提示重新整理（首次安裝不提示）
   let swHadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!swHadController) { swHadController = true; return; }
-    showBanner('ok', t('appUpdateReady'));
+    showAppUpdateBanner();
   });
   navigator.serviceWorker.register('sw.js').then(reg => {
     reg.addEventListener('updatefound', () => {
@@ -10881,7 +11082,7 @@ if ('serviceWorker' in navigator) {
       if (!nw) return;
       nw.addEventListener('statechange', () => {
         if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-          showBanner('ok', t('appUpdateReady'));
+          showAppUpdateBanner();
         }
       });
     });
