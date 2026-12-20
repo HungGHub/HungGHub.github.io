@@ -2,6 +2,14 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
+<!-- CSP：擋外部注入 script/object、base 劫持與 form 外送。
+     本頁為單檔 inline script/style（含大量 style 屬性），故 script-src/
+     style-src 需 'unsafe-inline'（殘餘風險：若已有 XSS 注入點，inline
+     仍可執行；防線靠全頁 escapeHtml）。connect-src 含 Apps Script 的
+     script.google.com 與其 302 轉址 script.googleusercontent.com，
+     以及天氣 api.open-meteo.com。frame-ancestors 在 meta CSP 無效，
+     GitHub Pages 無法設標頭，故不列。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <title>振馨畜牧場管理系統</title>
@@ -3129,10 +3137,10 @@ const I18N = {
     wxUpdated: "Na-update: {time}",
     wxOfflineHint: "Hindi ma-update ngayon; ipinapakita ang huling datos ng panahon",
     wxLoadFailed: "Hindi na-load ang panahon. Suriin ang koneksyon at subukan ulit.",
-    wxLocation: "Coordinates: {lat}, {lng}",
+    wxLocation: "Mga coordinate: {lat}, {lng}",
     wxTemp: "Temperatura ngayon",
     wxApparent: "Nararamdamang temperatura",
-    wxHumidity: "Relative humidity",
+    wxHumidity: "Relatibong halumigmig",
     wxWind: "Bilis ng hangin",
     wxWindDir: "Direksyon ng hangin",
     wxMainWindDir: "Pangunahing direksyon ng hangin",
@@ -3168,7 +3176,7 @@ const I18N = {
     wxCodeUnknown: "Hindi alam ang kondisyon ng panahon",
     wxNoAlerts: "Walang weather alert ngayon",
     wxLevelWarn: "Babala",
-    wxLevelRed: "Red alert",
+    wxLevelRed: "Pulang babala",
     wxAlertGust: "Babala sa bugso: mula {time}, hanggang {value} km/h",
     wxAlertRain: "Babala sa ulan: {time}, tsansa ng ulan {prob}%, ulan {mm} mm",
     wxAlertHeat: "Babala sa init: mula {time}, hanggang {value}°C",
@@ -3186,9 +3194,9 @@ const I18N = {
     wxLow: "Pinakamababa",
     wxMaxGust: "Pinakamalakas na bugso",
     wxRainMm: "Ulan",
-    wxSettingsTitle: "Weather alerts",
-    wxLat: "Latitude",
-    wxLng: "Longitude",
+    wxSettingsTitle: "Mga alerto sa panahon",
+    wxLat: "Latitud",
+    wxLng: "Longhitud",
     wxGustGroup: "Alert sa bugso",
     wxRainGroup: "Alert sa ulan",
     wxHeatGroup: "Alert sa init",
@@ -3256,6 +3264,13 @@ const $ = id => document.getElementById(id);
 const escapeHtml = s => String(s === null || s === undefined ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// stat 卡 value/sub 一律跳脫：後端日期/數值字串（serverDate、週範圍、
+// 月份、價格等）若被寫入非日期/非數值內容，不得成為 stored XSS。
+// 唯一自產標記是 pctChange 的 up/down span，跳脫後僅還原該 span
+// （其內容為 fmt 數字，已跳脫）。
+const escStatText = s => escapeHtml(s).replace(
+  /&lt;span class=&quot;(up|down)&quot;&gt;([\s\S]*?)&lt;\/span&gt;/g,
+  '<span class="$1">$2</span>');
 
 // 分頁小圖示（inline SVG 線條圖，stroke currentColor）
 const svgIcon = paths =>
@@ -3730,10 +3745,10 @@ function houseCell(id, name, refText, unitKey, integerOnly) {
     ? 'inputmode="numeric" min="0" step="1"'
     : 'inputmode="decimal" min="0" step="any"';
   return '<div class="house">' +
-    '<div class="name">' + name + '</div>' +
+    '<div class="name">' + escapeHtml(name) + '</div>' +
     '<div class="ref">' + (refText || '') + '</div>' +
     '<input type="number" ' + inputAttrs + ' id="' + id + '" value="0" />' +
-    '<div class="unit">' + t(unitKey) + '</div></div>';
+    '<div class="unit">' + escapeHtml(t(unitKey)) + '</div></div>';
 }
 
 function currentValues() {
@@ -3759,13 +3774,13 @@ function buildGrids() {
   if (eggAllowed) {
     let eggHtml = '';
     for (let i = 1; i <= 7; i++) {
-      const ref = y ? t('yesterday') + ': ' + ((y.eggs || {})[i] || 0) : '';
+      const ref = y ? t('yesterday') + ': ' + escapeHtml((y.eggs || {})[i] || 0) : '';
       eggHtml += houseCell('egg' + i, t('house', { n: i }), ref, 'boxes');
     }
     $('eggGrid').innerHTML = eggHtml;
     $('washBrokenGrid').innerHTML =
-      houseCell('washEggs', t('washEggs'), y ? t('yesterday') + ': ' + (y.washEggs || 0) : '', 'boxes') +
-      houseCell('brokenEggs', t('brokenEggs'), y ? t('yesterday') + ': ' + (y.brokenEggs || 0) : '', 'boxes');
+      houseCell('washEggs', t('washEggs'), y ? t('yesterday') + ': ' + escapeHtml(y.washEggs || 0) : '', 'boxes') +
+      houseCell('brokenEggs', t('brokenEggs'), y ? t('yesterday') + ': ' + escapeHtml(y.brokenEggs || 0) : '', 'boxes');
     for (let i = 1; i <= 7; i++) $('egg' + i).value = prev.eggs[i];
     $('washEggs').value = prev.washEggs;
     $('brokenEggs').value = prev.brokenEggs;
@@ -3779,8 +3794,8 @@ function buildGrids() {
     let lossHtml = '';
     for (let i = 1; i <= 7; i++) {
       const refParts = [];
-      if (remaining[i]) refParts.push(t('birdsOnHand') + ': ' + remaining[i]);
-      if (y) refParts.push(t('yesterday') + ': ' + ((y.loss || {})[i] || 0));
+      if (remaining[i]) refParts.push(t('birdsOnHand') + ': ' + escapeHtml(remaining[i]));
+      if (y) refParts.push(t('yesterday') + ': ' + escapeHtml((y.loss || {})[i] || 0));
       lossHtml += houseCell('loss' + i, t('house', { n: i }),
         refParts.map(p => '<span>' + p + '</span>').join(''), 'birds', true);
     }
@@ -4634,7 +4649,8 @@ function computeWeatherAlerts(data, params, nowMs) {
       if (!(ms > now - 3600e3 && ms <= end)) continue;
       const v = wxVal(values && values[i]);
       if (v === null || !isHit(v)) continue;
-      if (startMs === null) startMs = ms;
+      // 起始不早於 now（當前小時整點最多早 59 分，與降雨 clamp 一致）
+      if (startMs === null) startMs = Math.max(ms, now);
       if (peak === null || better(v, peak)) { peak = v; peakIdx = i; }
     }
     return startMs === null ? null
@@ -4781,7 +4797,7 @@ function wxDirText(deg, withDeg) {
   const norm = ((n % 360) + 360) % 360;
   const idx = Math.floor((norm + 11.25) / 22.5) % 16;
   return t('wxDir' + idx) +
-    (withDeg ? ' ' + fmt(Math.round(norm), 0) + '°' : '');
+    (withDeg ? ' ' + fmt(Math.round(norm) % 360, 0) + '°' : '');
 }
 // 權限收回/登出：清天氣狀態與 DOM 並作廢進行中請求，不回填
 function clearWeather(removeCache) {
@@ -4845,11 +4861,25 @@ function renderWeather() {
   card.classList.remove('hidden');
   wxSyncToggle();
   if (!weatherData) {
-    if (summary) summary.innerHTML = '';
-    body.classList.remove('hidden');
-    body.innerHTML = '<div class="' +
-      (weatherLoadFailed ? 'alert-item bad' : 'empty-state') + '">' +
-      escapeHtml(t(weatherLoadFailed ? 'wxLoadFailed' : 'loading')) + '</div>';
+    // 無資料（載入中/失敗）也尊重收合偏好：收合時訊息進摘要列、
+    // body 保持隱藏；展開時才在 body 顯示。失敗在收合摘要仍可見。
+    const msg = t(weatherLoadFailed ? 'wxLoadFailed' : 'loading');
+    if (weatherCollapsed) {
+      if (summary) {
+        summary.innerHTML = '<div class="wx-summary' +
+          (weatherLoadFailed ? ' bad' : '') +
+          '"><span class="wx-sum-item">' + escapeHtml(msg) +
+          '</span></div>';
+      }
+      body.innerHTML = '';
+      body.classList.add('hidden');
+    } else {
+      if (summary) summary.innerHTML = '';
+      body.classList.remove('hidden');
+      body.innerHTML = '<div class="' +
+        (weatherLoadFailed ? 'alert-item bad' : 'empty-state') + '">' +
+        escapeHtml(msg) + '</div>';
+    }
     return;
   }
   const p = normalizeWeatherParams(weatherParams);
@@ -5247,9 +5277,9 @@ function renderDashboardOverview() {
   }
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
-    '<div class="value">' + value + '</div>' +
+    '<div class="value">' + escStatText(value) + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
-      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
+      sub.filter(Boolean).map(s => '<span>' + escStatText(s) + '</span>').join('') + '</div>' : '') + '</div>';
   let html = '';
 
   const todayStr = (statsData && statsData.serverDate) ||
@@ -6831,9 +6861,9 @@ function renderStats() {
 
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
-    '<div class="value">' + value + '</div>' +
+    '<div class="value">' + escStatText(value) + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
-      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
+      sub.filter(Boolean).map(s => '<span>' + escStatText(s) + '</span>').join('') + '</div>' : '') + '</div>';
 
   let html = '';
   if (ref) {
@@ -7022,7 +7052,7 @@ function renderTrend() {
     .filter((v, i, a) => a.indexOf(v) === i);
   const labels = labelIdx.map(i =>
     '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) +
-    '" font-size="14" text-anchor="middle" fill="#6b7280">' + days[i].date.slice(5) + '</text>').join('');
+    '" font-size="14" text-anchor="middle" fill="#6b7280">' + escapeHtml(days[i].date.slice(5)) + '</text>').join('');
   $('trendChart').innerHTML =
     '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' +
     '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) +
@@ -7034,7 +7064,7 @@ function renderTrend() {
   const avg = values.reduce((s, v) => s + v, 0) / values.length;
   $('trendNote').innerHTML = '<span style="white-space:nowrap">' + t('dailyAvg') + ' ' +
     fmt(avg, 1) + ' ' + t('boxes') + '</span>　<span style="white-space:nowrap">' +
-    days[0].date + ' ~ ' + days[days.length - 1].date + '</span>';
+    escapeHtml(days[0].date) + ' ~ ' + escapeHtml(days[days.length - 1].date) + '</span>';
 }
 
 function renderHouseBars(ref) {
@@ -7160,7 +7190,7 @@ function recentRow(mainHtml, subLines, amtHtml, editType, rowNumber) {
     '</div></div><div class="s-side">' +
     (amtHtml ? '<div class="s-amt">' + amtHtml + '</div>' : '') +
     (userRole === 'admin'
-      ? '<button class="ghost" data-edit-rec="' + editType + ':' + rowNumber + '">' +
+      ? '<button class="ghost" data-edit-rec="' + escapeHtml(editType + ':' + rowNumber) + '">' +
         t('edit') + '</button>'
       : '') + '</div></div>';
 }
@@ -7762,7 +7792,7 @@ function settlementDetailLines(st) {
       t('boxesUnit') + ' -$' + fmt(total));
   }
   (st.eggDeductions || []).forEach(e => {
-    lines.push(t('eggDeductLine') + ' ' + escapeHtml(e.item) +
+    lines.push(t('eggDeductLine') + ' ' + e.item +
       ' -$' + fmt(e.amount));
   });
   if (st.saved && ((st.eggDeductions || []).length ||
@@ -7825,9 +7855,9 @@ function renderSalesStats() {
 
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
-    '<div class="value">' + value + '</div>' +
+    '<div class="value">' + escStatText(value) + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
-      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
+      sub.filter(Boolean).map(s => '<span>' + escStatText(s) + '</span>').join('') + '</div>' : '') + '</div>';
 
   let html = '';
   html += stat(t('todaySales'), '$' + fmt(sum(todayList)),
@@ -8099,10 +8129,11 @@ function renderEggDeposit() {
 }
 
 function settleRow(label, calc, value, total) {
+  // calc/value 一律跳脫（內含後端價格/扣款數值字串與扣抵項目名）
   return '<div class="settle-row' + (total ? ' total' : '') + '">' +
     '<span class="sl">' + escapeHtml(label) + '</span>' +
-    '<span class="sc">' + calc + '</span>' +
-    '<span class="sv">' + value + '</span></div>';
+    '<span class="sc">' + escapeHtml(calc) + '</span>' +
+    '<span class="sv">' + escapeHtml(value) + '</span></div>';
 }
 
 let settlementShowCount = 12;
@@ -8151,7 +8182,7 @@ function renderWeeklySettlements(sales) {
           .reduce((sum, x) => sum + (x.depositDeduct || 0), 0))
       : preview.before;
     return '<div class="month-card"><div class="month-head">' +
-      '<div class="mname">' + range.start + ' ~ ' + range.end.slice(5) + '</div>' +
+      '<div class="mname">' + escapeHtml(range.start) + ' ~ ' + escapeHtml(range.end.slice(5)) + '</div>' +
       '<div class="mtotal">' + (deductOnly ? '—' : '$' + fmt(st.amount)) + '</div></div>' +
       '<div class="settle-rows">' +
       settleRow(t('totalBoxesLabel'), fmt(st.totalBoxes) + ' ' + t('boxesUnit') +
@@ -8175,7 +8206,7 @@ function renderWeeklySettlements(sales) {
               ? st.brokenDeductTotal
               : st.brokenBoxes * st.brokenDeduction)) : '') +
       (st.eggDeductions || []).map(e =>
-        settleRow(t('eggDeductLine'), escapeHtml(e.item),
+        settleRow(t('eggDeductLine'), e.item,
           '-$' + fmt(e.amount))).join('') +
       (st.saved && !(st.eggDeductions || []).length &&
           (st.eggDeductTotal || 0) > 0
@@ -8199,12 +8230,12 @@ function renderWeeklySettlements(sales) {
         ? '<label class="field" style="margin-top:10px"><span>' +
           t('collectStatus') +
           '</span><select class="field-input" data-settle-status="' +
-          ws + '">' +
+          escapeHtml(ws) + '">' +
           ['待收款', '已結清'].map(v => '<option value="' + v + '"' +
             (st.status === v ? ' selected' : '') + '>' +
             (v === '待收款' ? t('pendingCollect') : t('settledPaid')) +
             '</option>').join('') + '</select></label>'
-        : '<button class="primary" data-settle-week="' + ws +
+        : '<button class="primary" data-settle-week="' + escapeHtml(ws) +
           '" style="margin-top:10px">' + t('settleSave') + '</button>') +
       '</div>';
   }).join('') + (starts.length > settlementShowCount
@@ -8323,7 +8354,7 @@ function renderSalesTrend() {
     }
     if (salesLabels.has(i)) {
       bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
-        '" font-size="14" text-anchor="middle" fill="#6b7280">' + d.slice(5) + '</text>';
+        '" font-size="14" text-anchor="middle" fill="#6b7280">' + escapeHtml(d.slice(5)) + '</text>';
     }
   });
   $('salesTrendChart').innerHTML =
@@ -8331,7 +8362,7 @@ function renderSalesTrend() {
   const total = values.reduce((s, v) => s + v, 0);
   $('salesTrendNote').innerHTML = '<span style="white-space:nowrap">' + t('total') + ' $' +
     fmt(total) + '</span>　<span style="white-space:nowrap">' +
-    dates[0] + ' ~ ' + dates[dates.length - 1] + '</span>';
+    escapeHtml(dates[0]) + ' ~ ' + escapeHtml(dates[dates.length - 1]) + '</span>';
 }
 
 const DONUT_COLORS = ['#166534', '#22c55e', '#f59e0b', '#0ea5e9', '#a855f7', '#ef4444', '#64748b'];
@@ -8615,9 +8646,9 @@ function renderFeedStats() {
 
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
-    '<div class="value">' + value + '</div>' +
+    '<div class="value">' + escStatText(value) + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
-      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
+      sub.filter(Boolean).map(s => '<span>' + escStatText(s) + '</span>').join('') + '</div>' : '') + '</div>';
 
   let html = '';
   html += stat(t('thisMonthTotal'), '$' + fmt(feedActualForList(monthList)),
@@ -8679,7 +8710,7 @@ function renderFeedMonthlyChart(feeds) {
       bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) +
         '" font-size="14" text-anchor="middle" fill="#374151">' + fmt(v / 10000, 1) + t('tenThousand') + '</text>' +
         '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
-        '" font-size="14" text-anchor="middle" fill="#6b7280">' + m.slice(5) + '</text>';
+        '" font-size="14" text-anchor="middle" fill="#6b7280">' + escapeHtml(m.slice(5)) + '</text>';
     }
   });
   $('feedTrendChart').innerHTML =
@@ -8687,7 +8718,7 @@ function renderFeedMonthlyChart(feeds) {
   const total = values.reduce((s, v) => s + v, 0);
   $('feedTrendNote').innerHTML = '<span style="white-space:nowrap">' + t('total') + ' $' +
     fmt(total) + '</span>　<span style="white-space:nowrap">' +
-    months[0] + ' ~ ' + months[months.length - 1] + '</span>';
+    escapeHtml(months[0]) + ' ~ ' + escapeHtml(months[months.length - 1]) + '</span>';
 }
 
 function renderFeedPriceChart(feeds) {
@@ -8717,11 +8748,11 @@ function renderFeedPriceChart(feeds) {
       labels += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(f.price).toFixed(1) +
         '" r="4" fill="#166534"/>' +
         '<text x="' + x(i).toFixed(1) + '" y="' + (y(f.price) - 9).toFixed(1) +
-        '" font-size="14" text-anchor="middle" fill="#374151">' + f.price + '</text>';
+        '" font-size="14" text-anchor="middle" fill="#374151">' + escapeHtml(f.price) + '</text>';
     }
     if (i === 0 || i === points0.length - 1) {
       labels += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) +
-        '" font-size="14" text-anchor="middle" fill="#6b7280">' + f.date.slice(5) + '</text>';
+        '" font-size="14" text-anchor="middle" fill="#6b7280">' + escapeHtml(f.date.slice(5)) + '</text>';
     }
   });
   $('feedPriceChart').innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' +
@@ -9050,9 +9081,9 @@ function renderExpenseStats() {
 
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
-    '<div class="value">' + value + '</div>' +
+    '<div class="value">' + escStatText(value) + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
-      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
+      sub.filter(Boolean).map(s => '<span>' + escStatText(s) + '</span>').join('') + '</div>' : '') + '</div>';
 
   let html = '';
   html += stat(t('monthNet'), (net < 0 ? '-$' : '$') + fmt(Math.abs(net)), [monthPrefix], true);
@@ -9109,7 +9140,7 @@ function renderExpenseMonthlyChart(expenses, incomes) {
     });
     if (expenseDateLabels.has(i)) {
       bars += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) +
-        '" font-size="14" text-anchor="middle" fill="#6b7280">' + m.slice(5) + '</text>';
+        '" font-size="14" text-anchor="middle" fill="#6b7280">' + escapeHtml(m.slice(5)) + '</text>';
     }
   });
   $('expenseTrendChart').innerHTML =
@@ -9412,9 +9443,9 @@ function renderLossStats() {
 
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
-    '<div class="value">' + value + '</div>' +
+    '<div class="value">' + escStatText(value) + '</div>' +
     (sub && sub.length ? '<div class="sub">' +
-      sub.filter(Boolean).map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '</div>';
+      sub.filter(Boolean).map(s => '<span>' + escStatText(s) + '</span>').join('') + '</div>' : '') + '</div>';
 
   let html = '';
   const lossVal = n => fmt(n) + ' ' + t('birdsUnit');
@@ -9459,11 +9490,11 @@ function renderLossTrend(days) {
       (high ? '#dc2626' : '#166534') + '"/>';
     if (v > 0 && (recent.length <= (W < 360 ? 7 : 14) || v === Math.max.apply(null, values))) {
       bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) +
-        '" font-size="14" text-anchor="middle" fill="#374151">' + v + '</text>';
+        '" font-size="14" text-anchor="middle" fill="#374151">' + escapeHtml(v) + '</text>';
     }
     if (lossLabels.has(i)) {
       bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) +
-        '" font-size="14" text-anchor="middle" fill="#6b7280">' + d.date.slice(5) + '</text>';
+        '" font-size="14" text-anchor="middle" fill="#6b7280">' + escapeHtml(d.date.slice(5)) + '</text>';
     }
   });
   $('lossTrendChart').innerHTML =
@@ -9471,8 +9502,8 @@ function renderLossTrend(days) {
   const total = values.reduce((s, v) => s + v, 0);
   $('lossTrendNote').innerHTML =
     '<span style="white-space:nowrap">' + t('total') + ' ' + fmt(total) + '</span>　' +
-    '<span style="white-space:nowrap">' + recent[0].date + ' ~ ' +
-    recent[recent.length - 1].date + '</span>';
+    '<span style="white-space:nowrap">' + escapeHtml(recent[0].date) + ' ~ ' +
+    escapeHtml(recent[recent.length - 1].date) + '</span>';
 }
 
 function renderLossHouses(days, monthPrefix) {
@@ -9611,7 +9642,7 @@ const ACT_ALIASES = {
 };
 function actLabel(action) {
   const name = ACT_ALIASES[action] || String(action || '');
-  if (!name) return '';
+  if (!name) return t('actUnknown');
   const key = 'act' + name.charAt(0).toUpperCase() + name.slice(1);
   const label = t(key);
   // 未知/歷史動作（如 Muse 直接寫入的 updateNote）不顯示英文原文
@@ -9813,8 +9844,15 @@ function dispSummary(summary) {
   word('customer', t('codeCustomer'));
   word('vendor', t('vendorGeneric'));
   // 單位：淨重KG、KG/箱、元/kg、數字後 kg、單獨 kg（六語單位）
-  out = out.replace(/淨重\s*(?:KG|kg)(?![A-Za-z])/g, (m, offset, str) =>
-    t('netWeight') + (/\d/.test(str[offset + m.length] || '') ? ' ' : ''));
+  out = out.replace(/淨重\s*(?:KG|kg)(?![A-Za-z])/g, (m, offset, str) => {
+    const rest = str.slice(offset + m.length);
+    // 後接「數字 kg」時譯名不附 (kg)/（公斤），避免單位相鄰重複
+    // （如 vi「Khối lượng (kg) 100 kg」）；無後接單位才保留括號單位
+    const label = /^\s*\d[\d,.]*\s*(?:KG|kg)(?![A-Za-z])/.test(rest)
+      ? t('netWeight').replace(/\s*[(（][^)）]*[)）]\s*$/, '')
+      : t('netWeight');
+    return label + (/\d/.test(rest[0] || '') ? ' ' : '');
+  });
   out = out.replace(/(?:KG|kg)\s*[/／]\s*箱/g,
     t('kgUnit') + '/' + t('boxes'));
   out = out.replace(/元\s*[/／]\s*(?:KG|kg|公斤)(?![A-Za-z])/g,
@@ -9828,6 +9866,12 @@ function dispSummary(summary) {
   out = out.replace(/第\s*(\d+)\s*列/g, (m, n) => t('logRow', { n: n }));
   out = out.replace(/共\s*(\d+)\s*項/g, (m, n) => t('logTotalItems', { n: n }));
   out = out.replace(/共?連動\s*(\d+)\s*筆/g, (m, n) => t('logLinked', { n: n }));
+  // 歸屬＋棟別合併翻譯，避免「Chuồng được phân bổ Chuồng 1」相鄰重複
+  const assignHouse = (m, n, offset, str) =>
+    t('logHouseAssign') + ': ' + n +
+    (/\d/.test(str[offset + m.length] || '') ? ' ' : '');
+  out = out.replace(/歸屬(?:棟別)?\s*[:：]?\s*第(\d+)棟/g, assignHouse);
+  out = out.replace(/歸屬(?:棟別)?\s*[:：]?\s*(\d+)棟/g, assignHouse);
   // 棟別：第N棟 / N棟（數字不變；後接數字時加冒號避免黏連，如 1棟70）
   out = out.replace(/第(\d+)棟(?=\d)/g, (m, n) => t('house', { n: n }) + ': ');
   out = out.replace(/第(\d+)棟/g, (m, n) => t('house', { n: n }));
@@ -9838,6 +9882,11 @@ function dispSummary(summary) {
   // 數字後單位：元/箱、元/斤、元/KG（及元/公斤），數字本身不動
   out = out.replace(/(\d[\d,.]*)\s*元\/箱/g, '$1 ' + t('logPerBox'));
   out = out.replace(/(\d[\d,.]*)\s*元\/斤/g, '$1 ' + t('pricePerJin'));
+  // 數字後單獨「元」（金額 1000 元）：貨幣單位取 logPerBox 前段
+  // （vi「đồng」，其餘語言 logPerBox 為「/box」式、貨幣省略），不留中文
+  const currencyUnit = t('logPerBox').split('/')[0];
+  out = out.replace(/(\d[\d,.]*)\s*元(?![/／])/g,
+    '$1' + (currencyUnit ? ' ' + currencyUnit : ''));
   const terms = SUMMARY_TERM_KEYS
     .concat(Object.keys(DATA_VALUE_KEYS).map(k => [k, DATA_VALUE_KEYS[k]]))
     .concat(Object.keys(SHEET_NAME_KEYS).map(k => [k, SHEET_NAME_KEYS[k]]))
@@ -10361,7 +10410,7 @@ async function saveParams() {
   setBtnBusy($('saveParamsBtn'), true);
   try {
     await api('saveParams', {
-      brokenDeduction: $('paramBrokenDeduction').value,
+      brokenDeduction: Number($('paramBrokenDeduction').value),
       weather: weather
     });
     showBanner('ok', t('paramsSaved'));
