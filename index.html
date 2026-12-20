@@ -7,8 +7,10 @@
      style-src 需 'unsafe-inline'（殘餘風險：若已有 XSS 注入點，inline
      仍可執行；防線靠全頁 escapeHtml）。connect-src 含 Apps Script 的
      script.google.com 與其 302 轉址 script.googleusercontent.com，
-     以及天氣 api.open-meteo.com。frame-ancestors 在 meta CSP 無效，
-     GitHub Pages 無法設標頭，故不列。 -->
+     以及天氣 api.open-meteo.com。frame-ancestors 在 meta CSP 無效
+     （僅 HTTP 標頭有效），GitHub Pages 無法設標頭，故不列；
+     改以下方 frame-busting script 防 iframe 嵌入（clickjacking）。 -->
+<script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
@@ -588,8 +590,9 @@
   .wx-summary.warn { background: var(--warn-bg); color: var(--warn-text); border-color: #f59e0b; }
   .wx-summary.bad { background: var(--error-bg); color: var(--error-text); border-color: #dc2626; }
   .wx-summary .wx-sum-item {
-    white-space: nowrap; font-weight: 700;
+    font-weight: 700;
     min-width: 0; max-width: 100%; overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .wx-summary .wx-sum-sep { color: var(--muted); margin: 0 6px; }
   /* 收合摘要第二列：更新時間／離線提示各占一列，不與摘要擠同一行 */
@@ -1583,6 +1586,7 @@
     </div>
   </section>
 
+  <div id="appVersion" style="text-align:center;font-size:14px;color:var(--muted);margin:14px 0 4px"></div>
 </main>
 
 <script>
@@ -1619,7 +1623,7 @@ const I18N = {
     alertLowRate: '{house}產蛋率連續 {days} 天低於 70%（今日 {rate}%）',
     alertBrokenHigh: '今日破蛋率 {rate}%，明顯高於近30天平均 {avg}%',
     month: '月份', recordDays: '天數', recordsCount: '筆數', daysUnit: '天', fcrUnit: '公斤', recordsUnit: '筆', totalJin: '總台斤',
-    normalEggs: '正常蛋', noPermissionPage: '此帳號沒有使用此頁面的權限',
+    normalEggs: '正常蛋', noPermissionPage: '此帳號沒有使用此頁面的權限', appUpdateReady: '系統已更新，請重新整理使用新版',
     lastWeekTotal: '上週累計', lastMonthTotal: '上月累計',
     tabSales: '銷售', tabSalesStats: '銷售', customer: '出貨對象',
     statusRecon: '對帳狀態', note: '備註', saveSale: '登錄銷售', saleSaved: '銷售已登錄',
@@ -1890,7 +1894,7 @@ const I18N = {
     alertLowRate: '{house}: tỷ lệ đẻ dưới 70% trong {days} ngày (hôm nay {rate}%)',
     alertBrokenHigh: 'Tỷ lệ vỡ hôm nay {rate}%, cao hơn TB 30 ngày {avg}%',
     month: 'Tháng', recordDays: 'Ngày', recordsCount: 'Số đơn', daysUnit: 'ngày', fcrUnit: 'kg/kg', recordsUnit: 'đơn', totalJin: 'Tổng cân',
-    normalEggs: 'Trứng thường', noPermissionPage: 'Tài khoản không có quyền xem trang này',
+    normalEggs: 'Trứng thường', noPermissionPage: 'Tài khoản không có quyền xem trang này', appUpdateReady: 'Hệ thống đã cập nhật, vui lòng tải lại trang',
     lastWeekTotal: 'Tuần trước', lastMonthTotal: 'Tháng trước',
     tabSales: 'Bán hàng', tabSalesStats: 'Bán hàng', customer: 'Khách hàng',
     statusRecon: 'Trạng thái đối chiếu', note: 'Ghi chú', saveSale: 'Lưu bán hàng', saleSaved: 'Đã lưu',
@@ -2162,7 +2166,7 @@ const I18N = {
     alertLowRate: '{house}: produksi di bawah 70% selama {days} hari (hari ini {rate}%)',
     alertBrokenHigh: 'Telur pecah hari ini {rate}%, jauh di atas rata-rata 30 hari {avg}%',
     month: 'Bulan', recordDays: 'Hari', recordsCount: 'Transaksi', daysUnit: 'hari', fcrUnit: 'kg/kg', recordsUnit: 'transaksi', totalJin: 'Total jin',
-    normalEggs: 'Telur normal', noPermissionPage: 'Akun ini tidak punya akses ke halaman ini',
+    normalEggs: 'Telur normal', noPermissionPage: 'Akun ini tidak punya akses ke halaman ini', appUpdateReady: 'Sistem telah diperbarui, muat ulang halaman',
     lastWeekTotal: 'Minggu Lalu', lastMonthTotal: 'Bulan Lalu',
     tabSales: 'Penjualan', tabSalesStats: 'Penjualan', customer: 'Pelanggan',
     statusRecon: 'Status Rekonsiliasi', note: 'Catatan', saveSale: 'Simpan Penjualan', saleSaved: 'Tersimpan',
@@ -2434,7 +2438,7 @@ const I18N = {
     alertLowRate: '{house}: egg rate below 70% for {days} days (today {rate}%)',
     alertBrokenHigh: 'Broken rate today {rate}%, well above 30-day average {avg}%',
     month: 'Month', recordDays: 'Days', recordsCount: 'Records', daysUnit: 'days', fcrUnit: 'kg/kg', recordsUnit: 'records', totalJin: 'Total jin',
-    normalEggs: 'Normal eggs', noPermissionPage: 'This account has no access to this page',
+    normalEggs: 'Normal eggs', noPermissionPage: 'This account has no access to this page', appUpdateReady: 'System updated, please reload the page',
     lastWeekTotal: 'Last Week', lastMonthTotal: 'Last Month',
     tabSales: 'Sales', tabSalesStats: 'Sales', customer: 'Customer',
     statusRecon: 'Reconciliation Status', note: 'Note', saveSale: 'Save Sale', saleSaved: 'Sale saved',
@@ -2705,7 +2709,7 @@ const I18N = {
     alertLowRate: '{house}: อัตราการไข่ต่ำกว่า 70% มา {days} วัน (วันนี้ {rate}%)',
     alertBrokenHigh: 'อัตราไข่แตกวันนี้ {rate}% สูงกว่าค่าเฉลี่ย 30 วัน {avg}% มาก',
     month: 'เดือน', recordDays: 'วัน', recordsCount: 'รายการ', daysUnit: 'วัน', fcrUnit: 'กก./กก.', recordsUnit: 'รายการ', totalJin: 'รวมจิน',
-    normalEggs: 'ไข่ปกติ', noPermissionPage: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้',
+    normalEggs: 'ไข่ปกติ', noPermissionPage: 'บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้', appUpdateReady: 'ระบบอัปเดตแล้ว โปรดโหลดหน้าใหม่',
     lastWeekTotal: 'สัปดาห์ก่อน', lastMonthTotal: 'เดือนก่อน',
     tabSales: 'การขาย', tabSalesStats: 'การขาย', customer: 'ลูกค้า',
     statusRecon: 'สถานะการกระทบยอด', note: 'หมายเหตุ', saveSale: 'บันทึกการขาย', saleSaved: 'บันทึกแล้ว',
@@ -2977,7 +2981,7 @@ const I18N = {
     alertLowRate: '{house}: egg rate below 70% sa loob ng {days} araw (ngayon {rate}%)',
     alertBrokenHigh: 'Basag na rate ngayon {rate}%, mas mataas sa 30-araw na avg {avg}%',
     month: 'Buwan', recordDays: 'Araw', recordsCount: 'Transaksyon', daysUnit: 'araw', fcrUnit: 'kg/kg', recordsUnit: 'transaksyon', totalJin: 'Kabuuang jin',
-    normalEggs: 'Normal na itlog', noPermissionPage: 'Walang access ang account na ito sa pahinang ito',
+    normalEggs: 'Normal na itlog', noPermissionPage: 'Walang access ang account na ito sa pahinang ito', appUpdateReady: 'Na-update ang sistema, i-reload ang pahina',
     lastWeekTotal: 'Nakaraang Linggo', lastMonthTotal: 'Nakaraang Buwan',
     tabSales: 'Benta', tabSalesStats: 'Pagbebenta', customer: 'Customer',
     statusRecon: 'Status ng Reconciliation', note: 'Tala', saveSale: 'I-save ang Benta', saleSaved: 'Na-save na',
@@ -3228,6 +3232,19 @@ let userRole = localStorage.getItem('zx_role') || '';
 let currentUsername = localStorage.getItem('zx_username') || '';
 // 權限：大項與子項各自獨立，兩者都開放才能看到/使用子項
 function can(main, sub) { return !!permissions[main] && !!permissions[sub]; }
+// 儲存送出點前端權限再驗（縱深防禦；後端 FORBIDDEN 仍為最終把關）
+function requirePerm(main, sub) {
+  if (can(main, sub)) return true;
+  showBanner('error', t('noPermissionPage'));
+  refreshPermissions(true);
+  return false;
+}
+function requireAdmin() {
+  if (userRole === 'admin') return true;
+  showBanner('error', t('noPermissionPage'));
+  refreshPermissions(true);
+  return false;
+}
 let permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
 try { permissions = Object.assign({}, permissions, JSON.parse(localStorage.getItem('zx_perms') || '{}')); } catch (e) {}
 let statusData = null;
@@ -3381,7 +3398,7 @@ function applyTabIcons() {
 }
 const t = (key, vars) => {
   let s = (I18N[lang] && I18N[lang][key]) || I18N['zh-TW'][key] || key;
-  if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
+  if (vars) for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k])); // split/join 避免 $& 等特殊模式被改寫，且換全部
   return s;
 };
 // BUSY 與一般網路錯誤分開顯示（六語）
@@ -4013,6 +4030,7 @@ function confirmFuturePriceDate(dateStr) {
 }
 
 async function doSavePrice() {
+  if (!requirePerm('entry', 'price')) return;
   if (!requireField('priceDate', 'priceDate')) return;
   if (!requireField('priceValue', 'eggPrice')) return;
   const price = num('priceValue');
@@ -4220,6 +4238,7 @@ function fillBatchForm() {
 }
 
 async function doSaveBatch() {
+  if (!requirePerm('entry', 'batch')) return;
   if (!requireField('batchHouse', 'houseAssign')) return;
   if (!requireField('batchBreed', 'breed')) return;
   if (!requireField('batch_entryDate', 'entryDate')) return;
@@ -6803,6 +6822,7 @@ function houseRate(day, i) {
   return birds > 0 ? (day.eggs[i] || 0) * 200 / birds * 100 : 0;
 }
 function fmt(n, digits) {
+  if (n === null || n === undefined || n === '' || !isFinite(Number(n))) return '—';
   return Number(n).toLocaleString('en-US', {
     minimumFractionDigits: digits || 0, maximumFractionDigits: digits || 0
   });
@@ -7619,6 +7639,7 @@ function renderRecentSales() {
 }
 
 async function doSaveSale() {
+  if (!requirePerm('entry', 'sales')) return;
   if (!requireField('saleDate', 'date')) return;
   if (!requireField('saleNormal', 'normalEggs')) return;
   if (!requireField('saleBroken', 'brokenEggs')) return;
@@ -8554,6 +8575,7 @@ function renderRecentFeeds() {
 }
 
 async function doSaveFeed() {
+  if (!requirePerm('entry', 'feed')) return;
   if (!requireField('feedDate', 'feedDate')) return;
   if (!$('feedVendor').value) { showBanner('error', t('vendorRequired')); return; }
   if (!requireField('feedProduct', 'product')) return;
@@ -9007,6 +9029,7 @@ function miscRecentRow(e, type) {
 }
 
 async function doSaveExpense() {
+  if (!requirePerm('entry', 'expense')) return;
   if (!requireField('expenseDate', 'expenseDate')) return;
   if (!$('expenseCategory').value) { showBanner('error', t('categoryRequired')); return; }
   if (!requireField('expenseAmount', 'expenseAmount')) return;
@@ -9345,6 +9368,7 @@ function renderRecentList(list, emptyKey) {
 }
 
 async function doSaveIncome() {
+  if (!requirePerm('entry', 'expense')) return;
   if (!requireField('expenseDate', 'incomeDate')) return;
   if (!$('expenseCategory').value) { showBanner('error', t('categoryRequired')); return; }
   if (!requireField('expenseAmount', 'expenseAmount')) return;
@@ -9985,6 +10009,7 @@ function renderAccounts() {
 }
 
 async function approveAccount(rowNumber, btn) {
+  if (!requireAdmin()) return;
   const a = settingsAccounts.find(x => x.rowNumber === rowNumber);
   if (!a || (btn && btn.disabled)) return;
   setBtnBusy(btn, true);
@@ -9999,6 +10024,7 @@ async function approveAccount(rowNumber, btn) {
 }
 
 async function deleteAccount(rowNumber, isReject, btn) {
+  if (!requireAdmin()) return;
   if (btn && btn.disabled) return;
   const a = settingsAccounts.find(x => x.rowNumber === rowNumber);
   if (!confirm(t('confirmDeleteAccount', {
@@ -10058,6 +10084,7 @@ function renderPermToggles() {
 }
 
 async function saveAccountEditor() {
+  if (!requireAdmin()) return;
   if (!editingAccount || $('saveAccountBtn').disabled) return;
   if (!requireField('editOperatorName', 'displayName')) return;
   setBtnBusy($('saveAccountBtn'), true);
@@ -10078,6 +10105,7 @@ async function saveAccountEditor() {
 }
 
 async function resetAccountPassword() {
+  if (!requireAdmin()) return;
   if (!editingAccount || $('resetPwBtn').disabled) return;
   const pw = prompt(t('resetPwPrompt', { name: editingAccount.operatorName }));
   if (!pw) return;
@@ -10094,6 +10122,7 @@ async function resetAccountPassword() {
 }
 
 async function createAccount() {
+  if (!requireAdmin()) return;
   if ($('createAccountBtn').disabled) return;
   if (!requireField('newUsername', 'username')) return;
   if (!requireField('newOperatorName', 'displayName')) return;
@@ -10230,6 +10259,7 @@ function renderCodeItems() {
 }
 
 async function saveCodeList() {
+  if (!requireAdmin()) return;
   if (!codeLists) return;
   const key = currentCodeKey;
   const items = (codeLists[key] || []).map(v => String(v).trim());
@@ -10346,6 +10376,7 @@ async function loadDiscount() {
 }
 
 async function saveDiscount() {
+  if (!requireAdmin()) return;
   if ($('saveDiscountBtn').disabled) return;
   if (!requireField('discountMonth', 'yearMonth')) return;
   if (!requireField('discountVendor', 'vendorGeneric')) return;
@@ -10396,6 +10427,7 @@ async function loadParams() {
 }
 
 async function saveParams() {
+  if (!requireAdmin()) return;
   if ($('saveParamsBtn').disabled) return;
   if (!requireField('paramBrokenDeduction', 'brokenDeduction')) return;
   if (!isFinite(Number($('paramBrokenDeduction').value)) ||
@@ -10834,8 +10866,26 @@ if (token) {
   showLogin();
 }
 
+const APP_VERSION = 'v209';
+(function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION; })();
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // 新版 SW 接管後提示重新整理（首次安裝不提示）
+  let swHadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!swHadController) { swHadController = true; return; }
+    showBanner('ok', t('appUpdateReady'));
+  });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+          showBanner('ok', t('appUpdateReady'));
+        }
+      });
+    });
+  }).catch(() => {});
 }
 
 // 長列表分頁：月度卡片 12 張、最近紀錄 20 筆。
