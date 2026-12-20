@@ -3233,12 +3233,26 @@ const I18N = {
   }
 };
 
-let lang = localStorage.getItem('zx_lang') || 'zh-TW';
+// localStorage 安全存取：配額滿/私密模式/不可寫時不拋例外中斷登入、
+// 切語言、切登錄子頁、權限刷新等流程；寫入失敗回傳 false，
+// 由呼叫端決定（如離線佇列 saveQueue 據此提示未保存）
+function lsGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function lsSet(key, value) {
+  try { localStorage.setItem(key, value); return true; }
+  catch (e) { return false; }
+}
+function lsRemove(key) {
+  try { localStorage.removeItem(key); return true; }
+  catch (e) { return false; }
+}
+let lang = lsGet('zx_lang') || 'zh-TW';
 if (!I18N[lang]) lang = 'zh-TW';
-let token = localStorage.getItem('zx_token') || '';
-let operatorName = localStorage.getItem('zx_operator') || '';
-let userRole = localStorage.getItem('zx_role') || '';
-let currentUsername = localStorage.getItem('zx_username') || '';
+let token = lsGet('zx_token') || '';
+let operatorName = lsGet('zx_operator') || '';
+let userRole = lsGet('zx_role') || '';
+let currentUsername = lsGet('zx_username') || '';
 // 權限：大項與子項各自獨立，兩者都開放才能看到/使用子項
 function can(main, sub) { return !!permissions[main] && !!permissions[sub]; }
 // 儲存送出點前端權限再驗（縱深防禦；後端 FORBIDDEN 仍為最終把關）
@@ -3255,7 +3269,7 @@ function requireAdmin() {
   return false;
 }
 let permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
-try { permissions = Object.assign({}, permissions, JSON.parse(localStorage.getItem('zx_perms') || '{}')); } catch (e) {}
+try { permissions = Object.assign({}, permissions, JSON.parse(lsGet('zx_perms') || '{}')); } catch (e) {}
 let statusData = null;
 let statsData = null;
 let trendRange = '30';
@@ -3281,7 +3295,7 @@ let weatherStale = false;
 let weatherLoadFailed = false;
 let weatherHourlyOpen = false;
 let weatherCollapsed = true; // 預設收合；使用者展開後記住（存 '0'）
-try { weatherCollapsed = localStorage.getItem('zx_weather_collapsed') !== '0'; } catch (e) {}
+weatherCollapsed = lsGet('zx_weather_collapsed') !== '0';
 let weatherLoading = false;
 let weatherGen = 0;
 let transferBusy = false;
@@ -3314,6 +3328,9 @@ function safeDateStr(v) {
     String(d.getMonth() + 1).padStart(2, '0') + '/' +
     String(d.getDate()).padStart(2, '0');
 }
+// 表單日期欄位（YYYY-MM-DD）預填/比對：serverDate 缺漏/格式錯誤退回
+// 本機日期，不直接 .replace 崩潰（後端違反契約時表單仍可建置）
+function inputDateStr(v) { return safeDateStr(v).replace(/\//g, '-'); }
 // stat 卡 value/sub 一律跳脫：後端日期/數值字串（serverDate、週範圍、
 // 月份、價格等）若被寫入非日期/非數值內容，不得成為 stored XSS。
 // 唯一自產標記是 pctChange 的 up/down span，跳脫後僅還原該 span
@@ -3589,7 +3606,13 @@ function showBanner(kind, message, opts) {
   bannerKind = kind || '';
   bannerIsUpdate = !!opts.reloadOnClick;
   if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
-  if (!kind) { b.style.display = 'none'; return; }
+  if (!kind) {
+    b.style.display = 'none';
+    // 清除提示後待顯示的新版提示立即重顯，不被儲存流程的
+    // showBanner('', '') 清除吞掉而消失
+    if (appUpdatePending) showAppUpdateBanner();
+    return;
+  }
   b.style.display = 'block';
   // persistent（如新版提示）不自動消失，點按才處理，避免錯過；
   // 一般提示消失後若有待顯示的新版提示，重新顯示不被蓋掉
@@ -3935,7 +3958,7 @@ function renderStatus() {
   if (guardClear(tabAllowed('report'),
       ['eggSubmitInfo', 'lossSubmitInfo'])) return;
   const dateVal = $('reportDate').value;
-  const isToday = dateVal === statusData.serverDate.replace(/\//g, '-');
+  const isToday = dateVal === inputDateStr(statusData.serverDate);
   // 新版常駐提示顯示中不被今日已填報警告蓋掉（切語言重繪亦然）
   if (isToday && statusData.today && !bannerIsUpdate) {
     showBanner('warn', t('todaySubmitted', { name: statusData.today.operatorName || operatorName }));
@@ -3958,7 +3981,7 @@ function renderStatus() {
 function prefillFromToday(part) {
   if (!statusData || !statusData.today) return;
   if (part && $('reportDate').value !==
-      statusData.serverDate.replace(/\//g, '-')) return;
+      inputDateStr(statusData.serverDate)) return;
   for (let i = 1; i <= 7; i++) {
     if (part !== 'loss' && $('egg' + i)) {
       $('egg' + i).value = (statusData.today.eggs || {})[i] || 0;
@@ -4010,7 +4033,7 @@ const ENTRY_PAGES = [
   { key: 'price', btn: 'entryTabPrice', view: 'subPrice' },
   { key: 'batch', btn: 'entryTabBatch', view: 'subBatch' }
 ];
-let currentEntryTab = localStorage.getItem('zx_entry_module') || 'sales';
+let currentEntryTab = lsGet('zx_entry_module') || 'sales';
 
 function hasAnyEntry() {
   return ENTRY_PAGES.some(p => can('entry', p.key));
@@ -4027,7 +4050,7 @@ function switchEntryTab(key) {
     key = first.key;
   }
   currentEntryTab = key;
-  localStorage.setItem('zx_entry_module', key);
+  lsSet('zx_entry_module', key);
   ENTRY_PAGES.forEach(p => {
     $(p.btn).classList.toggle('active', p.key === key);
     $(p.view).classList.toggle('hidden', p.key !== key);
@@ -4062,7 +4085,7 @@ function buildPriceForm() {
   if (guardClear(can('entry', 'price'), ['recentPrices', 'pricesRecentFilter', 'priceTodayInfo'])) { priceContext = null; clearFormIn('subPrice', []); return; }
   if (!priceContext) return;
   if (!$('priceDate').value) {
-    $('priceDate').value = priceContext.serverDate.replace(/\//g, '-');
+    $('priceDate').value = inputDateStr(priceContext.serverDate);
   }
   if (Number($('priceValue').value) === 0 && priceContext.todayPrice) {
     $('priceValue').value = priceContext.todayPrice;
@@ -4208,10 +4231,10 @@ async function loadBatchContext() {
 }
 
 function batchAgeWeeks(b) {
-  if (!b.entryDate || !batchContext) return '';
-  const days = (new Date(batchContext.serverDate.replace(/\//g, '-')) -
+  if (!validDateStr(b.entryDate) || !batchContext) return '';
+  const days = (new Date(inputDateStr(batchContext.serverDate)) -
     new Date(b.entryDate.replace(/\//g, '-'))) / 86400000;
-  return days >= 0 ? fmt(days / 7, 1) : '';
+  return Number.isFinite(days) && days >= 0 ? fmt(days / 7, 1) : '';
 }
 
 function batchCardHtml(b) {
@@ -4302,8 +4325,8 @@ function buildBatchView(preserveForm) {
   $('batchHistoryCards').innerHTML = history.length
     ? history.map(batchCardHtml).join('')
     : '<div style="color:var(--muted)">' + t('noHistoryBatches') + '</div>';
-  if (!$('transferDate').value && batchContext.serverDate) {
-    $('transferDate').value = batchContext.serverDate.replace(/\//g, '-');
+  if (!$('transferDate').value) {
+    $('transferDate').value = inputDateStr(batchContext.serverDate);
   }
   renderTransfers();
 
@@ -4405,12 +4428,7 @@ async function doSaveBatch() {
 
 // ---------- 移入雞隻 ----------
 function transferTodayStr() {
-  if (batchContext && batchContext.serverDate) {
-    return String(batchContext.serverDate).replace(/-/g, '/');
-  }
-  const d = new Date();
-  return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') +
-    '/' + String(d.getDate()).padStart(2, '0');
+  return safeDateStr(batchContext && batchContext.serverDate);
 }
 // 管理者判斷比照全站 userRole；userRole 尚未載入時才以
 // getBatchContext 回傳的 role 為準（降級後 userRole 更新即消失）
@@ -4960,24 +4978,22 @@ function clearWeather(removeCache) {
   weatherLoadFailed = false;
   weatherHourlyOpen = false;
   if (removeCache) {
-    try { localStorage.removeItem(WEATHER_CACHE_KEY); } catch (e) {}
+    lsRemove(WEATHER_CACHE_KEY);
   }
   clearEls(['weatherBody', 'weatherSummary']);
   if ($('weatherCard')) $('weatherCard').classList.add('hidden');
 }
 function wxReadCache() {
   try {
-    const c = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || 'null');
+    const c = JSON.parse(lsGet(WEATHER_CACHE_KEY) || 'null');
     if (c && c.data && c.params) return c;
   } catch (e) {}
   return null;
 }
 function wxSaveCache() {
-  try {
-    localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({
-      params: weatherParams, data: weatherData, savedAt: weatherUpdatedAt
-    }));
-  } catch (e) {}
+  lsSet(WEATHER_CACHE_KEY, JSON.stringify({
+    params: weatherParams, data: weatherData, savedAt: weatherUpdatedAt
+  }));
 }
 // 天氣卡展開/收合：狀態記 localStorage，收合只顯示一行摘要
 function wxSyncToggle() {
@@ -4988,10 +5004,7 @@ function wxSyncToggle() {
   btn.setAttribute('aria-expanded', weatherCollapsed ? 'false' : 'true');
   btn.onclick = () => {
     weatherCollapsed = !weatherCollapsed;
-    try {
-      localStorage.setItem('zx_weather_collapsed',
-        weatherCollapsed ? '1' : '0');
-    } catch (e) {}
+    lsSet('zx_weather_collapsed', weatherCollapsed ? '1' : '0');
     renderWeather();
   };
 }
@@ -5681,7 +5694,7 @@ function queueExpiredCount(q) {
 function loadQueue() {
   // 過期項目不靜默刪除：保留並在待送出提示警告，由使用者決定刪除
   try {
-    const q = JSON.parse(localStorage.getItem('zx_queue') || '[]');
+    const q = JSON.parse(lsGet('zx_queue') || '[]');
     if (!Array.isArray(q)) return [];
     // 舊佇列項目補唯一 id 並立即存回，之後刪除/更新可精確比對單筆
     let changed = false;
@@ -5689,7 +5702,7 @@ function loadQueue() {
       if (item && !item.id) { item.id = newClientId(); changed = true; }
     });
     if (changed) {
-      try { localStorage.setItem('zx_queue', JSON.stringify(q)); } catch (e) {}
+      lsSet('zx_queue', JSON.stringify(q)); // 失敗時 id 不穩定，flush 的 patch 會擋下送出
     }
     return q;
   } catch (e) { return []; }
@@ -5733,9 +5746,7 @@ function enqueueReport(payload) {
 // 佇列寫入防例外（配額滿/不可寫）：失敗明確提示且回傳 false，
 // 呼叫端不得再顯示「已先存在手機」造成誤認已保存
 function saveQueue(q) {
-  try {
-    localStorage.setItem('zx_queue', JSON.stringify(q));
-  } catch (e) {
+  if (!lsSet('zx_queue', JSON.stringify(q))) {
     updatePendingInfo();
     showBanner('error', t('queueSaveFailed'));
     return false;
@@ -5797,8 +5808,11 @@ function removeQueueItem(item) {
 function manageQueue() {
   // 逐筆詢問：確定刪除、取消保留並跳到下一筆（可跳過失敗項目）。
   // 永久錯誤項目標示待處理原因；曾跳過重複確認者，取消刪除即解除跳過、下次重試。
+  // patch/remove 寫入失敗（saveQueue 已顯示 queueSaveFailed）立即停下，
+  // 不逐筆重複詢問/彈錯，項目原樣保留待儲存恢復後再處理。
   let retry = false;
-  queueVisibleItems(loadQueue()).forEach(item => {
+  let storageFailed = false;
+  for (const item of queueVisibleItems(loadQueue())) {
     const part = item.payload && item.payload.part === 'loss'
       ? t('tabLoss') : t('tabStats');
     const date = (item.payload && item.payload.date) || '';
@@ -5813,22 +5827,22 @@ function manageQueue() {
         { date: date, part: part }))) {
       // 取消刪除＝保留並解除待處理（跳過確認/權限暫停/永久失敗），
       // 下一步立即重試；仍失敗會重新標記，不會遺失
-      if ((item.confirmSkipped || item.forbiddenPaused ||
-            item.failedPermanent) &&
-          patchQueueItem(item, x => {
-            delete x.confirmSkipped;
-            delete x.forbiddenPaused;
-            delete x.failedPermanent;
-            delete x.failCode;
-          })) {
+      if (item.confirmSkipped || item.forbiddenPaused ||
+          item.failedPermanent) {
+        if (!patchQueueItem(item, x => {
+          delete x.confirmSkipped;
+          delete x.forbiddenPaused;
+          delete x.failedPermanent;
+          delete x.failCode;
+        })) { storageFailed = true; break; }
         retry = true;
       }
-      return;
+      continue;
     }
-    removeQueueItem(item);
-  });
+    if (!removeQueueItem(item)) { storageFailed = true; break; }
+  }
   updatePendingInfo();
-  if (retry) flushQueue();
+  if (retry && !storageFailed) flushQueue();
 }
 let flushingQueue = false;
 let flushRequested = false;
@@ -5868,8 +5882,10 @@ async function flushQueue() {
     const part = item.payload && item.payload.part === 'loss'
       ? 'reportLoss' : 'reportEgg';
     if (!can('report', part)) {
-      if (!item.forbiddenPaused) {
-        patchQueueItem(item, x => { x.forbiddenPaused = true; });
+      if (!item.forbiddenPaused &&
+          !patchQueueItem(item, x => { x.forbiddenPaused = true; })) {
+        // 暫停標記未持久化：停下本輪，避免逐筆寫入失敗連續彈錯
+        stopFlush = true; break;
       }
       continue;
     }
@@ -5880,16 +5896,23 @@ async function flushQueue() {
           !confirm(t('queueLegacyConfirm',
             { date: (item.payload && item.payload.date) || '' }))) {
         item.confirmSkipped = true;
-        patchQueueItem(item, x => { x.confirmSkipped = true; });
+        if (!patchQueueItem(item, x => { x.confirmSkipped = true; })) {
+          // 跳過標記未持久化：停下本輪，下次再確認（不連續彈窗）
+          stopFlush = true; break;
+        }
         continue;
       }
       if (!sameIdentity()) { stopFlush = true; break; }
       if (item.payload && !item.payload.clientId) {
         item.payload.clientId = newClientId();
         const cid = item.payload.clientId;
-        patchQueueItem(item, x => { // 先存 clientId，重送同一筆不換識別碼
+        if (!patchQueueItem(item, x => { // 先存 clientId，重送同一筆不換識別碼
           if (x.payload) x.payload.clientId = cid;
-        });
+        })) {
+          // clientId 未持久化不得送出：回應遺失時重送會換新識別碼，
+          // 後端去重失效可能重複入帳；保留佇列待儲存恢復
+          stopFlush = true; break;
+        }
       }
       const result = await submitReportConfirmed(item.payload,
         { token: startToken });
@@ -5898,13 +5921,20 @@ async function flushQueue() {
         // 反覆彈窗（佇列管理取消刪除可解除），已切帳號則原樣保留
         if (!sameIdentity()) { stopFlush = true; break; }
         item.confirmSkipped = true;
-        patchQueueItem(item, x => { x.confirmSkipped = true; });
+        if (!patchQueueItem(item, x => { x.confirmSkipped = true; })) {
+          stopFlush = true; break; // 跳過標記未持久化，下次再確認
+        }
         continue;
       }
-      removeQueueItem(item);
+      const removed = removeQueueItem(item);
       if (!sameIdentity()) { stopFlush = true; break; } // 已送出成功，後續項目留給原帳號下次登入
       sentAny = true;
       updateStatusAfterSubmit(item.payload, result);
+      if (!removed) {
+        // 已送出但移除未持久化：項目留在佇列，下次以同一 clientId
+        // 重送由後端去重、不重複入帳；停下本輪避免連續同樣失敗
+        stopFlush = true; break;
+      }
     } catch (err) {
       if (!sameIdentity()) { stopFlush = true; break; } // 舊 session 失效不影響新帳號畫面
       if (err.code === 'AUTH_REQUIRED') {
@@ -5913,6 +5943,7 @@ async function flushQueue() {
       // 權限被收回：暫停待恢復自動重送，不標永久失敗；停下本輪
       // （同分項後續多半也無權限，避免連續被擋）
       if (err.code === 'FORBIDDEN') {
+        // 寫入失敗亦停下本輪（saveQueue 已提示），標記遺失下次再試
         patchQueueItem(item, x => {
           x.forbiddenPaused = true;
           delete x.failedPermanent;
@@ -5925,11 +5956,14 @@ async function flushQueue() {
       if (err.code === 'VALIDATION') {
         item.failedPermanent = true;
         item.failCode = err.code;
-        patchQueueItem(item, x => {
+        if (!patchQueueItem(item, x => {
           x.failedPermanent = true;
           x.failCode = err.code;
           delete x.forbiddenPaused;
-        });
+        })) {
+          // 永久失敗標記未持久化：停下本輪，下次重送再標記
+          stopFlush = true; break;
+        }
         continue;
       }
       stopFlush = true; break;
@@ -6366,19 +6400,19 @@ async function refreshPermissions(force) {
     const data = await api('getPermissions', {});
     if (data.username) {
       currentUsername = data.username;
-      localStorage.setItem('zx_username', currentUsername);
+      lsSet('zx_username', currentUsername);
     }
     if (data.operatorName) {
       operatorName = data.operatorName;
-      localStorage.setItem('zx_operator', operatorName);
+      lsSet('zx_operator', operatorName);
     }
     if (data.role) {
       userRole = data.role;
-      localStorage.setItem('zx_role', userRole);
+      lsSet('zx_role', userRole);
     }
     if (data.permissions) {
       permissions = data.permissions;
-      localStorage.setItem('zx_perms', JSON.stringify(permissions));
+      lsSet('zx_perms', JSON.stringify(permissions));
     }
     if (statusData) {
       statusData.operatorName = operatorName;
@@ -6475,7 +6509,7 @@ function switchTab(tab) {
 }
 function clearSessionStorage() {
   ['zx_token', 'zx_operator', 'zx_role', 'zx_username', 'zx_perms']
-    .forEach(k => localStorage.removeItem(k));
+    .forEach(k => lsRemove(k));
 }
 function handleSessionExpired() {
   permissions = { report: false, reportEgg: false, reportLoss: false, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
@@ -6514,11 +6548,11 @@ async function loadStatusOnce(prefill) {
   lastPermRefreshAt = Date.now();
   if (statusData.role) {
     userRole = statusData.role;
-    localStorage.setItem('zx_role', userRole);
+    lsSet('zx_role', userRole);
   }
   if (statusData.permissions) {
     permissions = statusData.permissions;
-    localStorage.setItem('zx_perms', JSON.stringify(permissions));
+    lsSet('zx_perms', JSON.stringify(permissions));
     applyPermissions();
     handleAdminDowngrade(beforeRole);
     handleAdminUpgrade(beforeRole);
@@ -6527,7 +6561,7 @@ async function loadStatusOnce(prefill) {
     handleAdminUpgrade(beforeRole);
   }
   if (!$('reportDate').value) {
-    $('reportDate').value = statusData.serverDate.replace(/\//g, '-');
+    $('reportDate').value = inputDateStr(statusData.serverDate);
   }
   buildGrids();
   if (prefill) prefillFromToday();
@@ -6547,14 +6581,14 @@ async function doLogin() {
     token = data.token;
     operatorName = data.operatorName;
     userRole = data.role || '';
-    localStorage.setItem('zx_role', userRole);
+    lsSet('zx_role', userRole);
     currentUsername = data.username;
     permissions = data.permissions || { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
     clearCachedData();
-    localStorage.setItem('zx_token', token);
-    localStorage.setItem('zx_operator', operatorName);
-    localStorage.setItem('zx_username', currentUsername);
-    localStorage.setItem('zx_perms', JSON.stringify(permissions));
+    lsSet('zx_token', token);
+    lsSet('zx_operator', operatorName);
+    lsSet('zx_username', currentUsername);
+    lsSet('zx_perms', JSON.stringify(permissions));
     $('password').value = '';
     showReport();
     if (tabAllowed('report')) {
@@ -7781,7 +7815,7 @@ function buildSaleForm() {
   if (guardClear(can('entry', 'sales'), ['recentSales', 'salesRecentFilter', 'salePriceInfo', 'saleCustomer', 'saleStatus'])) { saleContext = null; clearFormIn('subSales', []); if ($('saleEst')) $('saleEst').textContent = '—'; return; }
   if (!saleContext) return;
   if (!$('saleDate').value) {
-    $('saleDate').value = saleContext.serverDate.replace(/\//g, '-');
+    $('saleDate').value = inputDateStr(saleContext.serverDate);
   }
   const custSel = $('saleCustomer');
   const curCust = custSel.value;
@@ -8723,7 +8757,7 @@ function buildFeedForm() {
   if (guardClear(can('entry', 'feed'), ['recentFeeds', 'feedsRecentFilter', 'feedVendor', 'feedProduct', 'feedStatus'])) { feedContext = null; clearFormIn('subFeed', []); if ($('feedEst')) $('feedEst').textContent = '—'; return; }
   if (!feedContext) return;
   if (!$('feedDate').value) {
-    $('feedDate').value = feedContext.serverDate.replace(/\//g, '-');
+    $('feedDate').value = inputDateStr(feedContext.serverDate);
   }
   const fillSelect = (id, items, preferred) => {
     const sel = $(id);
@@ -9183,7 +9217,7 @@ function buildExpenseForm() {
   if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter', 'expenseCategory', 'expenseHouse', 'expensePayment', 'expenseStatus'])) { expenseContext = null; clearFormIn('subExpense', []); return; }
   if (!expenseContext || expenseMode !== 'expense') return;
   if (!$('expenseDate').value) {
-    $('expenseDate').value = expenseContext.serverDate.replace(/\//g, '-');
+    $('expenseDate').value = inputDateStr(expenseContext.serverDate);
   }
   const fillSelect = (id, items, preferred) => {
     const sel = $(id);
@@ -9537,7 +9571,7 @@ function buildIncomeForm() {
   if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter', 'expenseCategory', 'expenseHouse', 'expensePayment', 'expenseStatus'])) { incomeContext = null; clearFormIn('subExpense', []); return; }
   if (!incomeContext || expenseMode !== 'income') return;
   if (!$('expenseDate').value) {
-    $('expenseDate').value = incomeContext.serverDate.replace(/\//g, '-');
+    $('expenseDate').value = inputDateStr(incomeContext.serverDate);
   }
   const fillSelect = (id, items, preferred) => {
     const sel = $(id);
@@ -10587,7 +10621,7 @@ function applyDiscountData(data, forceApply) {
   $('discountHint').textContent = t(data.discount ? 'discountExists' : 'discountNew',
     { month: month, vendor: data.vendor });
   if (data.vendor) {
-    try { localStorage.setItem('zx_discount_vendor', data.vendor); } catch (e) {}
+    lsSet('zx_discount_vendor', data.vendor);
   }
   return true;
 }
@@ -10604,7 +10638,7 @@ async function loadDiscount(force, retried) {
   // 避免首次進入先抓空廠商再抓一次
   let reqVendor = $('discountVendor').value || '';
   if (!reqVendor) {
-    try { reqVendor = localStorage.getItem('zx_discount_vendor') || ''; } catch (e) {}
+    reqVendor = lsGet('zx_discount_vendor') || '';
   }
   if (!reqVendor && codeLists && codeLists.vendor && codeLists.vendor.length) {
     reqVendor = codeLists.vendor[0];
@@ -10678,7 +10712,7 @@ function applyParamsData(data) {
     weatherLastLoadAt = 0;
     weatherLastAttemptAt = 0;
     weatherStale = false;
-    try { localStorage.removeItem(WEATHER_CACHE_KEY); } catch (e) {}
+    lsRemove(WEATHER_CACHE_KEY);
   }
   weatherParams = loadedWeather;
   fillWeatherParamsForm(weatherParams);
@@ -10738,7 +10772,7 @@ async function saveParams() {
       weatherUpdatedAt = 0;
       weatherStale = false;
       weatherLoadFailed = false;
-      try { localStorage.removeItem(WEATHER_CACHE_KEY); } catch (e) {}
+      lsRemove(WEATHER_CACHE_KEY);
     } else if (weatherData) {
       wxSaveCache();
     }
@@ -10785,7 +10819,7 @@ $('langSelect').addEventListener('change', e => {
   const savedEdit = captureRecordEdit();
   const savedEmployee = captureEmployeeForm();
   lang = e.target.value;
-  localStorage.setItem('zx_lang', lang);
+  lsSet('zx_lang', lang);
   applyI18n();
   updateSubtitle();
   // 切語言重繪一律依目前權限條件渲染，無權限模組不回填已清除的 DOM
@@ -11089,7 +11123,7 @@ $('subTabReportLoss').addEventListener('click', () => switchReportTab('loss'));
 $('reportDate').addEventListener('change', () => {
   // 切到非今天的日期先清空，避免把今天的數字誤寫到歷史日期
   const isToday = statusData &&
-    $('reportDate').value === statusData.serverDate.replace(/\//g, '-');
+    $('reportDate').value === inputDateStr(statusData.serverDate);
   for (let i = 1; i <= 7; i++) {
     if ($('egg' + i)) $('egg' + i).value = 0;
     if ($('loss' + i)) $('loss' + i).value = 0;
@@ -11150,7 +11184,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v211';
+const APP_VERSION = 'v212';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION; })();
 if ('serviceWorker' in navigator) {
   // 新版 SW 接管後提示重新整理（首次安裝不提示）
@@ -11160,15 +11194,21 @@ if ('serviceWorker' in navigator) {
     showAppUpdateBanner();
   });
   navigator.serviceWorker.register('sw.js').then(reg => {
-    // 主動檢查新版：回前景、恢復連線與前景每小時各查一次，
-    // PWA 長時間不關閉也不必等瀏覽器導覽檢查（最長約 24 小時）
+    // 主動檢查新版：啟動立即查一次，回前景/恢復連線再查，前景
+    // 停留每 15 分鐘查一次，PWA 長時間不關閉也不必等瀏覽器
+    // 導覽檢查（最長約 24 小時）；60 秒節流避免事件連發重複查
+    let lastSwCheckAt = 0;
     const checkSwUpdate = () => {
       if (document.hidden || navigator.onLine === false) return;
+      if (Date.now() - lastSwCheckAt < 60000) return;
+      lastSwCheckAt = Date.now();
       reg.update().catch(() => {});
     };
+    checkSwUpdate(); // 啟動立即檢查，不等回前景或定時
     document.addEventListener('visibilitychange', checkSwUpdate);
+    window.addEventListener('pageshow', checkSwUpdate);
     window.addEventListener('online', checkSwUpdate);
-    setInterval(checkSwUpdate, 60 * 60 * 1000);
+    setInterval(checkSwUpdate, 15 * 60 * 1000);
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
       if (!nw) return;
@@ -11375,7 +11415,7 @@ function renderHR() {
     t('hrHintSkip') + '<br>' + t('hrHintDailyPay') + '</div>' +
     hrField('attDate', t('date'),
       (hrAttFormState && hrAttFormState.date) ||
-        hrData.serverDate.replace(/\//g, '-'), 'date') +
+        inputDateStr(hrData.serverDate), 'date') +
     batchEmps.map((e, i) => {
       const monthly = e.payType === '月薪';
       const opts = ['正常上班（不登錄）', '特休', '病假', '事假'];
@@ -11463,7 +11503,7 @@ function renderHR() {
     }
     if (saved > 0) refreshStatsCaches().catch(() => {});
   };
-  const today = hrData.serverDate;
+  const today = safeDateStr(hrData.serverDate);
   const attMonthEl = $('hrAttMonth');
   if (attMonthEl && !attMonthEl.value) {
     attMonthEl.value = today.slice(0, 7).replace('/', '-');
@@ -11756,10 +11796,12 @@ function calcPayrollRows(month) {
 function renderPayroll() {
   if (guardClear(can('finance', 'hr'), ['hrPayrollList'])) return;
   if (!hrData) return;
-  if (!$('payrollMonth').value && hrData.serverDate) {
-    $('payrollMonth').value = hrData.serverDate.slice(0, 7).replace('/', '-');
+  if (!$('payrollMonth').value) {
+    $('payrollMonth').value =
+      safeDateStr(hrData.serverDate).slice(0, 7).replace('/', '-');
   }
-  const month = ($('payrollMonth').value || hrData.serverDate.slice(0, 7))
+  const month = ($('payrollMonth').value ||
+      safeDateStr(hrData.serverDate).slice(0, 7))
     .replace('-', '/');
   const rows = calcPayrollRows(month);
   $('hrPayrollList').innerHTML = rows.length ? rows.map(r =>
