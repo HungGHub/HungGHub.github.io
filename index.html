@@ -38,29 +38,42 @@
     font-family: -apple-system, "Segoe UI", "Noto Sans TC", "Noto Sans", sans-serif;
     background: linear-gradient(180deg, #eef4ee 0, var(--bg) 220px); color: var(--text); min-height: 100vh;
   }
+  /* 表頭舊樣式（使用者 2026-12-21）：不隨捲動縮小。
+     第一列單列：標題左、操作者＋登出右；第二列：副標＋新系統標籤左、
+     變更密碼＋語言選單右（語言選單尺寸依舊版）。 */
   header {
     background: linear-gradient(135deg, #1a7a3c, var(--green-dark));
     color: #fff; padding: 14px max(var(--page-pad), calc((100% - var(--content-w)) / 2 + var(--page-pad)));
     position: sticky; top: 0; z-index: 10;
     box-shadow: 0 2px 10px rgba(20, 83, 45, .35);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title user" "meta side";
+    column-gap: 8px; row-gap: 6px; align-items: center;
   }
-  .header-top {
-    width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-    min-width: 0;
-  }
-  .header-top > div { min-width: 0; flex: 1 1 auto; }
+  header .title { grid-area: title; }
   .header-meta {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 3px;
-    min-width: 0;
+    grid-area: meta; display: flex; align-items: center; flex-wrap: nowrap;
+    gap: 8px; min-width: 0; line-height: 1.4;
+  }
+  .header-side {
+    grid-area: side; display: flex; align-items: center; justify-content: flex-end;
+    flex-wrap: wrap; gap: 6px; min-width: 0;
   }
   .header-user {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    flex-wrap: nowrap; margin-top: 10px; font-size: 16px; width: 100%;
+    grid-area: user; display: flex; align-items: center; justify-content: flex-end;
+    gap: 8px; flex-wrap: wrap; font-size: 16px; min-width: 0;
   }
-  .header-user > div { min-width: 0; flex: 1 1 auto; }
-  .header-user > div:last-child {
-    flex: none; display: flex; align-items: center; justify-content: flex-end;
+  /* 未登入依舊版：標題左、語言選單右上，副標在標題下；無變更密碼 */
+  header:has(> .header-user.hidden) {
+    grid-template-areas: "title side" "meta meta";
   }
+  header:has(> .header-user.hidden) #changePwBtn { display: none; }
+  /* 非中文標籤較長：副標＋標籤佔滿一列，變更密碼＋語言選單下一列靠右，
+     避免擠掉副標；中文維持兩列 */
+  html:not([lang="zh-Hant"]) header:not(:has(> .header-user.hidden)) {
+    grid-template-areas: "title user" "meta meta" "side side";
+  }
+  html:not([lang="zh-Hant"]) .header-side { flex-wrap: nowrap; }
   header .pending {
     display: inline-block; max-width: 100%; vertical-align: middle;
     color: #713f12; background: #fde68a; font-size: 14px; font-weight: 700;
@@ -72,10 +85,11 @@
     background: rgba(255,255,255,.18); border: none; color: #fff;
   }
   header .title { font-size: 20px; font-weight: 700; line-height: 1.25; }
-  header .subtitle { font-size: 14px; opacity: .85; }
-  .backend-mode { display: inline-block; font-size: 13px; font-weight: 700;
-    padding: 1px 9px; border-radius: 999px; line-height: 1.45;
-    max-width: 100%; overflow-wrap: anywhere;
+  header .subtitle { font-size: 14px; opacity: .85; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 新系統標籤與副標同列、不換行，高度不超過副標行高，不撐高表頭 */
+  .backend-mode { display: inline-block; flex: none; font-size: 12px; font-weight: 700;
+    padding: 0 8px; border-radius: 999px; line-height: 1.4; white-space: nowrap;
     background: #fde68a; color: #713f12; }
   .backend-mode.old { background: #fee2e2; color: #991b1b; }
   .install-hint { font-size: 15px; color: var(--muted); margin-top: 10px;
@@ -216,25 +230,6 @@
     top: calc(var(--header-h, 124px) + var(--subtab-h, 72px) + 14px);
     box-shadow: 0 2px 10px rgba(26, 43, 30, .16);
   }
-  header.compact { padding: 8px max(var(--page-pad), calc((100% - var(--content-w)) / 2 + var(--page-pad))); display: flex; flex-direction: column;
-    align-items: stretch; gap: 2px; }
-  header.compact .header-user { width: 100%; }
-  /* compact 仍保留操作者名稱＋登出（凍結表頭規格），只隱藏副標/語言/改密碼 */
-  header.compact .subtitle, header.compact select,
-  header.compact #changePwBtn { display: none; }
-  header.compact .header-meta { margin-top: 2px; }
-  header.compact .backend-mode { font-size: 12px; padding: 0 8px; }
-  header.compact .header-top { flex: 1 1 auto; min-width: 0; }
-  header.compact .header-user > div:last-child { flex: none; }
-  header.compact #operatorName {
-    display: inline-block; max-width: 30vw; overflow: hidden;
-    text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
-  }
-  header.compact .title { min-width: 0; }
-  header.compact { flex-wrap: wrap; }
-  header.compact .header-user { flex: 0 1 auto; min-width: 0; }
-  header.compact .header-user { margin-top: 0; }
-  header.compact .title { font-size: 16px; line-height: 1.3; }
   header .title { display: flex; align-items: center; gap: 8px; }
   header .title svg { flex: none; }
   header .title span { min-width: 0; overflow-wrap: anywhere; }
@@ -291,11 +286,9 @@
     #financeTabbar button svg { width: 20px; height: 20px; }
     /* 窄螢幕：表頭待送出 pill 與底部導覽長標籤防擠壓/截斷 */
     header { padding: 12px max(var(--page-pad), calc((100% - var(--content-w)) / 2 + var(--page-pad))); }
-    header .title { font-size: 16px; }
-    header.compact .title { font-size: 15px; }
-    header select { max-width: 92px; font-size: 14px; padding: 6px; }
+    header select { max-width: 112px; font-size: 15px; }
     .header-user { gap: 6px; font-size: 15px; }
-    header .pending { font-size: 14px; padding: 2px 8px; margin-left: 4px; }
+    header .pending { font-size: 13px; padding: 2px 8px; margin-left: 4px; }
     header button.ghost { padding: 10px 10px; font-size: 14px; }
     #tabbar { padding-left: 3px; padding-right: 3px; }
     #tabbar button { font-size: 14px; padding: 6px 1px; }
@@ -657,11 +650,14 @@
 </head>
 <body>
 <header id="appHeader">
-  <div class="header-top">
-    <div>
-      <div class="title"><svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#ffffff" fill-opacity="0.18"/><ellipse cx="256" cy="276" rx="128" ry="162" fill="#fff7e6"/><ellipse cx="256" cy="300" rx="64" ry="64" fill="#f59e0b"/></svg><span data-i18n="appTitle">振馨畜牧場管理系統</span></div>
-      <div class="header-meta"><span class="subtitle" id="pageSubtitle">登入</span><span class="backend-mode" id="backendMode"></span></div>
-    </div>
+  <div class="title"><svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#ffffff" fill-opacity="0.18"/><ellipse cx="256" cy="276" rx="128" ry="162" fill="#fff7e6"/><ellipse cx="256" cy="300" rx="64" ry="64" fill="#f59e0b"/></svg><span data-i18n="appTitle">振馨畜牧場管理系統</span></div>
+  <div class="header-user hidden" id="headerUser">
+    <span id="operatorName"></span><span class="pending" id="pendingInfo"></span><button class="ghost hidden" id="pendingManageBtn" type="button"></button>
+    <button class="ghost" id="logoutBtn" data-i18n="logout">登出</button>
+  </div>
+  <div class="header-meta"><span class="subtitle" id="pageSubtitle">登入</span><span class="backend-mode" id="backendMode"></span></div>
+  <div class="header-side">
+    <button class="ghost" id="changePwBtn" data-i18n="changePassword">變更密碼</button>
     <select id="langSelect" aria-label="語言">
       <option value="zh-TW">繁體中文</option>
       <option value="vi">Tiếng Việt</option>
@@ -670,13 +666,6 @@
       <option value="th">ภาษาไทย</option>
       <option value="fil">Filipino</option>
     </select>
-  </div>
-  <div class="header-user hidden" id="headerUser">
-    <div><span id="operatorName"></span> <span class="pending" id="pendingInfo"></span> <button class="ghost hidden" id="pendingManageBtn" type="button"></button></div>
-    <div style="display:flex;gap:8px">
-      <button class="ghost" id="changePwBtn" data-i18n="changePassword">變更密碼</button>
-      <button class="ghost" id="logoutBtn" data-i18n="logout">登出</button>
-    </div>
   </div>
 </header>
 
@@ -1693,7 +1682,7 @@ const I18N = {
     submitSuccess: '送出成功', todaySubmitted: '今天已由 {name} 填報，再送出將以最新一筆為準',
     duplicateConfirm: '這一天已經有填報紀錄，再送出將以最新一筆為準。確定要送出嗎？',
     queuedOffline: '目前沒有網路，已先存在手機，連上網路後會自動送出',
-    backendNeon: '新系統（Neon）', backendOld: '舊系統（試算表）', installApp: '安裝到主畫面', installIosHint: 'iPhone/iPad：點 Safari 分享按鈕，再選「加入主畫面」。', queuedTimeout: '連線逾時，資料可能已送達；已先存在手機待確認送出，請勿修改內容重複填報', queuedEntryOffline: '目前沒有網路，這筆登錄已先存在手機，連上網路後會自動送出', queueEntryDeleteConfirm: '刪除這筆待送出登錄？{action} {date}', entryQueueSent: '待送出登錄已送出 {n} 筆',
+    backendNeon: '新系統', backendOld: '舊系統（試算表）', installApp: '安裝到主畫面', installIosHint: 'iPhone/iPad：點 Safari 分享按鈕，再選「加入主畫面」。', queuedTimeout: '連線逾時，資料可能已送達；已先存在手機待確認送出，請勿修改內容重複填報', queuedEntryOffline: '目前沒有網路，這筆登錄已先存在手機，連上網路後會自動送出', queueEntryDeleteConfirm: '刪除這筆待送出登錄？{action} {date}', entryQueueSent: '待送出登錄已送出 {n} 筆',
     queueSaveFailed: '手機儲存空間不足或無法寫入，這筆填報尚未保存，請勿關閉頁面，連上網路後重新送出',
     pendingSync: '有 {n} 筆待送出', networkError: '網路錯誤，請檢查連線後再試',
     sessionExpired: '登入已逾時，請重新登入', loginFailed: '帳號或密碼錯誤',
@@ -1975,7 +1964,7 @@ const I18N = {
     todaySubmitted: 'Hôm nay {name} đã báo cáo, gửi lại sẽ lấy bản mới nhất',
     duplicateConfirm: 'Ngày này đã có báo cáo, gửi lại sẽ lấy bản mới nhất. Bạn chắc chắn muốn gửi?',
     queuedOffline: 'Không có mạng, đã lưu vào điện thoại, sẽ tự gửi khi có mạng',
-    backendNeon: 'Hệ thống mới (Neon)', backendOld: 'Hệ thống cũ (bảng tính)', installApp: 'Cài đặt lên màn hình chính', installIosHint: 'iPhone/iPad: chạm nút Chia sẻ trong Safari, rồi chọn Thêm vào MH chính.', queuedTimeout: 'Hết thời gian kết nối, dữ liệu có thể đã đến; đã lưu trên điện thoại để gửi xác nhận, đừng sửa nội dung rồi gửi lại', queuedEntryOffline: 'Hiện không có mạng, bản ghi này đã lưu trên điện thoại và sẽ tự gửi khi có mạng', queueEntryDeleteConfirm: 'Xóa bản ghi đang chờ gửi này? {action} {date}', entryQueueSent: 'Đã gửi {n} bản ghi đang chờ',
+    backendNeon: 'Hệ thống mới', backendOld: 'Hệ thống cũ (bảng tính)', installApp: 'Cài đặt lên màn hình chính', installIosHint: 'iPhone/iPad: chạm nút Chia sẻ trong Safari, rồi chọn Thêm vào MH chính.', queuedTimeout: 'Hết thời gian kết nối, dữ liệu có thể đã đến; đã lưu trên điện thoại để gửi xác nhận, đừng sửa nội dung rồi gửi lại', queuedEntryOffline: 'Hiện không có mạng, bản ghi này đã lưu trên điện thoại và sẽ tự gửi khi có mạng', queueEntryDeleteConfirm: 'Xóa bản ghi đang chờ gửi này? {action} {date}', entryQueueSent: 'Đã gửi {n} bản ghi đang chờ',
     queueSaveFailed: 'Bộ nhớ điện thoại không đủ hoặc không ghi được. Báo cáo này chưa được lưu; đừng đóng trang và hãy gửi lại khi có mạng',
     pendingSync: 'Có {n} báo cáo chờ gửi', networkError: 'Lỗi mạng, vui lòng kiểm tra kết nối',
     sessionExpired: 'Phiên đăng nhập hết hạn, vui lòng đăng nhập lại',
@@ -2258,7 +2247,7 @@ const I18N = {
     todaySubmitted: 'Hari ini sudah dilaporkan oleh {name}, kiriman terbaru yang dipakai',
     duplicateConfirm: 'Tanggal ini sudah ada laporan, kiriman terbaru yang dipakai. Yakin kirim?',
     queuedOffline: 'Tidak ada jaringan, tersimpan di ponsel, akan terkirim otomatis',
-    backendNeon: 'Sistem baru (Neon)', backendOld: 'Sistem lama (spreadsheet)', installApp: 'Pasang ke layar utama', installIosHint: 'iPhone/iPad: ketuk tombol Bagikan di Safari, lalu pilih Tambah ke Layar Utama.', queuedTimeout: 'Koneksi habis waktu, data mungkin sudah terkirim; tersimpan di ponsel untuk dikirim ulang sebagai konfirmasi, jangan ubah isi lalu kirim lagi', queuedEntryOffline: 'Saat ini tidak ada jaringan, catatan ini tersimpan di ponsel dan akan terkirim otomatis saat online', queueEntryDeleteConfirm: 'Hapus catatan menunggu kirim ini? {action} {date}', entryQueueSent: '{n} catatan menunggu telah terkirim',
+    backendNeon: 'Sistem baru', backendOld: 'Sistem lama (spreadsheet)', installApp: 'Pasang ke layar utama', installIosHint: 'iPhone/iPad: ketuk tombol Bagikan di Safari, lalu pilih Tambah ke Layar Utama.', queuedTimeout: 'Koneksi habis waktu, data mungkin sudah terkirim; tersimpan di ponsel untuk dikirim ulang sebagai konfirmasi, jangan ubah isi lalu kirim lagi', queuedEntryOffline: 'Saat ini tidak ada jaringan, catatan ini tersimpan di ponsel dan akan terkirim otomatis saat online', queueEntryDeleteConfirm: 'Hapus catatan menunggu kirim ini? {action} {date}', entryQueueSent: '{n} catatan menunggu telah terkirim',
     queueSaveFailed: 'Penyimpanan ponsel penuh atau tidak dapat ditulis. Laporan ini belum tersimpan; jangan tutup halaman dan kirim ulang saat online',
     pendingSync: 'Ada {n} laporan menunggu terkirim',
     networkError: 'Kesalahan jaringan, periksa koneksi Anda',
@@ -2542,7 +2531,7 @@ const I18N = {
     todaySubmitted: 'Already reported today by {name}; the latest submission counts',
     duplicateConfirm: 'This date already has a report; the latest submission counts. Submit anyway?',
     queuedOffline: 'No network. Saved on this phone and will send automatically when online',
-    backendNeon: 'New system (Neon)', backendOld: 'Old system (spreadsheet)', installApp: 'Install on home screen', installIosHint: 'On iPhone/iPad: tap Share in Safari, then Add to Home Screen.', queuedTimeout: 'Connection timed out; the report may have arrived. It is saved on this phone for confirmation resend, do not edit and resubmit.', queuedEntryOffline: 'No network right now. This entry is saved on this phone and will send automatically when back online.', queueEntryDeleteConfirm: 'Delete this pending entry? {action} {date}', entryQueueSent: 'Sent {n} pending entries',
+    backendNeon: 'New system', backendOld: 'Old system (spreadsheet)', installApp: 'Install on home screen', installIosHint: 'On iPhone/iPad: tap Share in Safari, then Add to Home Screen.', queuedTimeout: 'Connection timed out; the report may have arrived. It is saved on this phone for confirmation resend, do not edit and resubmit.', queuedEntryOffline: 'No network right now. This entry is saved on this phone and will send automatically when back online.', queueEntryDeleteConfirm: 'Delete this pending entry? {action} {date}', entryQueueSent: 'Sent {n} pending entries',
     queueSaveFailed: 'Phone storage is full or unavailable. This report was not saved; keep this page open and submit again when online',
     pendingSync: '{n} report(s) waiting to send',
     networkError: 'Network error, please check your connection',
@@ -2826,7 +2815,7 @@ const I18N = {
     todaySubmitted: 'วันนี้ {name} รายงานแล้ว ส่งอีกครั้งจะใช้รายการล่าสุด',
     duplicateConfirm: 'วันนี้มีรายงานแล้ว ส่งอีกครั้งจะใช้รายการล่าสุด ยืนยันการส่งหรือไม่?',
     queuedOffline: 'ไม่มีเครือข่าย บันทึกในโทรศัพท์แล้ว จะส่งอัตโนมัติเมื่อมีสัญญาณ',
-    backendNeon: 'ระบบใหม่ (Neon)', backendOld: 'ระบบเก่า (สเปรดชีต)', installApp: 'ติดตั้งบนหน้าจอหลัก', installIosHint: 'iPhone/iPad: แตะปุ่มแชร์ใน Safari แล้วเลือกเพิ่มไปยังหน้าจอโฮม', queuedTimeout: 'การเชื่อมต่อหมดเวลา ข้อมูลอาจส่งถึงแล้ว บันทึกไว้ในโทรศัพท์เพื่อส่งยืนยัน อย่าแก้เนื้อหาแล้วส่งซ้ำ', queuedEntryOffline: 'ขณะนี้ไม่มีเครือข่าย รายการนี้บันทึกไว้ในโทรศัพท์และจะส่งอัตโนมัติเมื่อกลับมาออนไลน์', queueEntryDeleteConfirm: 'ลบรายการที่รอส่งนี้? {action} {date}', entryQueueSent: 'ส่งรายการที่รอ {n} รายการแล้ว',
+    backendNeon: 'ระบบใหม่', backendOld: 'ระบบเก่า (สเปรดชีต)', installApp: 'ติดตั้งบนหน้าจอหลัก', installIosHint: 'iPhone/iPad: แตะปุ่มแชร์ใน Safari แล้วเลือกเพิ่มไปยังหน้าจอโฮม', queuedTimeout: 'การเชื่อมต่อหมดเวลา ข้อมูลอาจส่งถึงแล้ว บันทึกไว้ในโทรศัพท์เพื่อส่งยืนยัน อย่าแก้เนื้อหาแล้วส่งซ้ำ', queuedEntryOffline: 'ขณะนี้ไม่มีเครือข่าย รายการนี้บันทึกไว้ในโทรศัพท์และจะส่งอัตโนมัติเมื่อกลับมาออนไลน์', queueEntryDeleteConfirm: 'ลบรายการที่รอส่งนี้? {action} {date}', entryQueueSent: 'ส่งรายการที่รอ {n} รายการแล้ว',
     queueSaveFailed: 'พื้นที่เก็บข้อมูลในโทรศัพท์เต็มหรือเขียนไม่ได้ รายงานนี้ยังไม่ถูกบันทึก กรุณาอย่าปิดหน้านี้และส่งอีกครั้งเมื่อมีสัญญาณ',
     pendingSync: 'มี {n} รายการรอส่ง', networkError: 'ข้อผิดพลาดเครือข่าย โปรดตรวจสอบการเชื่อมต่อ',
     sessionExpired: 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่',
@@ -3109,7 +3098,7 @@ const I18N = {
     todaySubmitted: 'Naiulat na ngayon ni {name}; ang pinakabago ang bibilangin',
     duplicateConfirm: 'May ulat na sa petsang ito; ang pinakabago ang bibilangin. Isumite pa rin?',
     queuedOffline: 'Walang network. Naka-save sa telepono at awtomatikong ipapadala kapag online',
-    backendNeon: 'Bagong sistema (Neon)', backendOld: 'Lumang sistema (spreadsheet)', installApp: 'I-install sa home screen', installIosHint: 'Sa iPhone/iPad: i-tap ang Share sa Safari, tapos Add to Home Screen.', queuedTimeout: 'Nag-time out ang koneksyon; maaaring dumating na ang report. Naka-save ito sa phone para sa confirmation resend, huwag baguhin at isumite ulit.', queuedEntryOffline: 'Walang network ngayon. Naka-save ang entry na ito sa phone at awtomatikong ipapadala pag online na.', queueEntryDeleteConfirm: 'Burahin ang pending entry na ito? {action} {date}', entryQueueSent: 'Naipadala ang {n} pending entries',
+    backendNeon: 'Bagong sistema', backendOld: 'Lumang sistema (spreadsheet)', installApp: 'I-install sa home screen', installIosHint: 'Sa iPhone/iPad: i-tap ang Share sa Safari, tapos Add to Home Screen.', queuedTimeout: 'Nag-time out ang koneksyon; maaaring dumating na ang report. Naka-save ito sa phone para sa confirmation resend, huwag baguhin at isumite ulit.', queuedEntryOffline: 'Walang network ngayon. Naka-save ang entry na ito sa phone at awtomatikong ipapadala pag online na.', queueEntryDeleteConfirm: 'Burahin ang pending entry na ito? {action} {date}', entryQueueSent: 'Naipadala ang {n} pending entries',
     queueSaveFailed: 'Puno o hindi maisulat ang storage ng telepono. Hindi pa na-save ang ulat na ito; huwag isara ang page at isumite ulit kapag online',
     pendingSync: 'May {n} ulat na naghihintay ipadala',
     networkError: 'Error sa network, pakisuri ang koneksyon',
@@ -3744,7 +3733,7 @@ function syncHeaderHeight() {
   }
 }
 window.addEventListener('resize', syncHeaderHeight);
-// 表頭高度變化（登入顯示操作者列、切語言標題換行、compact 切換）即時同步，
+// 表頭高度變化（登入顯示操作者、切語言標題換行）即時同步，
 // 避免 sticky 子頁籤以舊高度吸附被表頭遮住
 if (typeof ResizeObserver !== 'undefined') {
   const headerRo = new ResizeObserver(() => syncHeaderHeight());
@@ -12215,7 +12204,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v223';
+const APP_VERSION = 'v224';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
