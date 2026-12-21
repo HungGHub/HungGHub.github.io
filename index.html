@@ -3766,8 +3766,7 @@ if (typeof ResizeObserver !== 'undefined') {
 // （headerUser 隱藏）不縮小，語言選單保持可用。
 let headerCompact = false;
 let headerAnimTimer = null;
-const HEADER_MOVERS = ['#operatorName', '#pendingInfo', /* 標題＋路徑固定原地，不參與 FLIP 位移 */
-  '#pendingManageBtn', '#logoutBtn'];
+const HEADER_MOVERS = ['#pendingInfo', '#pendingManageBtn']; /* 標題＋路徑固定原地；名字＋登出直接顯示不滑動（使用者 2026-12-21） */
 function cleanupHeaderAnim(header) {
   if (headerAnimTimer) { clearTimeout(headerAnimTimer); headerAnimTimer = null; }
   header.classList.remove('header-animating');
@@ -12347,7 +12346,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v230';
+const APP_VERSION = 'v231';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
