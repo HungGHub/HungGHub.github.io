@@ -9127,7 +9127,7 @@ function calcWeeklySettlement(range, list, customer) {
     oldBoxes = Math.round(totalBoxes / 7 * 3);
     newBoxes = totalBoxes - oldBoxes;
   }
-  const eggDeductions = ((salesStatsData && salesStatsData.expenses) || [])
+  let eggDeductions = ((salesStatsData && salesStatsData.expenses) || [])
     .filter(e => e.date >= range.start && e.date <= range.end &&
       isEggDeductExpense(e) && (!customer || e.customer === customer));
   let eggDeductTotal = eggDeductions.reduce((sum, e) => sum + (e.amount || 0), 0);
@@ -9168,6 +9168,12 @@ function calcWeeklySettlement(range, list, customer) {
     : Math.round(oldBoxes * oldPrice * 20 + newBoxes * newPrice * 20 -
         brokenDeductTotal) - eggDeductTotal;
   if (saved) {
+    // 已封存週若支出明細未帶客戶而被分客戶篩掉，改用封存扣抵明細
+    // （settlement_deductions），避免紙箱等蛋款扣除在志高商行下消失。
+    if (!eggDeductions.length && saved.deductDetail &&
+        Array.isArray(saved.deductDetail.eggDeductItems)) {
+      eggDeductions = saved.deductDetail.eggDeductItems;
+    }
     // 已封存週明細顯示封存值，不以目前價格/參數重算覆蓋
     amount = saved.amount;
     if (saved.eggDeductTotal !== '' && saved.eggDeductTotal != null &&
@@ -13232,7 +13238,7 @@ if (token) {
 if (API_MODE === 'old') {
   showBanner('warn', t('oldModeReadOnly'), { persistent: true });
 }
-const APP_VERSION = 'v245';
+const APP_VERSION = 'v246';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
