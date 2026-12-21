@@ -1102,10 +1102,6 @@
             <input type="date" id="expenseCheckDue" />
           </label>
         </div>
-        <label class="field">
-          <span data-i18n="checkAmount">支票金額</span>
-          <input type="number" inputmode="decimal" min="0" step="any" id="expenseCheckAmount" value="0" />
-        </label>
       </div>
       <label class="field" style="margin-top:12px">
         <span data-i18n="note">備註</span>
@@ -8771,7 +8767,7 @@ async function submitRecordEdit() {
       amount: editNum('efAmount'), note: editVal('efNote'),
       check: editVal('efPayment') === '支票' ? {
         number: editVal('efCheckNo'), dueDate: editDate('efCheckDue'),
-        amount: editNum('efCheckAmount') } : null };
+        amount: editNum('efAmount') } : null };
     if (payload.check && !payload.check.number) {
       showBanner('error', t('checkNoRequired')); return;
     }
@@ -8779,7 +8775,7 @@ async function submitRecordEdit() {
       showBanner('error', t('fieldRequired', { field: t('checkDue') })); return;
     }
     if (payload.check && !(payload.check.amount > 0)) {
-      showBanner('error', t('fieldRequired', { field: t('checkAmount') })); return;
+      showBanner('error', t('amountRequired')); return;
     }
     if (!payload.category) { showBanner('error', t('categoryRequired')); return; }
     if (editVal('efVendor') === '__other' && !payload.vendor) {
@@ -8798,8 +8794,8 @@ async function submitRecordEdit() {
     feed: [['efPrice', 'unitPrice'], ['efWeight', 'netWeight'],
       ['efFreight', 'freight'], ['efSpecialTotal', 'specialTotal'],
       ['efSpecialDeduction', 'specialDeduction']],
-    expense: [['efAmount', 'expenseAmount'], ['efCheckAmount', 'checkAmount']],
-    income: [['efAmount', 'expenseAmount'], ['efCheckAmount', 'checkAmount']],
+    expense: [['efAmount', 'expenseAmount']],
+    income: [['efAmount', 'expenseAmount']],
     price: [['efPrice', 'eggPrice']]
   }[type] || [];
   if (!validateNumberFields(editNumberFields)) return;
@@ -8970,17 +8966,12 @@ function openMiscEdit(type, id) {
     efText('efCheckNo', 'checkNo', e.check ? (e.check.number || e.check.no) : '') +
     efDate('efCheckDue', 'checkDue', e.check ? (e.check.dueDate || e.check.due) : '') +
     '</div>' +
-    efNum('efCheckAmount', 'checkAmount', e.check ? e.check.amount : e.amount) +
     '</div>' +
     efNote('efNote', 'note', e.note));
   const paySel = $('efPayment');
   if (paySel) paySel.addEventListener('change', () => {
     const wrap = $('efCheckFields');
     if (wrap) wrap.classList.toggle('hidden', paySel.value !== '支票');
-    if (paySel.value === '支票' && $('efCheckAmount') &&
-        !Number($('efCheckAmount').value)) {
-      $('efCheckAmount').value = editNum('efAmount');
-    }
   });
   const vendorSel = $('efVendor');
   if (vendorSel) vendorSel.addEventListener('change', () => {
@@ -11081,36 +11072,24 @@ function syncMiscCheckFields() {
   if (!wrap) return;
   const show = $('expensePayment') && $('expensePayment').value === '支票';
   wrap.classList.toggle('hidden', !show);
-  if (show) {
-    const amt = $('expenseCheckAmount');
-    if (amt && amt.dataset.auto !== '0' &&
-        (!Number(amt.value) || amt.dataset.auto === '1')) {
-      amt.value = num('expenseAmount') || 0;
-      amt.dataset.auto = '1';
-    }
-  }
 }
 function miscCheckPayload() {
   if (!$('expensePayment') || $('expensePayment').value !== '支票') return null;
   return { number: $('expenseCheckNo').value.trim(),
     dueDate: $('expenseCheckDue').value.replace(/-/g, '/'),
-    amount: num('expenseCheckAmount') };
+    amount: num('expenseAmount') };
 }
 function miscCheckMissing() {
   const c = miscCheckPayload();
   if (!c) return '';
   if (!c.number) return t('checkNoRequired');
   if (!c.dueDate) return t('fieldRequired', { field: t('checkDue') });
-  if (!(c.amount > 0)) return t('fieldRequired', { field: t('checkAmount') });
+  if (!(c.amount > 0)) return t('amountRequired');
   return '';
 }
 function resetMiscCheck() {
   if ($('expenseCheckNo')) $('expenseCheckNo').value = '';
   if ($('expenseCheckDue')) $('expenseCheckDue').value = '';
-  if ($('expenseCheckAmount')) {
-    $('expenseCheckAmount').value = 0;
-    delete $('expenseCheckAmount').dataset.auto;
-  }
   syncMiscCheckFields();
 }
 
@@ -13308,10 +13287,6 @@ $('expenseVendor').addEventListener('change', () => {
 });
 $('expensePayment').addEventListener('change', syncMiscCheckFields);
 $('expenseAmount').addEventListener('input', syncMiscCheckFields);
-$('expenseCheckAmount').addEventListener('input', () => {
-  $('expenseCheckAmount').dataset.auto = '0';
-});
-$('expenseCheckAmount').addEventListener('focus', () => $('expenseCheckAmount').select());
 ['saleNormal', 'saleBroken'].forEach(id => {
   $(id).addEventListener('input', updateSaleEst);
   $(id).addEventListener('focus', () => $(id).select());
@@ -13443,7 +13418,7 @@ if (token) {
 if (API_MODE === 'old') {
   showBanner('warn', t('oldModeReadOnly'), { persistent: true });
 }
-const APP_VERSION = 'v249';
+const APP_VERSION = 'v250';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
