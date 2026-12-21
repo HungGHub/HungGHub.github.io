@@ -111,7 +111,9 @@
   .house {
     border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
     background: linear-gradient(180deg, #ffffff, #f4f9f4);
+    display: flex; flex-direction: column; height: 100%; box-sizing: border-box;
   }
+  .house input { margin-top: auto; }
   .house .name { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
   .house .ref { font-size: 14px; color: var(--muted); min-height: 16px; margin-bottom: 6px; }
   .house .ref span { display: block; min-width: 0; overflow-wrap: anywhere; }
@@ -4289,7 +4291,7 @@ function buildGrids() {
     let lossHtml = '';
     for (let i = 1; i <= 7; i++) {
       const refParts = [];
-      if (remaining[i]) refParts.push(t('birdsOnHand') + ': ' + escapeHtml(remaining[i]));
+      refParts.push(t('birdsOnHand') + ': ' + escapeHtml(remaining[i] != null ? remaining[i] : 0));
       if (y) refParts.push(t('yesterday') + ': ' + escapeHtml((y.loss || {})[i] || 0));
       lossHtml += houseCell('loss' + i, t('house', { n: i }),
         refParts.map(p => '<span>' + p + '</span>').join(''), 'birds', true);
@@ -12206,7 +12208,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v220';
+const APP_VERSION = 'v221';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
