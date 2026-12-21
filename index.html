@@ -676,6 +676,9 @@
   .wx-group { margin-top: 18px; }
   /* 動態表單（人事/預存）：提示與標籤間距與全站 label.field 一致 */
   .hint { font-size: 15px; color: var(--muted); margin-bottom: 12px; }
+  .trunc-note { background: var(--warn-bg); color: var(--warn-text);
+    font-size: 16px; line-height: 1.6; padding: 12px; border-radius: 12px;
+    margin-bottom: 12px; }
   .field-label { display: block; font-size: 15px; color: var(--muted); margin-bottom: 6px; }
   .deposit-check-row { margin-bottom: 6px; }
   #eggDepositSection .mode-bar { margin-bottom: 12px; }
@@ -940,6 +943,7 @@
     <div class="card" style="margin-top:14px">
       <h2 data-i18n="recentSales">最近銷售</h2>
       <div id="salesRecentFilter"></div>
+      <div id="recentSalesTruncNote"></div>
       <div id="recentSales"></div>
     </div>
   </div>
@@ -961,6 +965,7 @@
     <div class="card" style="margin-top:14px">
       <h2 data-i18n="recentPrices">最近蛋價</h2>
       <div id="pricesRecentFilter"></div>
+      <div id="recentPricesTruncNote"></div>
       <div id="recentPrices"></div>
     </div>
   </div>
@@ -1042,6 +1047,7 @@
     <div class="card" style="margin-top:14px">
       <h2 data-i18n="recentFeeds">最近進貨</h2>
       <div id="feedsRecentFilter"></div>
+      <div id="recentFeedsTruncNote"></div>
       <div id="recentFeeds"></div>
     </div>
   </div>
@@ -1116,6 +1122,7 @@
     <div class="card" style="margin-top:14px">
       <h2 id="recentTitle" data-i18n="recentExpenses">最近支出</h2>
       <div id="expensesRecentFilter"></div>
+      <div id="recentExpensesTruncNote"></div>
       <div id="recentExpenses"></div>
     </div>
   </div>
@@ -1184,6 +1191,7 @@
     </div>
     <div class="card">
       <h2 data-i18n="recentTransfers">最近移入紀錄</h2>
+      <div id="recentTransfersTruncNote"></div>
       <div id="recentTransfers"></div>
     </div>
     <div class="card" id="batchFormCard">
@@ -1350,6 +1358,7 @@
     </nav>
   <!-- 產蛋統計 -->
   <div id="subStats" class="hidden">
+    <div id="eggTruncNote"></div>
     <div class="card" id="alertCard">
       <h2 data-i18n="alerts">異常提醒</h2>
       <div id="alertList"></div>
@@ -1383,6 +1392,7 @@
   </div>
   <!-- 損耗統計 -->
   <div id="subLoss" class="hidden">
+    <div id="lossTruncNote"></div>
     <div class="card">
       <div class="stat-grid" id="lossOverview"></div>
     </div>
@@ -1402,6 +1412,7 @@
   </div>
   <!-- 銷售統計 -->
   <div id="subSalesStats" class="hidden">
+    <div id="salesTruncNote"></div>
     <div class="card">
       <div class="stat-grid" id="salesOverview"></div>
     </div>
@@ -1430,6 +1441,7 @@
   </div>
   <!-- 飼料統計 -->
   <div id="subFeedStats" class="hidden">
+    <div id="feedTruncNote"></div>
     <div class="card">
       <div class="stat-grid" id="feedOverview"></div>
     </div>
@@ -1457,6 +1469,7 @@
   </div>
   <!-- 雜項支出統計 -->
   <div id="subExpenseStats" class="hidden">
+    <div id="expenseTruncNote"></div>
     <div class="card">
       <div class="stat-grid" id="expenseOverview"></div>
     </div>
@@ -1497,16 +1510,19 @@
     <div id="finSettleView" class="hidden">
       <div class="card">
         <h2 data-i18n="weeklySettlement">週蛋款結算</h2>
+        <div id="settleTruncNote"></div>
         <div id="weeklySettlementCards"></div>
       </div>
     </div>
     <div id="finDepositView" class="hidden">
       <div class="card">
         <h2 data-i18n="eggDeposit">蛋款預存</h2>
+        <div id="depositTruncNote"></div>
         <div id="eggDepositSection"></div>
       </div>
     </div>
     <div id="finHRView" class="hidden">
+      <div id="hrTruncNote"></div>
       <div class="card" id="hrAttendanceCard"><h2 data-i18n="hrAttendanceEntry">出勤登錄（管理者）</h2>
         <div id="hrAttendanceForm"></div>
         <h2 data-i18n="hrAttendanceMonth">出勤紀錄</h2>
@@ -1824,6 +1840,12 @@ const API_URL = API_MODE === 'neon'
 function apiKey(base) {
   return API_MODE === 'neon' ? base + ':neon' : base;
 }
+// 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
+// build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
+// （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
+const APP_VERSION = 'v253';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v18-truncation';
+let apiBuildSeen = '';
 
 const I18N = {
   'zh-TW': {
@@ -2105,7 +2127,8 @@ const I18N = {
     wxRainHint: "降雨警示以逐小時預報判斷：提前窗內當日的降雨機率與累計雨量同時達到門檻才警示。",
     wxErrParams: "天氣參數不正確，請檢查座標與門檻數值",
     wxErrOrder: "紅色門檻須比警告門檻更嚴格，不可相等（陣風與高溫較高、低溫較低）",
-    errNameInUse: '員工姓名重複，請確認', errAccountInUse: '此帳號已綁定其他員工', errPendingApproval: '帳號待審核，請聯絡管理者', errAccountDisabled: '此帳號已停用，請聯絡管理者', errPaymentRequired: '請選擇付款方式', errSystemUnavailable: '系統暫時無法處理，請稍後再試或聯絡管理者', errDuplicateRecord: '資料重複，請確認後再試', logReloginAllDevices: '全裝置需重新登入', logDisabledSessionsRevoked: '已停用並撤銷全部登入（紀錄保留供稽核參照）', logNoNumber: '無單號', logCull: '淘汰', settleCustomerScope: "結算對象", settleWholeFarm: "全場（不分客戶）", settleCustomerHint: "分客戶結算只計該客戶銷售與該客戶預存；全場結算與分客戶結算不可同週並存。", voidSettlement: "作廢結算", voidSettlementReason: "作廢理由（必填）", confirmVoidSettlement: "確定作廢 {start} ~ {end} 的結算？作廢後將沖回預存扣抵，可重新結算存檔。", settlementVoided: "結算已作廢，可重新結算存檔", valVoided: "已作廢", depositCustomer: "預存對象", depositAdjust: "預存調整（管理者）", depositAdjustAmount: "調整金額（可負數）", depositAdjustHint: "正數增加預存、負數減少預存；調整會留下紀錄。", depositAdjustReason: "調整理由（必填）", depositAdjustSave: "送出調整", depositAdjusted: "預存調整已登錄", depositAdjustTarget: "調整對象", depositTransferTo: "轉移至", depositTransfer: "轉移預存", depositTransferred: "預存轉移已登錄", depositFillBalance: "帶入全部餘額", errAdjustAmountZero: "調整金額不可為 0，請填寫要增加或減少的金額；轉移請用下方轉移功能", errTransferAmount: "轉移金額必須大於 0", confirmDepositTransfer: "確定將 {from} 的預存 ${amount} 轉移至 {to}？", actTransferDeposit: "預存轉移", logDepositTransfer: "預存轉移", checkStatus: "支票狀態", checkPending: "待兌現", checkCleared: "已兌現", checkBounced: "已退票", checkBounceReason: "退票理由（必填）", confirmCheckStatus: "確定將支票 {no} 狀態改為「{status}」？退票將扣回預存，取消退票將沖回。", checkStatusSaved: "支票狀態已更新", correctionReason: "更正理由", correctionReasonPrompt: "此資料已封存/結算。請填寫更正理由（管理者）後再送出：", errPeriodLocked: "此資料已封存/結算，不可直接修改；請管理者填寫更正理由後以更正流程處理", errCorrectionReasonRequired: "請填寫更正理由", errAlreadyVoided: "該結算已作廢", actVoidWeeklySettlement: "結算作廢", actAdjustDeposit: "預存調整", actUpdateCheckStatus: "支票狀態更新", logVoided: "已作廢", logCheckBounced: "退票", logDepositAdjust: "預存調整", logCorrection: "更正", driver: '司機', driverEmpty: '未填', codeMiscVendor: '雜項廠商／對象', vendorManualAdd: '手動新增…', vendorManualRequired: '請輸入新廠商／對象', depositAllCustomers: '全部客戶（加總）', errSelectDepositCustomer: '請先選擇預存對象（全部客戶加總僅供查看）', checksUnit: '張', checkInfo: '支票資訊', vendorEmpty: '（未填）', confirmCheckDuePast: '支票到期日 {date} 已是過去日期，確定年份沒填錯嗎？仍要儲存嗎？'
+    errNameInUse: '員工姓名重複，請確認', errAccountInUse: '此帳號已綁定其他員工', errPendingApproval: '帳號待審核，請聯絡管理者', errAccountDisabled: '此帳號已停用，請聯絡管理者', errPaymentRequired: '請選擇付款方式', errSystemUnavailable: '系統暫時無法處理，請稍後再試或聯絡管理者', errDuplicateRecord: '資料重複，請確認後再試', logReloginAllDevices: '全裝置需重新登入', logDisabledSessionsRevoked: '已停用並撤銷全部登入（紀錄保留供稽核參照）', logNoNumber: '無單號', logCull: '淘汰', settleCustomerScope: "結算對象", settleWholeFarm: "全場（不分客戶）", settleCustomerHint: "分客戶結算只計該客戶銷售與該客戶預存；全場結算與分客戶結算不可同週並存。", voidSettlement: "作廢結算", voidSettlementReason: "作廢理由（必填）", confirmVoidSettlement: "確定作廢 {start} ~ {end} 的結算？作廢後將沖回預存扣抵，可重新結算存檔。", settlementVoided: "結算已作廢，可重新結算存檔", valVoided: "已作廢", depositCustomer: "預存對象", depositAdjust: "預存調整（管理者）", depositAdjustAmount: "調整金額（可負數）", depositAdjustHint: "正數增加預存、負數減少預存；調整會留下紀錄。", depositAdjustReason: "調整理由（必填）", depositAdjustSave: "送出調整", depositAdjusted: "預存調整已登錄", depositAdjustTarget: "調整對象", depositTransferTo: "轉移至", depositTransfer: "轉移預存", depositTransferred: "預存轉移已登錄", depositFillBalance: "帶入全部餘額", errAdjustAmountZero: "調整金額不可為 0，請填寫要增加或減少的金額；轉移請用下方轉移功能", errTransferAmount: "轉移金額必須大於 0", confirmDepositTransfer: "確定將 {from} 的預存 ${amount} 轉移至 {to}？", actTransferDeposit: "預存轉移", logDepositTransfer: "預存轉移", checkStatus: "支票狀態", checkPending: "待兌現", checkCleared: "已兌現", checkBounced: "已退票", checkBounceReason: "退票理由（必填）", confirmCheckStatus: "確定將支票 {no} 狀態改為「{status}」？退票將扣回預存，取消退票將沖回。", checkStatusSaved: "支票狀態已更新", correctionReason: "更正理由", correctionReasonPrompt: "此資料已封存/結算。請填寫更正理由（管理者）後再送出：", errPeriodLocked: "此資料已封存/結算，不可直接修改；請管理者填寫更正理由後以更正流程處理", errCorrectionReasonRequired: "請填寫更正理由", errAlreadyVoided: "該結算已作廢", actVoidWeeklySettlement: "結算作廢", actAdjustDeposit: "預存調整", actUpdateCheckStatus: "支票狀態更新", logVoided: "已作廢", logCheckBounced: "退票", logDepositAdjust: "預存調整", logCorrection: "更正", driver: '司機', driverEmpty: '未填', codeMiscVendor: '雜項廠商／對象', vendorManualAdd: '手動新增…', vendorManualRequired: '請輸入新廠商／對象', depositAllCustomers: '全部客戶（加總）', errSelectDepositCustomer: '請先選擇預存對象（全部客戶加總僅供查看）', checksUnit: '張', checkInfo: '支票資訊', vendorEmpty: '（未填）', confirmCheckDuePast: '支票到期日 {date} 已是過去日期，確定年份沒填錯嗎？仍要儲存嗎？',
+    truncatedHint: "資料量超過顯示上限，本頁僅顯示最近 {n} 筆，較早資料未列入計算", truncatedHintFrom: "資料量超過顯示上限，本頁僅顯示 {from} 之後的資料，較早資料未列入計算", apiBuildMismatch: "前後端版本不一致，請重新整理或重新開啟 App 更新", errPayrollMismatch: "薪資金額與後端計算 ${serverValue} 不符，請重新整理人事頁後再結算", errUnknownField: "資料含不支援欄位（{field}），請重新整理後再送出", actRestoreDrill: "還原演練", actMigration: "資料庫遷移", actSchemaMigrationsBackfill: "版本登記補登", actCleanupTestData: "測試資料清理", actCleanup: "資料清理", sheetSchemaMigrations: "資料庫版本登記", sheetDatabase: "資料庫", modeDrill: "演練", logBackfill: "補登"
   },
   'vi': {
     capacityWarning: 'Cảnh báo bảo trì dung lượng: ', errBrokenDeductionMissing: 'Tham số khấu trừ trứng vỡ bị thiếu hoặc không đúng; quản trị viên vui lòng đặt lại trong Cài đặt', errCapacityOrRange: 'Ghi thất bại (lỗi dung lượng hoặc phạm vi); vui lòng liên hệ quản trị viên', errIdempotencyPending: 'Lần đăng ký giống trước có thể đã được ghi nhưng phản hồi bị gián đoạn. Hãy kiểm tra hồ sơ gần đây xem đã có mục này chưa; đừng gửi lại ngay', errIdempotencyUnavailable: 'Đăng ký chưa được ghi. Vui lòng thử lại sau với cùng nội dung', errInvalidChecks: 'Danh sách séc không đúng định dạng. Kiểm tra số séc, ngày đến hạn và số tiền rồi thử lại', auditLoadOlder: 'Tải bản ghi cũ hơn', auditTotalCount: 'Tổng {n} bản ghi', actCapacityExtend: 'Tự động mở rộng dung lượng', actCapacitySlot: 'Tự động thêm vị trí thống kê', actCapacityExtendFailed: 'Mở rộng dung lượng thất bại', actSheetPermanent: 'Bảo trì bảng tính lâu dài',
@@ -2389,7 +2412,8 @@ const I18N = {
     wxRainHint: "Cảnh báo mưa theo dự báo từng giờ: xác suất mưa và lượng mưa tích lũy trong ngày trong khoảng cảnh báo trước cùng đạt ngưỡng mới cảnh báo.",
     wxErrParams: "Tham số thời tiết không đúng, kiểm tra tọa độ và ngưỡng",
     wxErrOrder: "Ngưỡng đỏ phải nghiêm ngặt hơn ngưỡng cảnh báo, không được bằng nhau (gió giật/nóng cao hơn, lạnh thấp hơn)",
-    errNameInUse: 'Tên nhân viên bị trùng, vui lòng kiểm tra', errAccountInUse: 'Tài khoản này đã liên kết với nhân viên khác', errPendingApproval: 'Tài khoản đang chờ duyệt, vui lòng liên hệ quản trị viên', errAccountDisabled: 'Tài khoản này đã bị vô hiệu hóa, vui lòng liên hệ quản trị viên', errPaymentRequired: 'Vui lòng chọn phương thức thanh toán', errSystemUnavailable: 'Hệ thống tạm thời không xử lý được, vui lòng thử lại sau hoặc liên hệ quản trị viên', errDuplicateRecord: 'Dữ liệu bị trùng, vui lòng kiểm tra rồi thử lại', logReloginAllDevices: 'Cần đăng nhập lại trên mọi thiết bị', logDisabledSessionsRevoked: 'Đã vô hiệu hóa và thu hồi mọi phiên đăng nhập (bản ghi được giữ để kiểm tra)', logNoNumber: 'Không có số phiếu', logCull: 'Loại thải', settleCustomerScope: "Đối tượng quyết toán", settleWholeFarm: "Toàn trại (không chia khách)", settleCustomerHint: "Quyết toán theo khách chỉ tính bán hàng và cọc của khách đó; không thể có cả hai loại trong cùng một tuần.", voidSettlement: "Hủy quyết toán", voidSettlementReason: "Lý do hủy (bắt buộc)", confirmVoidSettlement: "Hủy quyết toán {start} ~ {end}? Số cọc đã khấu trừ sẽ được hoàn lại và có thể quyết toán lại.", settlementVoided: "Đã hủy quyết toán, có thể quyết toán lại", valVoided: "Đã hủy", depositCustomer: "Đối tượng cọc", depositAdjust: "Điều chỉnh cọc (quản trị)", depositAdjustAmount: "Số tiền điều chỉnh (có thể âm)", depositAdjustHint: "Số dương tăng cọc, số âm giảm cọc; điều chỉnh sẽ được ghi lại.", depositAdjustReason: "Lý do điều chỉnh (bắt buộc)", depositAdjustSave: "Gửi điều chỉnh", depositAdjusted: "Đã ghi điều chỉnh cọc", depositAdjustTarget: "Đối tượng điều chỉnh", depositTransferTo: "Chuyển đến", depositTransfer: "Chuyển cọc", depositTransferred: "Đã ghi chuyển cọc", depositFillBalance: "Điền toàn bộ số dư", errAdjustAmountZero: "Số tiền điều chỉnh không được bằng 0", errTransferAmount: "Số tiền chuyển phải lớn hơn 0", confirmDepositTransfer: "Chuyển cọc ${amount} từ {from} đến {to}?", actTransferDeposit: "Chuyển cọc", logDepositTransfer: "Chuyển cọc", checkStatus: "Trạng thái séc", checkPending: "Chờ thanh toán", checkCleared: "Đã thanh toán", checkBounced: "Séc bị trả lại", checkBounceReason: "Lý do séc bị trả (bắt buộc)", confirmCheckStatus: "Đổi trạng thái séc {no} thành \"{status}\"? Séc bị trả sẽ trừ cọc, hủy trạng thái trả sẽ hoàn lại.", checkStatusSaved: "Đã cập nhật trạng thái séc", correctionReason: "Lý do sửa", correctionReasonPrompt: "Dữ liệu đã khóa/quyết toán. Nhập lý do sửa (quản trị) rồi gửi lại:", errPeriodLocked: "Dữ liệu đã khóa/quyết toán, không sửa trực tiếp; quản trị viên nhập lý do sửa để xử lý", errCorrectionReasonRequired: "Vui lòng nhập lý do sửa", errAlreadyVoided: "Quyết toán này đã bị hủy", actVoidWeeklySettlement: "Hủy quyết toán", actAdjustDeposit: "Điều chỉnh cọc", actUpdateCheckStatus: "Cập nhật trạng thái séc", logVoided: "Đã hủy", logCheckBounced: "Séc bị trả", logDepositAdjust: "Điều chỉnh cọc", logCorrection: "Sửa", driver: 'Tài xế', driverEmpty: 'Chưa điền', codeMiscVendor: 'Nhà cung cấp/đối tượng khác', vendorManualAdd: 'Thêm thủ công…', vendorManualRequired: 'Vui lòng nhập nhà cung cấp/đối tượng mới', depositAllCustomers: 'Tất cả khách hàng (tổng)', errSelectDepositCustomer: 'Vui lòng chọn đối tượng cọc trước (tổng tất cả chỉ để xem)', checksUnit: 'tờ', checkInfo: 'Thông tin séc', vendorEmpty: '(Chưa điền)', confirmCheckDuePast: 'Ngày đáo hạn séc {date} đã qua. Năm có đúng không? Vẫn lưu?'
+    errNameInUse: 'Tên nhân viên bị trùng, vui lòng kiểm tra', errAccountInUse: 'Tài khoản này đã liên kết với nhân viên khác', errPendingApproval: 'Tài khoản đang chờ duyệt, vui lòng liên hệ quản trị viên', errAccountDisabled: 'Tài khoản này đã bị vô hiệu hóa, vui lòng liên hệ quản trị viên', errPaymentRequired: 'Vui lòng chọn phương thức thanh toán', errSystemUnavailable: 'Hệ thống tạm thời không xử lý được, vui lòng thử lại sau hoặc liên hệ quản trị viên', errDuplicateRecord: 'Dữ liệu bị trùng, vui lòng kiểm tra rồi thử lại', logReloginAllDevices: 'Cần đăng nhập lại trên mọi thiết bị', logDisabledSessionsRevoked: 'Đã vô hiệu hóa và thu hồi mọi phiên đăng nhập (bản ghi được giữ để kiểm tra)', logNoNumber: 'Không có số phiếu', logCull: 'Loại thải', settleCustomerScope: "Đối tượng quyết toán", settleWholeFarm: "Toàn trại (không chia khách)", settleCustomerHint: "Quyết toán theo khách chỉ tính bán hàng và cọc của khách đó; không thể có cả hai loại trong cùng một tuần.", voidSettlement: "Hủy quyết toán", voidSettlementReason: "Lý do hủy (bắt buộc)", confirmVoidSettlement: "Hủy quyết toán {start} ~ {end}? Số cọc đã khấu trừ sẽ được hoàn lại và có thể quyết toán lại.", settlementVoided: "Đã hủy quyết toán, có thể quyết toán lại", valVoided: "Đã hủy", depositCustomer: "Đối tượng cọc", depositAdjust: "Điều chỉnh cọc (quản trị)", depositAdjustAmount: "Số tiền điều chỉnh (có thể âm)", depositAdjustHint: "Số dương tăng cọc, số âm giảm cọc; điều chỉnh sẽ được ghi lại.", depositAdjustReason: "Lý do điều chỉnh (bắt buộc)", depositAdjustSave: "Gửi điều chỉnh", depositAdjusted: "Đã ghi điều chỉnh cọc", depositAdjustTarget: "Đối tượng điều chỉnh", depositTransferTo: "Chuyển đến", depositTransfer: "Chuyển cọc", depositTransferred: "Đã ghi chuyển cọc", depositFillBalance: "Điền toàn bộ số dư", errAdjustAmountZero: "Số tiền điều chỉnh không được bằng 0", errTransferAmount: "Số tiền chuyển phải lớn hơn 0", confirmDepositTransfer: "Chuyển cọc ${amount} từ {from} đến {to}?", actTransferDeposit: "Chuyển cọc", logDepositTransfer: "Chuyển cọc", checkStatus: "Trạng thái séc", checkPending: "Chờ thanh toán", checkCleared: "Đã thanh toán", checkBounced: "Séc bị trả lại", checkBounceReason: "Lý do séc bị trả (bắt buộc)", confirmCheckStatus: "Đổi trạng thái séc {no} thành \"{status}\"? Séc bị trả sẽ trừ cọc, hủy trạng thái trả sẽ hoàn lại.", checkStatusSaved: "Đã cập nhật trạng thái séc", correctionReason: "Lý do sửa", correctionReasonPrompt: "Dữ liệu đã khóa/quyết toán. Nhập lý do sửa (quản trị) rồi gửi lại:", errPeriodLocked: "Dữ liệu đã khóa/quyết toán, không sửa trực tiếp; quản trị viên nhập lý do sửa để xử lý", errCorrectionReasonRequired: "Vui lòng nhập lý do sửa", errAlreadyVoided: "Quyết toán này đã bị hủy", actVoidWeeklySettlement: "Hủy quyết toán", actAdjustDeposit: "Điều chỉnh cọc", actUpdateCheckStatus: "Cập nhật trạng thái séc", logVoided: "Đã hủy", logCheckBounced: "Séc bị trả", logDepositAdjust: "Điều chỉnh cọc", logCorrection: "Sửa", driver: 'Tài xế', driverEmpty: 'Chưa điền', codeMiscVendor: 'Nhà cung cấp/đối tượng khác', vendorManualAdd: 'Thêm thủ công…', vendorManualRequired: 'Vui lòng nhập nhà cung cấp/đối tượng mới', depositAllCustomers: 'Tất cả khách hàng (tổng)', errSelectDepositCustomer: 'Vui lòng chọn đối tượng cọc trước (tổng tất cả chỉ để xem)', checksUnit: 'tờ', checkInfo: 'Thông tin séc', vendorEmpty: '(Chưa điền)', confirmCheckDuePast: 'Ngày đáo hạn séc {date} đã qua. Năm có đúng không? Vẫn lưu?',
+    truncatedHint: "Dữ liệu vượt giới hạn hiển thị; trang này chỉ hiện {n} mục gần nhất, dữ liệu cũ hơn không được tính", truncatedHintFrom: "Dữ liệu vượt giới hạn hiển thị; trang này chỉ hiện dữ liệu từ {from}, dữ liệu cũ hơn không được tính", apiBuildMismatch: "Phiên bản giao diện và máy chủ không khớp; hãy tải lại hoặc mở lại ứng dụng để cập nhật", errPayrollMismatch: "Số tiền lương không khớp với số máy chủ tính ${serverValue}; hãy tải lại trang nhân sự rồi quyết toán lại", errUnknownField: "Dữ liệu chứa trường không được hỗ trợ ({field}); hãy tải lại rồi gửi lại", actRestoreDrill: "Diễn tập khôi phục", actMigration: "Di chuyển cơ sở dữ liệu", actSchemaMigrationsBackfill: "Bổ sung đăng ký phiên bản", actCleanupTestData: "Dọn dữ liệu thử", actCleanup: "Dọn dữ liệu", sheetSchemaMigrations: "Đăng ký phiên bản cơ sở dữ liệu", sheetDatabase: "Cơ sở dữ liệu", modeDrill: "Diễn tập", logBackfill: "Bổ sung ghi chép"
   },
   'id': {
     capacityWarning: 'Peringatan pemeliharaan kapasitas: ', errBrokenDeductionMissing: 'Parameter potongan telur pecah hilang atau tidak benar; admin harus mengatur ulang di Pengaturan', errCapacityOrRange: 'Penulisan gagal (kesalahan kapasitas atau rentang); hubungi admin', errIdempotencyPending: 'Pendaftaran yang sama sebelumnya mungkin sudah tercatat tetapi respons terputus. Periksa catatan terbaru apakah sudah ada; jangan langsung kirim ulang', errIdempotencyUnavailable: 'Pendaftaran belum tercatat. Coba lagi nanti dengan isi yang sama', errInvalidChecks: 'Format daftar cek tidak benar. Periksa nomor cek, tanggal jatuh tempo, dan jumlahnya lalu coba lagi', auditLoadOlder: 'Muat catatan lebih lama', auditTotalCount: 'Total {n} catatan', actCapacityExtend: 'Perluasan kapasitas otomatis', actCapacitySlot: 'Penambahan slot statistik otomatis', actCapacityExtendFailed: 'Perluasan kapasitas gagal', actSheetPermanent: 'Pemeliharaan spreadsheet jangka panjang',
@@ -2674,7 +2698,8 @@ const I18N = {
     wxRainHint: "Peringatan hujan berdasarkan prakiraan per jam: peluang hujan dan akumulasi curah hujan hari itu dalam jendela peringatan dini harus sama-sama mencapai ambang.",
     wxErrParams: "Parameter cuaca tidak benar, periksa koordinat dan ambang",
     wxErrOrder: "Ambang merah harus lebih ketat dari ambang peringatan dan tidak boleh sama (hembusan/panas lebih tinggi, dingin lebih rendah)",
-    errNameInUse: 'Nama karyawan duplikat, periksa kembali', errAccountInUse: 'Akun ini sudah terhubung ke karyawan lain', errPendingApproval: 'Akun menunggu persetujuan, hubungi admin', errAccountDisabled: 'Akun ini dinonaktifkan, hubungi admin', errPaymentRequired: 'Pilih cara pembayaran', errSystemUnavailable: 'Sistem sementara tidak dapat memproses, coba lagi nanti atau hubungi admin', errDuplicateRecord: 'Data duplikat, periksa lalu coba lagi', logReloginAllDevices: 'Harus masuk lagi di semua perangkat', logDisabledSessionsRevoked: 'Dinonaktifkan dan semua sesi dicabut (catatan disimpan untuk audit)', logNoNumber: 'Tanpa nomor', logCull: 'Afkir', settleCustomerScope: "Lingkup settlement", settleWholeFarm: "Seluruh farm (tanpa pelanggan)", settleCustomerHint: "Settlement per pelanggan hanya menghitung penjualan dan deposit pelanggan itu; tidak bisa bersamaan dengan settlement seluruh farm pada minggu yang sama.", voidSettlement: "Batalkan settlement", voidSettlementReason: "Alasan pembatalan (wajib)", confirmVoidSettlement: "Batalkan settlement {start} ~ {end}? Potongan deposit akan dikembalikan dan bisa di-settlement ulang.", settlementVoided: "Settlement dibatalkan, bisa di-settlement ulang", valVoided: "Dibatalkan", depositCustomer: "Pelanggan deposit", depositAdjust: "Penyesuaian deposit (admin)", depositAdjustAmount: "Jumlah penyesuaian (boleh negatif)", depositAdjustHint: "Positif menambah deposit, negatif mengurangi; penyesuaian akan tercatat.", depositAdjustReason: "Alasan penyesuaian (wajib)", depositAdjustSave: "Kirim penyesuaian", depositAdjusted: "Penyesuaian deposit tercatat", depositAdjustTarget: "Target penyesuaian", depositTransferTo: "Transfer ke", depositTransfer: "Transfer deposit", depositTransferred: "Transfer deposit tercatat", depositFillBalance: "Isi seluruh saldo", errAdjustAmountZero: "Jumlah penyesuaian tidak boleh 0", errTransferAmount: "Jumlah transfer harus lebih dari 0", confirmDepositTransfer: "Transfer deposit ${amount} dari {from} ke {to}?", actTransferDeposit: "Transfer deposit", logDepositTransfer: "Transfer deposit", checkStatus: "Status cek", checkPending: "Menunggu cair", checkCleared: "Sudah cair", checkBounced: "Cek ditolak", checkBounceReason: "Alasan cek ditolak (wajib)", confirmCheckStatus: "Ubah status cek {no} menjadi \"{status}\"? Cek ditolak akan mengurangi deposit, membatalkan penolakan akan mengembalikan.", checkStatusSaved: "Status cek diperbarui", correctionReason: "Alasan koreksi", correctionReasonPrompt: "Data sudah terkunci/settlement. Isi alasan koreksi (admin) lalu kirim lagi:", errPeriodLocked: "Data sudah terkunci/settlement, tidak bisa diubah langsung; admin isi alasan koreksi", errCorrectionReasonRequired: "Isi alasan koreksi", errAlreadyVoided: "Settlement ini sudah dibatalkan", actVoidWeeklySettlement: "Pembatalan settlement", actAdjustDeposit: "Penyesuaian deposit", actUpdateCheckStatus: "Update status cek", logVoided: "Dibatalkan", logCheckBounced: "Cek ditolak", logDepositAdjust: "Penyesuaian deposit", logCorrection: "Koreksi", driver: 'Sopir', driverEmpty: 'Belum diisi', codeMiscVendor: 'Vendor/pihak lain-lain', vendorManualAdd: 'Tambah manual…', vendorManualRequired: 'Masukkan vendor/pihak baru', depositAllCustomers: 'Semua pelanggan (total)', errSelectDepositCustomer: 'Pilih pelanggan deposit terlebih dahulu (total semua hanya untuk dilihat)', checksUnit: 'lembar', checkInfo: 'Info cek', vendorEmpty: '(Belum diisi)', confirmCheckDuePast: 'Jatuh tempo cek {date} sudah lewat. Tahunnya benar? Tetap simpan?'
+    errNameInUse: 'Nama karyawan duplikat, periksa kembali', errAccountInUse: 'Akun ini sudah terhubung ke karyawan lain', errPendingApproval: 'Akun menunggu persetujuan, hubungi admin', errAccountDisabled: 'Akun ini dinonaktifkan, hubungi admin', errPaymentRequired: 'Pilih cara pembayaran', errSystemUnavailable: 'Sistem sementara tidak dapat memproses, coba lagi nanti atau hubungi admin', errDuplicateRecord: 'Data duplikat, periksa lalu coba lagi', logReloginAllDevices: 'Harus masuk lagi di semua perangkat', logDisabledSessionsRevoked: 'Dinonaktifkan dan semua sesi dicabut (catatan disimpan untuk audit)', logNoNumber: 'Tanpa nomor', logCull: 'Afkir', settleCustomerScope: "Lingkup settlement", settleWholeFarm: "Seluruh farm (tanpa pelanggan)", settleCustomerHint: "Settlement per pelanggan hanya menghitung penjualan dan deposit pelanggan itu; tidak bisa bersamaan dengan settlement seluruh farm pada minggu yang sama.", voidSettlement: "Batalkan settlement", voidSettlementReason: "Alasan pembatalan (wajib)", confirmVoidSettlement: "Batalkan settlement {start} ~ {end}? Potongan deposit akan dikembalikan dan bisa di-settlement ulang.", settlementVoided: "Settlement dibatalkan, bisa di-settlement ulang", valVoided: "Dibatalkan", depositCustomer: "Pelanggan deposit", depositAdjust: "Penyesuaian deposit (admin)", depositAdjustAmount: "Jumlah penyesuaian (boleh negatif)", depositAdjustHint: "Positif menambah deposit, negatif mengurangi; penyesuaian akan tercatat.", depositAdjustReason: "Alasan penyesuaian (wajib)", depositAdjustSave: "Kirim penyesuaian", depositAdjusted: "Penyesuaian deposit tercatat", depositAdjustTarget: "Target penyesuaian", depositTransferTo: "Transfer ke", depositTransfer: "Transfer deposit", depositTransferred: "Transfer deposit tercatat", depositFillBalance: "Isi seluruh saldo", errAdjustAmountZero: "Jumlah penyesuaian tidak boleh 0", errTransferAmount: "Jumlah transfer harus lebih dari 0", confirmDepositTransfer: "Transfer deposit ${amount} dari {from} ke {to}?", actTransferDeposit: "Transfer deposit", logDepositTransfer: "Transfer deposit", checkStatus: "Status cek", checkPending: "Menunggu cair", checkCleared: "Sudah cair", checkBounced: "Cek ditolak", checkBounceReason: "Alasan cek ditolak (wajib)", confirmCheckStatus: "Ubah status cek {no} menjadi \"{status}\"? Cek ditolak akan mengurangi deposit, membatalkan penolakan akan mengembalikan.", checkStatusSaved: "Status cek diperbarui", correctionReason: "Alasan koreksi", correctionReasonPrompt: "Data sudah terkunci/settlement. Isi alasan koreksi (admin) lalu kirim lagi:", errPeriodLocked: "Data sudah terkunci/settlement, tidak bisa diubah langsung; admin isi alasan koreksi", errCorrectionReasonRequired: "Isi alasan koreksi", errAlreadyVoided: "Settlement ini sudah dibatalkan", actVoidWeeklySettlement: "Pembatalan settlement", actAdjustDeposit: "Penyesuaian deposit", actUpdateCheckStatus: "Update status cek", logVoided: "Dibatalkan", logCheckBounced: "Cek ditolak", logDepositAdjust: "Penyesuaian deposit", logCorrection: "Koreksi", driver: 'Sopir', driverEmpty: 'Belum diisi', codeMiscVendor: 'Vendor/pihak lain-lain', vendorManualAdd: 'Tambah manual…', vendorManualRequired: 'Masukkan vendor/pihak baru', depositAllCustomers: 'Semua pelanggan (total)', errSelectDepositCustomer: 'Pilih pelanggan deposit terlebih dahulu (total semua hanya untuk dilihat)', checksUnit: 'lembar', checkInfo: 'Info cek', vendorEmpty: '(Belum diisi)', confirmCheckDuePast: 'Jatuh tempo cek {date} sudah lewat. Tahunnya benar? Tetap simpan?',
+    truncatedHint: "Data melebihi batas tampilan; halaman ini hanya menampilkan {n} data terbaru, data lama tidak dihitung", truncatedHintFrom: "Data melebihi batas tampilan; halaman ini hanya menampilkan data sejak {from}, data lama tidak dihitung", apiBuildMismatch: "Versi tampilan dan server tidak sama; muat ulang atau buka kembali aplikasi untuk memperbarui", errPayrollMismatch: "Jumlah gaji tidak sama dengan hitungan server ${serverValue}; muat ulang halaman SDM lalu hitung lagi", errUnknownField: "Data berisi kolom yang tidak didukung ({field}); muat ulang lalu kirim lagi", actRestoreDrill: "Latihan pemulihan", actMigration: "Migrasi database", actSchemaMigrationsBackfill: "Pelengkapan registrasi versi", actCleanupTestData: "Pembersihan data uji", actCleanup: "Pembersihan data", sheetSchemaMigrations: "Registrasi versi database", sheetDatabase: "Database", modeDrill: "Latihan", logBackfill: "Catatan susulan"
   },
   'en': {
     capacityWarning: 'Capacity maintenance warning: ', errBrokenDeductionMissing: 'The broken-egg deduction parameter is missing or invalid. An admin must reset it in Settings.', errCapacityOrRange: 'Write failed (capacity or range error). Contact an admin to check sheet capacity.', errIdempotencyPending: 'The previous identical entry may already have been saved, but the response was interrupted. Check recent records first; do not resend yet.', errIdempotencyUnavailable: 'The entry has not been saved yet. Please retry later with the same details.', errInvalidChecks: 'The check list is invalid. Check each check number, due date, and amount, then try again.', auditLoadOlder: 'Load older records', auditTotalCount: '{n} records in total', actCapacityExtend: 'Automatic capacity extension', actCapacitySlot: 'Automatic statistics slot expansion', actCapacityExtendFailed: 'Capacity extension failed', actSheetPermanent: 'Spreadsheet permanence maintenance',
@@ -2959,7 +2984,8 @@ const I18N = {
     wxRainHint: "Rain alerts use the hourly forecast: within the lead-time window, both that day's rain probability and accumulated rainfall must reach their thresholds.",
     wxErrParams: "Weather parameters are invalid. Check the coordinates and thresholds.",
     wxErrOrder: "Red thresholds must be stricter than warning thresholds and cannot be equal (higher for gusts/heat, lower for cold).",
-    errNameInUse: 'Employee name already exists, please check', errAccountInUse: 'This account is already linked to another employee', errPendingApproval: 'Account pending approval, please contact the admin', errAccountDisabled: 'This account is disabled, please contact the admin', errPaymentRequired: 'Please select a payment method', errSystemUnavailable: 'The system cannot process this right now, please retry later or contact the admin', errDuplicateRecord: 'Duplicate data, please check and retry', logReloginAllDevices: 'Re-login required on all devices', logDisabledSessionsRevoked: 'Disabled and all sessions revoked (record kept for audit)', logNoNumber: 'No number', logCull: 'Culled', settleCustomerScope: "Settlement scope", settleWholeFarm: "Whole farm (all customers)", settleCustomerHint: "Per-customer settlement counts only that customer's sales and deposit; it cannot coexist with a whole-farm settlement in the same week.", voidSettlement: "Void settlement", voidSettlementReason: "Void reason (required)", confirmVoidSettlement: "Void the settlement for {start} ~ {end}? The deposit deduction will be reversed and you can save the settlement again.", settlementVoided: "Settlement voided; you can save it again", valVoided: "Voided", depositCustomer: "Deposit customer", depositAdjust: "Deposit adjustment (admin)", depositAdjustAmount: "Adjustment amount (may be negative)", depositAdjustHint: "Positive increases the deposit, negative decreases it; the adjustment is recorded.", depositAdjustReason: "Adjustment reason (required)", depositAdjustSave: "Submit adjustment", depositAdjusted: "Deposit adjustment recorded", depositAdjustTarget: "Adjustment target", depositTransferTo: "Transfer to", depositTransfer: "Transfer deposit", depositTransferred: "Deposit transfer recorded", depositFillBalance: "Fill full balance", errAdjustAmountZero: "Adjustment amount cannot be 0", errTransferAmount: "Transfer amount must be greater than 0", confirmDepositTransfer: "Transfer ${amount} deposit from {from} to {to}?", actTransferDeposit: "Deposit transfer", logDepositTransfer: "Deposit transfer", checkStatus: "Check status", checkPending: "Pending", checkCleared: "Cleared", checkBounced: "Bounced", checkBounceReason: "Bounce reason (required)", confirmCheckStatus: "Change check {no} status to \"{status}\"? A bounce deducts the deposit; undoing a bounce reverses it.", checkStatusSaved: "Check status updated", correctionReason: "Correction reason", correctionReasonPrompt: "This data is archived/settled. Enter a correction reason (admin) and submit again:", errPeriodLocked: "This data is archived/settled and cannot be changed directly; an admin must enter a correction reason", errCorrectionReasonRequired: "Please enter a correction reason", errAlreadyVoided: "This settlement is already voided", actVoidWeeklySettlement: "Void settlement", actAdjustDeposit: "Deposit adjustment", actUpdateCheckStatus: "Check status update", logVoided: "Voided", logCheckBounced: "Bounced check", logDepositAdjust: "Deposit adjustment", logCorrection: "Correction", driver: 'Driver', driverEmpty: 'Not filled', codeMiscVendor: 'Misc. vendor/counterparty', vendorManualAdd: 'Add manually…', vendorManualRequired: 'Enter the new vendor/counterparty', depositAllCustomers: 'All customers (total)', errSelectDepositCustomer: 'Select a deposit customer first (all-customers total is view only)', checksUnit: 'checks', checkInfo: 'Check information', vendorEmpty: '(Not filled)', confirmCheckDuePast: 'Check due date {date} is in the past. Is the year correct? Save anyway?'
+    errNameInUse: 'Employee name already exists, please check', errAccountInUse: 'This account is already linked to another employee', errPendingApproval: 'Account pending approval, please contact the admin', errAccountDisabled: 'This account is disabled, please contact the admin', errPaymentRequired: 'Please select a payment method', errSystemUnavailable: 'The system cannot process this right now, please retry later or contact the admin', errDuplicateRecord: 'Duplicate data, please check and retry', logReloginAllDevices: 'Re-login required on all devices', logDisabledSessionsRevoked: 'Disabled and all sessions revoked (record kept for audit)', logNoNumber: 'No number', logCull: 'Culled', settleCustomerScope: "Settlement scope", settleWholeFarm: "Whole farm (all customers)", settleCustomerHint: "Per-customer settlement counts only that customer's sales and deposit; it cannot coexist with a whole-farm settlement in the same week.", voidSettlement: "Void settlement", voidSettlementReason: "Void reason (required)", confirmVoidSettlement: "Void the settlement for {start} ~ {end}? The deposit deduction will be reversed and you can save the settlement again.", settlementVoided: "Settlement voided; you can save it again", valVoided: "Voided", depositCustomer: "Deposit customer", depositAdjust: "Deposit adjustment (admin)", depositAdjustAmount: "Adjustment amount (may be negative)", depositAdjustHint: "Positive increases the deposit, negative decreases it; the adjustment is recorded.", depositAdjustReason: "Adjustment reason (required)", depositAdjustSave: "Submit adjustment", depositAdjusted: "Deposit adjustment recorded", depositAdjustTarget: "Adjustment target", depositTransferTo: "Transfer to", depositTransfer: "Transfer deposit", depositTransferred: "Deposit transfer recorded", depositFillBalance: "Fill full balance", errAdjustAmountZero: "Adjustment amount cannot be 0", errTransferAmount: "Transfer amount must be greater than 0", confirmDepositTransfer: "Transfer ${amount} deposit from {from} to {to}?", actTransferDeposit: "Deposit transfer", logDepositTransfer: "Deposit transfer", checkStatus: "Check status", checkPending: "Pending", checkCleared: "Cleared", checkBounced: "Bounced", checkBounceReason: "Bounce reason (required)", confirmCheckStatus: "Change check {no} status to \"{status}\"? A bounce deducts the deposit; undoing a bounce reverses it.", checkStatusSaved: "Check status updated", correctionReason: "Correction reason", correctionReasonPrompt: "This data is archived/settled. Enter a correction reason (admin) and submit again:", errPeriodLocked: "This data is archived/settled and cannot be changed directly; an admin must enter a correction reason", errCorrectionReasonRequired: "Please enter a correction reason", errAlreadyVoided: "This settlement is already voided", actVoidWeeklySettlement: "Void settlement", actAdjustDeposit: "Deposit adjustment", actUpdateCheckStatus: "Check status update", logVoided: "Voided", logCheckBounced: "Bounced check", logDepositAdjust: "Deposit adjustment", logCorrection: "Correction", driver: 'Driver', driverEmpty: 'Not filled', codeMiscVendor: 'Misc. vendor/counterparty', vendorManualAdd: 'Add manually…', vendorManualRequired: 'Enter the new vendor/counterparty', depositAllCustomers: 'All customers (total)', errSelectDepositCustomer: 'Select a deposit customer first (all-customers total is view only)', checksUnit: 'checks', checkInfo: 'Check information', vendorEmpty: '(Not filled)', confirmCheckDuePast: 'Check due date {date} is in the past. Is the year correct? Save anyway?',
+    truncatedHint: "Data exceeds the display limit; this page shows only the latest {n} records, older data is not included", truncatedHintFrom: "Data exceeds the display limit; this page shows only data from {from} onward, older data is not included", apiBuildMismatch: "App and server versions differ; please reload or reopen the app to update", errPayrollMismatch: "Payroll amount does not match the server calculation ${serverValue}; reload the HR page and settle again", errUnknownField: "Data contains an unsupported field ({field}); please reload and submit again", actRestoreDrill: "Restore drill", actMigration: "Database migration", actSchemaMigrationsBackfill: "Version record backfill", actCleanupTestData: "Test data cleanup", actCleanup: "Data cleanup", sheetSchemaMigrations: "Database version records", sheetDatabase: "Database", modeDrill: "Drill", logBackfill: "Backfilled record"
   },
   'th': {
     capacityWarning: 'คำเตือนการบำรุงรักษาความจุ: ', errBrokenDeductionMissing: 'พารามิเตอร์หักไข่แตกขาดหายหรือไม่ถูกต้อง ผู้ดูแลต้องตั้งค่าใหม่ในหน้าตั้งค่า', errCapacityOrRange: 'เขียนข้อมูลไม่สำเร็จ (ข้อผิดพลาดด้านความจุหรือช่วง) โปรดติดต่อผู้ดูแล', errIdempotencyPending: 'รายการเดียวกันก่อนหน้านี้อาจถูกบันทึกแล้ว แต่การตอบกลับขาดหาย โปรดตรวจสอบรายการล่าสุดก่อน อย่าส่งซ้ำทันที', errIdempotencyUnavailable: 'รายการยังไม่ถูกบันทึก โปรดลองอีกครั้งภายหลังด้วยข้อมูลเดิม', errInvalidChecks: 'รูปแบบรายการเช็คไม่ถูกต้อง โปรดตรวจสอบเลขเช็ค วันครบกำหนด และจำนวนเงิน แล้วลองอีกครั้ง', auditLoadOlder: 'โหลดบันทึกที่เก่ากว่า', auditTotalCount: 'ทั้งหมด {n} รายการ', actCapacityExtend: 'ขยายความจุอัตโนมัติ', actCapacitySlot: 'เพิ่มช่องสถิติอัตโนมัติ', actCapacityExtendFailed: 'ขยายความจุไม่สำเร็จ', actSheetPermanent: 'บำรุงรักษาตารางระยะยาว',
@@ -3243,7 +3269,8 @@ const I18N = {
     wxRainHint: "แจ้งเตือนฝนใช้พยากรณ์รายชั่วโมง: ในช่วงเตือนล่วงหน้า โอกาสฝนและปริมาณฝนสะสมของวันต้องถึงเกณฑ์ทั้งคู่",
     wxErrParams: "พารามิเตอร์อากาศไม่ถูกต้อง ตรวจพิกัดและเกณฑ์",
     wxErrOrder: "เกณฑ์แดงต้องเข้มกว่าเกณฑ์เตือนและเท่ากันไม่ได้ (ลมกระโชก/ร้อนสูงกว่า หนาวต่ำกว่า)",
-    errNameInUse: 'ชื่อพนักงานซ้ำ โปรดตรวจสอบ', errAccountInUse: 'บัญชีนี้เชื่อมกับพนักงานคนอื่นแล้ว', errPendingApproval: 'บัญชีรอการอนุมัติ โปรดติดต่อผู้ดูแล', errAccountDisabled: 'บัญชีนี้ถูกปิดใช้งาน โปรดติดต่อผู้ดูแล', errPaymentRequired: 'โปรดเลือกวิธีชำระเงิน', errSystemUnavailable: 'ระบบไม่สามารถดำเนินการได้ชั่วคราว โปรดลองอีกครั้งภายหลังหรือติดต่อผู้ดูแล', errDuplicateRecord: 'ข้อมูลซ้ำ โปรดตรวจสอบแล้วลองอีกครั้ง', logReloginAllDevices: 'ต้องเข้าสู่ระบบใหม่ทุกอุปกรณ์', logDisabledSessionsRevoked: 'ปิดใช้งานและเพิกถอนการเข้าสู่ระบบทั้งหมดแล้ว (เก็บบันทึกไว้เพื่อตรวจสอบ)', logNoNumber: 'ไม่มีเลขที่', logCull: 'คัดทิ้ง', settleCustomerScope: "ขอบเขตการสรุป", settleWholeFarm: "ทั้งฟาร์ม (ไม่แยกตามลูกค้า)", settleCustomerHint: "การสรุปแยกลูกค้าคิดเฉพาะยอดขายและเงินฝากของลูกค้ารายนั้น และใช้ร่วมกับการสรุปทั้งฟาร์มในสัปดาห์เดียวกันไม่ได้", voidSettlement: "ยกเลิกการสรุป", voidSettlementReason: "เหตุผลการยกเลิก (จำเป็น)", confirmVoidSettlement: "ยกเลิกการสรุป {start} ~ {end} หรือไม่? เงินฝากที่หักจะคืนกลับและสรุปใหม่ได้", settlementVoided: "ยกเลิกการสรุปแล้ว สรุปใหม่ได้", valVoided: "ยกเลิกแล้ว", depositCustomer: "ลูกค้าเงินฝาก", depositAdjust: "ปรับเงินฝาก (ผู้ดูแล)", depositAdjustAmount: "จำนวนปรับ (ติดลบได้)", depositAdjustHint: "บวกเพิ่มเงินฝาก ลบลดเงินฝาก การปรับจะถูกบันทึก", depositAdjustReason: "เหตุผลการปรับ (จำเป็น)", depositAdjustSave: "ส่งการปรับ", depositAdjusted: "บันทึกการปรับเงินฝากแล้ว", depositAdjustTarget: "เป้าหมายการปรับ", depositTransferTo: "โอนไปยัง", depositTransfer: "โอนเงินฝาก", depositTransferred: "บันทึกการโอนเงินฝากแล้ว", depositFillBalance: "ใส่ยอดคงเหลือทั้งหมด", errAdjustAmountZero: "จำนวนปรับต้องไม่เป็น 0", errTransferAmount: "จำนวนโอนต้องมากกว่า 0", confirmDepositTransfer: "โอนเงินฝาก ${amount} จาก {from} ไป {to} หรือไม่?", actTransferDeposit: "โอนเงินฝาก", logDepositTransfer: "โอนเงินฝาก", checkStatus: "สถานะเช็ค", checkPending: "รอขึ้นเงิน", checkCleared: "ขึ้นเงินแล้ว", checkBounced: "เช็คเด้ง", checkBounceReason: "เหตุผลเช็คเด้ง (จำเป็น)", confirmCheckStatus: "เปลี่ยนสถานะเช็ค {no} เป็น \"{status}\" หรือไม่? เช็คเด้งจะหักเงินฝาก การยกเลิกเช็คเด้งจะคืนกลับ", checkStatusSaved: "อัปเดตสถานะเช็คแล้ว", correctionReason: "เหตุผลการแก้ไข", correctionReasonPrompt: "ข้อมูลนี้ปิดงวด/สรุปแล้ว โปรดกรอกเหตุผลการแก้ไข (ผู้ดูแล) แล้วส่งอีกครั้ง:", errPeriodLocked: "ข้อมูลนี้ปิดงวด/สรุปแล้ว แก้โดยตรงไม่ได้ ผู้ดูแลต้องกรอกเหตุผลการแก้ไข", errCorrectionReasonRequired: "โปรดกรอกเหตุผลการแก้ไข", errAlreadyVoided: "การสรุปนี้ถูกยกเลิกแล้ว", actVoidWeeklySettlement: "ยกเลิกการสรุป", actAdjustDeposit: "ปรับเงินฝาก", actUpdateCheckStatus: "อัปเดตสถานะเช็ค", logVoided: "ยกเลิกแล้ว", logCheckBounced: "เช็คเด้ง", logDepositAdjust: "ปรับเงินฝาก", logCorrection: "แก้ไข", driver: 'คนขับ', driverEmpty: 'ยังไม่กรอก', codeMiscVendor: 'ผู้ขาย/คู่ค้าเบ็ดเตล็ด', vendorManualAdd: 'เพิ่มเอง…', vendorManualRequired: 'กรอกผู้ขาย/คู่ค้าใหม่', depositAllCustomers: 'ลูกค้าทั้งหมด (รวม)', errSelectDepositCustomer: 'โปรดเลือกลูกค้าเงินฝากก่อน (ยอดรวมทั้งหมดใช้ดูเท่านั้น)', checksUnit: 'ใบ', checkInfo: 'ข้อมูลเช็ค', vendorEmpty: '(ยังไม่กรอก)', confirmCheckDuePast: 'วันครบกำหนดเช็ค {date} ผ่านไปแล้ว ปีถูกต้องหรือไม่? บันทึกต่อหรือไม่?'
+    errNameInUse: 'ชื่อพนักงานซ้ำ โปรดตรวจสอบ', errAccountInUse: 'บัญชีนี้เชื่อมกับพนักงานคนอื่นแล้ว', errPendingApproval: 'บัญชีรอการอนุมัติ โปรดติดต่อผู้ดูแล', errAccountDisabled: 'บัญชีนี้ถูกปิดใช้งาน โปรดติดต่อผู้ดูแล', errPaymentRequired: 'โปรดเลือกวิธีชำระเงิน', errSystemUnavailable: 'ระบบไม่สามารถดำเนินการได้ชั่วคราว โปรดลองอีกครั้งภายหลังหรือติดต่อผู้ดูแล', errDuplicateRecord: 'ข้อมูลซ้ำ โปรดตรวจสอบแล้วลองอีกครั้ง', logReloginAllDevices: 'ต้องเข้าสู่ระบบใหม่ทุกอุปกรณ์', logDisabledSessionsRevoked: 'ปิดใช้งานและเพิกถอนการเข้าสู่ระบบทั้งหมดแล้ว (เก็บบันทึกไว้เพื่อตรวจสอบ)', logNoNumber: 'ไม่มีเลขที่', logCull: 'คัดทิ้ง', settleCustomerScope: "ขอบเขตการสรุป", settleWholeFarm: "ทั้งฟาร์ม (ไม่แยกตามลูกค้า)", settleCustomerHint: "การสรุปแยกลูกค้าคิดเฉพาะยอดขายและเงินฝากของลูกค้ารายนั้น และใช้ร่วมกับการสรุปทั้งฟาร์มในสัปดาห์เดียวกันไม่ได้", voidSettlement: "ยกเลิกการสรุป", voidSettlementReason: "เหตุผลการยกเลิก (จำเป็น)", confirmVoidSettlement: "ยกเลิกการสรุป {start} ~ {end} หรือไม่? เงินฝากที่หักจะคืนกลับและสรุปใหม่ได้", settlementVoided: "ยกเลิกการสรุปแล้ว สรุปใหม่ได้", valVoided: "ยกเลิกแล้ว", depositCustomer: "ลูกค้าเงินฝาก", depositAdjust: "ปรับเงินฝาก (ผู้ดูแล)", depositAdjustAmount: "จำนวนปรับ (ติดลบได้)", depositAdjustHint: "บวกเพิ่มเงินฝาก ลบลดเงินฝาก การปรับจะถูกบันทึก", depositAdjustReason: "เหตุผลการปรับ (จำเป็น)", depositAdjustSave: "ส่งการปรับ", depositAdjusted: "บันทึกการปรับเงินฝากแล้ว", depositAdjustTarget: "เป้าหมายการปรับ", depositTransferTo: "โอนไปยัง", depositTransfer: "โอนเงินฝาก", depositTransferred: "บันทึกการโอนเงินฝากแล้ว", depositFillBalance: "ใส่ยอดคงเหลือทั้งหมด", errAdjustAmountZero: "จำนวนปรับต้องไม่เป็น 0", errTransferAmount: "จำนวนโอนต้องมากกว่า 0", confirmDepositTransfer: "โอนเงินฝาก ${amount} จาก {from} ไป {to} หรือไม่?", actTransferDeposit: "โอนเงินฝาก", logDepositTransfer: "โอนเงินฝาก", checkStatus: "สถานะเช็ค", checkPending: "รอขึ้นเงิน", checkCleared: "ขึ้นเงินแล้ว", checkBounced: "เช็คเด้ง", checkBounceReason: "เหตุผลเช็คเด้ง (จำเป็น)", confirmCheckStatus: "เปลี่ยนสถานะเช็ค {no} เป็น \"{status}\" หรือไม่? เช็คเด้งจะหักเงินฝาก การยกเลิกเช็คเด้งจะคืนกลับ", checkStatusSaved: "อัปเดตสถานะเช็คแล้ว", correctionReason: "เหตุผลการแก้ไข", correctionReasonPrompt: "ข้อมูลนี้ปิดงวด/สรุปแล้ว โปรดกรอกเหตุผลการแก้ไข (ผู้ดูแล) แล้วส่งอีกครั้ง:", errPeriodLocked: "ข้อมูลนี้ปิดงวด/สรุปแล้ว แก้โดยตรงไม่ได้ ผู้ดูแลต้องกรอกเหตุผลการแก้ไข", errCorrectionReasonRequired: "โปรดกรอกเหตุผลการแก้ไข", errAlreadyVoided: "การสรุปนี้ถูกยกเลิกแล้ว", actVoidWeeklySettlement: "ยกเลิกการสรุป", actAdjustDeposit: "ปรับเงินฝาก", actUpdateCheckStatus: "อัปเดตสถานะเช็ค", logVoided: "ยกเลิกแล้ว", logCheckBounced: "เช็คเด้ง", logDepositAdjust: "ปรับเงินฝาก", logCorrection: "แก้ไข", driver: 'คนขับ', driverEmpty: 'ยังไม่กรอก', codeMiscVendor: 'ผู้ขาย/คู่ค้าเบ็ดเตล็ด', vendorManualAdd: 'เพิ่มเอง…', vendorManualRequired: 'กรอกผู้ขาย/คู่ค้าใหม่', depositAllCustomers: 'ลูกค้าทั้งหมด (รวม)', errSelectDepositCustomer: 'โปรดเลือกลูกค้าเงินฝากก่อน (ยอดรวมทั้งหมดใช้ดูเท่านั้น)', checksUnit: 'ใบ', checkInfo: 'ข้อมูลเช็ค', vendorEmpty: '(ยังไม่กรอก)', confirmCheckDuePast: 'วันครบกำหนดเช็ค {date} ผ่านไปแล้ว ปีถูกต้องหรือไม่? บันทึกต่อหรือไม่?',
+    truncatedHint: "ข้อมูลเกินขีดจำกัดการแสดงผล หน้านี้แสดงเพียง {n} รายการล่าสุด ข้อมูลเก่ากว่าไม่ถูกรวมในการคำนวณ", truncatedHintFrom: "ข้อมูลเกินขีดจำกัดการแสดงผล หน้านี้แสดงเฉพาะข้อมูลตั้งแต่ {from} ข้อมูลเก่ากว่าไม่ถูกรวมในการคำนวณ", apiBuildMismatch: "เวอร์ชันแอปและเซิร์ฟเวอร์ไม่ตรงกัน โปรดโหลดใหม่หรือเปิดแอปอีกครั้งเพื่ออัปเดต", errPayrollMismatch: "ยอดเงินเดือนไม่ตรงกับที่เซิร์ฟเวอร์คำนวณ ${serverValue} โปรดโหลดหน้าบุคลากรใหม่แล้วสรุปอีกครั้ง", errUnknownField: "ข้อมูลมีช่องที่ไม่รองรับ ({field}) โปรดโหลดใหม่แล้วส่งอีกครั้ง", actRestoreDrill: "ซ้อมกู้คืนข้อมูล", actMigration: "ย้ายฐานข้อมูล", actSchemaMigrationsBackfill: "บันทึกเวอร์ชันย้อนหลัง", actCleanupTestData: "ล้างข้อมูลทดสอบ", actCleanup: "ล้างข้อมูล", sheetSchemaMigrations: "บันทึกเวอร์ชันฐานข้อมูล", sheetDatabase: "ฐานข้อมูล", modeDrill: "ซ้อม", logBackfill: "บันทึกย้อนหลัง"
   },
   'fil': {
     capacityWarning: 'Babala sa pagpapanatili ng kapasidad: ', errBrokenDeductionMissing: 'Nawawala o mali ang parameter ng bawas sa basag na itlog; kailangang i-reset ito ng admin sa Settings', errCapacityOrRange: 'Nabigo ang pagsulat (error sa kapasidad o saklaw); makipag-ugnayan sa admin', errIdempotencyPending: 'Maaaring na-save na ang naunang kaparehong entry ngunit naputol ang tugon. Suriin muna ang mga kamakailang record; huwag munang ipadala ulit', errIdempotencyUnavailable: 'Hindi pa na-save ang entry. Subukan ulit mamaya gamit ang parehong detalye', errInvalidChecks: 'Hindi wasto ang listahan ng tseke. Suriin ang numero, due date, at halaga ng bawat tseke, pagkatapos ay subukan ulit', auditLoadOlder: 'I-load ang mas lumang records', auditTotalCount: 'Kabuuang {n} records', actCapacityExtend: 'Awtomatikong pagpapalawak ng kapasidad', actCapacitySlot: 'Awtomatikong pagdagdag ng statistics slot', actCapacityExtendFailed: 'Nabigo ang pagpapalawak ng kapasidad', actSheetPermanent: 'Pangmatagalang pagpapanatili ng spreadsheet',
@@ -3528,7 +3555,8 @@ const I18N = {
     wxRainHint: "Ang alert sa ulan ay batay sa hourly forecast: sa loob ng lead-time window, kailangang maabot ng tsansa ng ulan at naipong ulan ng araw ang thresholds.",
     wxErrParams: "Hindi tama ang weather parameters. Suriin ang coordinates at thresholds.",
     wxErrOrder: "Dapat mas mahigpit ang red threshold kaysa warning threshold at hindi maaaring pantay (mas mataas sa bugso/init, mas mababa sa lamig).",
-    errNameInUse: 'Duplicate ang pangalan ng empleyado, suriin muli', errAccountInUse: 'Naka-link na ang account na ito sa ibang empleyado', errPendingApproval: 'Naghihintay ng approval ang account, makipag-ugnayan sa admin', errAccountDisabled: 'Naka-disable ang account na ito, makipag-ugnayan sa admin', errPaymentRequired: 'Piliin ang paraan ng pagbabayad', errSystemUnavailable: 'Hindi maproseso ng system sa ngayon, subukan ulit mamaya o makipag-ugnayan sa admin', errDuplicateRecord: 'Duplicate ang data, suriin at subukan ulit', logReloginAllDevices: 'Kailangang mag-login ulit sa lahat ng device', logDisabledSessionsRevoked: 'Na-disable at binawi ang lahat ng session (itinago ang record para sa audit)', logNoNumber: 'Walang numero', logCull: 'Na-cull', settleCustomerScope: "Saklaw ng settlement", settleWholeFarm: "Buong farm (lahat ng customer)", settleCustomerHint: "Ang settlement bawat customer ay benta at deposito lang ng customer na iyon; hindi ito puwedeng kasabay ng buong-farm settlement sa parehong linggo.", voidSettlement: "I-void ang settlement", voidSettlementReason: "Dahilan ng pag-void (kailangan)", confirmVoidSettlement: "I-void ang settlement ng {start} ~ {end}? Ibabalik ang bawas sa deposito at puwedeng i-save ulit.", settlementVoided: "Na-void ang settlement; puwedeng i-save ulit", valVoided: "Na-void", depositCustomer: "Customer ng deposito", depositAdjust: "Adjustment ng deposito (admin)", depositAdjustAmount: "Halaga ng adjustment (puwedeng negatibo)", depositAdjustHint: "Positibo ay dagdag deposito, negatibo ay bawas; itatala ang adjustment.", depositAdjustReason: "Dahilan ng adjustment (kailangan)", depositAdjustSave: "Isumite ang adjustment", depositAdjusted: "Naitala ang adjustment ng deposito", depositAdjustTarget: "Target ng adjustment", depositTransferTo: "Ilipat sa", depositTransfer: "Ilipat ang deposito", depositTransferred: "Naitala ang paglipat ng deposito", depositFillBalance: "Ilagay ang buong balanse", errAdjustAmountZero: "Hindi puwedeng 0 ang adjustment", errTransferAmount: "Dapat higit sa 0 ang ililipat", confirmDepositTransfer: "Ilipat ang ${amount} deposito mula {from} patungong {to}?", actTransferDeposit: "Paglipat ng deposito", logDepositTransfer: "Paglipat ng deposito", checkStatus: "Status ng tseke", checkPending: "Naghihintay", checkCleared: "Na-clear", checkBounced: "Tumalbog", checkBounceReason: "Dahilan ng pagtalbog (kailangan)", confirmCheckStatus: "Palitan ang status ng tsekeng {no} sa \"{status}\"? Ang pagtalbog ay magbabawas sa deposito; ang pag-undo ay magbabalik.", checkStatusSaved: "Na-update ang status ng tseke", correctionReason: "Dahilan ng pagwawasto", correctionReasonPrompt: "Naka-archive/settled na ang data. Ilagay ang dahilan ng pagwawasto (admin) at isumite ulit:", errPeriodLocked: "Naka-archive/settled na ang data at hindi direktang mababago; kailangang maglagay ng dahilan ang admin", errCorrectionReasonRequired: "Ilagay ang dahilan ng pagwawasto", errAlreadyVoided: "Na-void na ang settlement na ito", actVoidWeeklySettlement: "Pag-void ng settlement", actAdjustDeposit: "Adjustment ng deposito", actUpdateCheckStatus: "Update ng status ng tseke", logVoided: "Na-void", logCheckBounced: "Tumalbog na tseke", logDepositAdjust: "Adjustment ng deposito", logCorrection: "Pagwawasto", driver: 'Driver', driverEmpty: 'Hindi pa napunan', codeMiscVendor: 'Vendor/kausap (misc)', vendorManualAdd: 'Magdagdag nang manual…', vendorManualRequired: 'Ilagay ang bagong vendor/kausap', depositAllCustomers: 'Lahat ng customer (kabuuan)', errSelectDepositCustomer: 'Piliin muna ang customer ng deposito (pangtingin lang ang kabuuan)', checksUnit: 'piraso', checkInfo: 'Impormasyon ng tseke', vendorEmpty: '(Hindi pa napunan)', confirmCheckDuePast: 'Lumipas na ang due date ng tseke na {date}. Tama ba ang taon? I-save pa rin?'
+    errNameInUse: 'Duplicate ang pangalan ng empleyado, suriin muli', errAccountInUse: 'Naka-link na ang account na ito sa ibang empleyado', errPendingApproval: 'Naghihintay ng approval ang account, makipag-ugnayan sa admin', errAccountDisabled: 'Naka-disable ang account na ito, makipag-ugnayan sa admin', errPaymentRequired: 'Piliin ang paraan ng pagbabayad', errSystemUnavailable: 'Hindi maproseso ng system sa ngayon, subukan ulit mamaya o makipag-ugnayan sa admin', errDuplicateRecord: 'Duplicate ang data, suriin at subukan ulit', logReloginAllDevices: 'Kailangang mag-login ulit sa lahat ng device', logDisabledSessionsRevoked: 'Na-disable at binawi ang lahat ng session (itinago ang record para sa audit)', logNoNumber: 'Walang numero', logCull: 'Na-cull', settleCustomerScope: "Saklaw ng settlement", settleWholeFarm: "Buong farm (lahat ng customer)", settleCustomerHint: "Ang settlement bawat customer ay benta at deposito lang ng customer na iyon; hindi ito puwedeng kasabay ng buong-farm settlement sa parehong linggo.", voidSettlement: "I-void ang settlement", voidSettlementReason: "Dahilan ng pag-void (kailangan)", confirmVoidSettlement: "I-void ang settlement ng {start} ~ {end}? Ibabalik ang bawas sa deposito at puwedeng i-save ulit.", settlementVoided: "Na-void ang settlement; puwedeng i-save ulit", valVoided: "Na-void", depositCustomer: "Customer ng deposito", depositAdjust: "Adjustment ng deposito (admin)", depositAdjustAmount: "Halaga ng adjustment (puwedeng negatibo)", depositAdjustHint: "Positibo ay dagdag deposito, negatibo ay bawas; itatala ang adjustment.", depositAdjustReason: "Dahilan ng adjustment (kailangan)", depositAdjustSave: "Isumite ang adjustment", depositAdjusted: "Naitala ang adjustment ng deposito", depositAdjustTarget: "Target ng adjustment", depositTransferTo: "Ilipat sa", depositTransfer: "Ilipat ang deposito", depositTransferred: "Naitala ang paglipat ng deposito", depositFillBalance: "Ilagay ang buong balanse", errAdjustAmountZero: "Hindi puwedeng 0 ang adjustment", errTransferAmount: "Dapat higit sa 0 ang ililipat", confirmDepositTransfer: "Ilipat ang ${amount} deposito mula {from} patungong {to}?", actTransferDeposit: "Paglipat ng deposito", logDepositTransfer: "Paglipat ng deposito", checkStatus: "Status ng tseke", checkPending: "Naghihintay", checkCleared: "Na-clear", checkBounced: "Tumalbog", checkBounceReason: "Dahilan ng pagtalbog (kailangan)", confirmCheckStatus: "Palitan ang status ng tsekeng {no} sa \"{status}\"? Ang pagtalbog ay magbabawas sa deposito; ang pag-undo ay magbabalik.", checkStatusSaved: "Na-update ang status ng tseke", correctionReason: "Dahilan ng pagwawasto", correctionReasonPrompt: "Naka-archive/settled na ang data. Ilagay ang dahilan ng pagwawasto (admin) at isumite ulit:", errPeriodLocked: "Naka-archive/settled na ang data at hindi direktang mababago; kailangang maglagay ng dahilan ang admin", errCorrectionReasonRequired: "Ilagay ang dahilan ng pagwawasto", errAlreadyVoided: "Na-void na ang settlement na ito", actVoidWeeklySettlement: "Pag-void ng settlement", actAdjustDeposit: "Adjustment ng deposito", actUpdateCheckStatus: "Update ng status ng tseke", logVoided: "Na-void", logCheckBounced: "Tumalbog na tseke", logDepositAdjust: "Adjustment ng deposito", logCorrection: "Pagwawasto", driver: 'Driver', driverEmpty: 'Hindi pa napunan', codeMiscVendor: 'Vendor/kausap (misc)', vendorManualAdd: 'Magdagdag nang manual…', vendorManualRequired: 'Ilagay ang bagong vendor/kausap', depositAllCustomers: 'Lahat ng customer (kabuuan)', errSelectDepositCustomer: 'Piliin muna ang customer ng deposito (pangtingin lang ang kabuuan)', checksUnit: 'piraso', checkInfo: 'Impormasyon ng tseke', vendorEmpty: '(Hindi pa napunan)', confirmCheckDuePast: 'Lumipas na ang due date ng tseke na {date}. Tama ba ang taon? I-save pa rin?',
+    truncatedHint: "Lumampas ang data sa limit ng display; pinakabagong {n} record lang ang ipinapakita, hindi kasama ang mas lumang data", truncatedHintFrom: "Lumampas ang data sa limit ng display; data mula {from} lang ang ipinapakita, hindi kasama ang mas lumang data", apiBuildMismatch: "Hindi magkatugma ang bersyon ng app at server; i-reload o buksan ulit ang app para mag-update", errPayrollMismatch: "Hindi tugma ang halaga ng sahod sa kalkulasyon ng server na ${serverValue}; i-reload ang HR page at mag-settle ulit", errUnknownField: "May hindi suportadong field ang data ({field}); i-reload at isumite ulit", actRestoreDrill: "Restore drill", actMigration: "Paglipat ng database", actSchemaMigrationsBackfill: "Pagkumpleto ng version record", actCleanupTestData: "Paglilinis ng test data", actCleanup: "Paglilinis ng data", sheetSchemaMigrations: "Mga version record ng database", sheetDatabase: "Database", modeDrill: "Drill", logBackfill: "Huling tala"
   }
 };
 
@@ -3766,6 +3794,31 @@ const t = (key, vars) => {
   if (vars) for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k])); // split/join 避免 $& 等特殊模式被改寫，且換全部
   return s;
 };
+// 截斷提示（2026-12-22 v253）：後端 truncated 旗標為真才顯示，
+// 明示本頁僅含最近 n 筆（或 from 之後），較早資料未列入計算；
+// 旗標為假/缺漏時清空，不留舊提示。
+function setTruncNote(id, truncated, n, from) {
+  const el = $(id);
+  if (!el) return;
+  if (!truncated) { el.innerHTML = ''; return; }
+  const text = from ? t('truncatedHintFrom', { from: from })
+    : t('truncatedHint', { n: fmt(n || 0) });
+  el.innerHTML = '<div class="trunc-note">' + escapeHtml(text) + '</div>';
+}
+// 版本列：前端版號一行、API build 一行（小資訊逐行），
+// neon 模式 build 與預期不一致時加更新提示行。
+function renderAppVersion() {
+  const el = $('appVersion');
+  if (!el) return;
+  const lines = [APP_VERSION + ' · ' + API_MODE];
+  if (apiBuildSeen) lines.push('API ' + apiBuildSeen);
+  if (API_MODE === 'neon' && apiBuildSeen &&
+      apiBuildSeen !== EXPECTED_API_BUILD) {
+    lines.push(t('apiBuildMismatch'));
+  }
+  el.innerHTML = lines.map(x =>
+    '<div>' + escapeHtml(x) + '</div>').join('');
+}
 // BUSY／逾時／後端驗證／一般網路錯誤分開顯示（六語）；
 // 驗證錯誤一律在地化，不誤報為網路錯誤（批次/預存/結算等共用）
 function errText(err) {
@@ -4097,6 +4150,7 @@ document.addEventListener('click', e => {
     body.classList.contains('hidden'));
 });
 function applyI18n() {
+  renderAppVersion();
   syncHeaderHeight();
   document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant' : lang;
   // 正式版標題不加後端後綴；僅 old 緊急模式標示舊系統警示
@@ -4254,6 +4308,11 @@ async function api(action, payload, opts) {
       err.code = data.code || 'SYSTEM_UNAVAILABLE';
       err.detail = data.detail || null;
       throw err;
+    }
+    if (data.data && data.data.build &&
+        data.data.build !== apiBuildSeen) {
+      apiBuildSeen = String(data.data.build);
+      renderAppVersion();
     }
     if (data.data && data.data.capacityWarning &&
         data.data.capacityWarning.length) {
@@ -4854,9 +4913,11 @@ function buildPriceForm() {
 }
 
 function renderRecentPrices() {
-  if (guardClear(can('entry', 'price'), ['recentPrices', 'pricesRecentFilter'])) { return; }
+  if (guardClear(can('entry', 'price'), ['recentPrices', 'pricesRecentFilter', 'recentPricesTruncNote'])) { return; }
   recentRenderers.prices = renderRecentPrices;
   const all = priceContext ? (priceContext.recentPrices || []) : [];
+  setTruncNote('recentPricesTruncNote',
+    priceContext && priceContext.truncated, all.length);
   const list = filterRecentList('prices', all, priceContext && priceContext.serverDate);
   renderRecentFilter('prices', 'pricesRecentFilter', list, null);
   $('recentPrices').innerHTML = list.length ? list.map(p => recentRow(
@@ -5257,8 +5318,10 @@ function resetTransferForm() {
 function renderTransfers() {
   const box = $('recentTransfers');
   if (!box) return;
-  if (guardClear(can('entry', 'batch'), ['recentTransfers'])) return;
-  if (!batchContext) return;
+  if (guardClear(can('entry', 'batch'), ['recentTransfers', 'recentTransfersTruncNote'])) return;
+  if (!batchContext) { setTruncNote('recentTransfersTruncNote', false); return; }
+  setTruncNote('recentTransfersTruncNote', batchContext.truncated,
+    (batchContext.transfers || []).length);
   // 編輯中被降級：取消編輯模式（表單重置），按鈕亦不再顯示
   if (editingTransferId && !isTransferAdmin()) resetTransferForm();
   const list = (Array.isArray(batchContext.transfers)
@@ -6055,8 +6118,11 @@ async function loadWeather(force) {
     sameCoords = !!weatherParams &&
       Math.abs(weatherParams.lat - params.lat) < 1e-9 &&
       Math.abs(weatherParams.lng - params.lng) < 1e-9;
+    // 座標只送 3 位小數（約 100m，警示精度足夠），不把儲存的
+    // 7 位精確位置送往 Open-Meteo（2026-12-22 v253）
     const qs = new URLSearchParams({
-      latitude: String(params.lat), longitude: String(params.lng),
+      latitude: Number(params.lat).toFixed(3),
+      longitude: Number(params.lng).toFixed(3),
       current: 'temperature_2m,apparent_temperature,' +
         'relative_humidity_2m,wind_speed_10m,wind_gusts_10m,' +
         'wind_direction_10m,' +
@@ -8012,7 +8078,9 @@ const VALIDATION_KEYS = {
   correctionReasonRequired: 'errCorrectionReasonRequired',
   alreadyVoided: 'errAlreadyVoided',
   invalidCustomer: 'customerRequired',
-  noSettlementData: 'errNoSalesSettle', noPrice: 'errMissingPrice'
+  noSettlementData: 'errNoSalesSettle', noPrice: 'errMissingPrice',
+  payrollMismatch: 'errPayrollMismatch',
+  unknownField: 'errUnknownField'
 };
 function localizeValidation(err) {
   if (err && err.code === 'OLD_READ_ONLY') return t('oldModeReadOnly');
@@ -8025,7 +8093,7 @@ function localizeValidation(err) {
   // 後端未帶的參數移除佔位符，不顯示 {value} 原文
   if (d.kind && VALIDATION_KEYS[d.kind]) {
     return t(VALIDATION_KEYS[d.kind], d)
-      .replace(/\s*\{[a-zA-Z]+\}/g, '');
+      .replace(/\s*\$?\{[a-zA-Z]+\}/g, '');
   }
   if (err && err.code === 'FORBIDDEN') return t('noPermissionPage');
   if (err && (err.code === 'VALIDATION' || d.kind)) {
@@ -8223,8 +8291,10 @@ function shiftDate(dateStr, delta) {
 }
 
 function renderStats() {
-  if (guardClear(can('dashboard', 'stats'), ['overviewGrid', 'alertList', 'trendChart', 'trendNote', 'houseBars', 'monthlyCards', 'trendHouse'])) { return; }
-  if (!statsData) return;
+  if (guardClear(can('dashboard', 'stats'), ['overviewGrid', 'alertList', 'trendChart', 'trendNote', 'houseBars', 'monthlyCards', 'trendHouse', 'eggTruncNote'])) { return; }
+  if (!statsData) { setTruncNote('eggTruncNote', false); return; }
+  setTruncNote('eggTruncNote', statsData.truncated,
+    (statsData.days || []).length, statsData.daysFrom);
   const days = statsData.days;
   const byDate = {};
   days.forEach(d => { byDate[d.date] = d; });
@@ -9126,9 +9196,11 @@ function updateSaleEst() {
 }
 
 function renderRecentSales() {
-  if (guardClear(can('entry', 'sales'), ['recentSales', 'salesRecentFilter'])) { return; }
+  if (guardClear(can('entry', 'sales'), ['recentSales', 'salesRecentFilter', 'recentSalesTruncNote'])) { return; }
   recentRenderers.sales = renderRecentSales;
   const all = saleContext ? saleContext.recentSales : [];
+  setTruncNote('recentSalesTruncNote',
+    saleContext && saleContext.truncated, all.length);
   const list = filterRecentList('sales', all, saleContext && saleContext.serverDate);
   renderRecentFilter('sales', 'salesRecentFilter', list, r => r.amount);
   $('recentSales').innerHTML = list.length ? list.map(s => recentRow(
@@ -9445,8 +9517,10 @@ function isDeductOnlyWeek(st) {
 }
 
 function renderSalesStats() {
-  if (guardClear(can('dashboard', 'salesStats'), ['salesOverview', 'salesTrendChart', 'salesTrendNote', 'customerDonut', 'statusBars', 'salesMonthlyCards'])) { return; }
-  if (!salesStatsData) return;
+  if (guardClear(can('dashboard', 'salesStats'), ['salesOverview', 'salesTrendChart', 'salesTrendNote', 'customerDonut', 'statusBars', 'salesMonthlyCards', 'salesTruncNote'])) { return; }
+  if (!salesStatsData) { setTruncNote('salesTruncNote', false); return; }
+  setTruncNote('salesTruncNote', salesStatsData.truncated,
+    (salesStatsData.sales || []).length);
   const sales = salesStatsData.sales || [];
   const todayStr = safeDateStr(salesStatsData.serverDate);
   const week = saleWeekRange(todayStr);
@@ -9607,7 +9681,11 @@ function depositCheckAssignments(depositsChronological) {
   return assignments;
 }
 function renderEggDeposit() {
-  if (guardClear(can('finance', 'deposit'), ['eggDepositSection'])) { depositFormState = null; depositFormCleared = false; return; }
+  if (guardClear(can('finance', 'deposit'), ['eggDepositSection', 'depositTruncNote'])) { depositFormState = null; depositFormCleared = false; return; }
+  setTruncNote('depositTruncNote',
+    salesStatsData && (salesStatsData.depositsTruncated ||
+      salesStatsData.checksTruncated),
+    salesStatsData ? (salesStatsData.deposits || []).length : 0);
   captureDepositForm();
   const focusId = document.activeElement &&
     $('eggDepositSection').contains(document.activeElement)
@@ -9983,6 +10061,15 @@ function renderEggDeposit() {
       }
       seenCheckNos.add(c.no);
     }
+    // 預存支票到期日為過去日期時確認提示（與雜項支票一致：
+    // 不擋下補登已到期支票，主要防年份打錯）
+    for (const c of rawChecks) {
+      if (!confirmPastCheckDue(c.due,
+          salesStatsData && salesStatsData.serverDate)) {
+        c.dueEl.focus();
+        return;
+      }
+    }
     const checks = rawChecks.map(c =>
       ({ no: c.no, due: c.due, amount: c.amount }));
     if (depositMethod !== '全支票' &&
@@ -10049,7 +10136,11 @@ let settlementShowCount = 12;
 let depositShowCount = 10;
 
 function renderWeeklySettlements(sales) {
-  if (guardClear(can('finance', 'settle'), ['weeklySettlementCards'])) { return; }
+  if (guardClear(can('finance', 'settle'), ['weeklySettlementCards', 'settleTruncNote'])) { return; }
+  setTruncNote('settleTruncNote',
+    salesStatsData && (salesStatsData.settlementsTruncated ||
+      salesStatsData.salesTruncated),
+    salesStatsData ? (salesStatsData.settlements || []).length : 0);
   sales = sales || [];
   if (settleCustomer &&
       financeCustomers().indexOf(settleCustomer) < 0) settleCustomer = '';
@@ -10643,9 +10734,11 @@ function updateFeedEst() {
 }
 
 function renderRecentFeeds() {
-  if (guardClear(can('entry', 'feed'), ['recentFeeds', 'feedsRecentFilter'])) { return; }
+  if (guardClear(can('entry', 'feed'), ['recentFeeds', 'feedsRecentFilter', 'recentFeedsTruncNote'])) { return; }
   recentRenderers.feeds = renderRecentFeeds;
   const all = feedContext ? feedContext.recentFeeds : [];
+  setTruncNote('recentFeedsTruncNote',
+    feedContext && feedContext.truncated, all.length);
   const list = filterRecentList('feeds', all, feedContext && feedContext.serverDate);
   renderRecentFilter('feeds', 'feedsRecentFilter', list, r => r.amount);
   $('recentFeeds').innerHTML = list.length ? list.map(f => recentRow(
@@ -10747,8 +10840,10 @@ async function loadFeedStats() {
 }
 
 function renderFeedStats() {
-  if (guardClear(can('dashboard', 'feedStats'), ['feedOverview', 'feedTrendChart', 'feedTrendNote', 'feedPriceChart', 'vendorDonut', 'feedStatusBars', 'feedMonthlyCards'])) { return; }
-  if (!feedStatsData) return;
+  if (guardClear(can('dashboard', 'feedStats'), ['feedOverview', 'feedTrendChart', 'feedTrendNote', 'feedPriceChart', 'vendorDonut', 'feedStatusBars', 'feedMonthlyCards', 'feedTruncNote'])) { return; }
+  if (!feedStatsData) { setTruncNote('feedTruncNote', false); return; }
+  setTruncNote('feedTruncNote', feedStatsData.truncated,
+    (feedStatsData.feeds || []).length);
   const feeds = feedStatsData.feeds;
   const todayStr = safeDateStr(feedStatsData.serverDate);
   const monthPrefix = todayStr.slice(0, 7);
@@ -11234,7 +11329,7 @@ function buildExpenseForm() {
 }
 
 function renderRecentExpenses() {
-  if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter'])) { return; }
+  if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter', 'recentExpensesTruncNote'])) { return; }
   recentRenderers.expenses = () => {
     if (expenseMode === 'income') {
       if (incomeContext) renderRecentList(incomeContext.recentIncomes, 'noIncomes');
@@ -11243,6 +11338,8 @@ function renderRecentExpenses() {
     }
   };
   const all = expenseContext ? expenseContext.recentExpenses : [];
+  setTruncNote('recentExpensesTruncNote',
+    expenseContext && expenseContext.truncated, all.length);
   const list = filterRecentList('expenses', all,
     expenseContext && expenseContext.serverDate);
   renderRecentFilter('expenses', 'expensesRecentFilter', list, r => r.amount);
@@ -11339,8 +11436,12 @@ async function loadExpenseStats() {
 }
 
 function renderExpenseStats() {
-  if (guardClear(can('dashboard', 'expenseStats'), ['expenseOverview', 'expenseTrendChart', 'expenseTrendNote', 'categoryDonut', 'incomeDonut', 'expenseStatusBars', 'incomeStatusBars', 'expenseMonthlyCards'])) { return; }
-  if (!expenseStatsData) return;
+  if (guardClear(can('dashboard', 'expenseStats'), ['expenseOverview', 'expenseTrendChart', 'expenseTrendNote', 'categoryDonut', 'incomeDonut', 'expenseStatusBars', 'incomeStatusBars', 'expenseMonthlyCards', 'expenseTruncNote'])) { return; }
+  if (!expenseStatsData) { setTruncNote('expenseTruncNote', false); return; }
+  setTruncNote('expenseTruncNote',
+    expenseStatsData.truncated ||
+      (incomeStatsData && incomeStatsData.truncated),
+    (expenseStatsData.expenses || []).length);
   const expenses = expenseStatsData.expenses;
   const incomes = incomeStatsData ? incomeStatsData.incomes : [];
   const todayStr = safeDateStr(expenseStatsData.serverDate);
@@ -11623,7 +11724,7 @@ function buildIncomeForm() {
 }
 
 function renderRecentList(list, emptyKey) {
-  if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter'])) { return; }
+  if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter', 'recentExpensesTruncNote'])) { return; }
   recentRenderers.expenses = () => {
     if (expenseMode === 'income') {
       if (incomeContext) renderRecentList(incomeContext.recentIncomes, 'noIncomes');
@@ -11632,6 +11733,8 @@ function renderRecentList(list, emptyKey) {
     }
   };
   const all = list || [];
+  setTruncNote('recentExpensesTruncNote',
+    incomeContext && incomeContext.truncated, all.length);
   const filtered = filterRecentList('expenses', all,
     incomeContext && incomeContext.serverDate);
   renderRecentFilter('expenses', 'expensesRecentFilter', filtered, r => r.amount);
@@ -11719,8 +11822,10 @@ function dayLossTotal(d) {
 }
 
 function renderLossStats() {
-  if (guardClear(can('dashboard', 'lossStats'), ['lossOverview', 'lossTrendChart', 'lossTrendNote', 'lossHouseCards', 'lossMonthlyCards'])) { return; }
-  if (!statsData) return;
+  if (guardClear(can('dashboard', 'lossStats'), ['lossOverview', 'lossTrendChart', 'lossTrendNote', 'lossHouseCards', 'lossMonthlyCards', 'lossTruncNote'])) { return; }
+  if (!statsData) { setTruncNote('lossTruncNote', false); return; }
+  setTruncNote('lossTruncNote', statsData.truncated,
+    (statsData.days || []).length, statsData.daysFrom);
   const days = statsData.days;
   const todayStr = safeDateStr(statsData.serverDate);
   const monthPrefix = todayStr.slice(0, 7);
@@ -12045,7 +12150,9 @@ const SHEET_NAME_KEYS = {
   '月產蛋統計': 'sheetMonthlyEggStats',
   '飼料統計': 'sheetFeedStats',
   '月雜項收入統計': 'sheetMonthlyIncomeStats',
-  '月雜項支出統計': 'sheetMonthlyExpenseStats'
+  '月雜項支出統計': 'sheetMonthlyExpenseStats',
+  'schema_migrations': 'sheetSchemaMigrations',
+  'audit_logs': 'sheetAuditLog', 'database': 'sheetDatabase'
 };
 function dispSheetName(name) {
   const s = String(name == null ? '' : name);
@@ -12114,7 +12221,8 @@ function dispOperator(operator) {
 function modeLabel(mode) {
   const keys = {
     append: 'modeAppend', update: 'modeUpdate', overwrite: 'modeOverwrite',
-    auth: 'modeAuth', upsert: 'modeUpsert'
+    auth: 'modeAuth', upsert: 'modeUpsert', drill: 'modeDrill',
+    delete: 'delete'
   };
   return t(keys[String(mode || '')] || 'modeOther');
 }
@@ -12253,7 +12361,9 @@ const SUMMARY_TERM_KEYS = [
   ['已付款更正', 'logCorrection'], ['理由', 'correctionReason'],
   ['沖回預存扣抵', 'depositDeduct'], ['已作廢', 'valVoided'],
   ['待兌現', 'checkPending'], ['已兌現', 'checkCleared'],
-  ['已退票', 'checkBounced'], ['支票', 'valPayCheck']
+  ['已退票', 'checkBounced'], ['支票', 'valPayCheck'],
+  ['還原演練', 'actRestoreDrill'], ['版本登記補登', 'actSchemaMigrationsBackfill'],
+  ['測試資料清理', 'actCleanupTestData'], ['補登', 'logBackfill']
 ];
 function dispSummary(summary) {
   let out = String(summary == null ? '' : summary);
@@ -13584,8 +13694,7 @@ if (token) {
 if (API_MODE === 'old') {
   showBanner('warn', t('oldModeReadOnly'), { persistent: true });
 }
-const APP_VERSION = 'v252';
-(function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
+renderAppVersion();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
 (function () {
@@ -13835,8 +13944,10 @@ function captureHrAttForm() {
   hrAttFormState = { date: dateEl.value, byName: byName };
 }
 function renderHR() {
-  if (guardClear(can('finance', 'hr'), ['hrEmployeeList', 'hrEmployeeForm', 'hrAttendanceForm', 'hrAttendanceList', 'hrPayrollList'])) { if ($('hrEmployeeForm')) $('hrEmployeeForm').classList.add('hidden'); return; }
-  if (!hrData) return;
+  if (guardClear(can('finance', 'hr'), ['hrEmployeeList', 'hrEmployeeForm', 'hrAttendanceForm', 'hrAttendanceList', 'hrPayrollList', 'hrTruncNote'])) { if ($('hrEmployeeForm')) $('hrEmployeeForm').classList.add('hidden'); return; }
+  if (!hrData) { setTruncNote('hrTruncNote', false); return; }
+  setTruncNote('hrTruncNote', hrData.truncated,
+    (hrData.attendance || []).length);
   captureHrAttForm();
   const attFocusId = document.activeElement &&
     $('hrAttendanceForm').contains(document.activeElement)
