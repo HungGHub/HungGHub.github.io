@@ -88,8 +88,7 @@
   header.compact #langSelect, header.compact #changePwBtn { display: none; }
   header.compact .header-user { justify-content: flex-end; }
   header.compact #operatorName { margin-right: 0; }
-  header.compact .title { font-size: clamp(14px, 4.4vw, 18px); }
-  html:not([lang="zh-Hant"]) header.compact .title { font-size: clamp(12px, 3.6vw, 15px); }
+  /* 縮小後標題字體保持原大小（使用者 2026-12-21），不另設 font-size */
   header.compact .page-subtitle { font-size: 13px; margin-top: 0; }
   /* 底部留白依底部導覽實際高度 --tabbar-h（JS 同步，含 safe-area）；
      fallback 112px 供 JS 同步前/320px 長標籤導覽使用，避免遮擋 */
@@ -12214,7 +12213,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v226';
+const APP_VERSION = 'v227';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
