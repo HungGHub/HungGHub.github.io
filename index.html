@@ -9506,10 +9506,11 @@ function renderEggDeposit() {
     .filter(x => depositCustomer ? x.d.customer === depositCustomer : true)
     .sort((a, b) => String(b.d.date || '').localeCompare(String(a.d.date || '')) || b.i - a.i)
     .map(x => x.d);
-  const balancesByCustomer =
+  // 選單獨客戶時前存金額即該客戶餘額，下方不再重複列出；
+  // 選「全部客戶（加總）」才逐行列各客戶餘額。
+  const balancesByCustomer = depositCustomer ? [] :
     ((salesStatsData && salesStatsData.depositBalancesByCustomer) || [])
-      .filter(b => b.customer &&
-        (!depositCustomer || b.customer === depositCustomer));
+      .filter(b => b.customer);
   $('eggDepositSection').innerHTML =
     customerScopeSelect('depositCustomerSelect', 'depositCustomer',
       depositCustomer, 'depositAllCustomers') +
@@ -9552,8 +9553,7 @@ function renderEggDeposit() {
         '</h2><div class="de-detail">' + escapeHtml(t('depositAdjustHint')) +
         '<br>' + escapeHtml(t('depositAdjustTarget')) + '：' +
         escapeHtml(depositCustomer ? dispVal(depositCustomer)
-          : t('depositAllCustomers')) + ' $' +
-        fmt(depositBalanceNow(depositCustomer || undefined)) + '</div>' +
+          : t('depositAllCustomers')) + '</div>' +
         '<label class="field" for="depositAdjustDate"><span>' + t('date') +
         '</span><input id="depositAdjustDate" type="date" value="' +
         escapeHtml(adjustForm.date ||
@@ -13232,7 +13232,7 @@ if (token) {
 if (API_MODE === 'old') {
   showBanner('warn', t('oldModeReadOnly'), { persistent: true });
 }
-const APP_VERSION = 'v244';
+const APP_VERSION = 'v245';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
