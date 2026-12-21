@@ -1085,11 +1085,6 @@
           <select class="field-input" id="expenseStatus"></select>
         </label>
       </div>
-      <div class="house">
-        <div class="name" data-i18n="expenseAmount">金額（元）</div>
-        <div class="ref"></div>
-        <input type="number" inputmode="decimal" min="0" step="any" id="expenseAmount" value="0" />
-      </div>
       <div id="expenseCheckFields" class="hidden">
         <div class="name" data-i18n="checkInfo">支票資訊</div>
         <div class="grid2" style="margin-top:0">
@@ -1102,6 +1097,11 @@
             <input type="date" id="expenseCheckDue" />
           </label>
         </div>
+      </div>
+      <div class="house">
+        <div class="name" data-i18n="expenseAmount">金額（元）</div>
+        <div class="ref"></div>
+        <input type="number" inputmode="decimal" min="0" step="any" id="expenseAmount" value="0" />
       </div>
       <label class="field" style="margin-top:12px">
         <span data-i18n="note">備註</span>
@@ -8958,7 +8958,6 @@ function openMiscEdit(type, id) {
         : ctx.payments, e.payment) +
     efSelect('efStatus', inc ? 'receiveStatus' : 'statusGeneric',
       ctx.statuses, e.status) + '</div>' +
-    efNum('efAmount', 'expenseAmount', e.amount) +
     '<div id="efCheckFields" class="' +
       (e.payment === '支票' ? '' : 'hidden') + '">' +
     '<div class="name">' + escapeHtml(t('checkInfo')) + '</div>' +
@@ -8967,6 +8966,7 @@ function openMiscEdit(type, id) {
     efDate('efCheckDue', 'checkDue', e.check ? (e.check.dueDate || e.check.due) : '') +
     '</div>' +
     '</div>' +
+    efNum('efAmount', 'expenseAmount', e.amount) +
     efNote('efNote', 'note', e.note));
   const paySel = $('efPayment');
   if (paySel) paySel.addEventListener('change', () => {
@@ -11093,6 +11093,43 @@ function resetMiscCheck() {
   syncMiscCheckFields();
 }
 
+// 雜項收入/支出表單狀態獨立：切換時保存目前模式全部欄位，
+// 切回時還原，兩邊互不影響
+const MISC_FORM_IDS = ['expenseDate', 'expenseCategory', 'expenseItem',
+  'expenseHouse', 'expenseVendor', 'expenseVendorOther', 'expensePayment',
+  'expenseStatus', 'expenseAmount', 'expenseCheckNo', 'expenseCheckDue',
+  'expenseNote'];
+const miscFormState = { expense: null, income: null };
+let miscPendingRestore = null;
+function captureMiscForm(mode) {
+  const state = {};
+  MISC_FORM_IDS.forEach(id => { if ($(id)) state[id] = $(id).value; });
+  miscFormState[mode] = state;
+}
+function clearMiscForm() {
+  MISC_FORM_IDS.forEach(id => { if ($(id)) $(id).value = ''; });
+  if ($('expenseVendorOtherWrap'))
+    $('expenseVendorOtherWrap').classList.add('hidden');
+  syncMiscCheckFields();
+}
+function applyMiscForm(mode) {
+  if (miscPendingRestore !== mode) return;
+  miscPendingRestore = null;
+  const state = miscFormState[mode];
+  if (!state) return;
+  MISC_FORM_IDS.forEach(id => {
+    const el = $(id);
+    if (!el || state[id] === undefined) return;
+    el.value = state[id];
+    // 下拉值不在該模式清單內時不保留（避免跨模式殘留）
+    if (el.tagName === 'SELECT' && el.value !== state[id]) el.value = '';
+  });
+  if ($('expenseVendorOtherWrap'))
+    $('expenseVendorOtherWrap').classList.toggle('hidden',
+      $('expenseVendor').value !== '__other');
+  syncMiscCheckFields();
+}
+
 function buildExpenseForm() {
   if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter', 'expenseCategory', 'expenseHouse', 'expenseVendor', 'expensePayment', 'expenseStatus'])) { expenseContext = null; clearFormIn('subExpense', []); return; }
   if (!expenseContext || expenseMode !== 'expense') return;
@@ -11111,6 +11148,7 @@ function buildExpenseForm() {
   fillMiscVendorSelect(expenseContext);
   fillSelect('expensePayment', expenseContext.payments, '');
   fillSelect('expenseStatus', expenseContext.statuses, '待請款/未付');
+  applyMiscForm('expense');
   syncMiscCheckFields();
   renderRecentExpenses();
 }
@@ -11190,6 +11228,7 @@ async function doSaveExpense() {
     resetMiscCheck();
     $('expenseAmount').value = 0;
     $('expenseNote').value = '';
+    miscFormState.expense = null;
     expenseContext = null;
     markDirty('expense', 'sales'); // 雜項統計/總覽收支差/蛋款扣抵結算
     refreshStatsCaches().catch(() => {});
@@ -11415,12 +11454,11 @@ let incomeStatsData = null;
 function setExpenseMode(mode) {
   if (typeof capturePageScroll === 'function' && currentTab === 'entry' && currentEntryTab === 'expense') capturePageScroll();
   if (mode !== expenseMode) {
-    // 支出/收入共用欄位：切模式清空金額/明細/對象/備註，避免誤登
-    // 到另一模式；日期保留（同日補登常見）
-    ['expenseItem', 'expenseAmount', 'expenseNote']
-      .forEach(id => { if ($(id)) $(id).value = ''; });
-    resetMiscVendor();
-    resetMiscCheck();
+    // 收入/支出表單獨立：保存目前模式欄位、清空後切換，
+    // build 完成時還原目標模式先前填寫內容，互不影響
+    captureMiscForm(expenseMode);
+    clearMiscForm();
+    miscPendingRestore = mode;
   }
   expenseMode = mode;
   $('modeExpense').classList.toggle('active', mode === 'expense');
@@ -11488,6 +11526,7 @@ function buildIncomeForm() {
   fillMiscVendorSelect(incomeContext);
   fillSelect('expensePayment', (Array.isArray(incomeContext.payments) ? incomeContext.payments : []).filter(v => v !== '蛋款扣除' && v !== '賬戶扣款'), '');
   fillSelect('expenseStatus', incomeContext.statuses, '待收款');
+  applyMiscForm('income');
   syncMiscCheckFields();
   renderRecentList(incomeContext.recentIncomes, 'noIncomes');
 }
@@ -11549,6 +11588,7 @@ async function doSaveIncome() {
     resetMiscCheck();
     $('expenseAmount').value = 0;
     $('expenseNote').value = '';
+    miscFormState.income = null;
     incomeContext = null;
     markDirty('income'); // 雜項統計/總覽收支差
     refreshStatsCaches().catch(() => {});
@@ -13418,7 +13458,7 @@ if (token) {
 if (API_MODE === 'old') {
   showBanner('warn', t('oldModeReadOnly'), { persistent: true });
 }
-const APP_VERSION = 'v250';
+const APP_VERSION = 'v251';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
