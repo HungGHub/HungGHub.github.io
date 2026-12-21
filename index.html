@@ -814,13 +814,13 @@
         <div class="house">
           <div class="name" data-i18n="normalEggs">正常蛋</div>
           <div class="ref"></div>
-          <input type="number" inputmode="decimal" min="0" step="any" id="saleNormal" value="0" />
+          <input type="number" inputmode="numeric" min="0" step="1" id="saleNormal" value="0" />
           <div class="unit" data-i18n="boxes">箱</div>
         </div>
         <div class="house">
           <div class="name" data-i18n="brokenEggs">破蛋</div>
           <div class="ref"></div>
-          <input type="number" inputmode="decimal" min="0" step="any" id="saleBroken" value="0" />
+          <input type="number" inputmode="numeric" min="0" step="1" id="saleBroken" value="0" />
           <div class="unit" data-i18n="boxes">箱</div>
         </div>
       </div>
@@ -1618,7 +1618,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyx4U1nbUoskiIg07Ab3JtJ
 
 const I18N = {
   'zh-TW': {
-    capacityWarning: '容量維護提醒：', errBrokenDeductionMissing: '破蛋扣款參數缺失或不正確，請管理者至設定頁參數重新設定', errCapacityOrRange: '寫入失敗（容量或範圍錯誤），請聯絡管理者檢查工作表容量', auditLoadOlder: '載入更早紀錄', auditTotalCount: '共 {n} 筆紀錄', actCapacityExtend: '容量自動延伸', actCapacitySlot: '槽位自動擴充', actCapacityExtendFailed: '容量延伸失敗', actSheetPermanent: '試算表永久化',
+    capacityWarning: '容量維護提醒：', errBrokenDeductionMissing: '破蛋扣款參數缺失或不正確，請管理者至設定頁參數重新設定', errCapacityOrRange: '寫入失敗（容量或範圍錯誤），請聯絡管理者檢查工作表容量', errIdempotencyPending: '前次相同登錄可能已寫入但回應中斷，請先確認最近紀錄是否已有該筆，勿直接重送', errIdempotencyUnavailable: '登錄尚未寫入，請稍後以相同內容再試', errInvalidChecks: '支票清單格式不正確，請確認支票號碼、到期日與金額後再試', auditLoadOlder: '載入更早紀錄', auditTotalCount: '共 {n} 筆紀錄', actCapacityExtend: '容量自動延伸', actCapacitySlot: '槽位自動擴充', actCapacityExtendFailed: '容量延伸失敗', actSheetPermanent: '試算表永久化',
     appTitle: '振馨畜牧場管理系統', languageLabel: '語言',
     loginSlowHint: '登入處理中，可能需要較久（首次登入可能約 2 分鐘），請勿重複點按或重新整理',
     loginTimeout: '登入逾時，伺服器可能仍在處理。請稍候片刻再試一次，不要連續重試',
@@ -1896,7 +1896,7 @@ const I18N = {
     wxErrOrder: "紅色門檻須比警告門檻更嚴格，不可相等（陣風與高溫較高、低溫較低）"
   },
   'vi': {
-    capacityWarning: 'Cảnh báo bảo trì dung lượng: ', errBrokenDeductionMissing: 'Tham số khấu trừ trứng vỡ bị thiếu hoặc không đúng; quản trị viên vui lòng đặt lại trong Cài đặt', errCapacityOrRange: 'Ghi thất bại (lỗi dung lượng hoặc phạm vi); vui lòng liên hệ quản trị viên', auditLoadOlder: 'Tải bản ghi cũ hơn', auditTotalCount: 'Tổng {n} bản ghi', actCapacityExtend: 'Tự động mở rộng dung lượng', actCapacitySlot: 'Tự động thêm vị trí thống kê', actCapacityExtendFailed: 'Mở rộng dung lượng thất bại', actSheetPermanent: 'Bảo trì bảng tính lâu dài',
+    capacityWarning: 'Cảnh báo bảo trì dung lượng: ', errBrokenDeductionMissing: 'Tham số khấu trừ trứng vỡ bị thiếu hoặc không đúng; quản trị viên vui lòng đặt lại trong Cài đặt', errCapacityOrRange: 'Ghi thất bại (lỗi dung lượng hoặc phạm vi); vui lòng liên hệ quản trị viên', errIdempotencyPending: 'Lần đăng ký giống trước có thể đã được ghi nhưng phản hồi bị gián đoạn. Hãy kiểm tra hồ sơ gần đây xem đã có mục này chưa; đừng gửi lại ngay', errIdempotencyUnavailable: 'Đăng ký chưa được ghi. Vui lòng thử lại sau với cùng nội dung', errInvalidChecks: 'Danh sách séc không đúng định dạng. Kiểm tra số séc, ngày đến hạn và số tiền rồi thử lại', auditLoadOlder: 'Tải bản ghi cũ hơn', auditTotalCount: 'Tổng {n} bản ghi', actCapacityExtend: 'Tự động mở rộng dung lượng', actCapacitySlot: 'Tự động thêm vị trí thống kê', actCapacityExtendFailed: 'Mở rộng dung lượng thất bại', actSheetPermanent: 'Bảo trì bảng tính lâu dài',
     appTitle: 'Hệ thống quản lý trang trại chăn nuôi Zhenxin', languageLabel: 'Ngôn ngữ',
     loginSlowHint: 'Đang đăng nhập, có thể mất nhiều thời gian (lần đầu có thể khoảng 2 phút). Vui lòng không nhấn lại hoặc tải lại trang',
     loginTimeout: 'Đăng nhập quá thời gian, máy chủ có thể vẫn đang xử lý. Vui lòng chờ một lúc rồi thử lại một lần, không thử liên tục',
@@ -2177,7 +2177,7 @@ const I18N = {
     wxErrOrder: "Ngưỡng đỏ phải nghiêm ngặt hơn ngưỡng cảnh báo, không được bằng nhau (gió giật/nóng cao hơn, lạnh thấp hơn)"
   },
   'id': {
-    capacityWarning: 'Peringatan pemeliharaan kapasitas: ', errBrokenDeductionMissing: 'Parameter potongan telur pecah hilang atau tidak benar; admin harus mengatur ulang di Pengaturan', errCapacityOrRange: 'Penulisan gagal (kesalahan kapasitas atau rentang); hubungi admin', auditLoadOlder: 'Muat catatan lebih lama', auditTotalCount: 'Total {n} catatan', actCapacityExtend: 'Perluasan kapasitas otomatis', actCapacitySlot: 'Penambahan slot statistik otomatis', actCapacityExtendFailed: 'Perluasan kapasitas gagal', actSheetPermanent: 'Pemeliharaan spreadsheet jangka panjang',
+    capacityWarning: 'Peringatan pemeliharaan kapasitas: ', errBrokenDeductionMissing: 'Parameter potongan telur pecah hilang atau tidak benar; admin harus mengatur ulang di Pengaturan', errCapacityOrRange: 'Penulisan gagal (kesalahan kapasitas atau rentang); hubungi admin', errIdempotencyPending: 'Pendaftaran yang sama sebelumnya mungkin sudah tercatat tetapi respons terputus. Periksa catatan terbaru apakah sudah ada; jangan langsung kirim ulang', errIdempotencyUnavailable: 'Pendaftaran belum tercatat. Coba lagi nanti dengan isi yang sama', errInvalidChecks: 'Format daftar cek tidak benar. Periksa nomor cek, tanggal jatuh tempo, dan jumlahnya lalu coba lagi', auditLoadOlder: 'Muat catatan lebih lama', auditTotalCount: 'Total {n} catatan', actCapacityExtend: 'Perluasan kapasitas otomatis', actCapacitySlot: 'Penambahan slot statistik otomatis', actCapacityExtendFailed: 'Perluasan kapasitas gagal', actSheetPermanent: 'Pemeliharaan spreadsheet jangka panjang',
     appTitle: 'Sistem Manajemen Peternakan Zhenxin', languageLabel: 'Bahasa',
     loginSlowHint: 'Sedang masuk, mungkin perlu waktu lebih lama (masuk pertama bisa sekitar 2 menit). Jangan menekan lagi atau memuat ulang halaman',
     loginTimeout: 'Masuk kehabisan waktu, server mungkin masih memproses. Tunggu sebentar lalu coba sekali lagi, jangan mencoba berulang kali',
@@ -2459,7 +2459,7 @@ const I18N = {
     wxErrOrder: "Ambang merah harus lebih ketat dari ambang peringatan dan tidak boleh sama (hembusan/panas lebih tinggi, dingin lebih rendah)"
   },
   'en': {
-    capacityWarning: 'Capacity maintenance warning: ', errBrokenDeductionMissing: 'The broken-egg deduction parameter is missing or invalid. An admin must reset it in Settings.', errCapacityOrRange: 'Write failed (capacity or range error). Contact an admin to check sheet capacity.', auditLoadOlder: 'Load older records', auditTotalCount: '{n} records in total', actCapacityExtend: 'Automatic capacity extension', actCapacitySlot: 'Automatic statistics slot expansion', actCapacityExtendFailed: 'Capacity extension failed', actSheetPermanent: 'Spreadsheet permanence maintenance',
+    capacityWarning: 'Capacity maintenance warning: ', errBrokenDeductionMissing: 'The broken-egg deduction parameter is missing or invalid. An admin must reset it in Settings.', errCapacityOrRange: 'Write failed (capacity or range error). Contact an admin to check sheet capacity.', errIdempotencyPending: 'The previous identical entry may already have been saved, but the response was interrupted. Check recent records first; do not resend yet.', errIdempotencyUnavailable: 'The entry has not been saved yet. Please retry later with the same details.', errInvalidChecks: 'The check list is invalid. Check each check number, due date, and amount, then try again.', auditLoadOlder: 'Load older records', auditTotalCount: '{n} records in total', actCapacityExtend: 'Automatic capacity extension', actCapacitySlot: 'Automatic statistics slot expansion', actCapacityExtendFailed: 'Capacity extension failed', actSheetPermanent: 'Spreadsheet permanence maintenance',
     appTitle: 'Zhenxin Livestock Farm Management System', languageLabel: 'Language',
     loginSlowHint: 'Signing in may take a while (the first sign-in can take about 2 minutes). Please do not tap again or refresh',
     loginTimeout: 'Sign-in timed out and the server may still be processing. Wait a moment and try once more; do not retry repeatedly',
@@ -2741,7 +2741,7 @@ const I18N = {
     wxErrOrder: "Red thresholds must be stricter than warning thresholds and cannot be equal (higher for gusts/heat, lower for cold)."
   },
   'th': {
-    capacityWarning: 'คำเตือนการบำรุงรักษาความจุ: ', errBrokenDeductionMissing: 'พารามิเตอร์หักไข่แตกขาดหายหรือไม่ถูกต้อง ผู้ดูแลต้องตั้งค่าใหม่ในหน้าตั้งค่า', errCapacityOrRange: 'เขียนข้อมูลไม่สำเร็จ (ข้อผิดพลาดด้านความจุหรือช่วง) โปรดติดต่อผู้ดูแล', auditLoadOlder: 'โหลดบันทึกที่เก่ากว่า', auditTotalCount: 'ทั้งหมด {n} รายการ', actCapacityExtend: 'ขยายความจุอัตโนมัติ', actCapacitySlot: 'เพิ่มช่องสถิติอัตโนมัติ', actCapacityExtendFailed: 'ขยายความจุไม่สำเร็จ', actSheetPermanent: 'บำรุงรักษาตารางระยะยาว',
+    capacityWarning: 'คำเตือนการบำรุงรักษาความจุ: ', errBrokenDeductionMissing: 'พารามิเตอร์หักไข่แตกขาดหายหรือไม่ถูกต้อง ผู้ดูแลต้องตั้งค่าใหม่ในหน้าตั้งค่า', errCapacityOrRange: 'เขียนข้อมูลไม่สำเร็จ (ข้อผิดพลาดด้านความจุหรือช่วง) โปรดติดต่อผู้ดูแล', errIdempotencyPending: 'รายการเดียวกันก่อนหน้านี้อาจถูกบันทึกแล้ว แต่การตอบกลับขาดหาย โปรดตรวจสอบรายการล่าสุดก่อน อย่าส่งซ้ำทันที', errIdempotencyUnavailable: 'รายการยังไม่ถูกบันทึก โปรดลองอีกครั้งภายหลังด้วยข้อมูลเดิม', errInvalidChecks: 'รูปแบบรายการเช็คไม่ถูกต้อง โปรดตรวจสอบเลขเช็ค วันครบกำหนด และจำนวนเงิน แล้วลองอีกครั้ง', auditLoadOlder: 'โหลดบันทึกที่เก่ากว่า', auditTotalCount: 'ทั้งหมด {n} รายการ', actCapacityExtend: 'ขยายความจุอัตโนมัติ', actCapacitySlot: 'เพิ่มช่องสถิติอัตโนมัติ', actCapacityExtendFailed: 'ขยายความจุไม่สำเร็จ', actSheetPermanent: 'บำรุงรักษาตารางระยะยาว',
     appTitle: 'ระบบจัดการฟาร์มปศุสัตว์ Zhenxin', languageLabel: 'ภาษา',
     loginSlowHint: 'กำลังเข้าสู่ระบบ อาจใช้เวลานาน (ครั้งแรกอาจประมาณ 2 นาที) กรุณาอย่ากดซ้ำหรือโหลดหน้าใหม่',
     loginTimeout: 'เข้าสู่ระบบหมดเวลา เซิร์ฟเวอร์อาจยังประมวลผลอยู่ กรุณารอสักครู่แล้วลองอีกครั้งเดียว อย่าลองซ้ำต่อเนื่อง',
@@ -3022,7 +3022,7 @@ const I18N = {
     wxErrOrder: "เกณฑ์แดงต้องเข้มกว่าเกณฑ์เตือนและเท่ากันไม่ได้ (ลมกระโชก/ร้อนสูงกว่า หนาวต่ำกว่า)"
   },
   'fil': {
-    capacityWarning: 'Babala sa pagpapanatili ng kapasidad: ', errBrokenDeductionMissing: 'Nawawala o mali ang parameter ng bawas sa basag na itlog; kailangang i-reset ito ng admin sa Settings', errCapacityOrRange: 'Nabigo ang pagsulat (error sa kapasidad o saklaw); makipag-ugnayan sa admin', auditLoadOlder: 'I-load ang mas lumang records', auditTotalCount: 'Kabuuang {n} records', actCapacityExtend: 'Awtomatikong pagpapalawak ng kapasidad', actCapacitySlot: 'Awtomatikong pagdagdag ng statistics slot', actCapacityExtendFailed: 'Nabigo ang pagpapalawak ng kapasidad', actSheetPermanent: 'Pangmatagalang pagpapanatili ng spreadsheet',
+    capacityWarning: 'Babala sa pagpapanatili ng kapasidad: ', errBrokenDeductionMissing: 'Nawawala o mali ang parameter ng bawas sa basag na itlog; kailangang i-reset ito ng admin sa Settings', errCapacityOrRange: 'Nabigo ang pagsulat (error sa kapasidad o saklaw); makipag-ugnayan sa admin', errIdempotencyPending: 'Maaaring na-save na ang naunang kaparehong entry ngunit naputol ang tugon. Suriin muna ang mga kamakailang record; huwag munang ipadala ulit', errIdempotencyUnavailable: 'Hindi pa na-save ang entry. Subukan ulit mamaya gamit ang parehong detalye', errInvalidChecks: 'Hindi wasto ang listahan ng tseke. Suriin ang numero, due date, at halaga ng bawat tseke, pagkatapos ay subukan ulit', auditLoadOlder: 'I-load ang mas lumang records', auditTotalCount: 'Kabuuang {n} records', actCapacityExtend: 'Awtomatikong pagpapalawak ng kapasidad', actCapacitySlot: 'Awtomatikong pagdagdag ng statistics slot', actCapacityExtendFailed: 'Nabigo ang pagpapalawak ng kapasidad', actSheetPermanent: 'Pangmatagalang pagpapanatili ng spreadsheet',
     appTitle: 'Sistema ng Pamamahala ng Zhenxin Livestock Farm', languageLabel: 'Wika',
     loginSlowHint: 'Nagla-login, maaaring magtagal (ang unang login ay maaaring umabot ng mga 2 minuto). Huwag pindutin ulit o i-refresh ang page',
     loginTimeout: 'Nag-time out ang login at maaaring pinoproseso pa ng server. Maghintay sandali at subukan nang isang beses pa; huwag paulit-ulit na subukan',
@@ -3757,6 +3757,11 @@ function showToast(message, kind) { showBanner(kind || 'ok', message); }
 
 async function api(action, payload, opts) {
   opts = opts || {};
+  payload = payload || {};
+  const IDEMPOTENT_ACTIONS = ['saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll'];
+  if (IDEMPOTENT_ACTIONS.indexOf(action) >= 0 && !payload.clientId) {
+    payload = Object.assign({}, payload, { clientId: clientIdFor(action, payload) });
+  }
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -3786,6 +3791,7 @@ async function api(action, payload, opts) {
       setTimeout(() => showBanner('warn', warningText,
         { persistent: true }), 1200);
     }
+    if (payload.clientId) clearClientId(action, payload);
     return data.data;
   } catch (err) {
     // 前端逾時與一般斷網分開：逾時代表伺服器可能已完成寫入
@@ -7121,7 +7127,10 @@ const VALIDATION_KEYS = {
   duplicateClientId: 'errClientIdConflict',
   brokenDeductionMissing: 'errBrokenDeductionMissing',
   capacityOrRange: 'errCapacityOrRange',
-  capacityBoundaryMissing: 'errCapacityOrRange'
+  capacityBoundaryMissing: 'errCapacityOrRange',
+  idempotencyPending: 'errIdempotencyPending',
+  idempotencyUnavailable: 'errIdempotencyUnavailable',
+  invalidChecks: 'errInvalidChecks'
 };
 function localizeValidation(err) {
   if (err && err.code === 'BUSY') return t('busyError');
@@ -7715,7 +7724,8 @@ function efNote(id, labelKey, value) {
     '" rows="3">' + escapeHtml(value || '') + '</textarea>');
 }
 function efNum(id, labelKey, value, step) {
-  return efField(labelKey, '<input type="number" inputmode="decimal" min="0" step="' +
+  return efField(labelKey, '<input type="number" inputmode="' +
+    (step === '1' ? 'numeric' : 'decimal') + '" min="0" step="' +
     (step || 'any') + '" id="' + id + '" value="' + escapeHtml(value == null ? 0 : value) + '" />');
 }
 function efDate(id, labelKey, dateStr, disabled) {
@@ -7876,7 +7886,7 @@ async function submitRecordEdit() {
   } else return;
 
   const editNumberFields = {
-    sale: [['efNormal', 'normalEggs'], ['efBroken', 'brokenEggs']],
+    sale: [['efNormal', 'normalEggs', true], ['efBroken', 'brokenEggs', true]],
     feed: [['efPrice', 'unitPrice'], ['efWeight', 'netWeight'],
       ['efFreight', 'freight'], ['efSpecialTotal', 'specialTotal'],
       ['efSpecialDeduction', 'specialDeduction']],
@@ -7942,8 +7952,9 @@ async function submitRecordEdit() {
     } else if (err.code === 'VALIDATION') {
       showBanner('error', localizeValidation(err));
     } else if (err.code) {
-      // 未知錯誤碼不顯示後端原文，改六語通用訊息
-      showBanner('error', t('errGeneric'));
+      // 未知錯誤碼不顯示後端原文；帶 kind 者仍六語對照，其餘通用訊息
+      showBanner('error', err.detail && err.detail.kind
+        ? localizeValidation(err) : t('errGeneric'));
     } else {
       showBanner('error', errText(err));
     }
@@ -7961,8 +7972,8 @@ function openSaleEdit(rowNumber) {
     efDate('efDate', 'date', s.date) +
     efSelect('efCustomer', 'customer', saleContext.customers, s.customer) +
     '<div class="grid2" style="margin-top:0">' +
-    efNum('efNormal', 'normalEggs', s.normalBoxes) +
-    efNum('efBroken', 'brokenEggs', s.brokenBoxes) + '</div>' +
+    efNum('efNormal', 'normalEggs', s.normalBoxes, '1') +
+    efNum('efBroken', 'brokenEggs', s.brokenBoxes, '1') + '</div>' +
     efSelect('efStatus', 'statusRecon', saleContext.statuses, s.status) +
     efNote('efNote', 'note', s.note));
 }
@@ -8148,7 +8159,8 @@ async function doSaveSale() {
     ? $('saleCustomerOther').value.trim() : $('saleCustomer').value;
   if (!customer) { showBanner('error', t('customerRequired')); return; }
   if (!validateNumberFields([
-    ['saleNormal', 'normalEggs'], ['saleBroken', 'brokenEggs']])) return;
+    ['saleNormal', 'normalEggs', true],
+    ['saleBroken', 'brokenEggs', true]])) return;
   const payload = {
     date: $('saleDate').value.replace(/-/g, '/'),
     customer: customer,
@@ -11742,7 +11754,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v215';
+const APP_VERSION = 'v216';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION; })();
 if ('serviceWorker' in navigator) {
   // 新版 SW 接管後提示重新整理（首次安裝不提示）
