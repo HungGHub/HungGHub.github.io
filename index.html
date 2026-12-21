@@ -4388,7 +4388,7 @@ function normArr(o, k) { if (o && !Array.isArray(o[k])) o[k] = []; return o; }
 function normalizeSalesStats(d) {
   d = d || {};
   ['sales', 'prices', 'settlements', 'expenses', 'deposits', 'checks',
-   'depositBalancesByCustomer']
+   'customers', 'depositBalancesByCustomer']
     .forEach(k => normArr(d, k));
   return d;
 }
@@ -9257,10 +9257,17 @@ function settlementWeekStarts(sales, customer) {
     .forEach(x => { if (x.weekStart) starts.add(x.weekStart); });
   return [...starts];
 }
-// 財務客戶清單：銷售/結算/預存/分客戶餘額出現過的客戶（去重排序）
+// 財務客戶清單：代碼表出貨對象全清單（後端 customers，依代碼表順序，
+// 含尚無交易者如志高商行）＋交易出現過的其他客戶（歷史/手動客戶，排序附後）
 function financeCustomers() {
-  const names = new Set();
-  const add = n => { if (n) names.add(String(n)); };
+  const ordered = [];
+  const seen = new Set();
+  const addOrdered = n => {
+    if (n && !seen.has(String(n))) { seen.add(String(n)); ordered.push(String(n)); }
+  };
+  ((salesStatsData && salesStatsData.customers) || []).forEach(addOrdered);
+  const extra = new Set();
+  const add = n => { if (n && !seen.has(String(n))) extra.add(String(n)); };
   ((salesStatsData && salesStatsData.sales) || []).forEach(s => add(s.customer));
   ((salesStatsData && salesStatsData.settlements) || [])
     .forEach(x => add(x.customer));
@@ -9268,7 +9275,7 @@ function financeCustomers() {
     .forEach(d => add(d.customer));
   ((salesStatsData && salesStatsData.depositBalancesByCustomer) || [])
     .forEach(b => add(b.customer));
-  return [...names].sort();
+  return ordered.concat([...extra].sort());
 }
 function customerScopeSelect(id, labelKey, current) {
   return '<label class="field" for="' + id + '"><span>' + t(labelKey) +
@@ -13102,7 +13109,7 @@ if (token) {
 if (API_MODE === 'old') {
   showBanner('warn', t('oldModeReadOnly'), { persistent: true });
 }
-const APP_VERSION = 'v239';
+const APP_VERSION = 'v240';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
