@@ -50,7 +50,7 @@
     grid-template-areas: "main lang" "user user";
     column-gap: 8px; row-gap: 8px; align-items: center;
   }
-  .header-main { grid-area: main; min-width: 0; }
+  .header-main { grid-area: main; min-width: 0; align-self: start; }
   header .title { min-width: 0; font-size: clamp(15px, 4.8vw, 20px); font-weight: 700; line-height: 1.25; }
   html:not([lang="zh-Hant"]) header .title { font-size: clamp(13px, 4vw, 16px); letter-spacing: -.2px; }
   header .title span { white-space: nowrap; }
@@ -83,13 +83,14 @@
   /* 縮小成一行：標題＋路徑在左，登入者＋登出在右；語言/變更密碼隱藏 */
   header.compact {
     grid-template-areas: "main user";
-    padding-top: 8px; padding-bottom: 8px; row-gap: 0;
+    /* padding-top 與展開相同（12px）：標題＋路徑座標固定原地不位移（使用者 2026-12-21） */
+    padding-top: 12px; padding-bottom: 8px; row-gap: 0;
   }
   header.compact #langSelect, header.compact #changePwBtn { display: none; }
   header.compact .header-user { justify-content: flex-end; }
   header.compact #operatorName { margin-right: 0; }
   /* 縮小後標題、路徑字體及圖示保持原大小（使用者 2026-12-21），不另設 font-size/尺寸 */
-  header.compact .page-subtitle { margin-top: 0; }
+  header.compact .page-subtitle { margin-top: 2px; } /* 與展開相同，路徑不位移 */
   header.compact .title svg { width: 24px; height: 24px; }
   /* 表頭展開/縮小平滑過渡（使用者 2026-12-21 改善跳動）：
      高度與 padding 漸變，移動元素以 FLIP transform 滑動，
@@ -3765,7 +3766,7 @@ if (typeof ResizeObserver !== 'undefined') {
 // （headerUser 隱藏）不縮小，語言選單保持可用。
 let headerCompact = false;
 let headerAnimTimer = null;
-const HEADER_MOVERS = ['.header-main', '#operatorName', '#pendingInfo',
+const HEADER_MOVERS = ['#operatorName', '#pendingInfo', /* 標題＋路徑固定原地，不參與 FLIP 位移 */
   '#pendingManageBtn', '#logoutBtn'];
 function cleanupHeaderAnim(header) {
   if (headerAnimTimer) { clearTimeout(headerAnimTimer); headerAnimTimer = null; }
@@ -12346,7 +12347,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v229';
+const APP_VERSION = 'v230';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
