@@ -619,6 +619,11 @@
   }
   #subSetParams label.check-row { min-height: 52px; font-size: 17px; margin-bottom: 8px; }
   .wx-group { margin-top: 18px; }
+  /* 動態表單（人事/預存）：提示與標籤間距與全站 label.field 一致 */
+  .hint { font-size: 15px; color: var(--muted); margin-bottom: 12px; }
+  .field-label { display: block; font-size: 15px; color: var(--muted); margin-bottom: 6px; }
+  .deposit-check-row { margin-bottom: 6px; }
+  #eggDepositSection .mode-bar { margin-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -647,7 +652,7 @@
 </header>
 
 <main>
-  <div id="banner" class="banner" role="status" aria-live="polite"></div>
+  <div id="banner" class="banner" role="status" aria-live="polite" tabindex="0"></div>
 
   <section id="changePwView" class="card hidden">
     <h2 data-i18n="changePassword">變更密碼</h2>
@@ -1354,10 +1359,10 @@
       <div class="card" id="hrAttendanceCard"><h2 data-i18n="hrAttendanceEntry">出勤登錄（管理者）</h2>
         <div id="hrAttendanceForm"></div>
         <h2 data-i18n="hrAttendanceMonth">出勤紀錄</h2>
-        <label data-i18n="yearMonth">年月</label><input id="hrAttMonth" type="month">
+        <label class="field" for="hrAttMonth"><span data-i18n="yearMonth">年月</span><input id="hrAttMonth" type="month"></label>
         <div id="hrAttendanceList"></div></div>
       <div class="card" id="hrPayrollCard"><h2 data-i18n="hrPayroll">薪資結算</h2>
-        <label data-i18n="hrPayrollMonth">結算年月</label><input id="payrollMonth" type="month">
+        <label class="field" for="payrollMonth"><span data-i18n="hrPayrollMonth">結算年月</span><input id="payrollMonth" type="month"></label>
         <div id="hrPayrollList"></div>
         <button class="primary" id="payrollSaveBtn" style="margin-top:10px" data-i18n="hrPayrollSave">結算存檔</button>
       </div>
@@ -1407,6 +1412,19 @@
         <button class="secondary" id="resetPwBtn" style="margin-top:10px" data-i18n="resetPassword">重設密碼</button>
         <button class="secondary" id="deleteAccountBtn" style="margin-top:10px;color:#dc2626;border-color:#dc2626" data-i18n="deleteAccount">刪除帳號</button>
         <button class="secondary" id="cancelEditAccountBtn" style="margin-top:10px" data-i18n="backToList">返回列表</button>
+      </div>
+      <div class="card hidden" id="resetPwView">
+        <h2 id="resetPwTitle" data-i18n="resetPassword">重設密碼</h2>
+        <label class="field" for="resetPwNew">
+          <span data-i18n="newPassword">新密碼</span>
+          <input type="password" id="resetPwNew" autocomplete="new-password" />
+        </label>
+        <label class="field" for="resetPwConfirm">
+          <span data-i18n="confirmPassword">確認密碼</span>
+          <input type="password" id="resetPwConfirm" autocomplete="new-password" />
+        </label>
+        <button class="primary" id="resetPwSaveBtn" data-i18n="resetPassword">重設密碼</button>
+        <button class="secondary" id="resetPwCancelBtn" data-i18n="cancel" style="margin-top:10px">取消</button>
       </div>
       <div class="card" id="accountCreateCard">
         <h2 data-i18n="addAccount">新增帳號</h2>
@@ -1601,6 +1619,14 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyx4U1nbUoskiIg07Ab3JtJ
 const I18N = {
   'zh-TW': {
     appTitle: '振馨畜牧場管理系統', languageLabel: '語言',
+    loginSlowHint: '登入處理中，可能需要較久（首次登入可能約 2 分鐘），請勿重複點按或重新整理',
+    loginTimeout: '登入逾時，伺服器可能仍在處理。請稍候片刻再試一次，不要連續重試',
+    requestTimeout: '連線逾時，資料可能已送達。請先確認紀錄；若要重送，請勿修改內容，以免重複登錄',
+    negativeNumber: '「{field}」不可為負數，請修正後再送出',
+    integerNumber: '「{field}」必須填寫整數，請修正後再送出',
+    confirmSettleSave: '確定結算存檔 {start} ~ {end}，應收 ${amount}？存檔後將封存並自動扣抵預存。',
+    confirmCollectStatus: '確定將收款狀態改為「{status}」？',
+    loginLoadFailed: '已登入，但資料載入失敗。請稍後切換頁面重試，或重新整理頁面',
     dailyReport: '每日填報', login: '登入', logout: '登出', username: '帳號', password: '密碼',
     date: '日期', eggsTitle: '產蛋紀錄', lossTitle: '損耗紀錄', boxes: '箱', birds: '隻',
     house: '第{n}棟', washEggs: '洗蛋', brokenEggs: '破蛋', total: '合計',
@@ -1870,6 +1896,14 @@ const I18N = {
   },
   'vi': {
     appTitle: 'Hệ thống quản lý trang trại chăn nuôi Zhenxin', languageLabel: 'Ngôn ngữ',
+    loginSlowHint: 'Đang đăng nhập, có thể mất nhiều thời gian (lần đầu có thể khoảng 2 phút). Vui lòng không nhấn lại hoặc tải lại trang',
+    loginTimeout: 'Đăng nhập quá thời gian, máy chủ có thể vẫn đang xử lý. Vui lòng chờ một lúc rồi thử lại một lần, không thử liên tục',
+    requestTimeout: 'Kết nối quá thời gian, dữ liệu có thể đã được gửi. Vui lòng kiểm tra bản ghi trước; nếu gửi lại, không sửa nội dung để tránh ghi trùng',
+    negativeNumber: '"{field}" không được là số âm. Vui lòng sửa rồi gửi lại',
+    integerNumber: '"{field}" phải là số nguyên. Vui lòng sửa rồi gửi lại',
+    confirmSettleSave: 'Xác nhận lưu kết toán {start} ~ {end}, số tiền phải thu ${amount}? Sau khi lưu sẽ khóa và tự động khấu trừ tiền trả trước.',
+    confirmCollectStatus: 'Xác nhận đổi trạng thái thu tiền thành "{status}"?',
+    loginLoadFailed: 'Đã đăng nhập nhưng tải dữ liệu thất bại. Vui lòng chuyển trang để thử lại sau hoặc tải lại trang',
     dailyReport: 'Báo cáo hằng ngày', login: 'Đăng nhập', logout: 'Đăng xuất',
     username: 'Tài khoản', password: 'Mật khẩu', date: 'Ngày',
     eggsTitle: 'Sản lượng trứng', lossTitle: 'Hao hụt (gà chết)', boxes: 'thùng', birds: 'con',
@@ -2142,6 +2176,14 @@ const I18N = {
   },
   'id': {
     appTitle: 'Sistem Manajemen Peternakan Zhenxin', languageLabel: 'Bahasa',
+    loginSlowHint: 'Sedang masuk, mungkin perlu waktu lebih lama (masuk pertama bisa sekitar 2 menit). Jangan menekan lagi atau memuat ulang halaman',
+    loginTimeout: 'Masuk kehabisan waktu, server mungkin masih memproses. Tunggu sebentar lalu coba sekali lagi, jangan mencoba berulang kali',
+    requestTimeout: 'Koneksi kehabisan waktu, data mungkin sudah terkirim. Periksa catatan terlebih dahulu; jika mengirim ulang, jangan ubah isinya agar tidak tercatat ganda',
+    negativeNumber: '"{field}" tidak boleh negatif. Perbaiki lalu kirim lagi',
+    integerNumber: '"{field}" harus berupa bilangan bulat. Perbaiki lalu kirim lagi',
+    confirmSettleSave: 'Simpan penyelesaian {start} ~ {end}, piutang ${amount}? Setelah disimpan akan dikunci dan otomatis dipotong dari uang muka.',
+    confirmCollectStatus: 'Ubah status penerimaan menjadi "{status}"?',
+    loginLoadFailed: 'Sudah masuk, tetapi data gagal dimuat. Beralih halaman untuk mencoba lagi nanti, atau muat ulang halaman',
     dailyReport: 'Laporan Harian', login: 'Masuk', logout: 'Keluar',
     username: 'Akun', password: 'Kata sandi', date: 'Tanggal',
     eggsTitle: 'Produksi Telur', lossTitle: 'Kematian Ayam', boxes: 'kotak', birds: 'ekor',
@@ -2415,6 +2457,14 @@ const I18N = {
   },
   'en': {
     appTitle: 'Zhenxin Livestock Farm Management System', languageLabel: 'Language',
+    loginSlowHint: 'Signing in may take a while (the first sign-in can take about 2 minutes). Please do not tap again or refresh',
+    loginTimeout: 'Sign-in timed out and the server may still be processing. Wait a moment and try once more; do not retry repeatedly',
+    requestTimeout: 'The connection timed out and the data may already have been received. Check the records first; if you resend, do not change the contents, to avoid a duplicate entry',
+    negativeNumber: '"{field}" cannot be negative. Please correct it and submit again',
+    integerNumber: '"{field}" must be a whole number. Please correct it and submit again',
+    confirmSettleSave: 'Save the settlement for {start} ~ {end}, receivable ${amount}? It will be archived and automatically deducted from the prepaid balance.',
+    confirmCollectStatus: 'Change the collection status to "{status}"?',
+    loginLoadFailed: 'Signed in, but loading data failed. Switch pages to retry later, or refresh the page',
     dailyReport: 'Daily Report', login: 'Log in', logout: 'Log out',
     username: 'Username', password: 'Password', date: 'Date',
     eggsTitle: 'Egg Production', lossTitle: 'Loss (Dead Birds)', boxes: 'boxes', birds: 'birds',
@@ -2688,6 +2738,14 @@ const I18N = {
   },
   'th': {
     appTitle: 'ระบบจัดการฟาร์มปศุสัตว์ Zhenxin', languageLabel: 'ภาษา',
+    loginSlowHint: 'กำลังเข้าสู่ระบบ อาจใช้เวลานาน (ครั้งแรกอาจประมาณ 2 นาที) กรุณาอย่ากดซ้ำหรือโหลดหน้าใหม่',
+    loginTimeout: 'เข้าสู่ระบบหมดเวลา เซิร์ฟเวอร์อาจยังประมวลผลอยู่ กรุณารอสักครู่แล้วลองอีกครั้งเดียว อย่าลองซ้ำต่อเนื่อง',
+    requestTimeout: 'การเชื่อมต่อหมดเวลา ข้อมูลอาจถูกส่งแล้ว กรุณาตรวจสอบบันทึกก่อน หากส่งอีกครั้งอย่าแก้ไขเนื้อหา เพื่อหลีกเลี่ยงการบันทึกซ้ำ',
+    negativeNumber: '"{field}" ต้องไม่เป็นค่าลบ กรุณาแก้ไขแล้วส่งอีกครั้ง',
+    integerNumber: '"{field}" ต้องเป็นจำนวนเต็ม กรุณาแก้ไขแล้วส่งอีกครั้ง',
+    confirmSettleSave: 'ยืนยันบันทึกการชำระ {start} ~ {end} ยอดรับ ${amount}? หลังบันทึกจะปิดงวดและหักจากเงินจ่ายล่วงหน้าอัตโนมัติ',
+    confirmCollectStatus: 'ยืนยันเปลี่ยนสถานะการรับเงินเป็น "{status}"?',
+    loginLoadFailed: 'เข้าสู่ระบบแล้ว แต่โหลดข้อมูลไม่สำเร็จ กรุณาเปลี่ยนหน้าเพื่อลองอีกครั้งภายหลัง หรือโหลดหน้าใหม่',
     dailyReport: 'รายงานประจำวัน', login: 'เข้าสู่ระบบ', logout: 'ออกจากระบบ',
     username: 'ชื่อผู้ใช้', password: 'รหัสผ่าน', date: 'วันที่',
     eggsTitle: 'บันทึกไข่', lossTitle: 'การสูญเสีย (ไก่ตาย)', boxes: 'กล่อง', birds: 'ตัว',
@@ -2960,6 +3018,14 @@ const I18N = {
   },
   'fil': {
     appTitle: 'Sistema ng Pamamahala ng Zhenxin Livestock Farm', languageLabel: 'Wika',
+    loginSlowHint: 'Nagla-login, maaaring magtagal (ang unang login ay maaaring umabot ng mga 2 minuto). Huwag pindutin ulit o i-refresh ang page',
+    loginTimeout: 'Nag-time out ang login at maaaring pinoproseso pa ng server. Maghintay sandali at subukan nang isang beses pa; huwag paulit-ulit na subukan',
+    requestTimeout: 'Nag-time out ang koneksyon at maaaring natanggap na ang data. Suriin muna ang mga record; kung ipapadala ulit, huwag baguhin ang nilalaman upang maiwasan ang dobleng entry',
+    negativeNumber: 'Hindi maaaring negatibo ang "{field}". Itama ito at isumite ulit',
+    integerNumber: 'Dapat buong bilang ang "{field}". Itama ito at isumite ulit',
+    confirmSettleSave: 'I-save ang settlement para sa {start} ~ {end}, receivable ${amount}? I-archive ito at awtomatikong ibabawas sa prepaid balance.',
+    confirmCollectStatus: 'Baguhin ang collection status sa "{status}"?',
+    loginLoadFailed: 'Naka-login na, ngunit nabigong i-load ang data. Lumipat ng page upang subukan ulit mamaya, o i-refresh ang page',
     dailyReport: 'Araw-araw na Ulat', login: 'Mag-login', logout: 'Mag-logout',
     username: 'Username', password: 'Password', date: 'Petsa',
     eggsTitle: 'Produksyon ng Itlog', lossTitle: 'Pagkamatay ng Manok', boxes: 'kahon', birds: 'manok',
@@ -3295,7 +3361,7 @@ let weatherStale = false;
 let weatherLoadFailed = false;
 let weatherHourlyOpen = false;
 let weatherCollapsed = true; // 預設收合；使用者展開後記住（存 '0'）
-weatherCollapsed = lsGet('zx_weather_collapsed') !== '0';
+weatherCollapsed = lsGet('zx_weather_collapsed:' + currentUsername) !== '0'; // 分帳號偏好：新帳號預設收合
 let weatherLoading = false;
 let weatherGen = 0;
 let transferBusy = false;
@@ -3451,9 +3517,44 @@ const t = (key, vars) => {
   if (vars) for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k])); // split/join 避免 $& 等特殊模式被改寫，且換全部
   return s;
 };
-// BUSY 與一般網路錯誤分開顯示（六語）
+// BUSY／逾時／後端驗證／一般網路錯誤分開顯示（六語）；
+// 驗證錯誤一律在地化，不誤報為網路錯誤（批次/預存/結算等共用）
 function errText(err) {
-  return err && err.code === 'BUSY' ? t('busyError') : t('networkError');
+  if (err && err.code === 'BUSY') return t('busyError');
+  if (err && (err.code === 'TIMEOUT' || err.isTimeout)) {
+    return t('requestTimeout');
+  }
+  if (err && (err.code === 'VALIDATION' ||
+      (err.detail && err.detail.kind))) {
+    return localizeValidation(err);
+  }
+  return t('networkError');
+}
+// 數字欄位負數/非整數明確擋下，不靜默轉 0（fields: [id, labelKey, integer?]）
+function validateNumberFields(fields) {
+  for (const [id, labelKey, integer] of fields) {
+    const el = $(id);
+    if (!el) continue;
+    const raw = String(el.value == null ? '' : el.value).trim();
+    if (raw === '') continue; // 空白由必填檢查處理
+    const v = Number(raw);
+    if (!isFinite(v)) {
+      showBanner('error', t('invalidNumber'));
+      el.focus();
+      return false;
+    }
+    if (v < 0) {
+      showBanner('error', t('negativeNumber', { field: t(labelKey) }));
+      el.focus();
+      return false;
+    }
+    if (integer && !Number.isInteger(v)) {
+      showBanner('error', t('integerNumber', { field: t(labelKey) }));
+      el.focus();
+      return false;
+    }
+  }
+  return true;
 }
 // 表單空白驗證：未填時明確提示欄位名稱並聚焦
 function requireField(id, labelKey) {
@@ -3469,12 +3570,18 @@ function setBtnBusy(btn, busy, labelKey) {
   if (!btn) return;
   if (busy) {
     if (btn.dataset.origText === undefined) btn.dataset.origText = btn.textContent;
+    btn.dataset.busyKey = labelKey || 'saving';
     btn.disabled = true;
-    btn.textContent = t(labelKey || 'saving');
+    btn.textContent = t(btn.dataset.busyKey);
   } else {
     btn.disabled = false;
+    delete btn.dataset.busyKey;
     if (btn.dataset.origText !== undefined) {
-      btn.textContent = btn.dataset.origText;
+      // 還原文字依目前語言（data-i18n 優先），忙碌中切語言不還原舊語言
+      btn.textContent = btn.id === 'saveExpenseBtn'
+        ? t(expenseMode === 'income' ? 'saveIncome' : 'saveExpense')
+        : btn.dataset.i18n ? t(btn.dataset.i18n)
+        : btn.dataset.origText;
       delete btn.dataset.origText;
     }
   }
@@ -3564,6 +3671,10 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.dataset.i18n);
   });
+  // 忙碌中按鈕文字跟隨新語言（還原時 setBtnBusy 亦依新語言）
+  document.querySelectorAll('[data-busy-key]').forEach(el => {
+    el.textContent = t(el.dataset.busyKey);
+  });
   applyTabIcons();
   document.querySelectorAll('[data-house]').forEach(el => {
     el.textContent = t('house', { n: el.dataset.house });
@@ -3641,7 +3752,11 @@ function showToast(message, kind) { showBanner(kind || 'ok', message); }
 async function api(action, payload, opts) {
   opts = opts || {};
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), opts.timeoutMs || 60000);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, opts.timeoutMs || 60000);
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
@@ -3659,9 +3774,81 @@ async function api(action, payload, opts) {
       throw err;
     }
     return data.data;
+  } catch (err) {
+    // 前端逾時與一般斷網分開：逾時代表伺服器可能已完成寫入
+    if (timedOut) {
+      const timeoutErr = new Error('TIMEOUT');
+      timeoutErr.code = 'TIMEOUT';
+      timeoutErr.isTimeout = true;
+      throw timeoutErr;
+    }
+    throw err;
   } finally {
     clearTimeout(timer);
   }
+}
+
+// 冪等鍵：銷售/雜項/收入/移入/預存逾時後以相同內容重送時，
+// 沿用同一 clientId 供後端去重，不重複入帳。指紋含完整 payload
+// （確認旗標除外）；內容一改即換新鍵（視為新的一筆）。鍵存
+// localStorage，逾時後重新整理頁面再重送仍沿用；成功後清除。
+function stableStringify(v) {
+  if (Array.isArray(v)) {
+    return '[' + v.map(stableStringify).join(',') + ']';
+  }
+  if (v && typeof v === 'object') {
+    return '{' + Object.keys(v).sort().map(k =>
+      JSON.stringify(k) + ':' + stableStringify(v[k])).join(',') + '}';
+  }
+  return JSON.stringify(v);
+}
+function pendingClientIdStore() {
+  try {
+    const store = JSON.parse(lsGet('zx_pending_client_ids') || '{}');
+    return store && typeof store === 'object' ? store : {};
+  } catch (e) { return {}; }
+}
+function clientIdFingerprint(payload) {
+  const copy = {};
+  Object.keys(payload || {}).forEach(k => {
+    if (k !== 'clientId' && k.indexOf('confirm') !== 0) copy[k] = payload[k];
+  });
+  return stableStringify(copy);
+}
+function clientIdFor(action, payload) {
+  const key = action + ':' + currentUsername;
+  const fingerprint = clientIdFingerprint(payload);
+  const store = pendingClientIdStore();
+  const saved = store[key];
+  if (saved && saved.fingerprint === fingerprint && saved.clientId) {
+    return saved.clientId;
+  }
+  const clientId = newClientId();
+  store[key] = { clientId: clientId, fingerprint: fingerprint };
+  lsSet('zx_pending_client_ids', JSON.stringify(store));
+  return clientId;
+}
+function clearClientId(action, payload) {
+  const key = action + ':' + currentUsername;
+  const store = pendingClientIdStore();
+  if (store[key] &&
+      store[key].fingerprint === clientIdFingerprint(payload)) {
+    delete store[key];
+    lsSet('zx_pending_client_ids', JSON.stringify(store));
+  }
+}
+// 分帳號偏好載入/重置（天氣收合、登錄子頁）：登入後依帳號讀取，
+// 登出/逾時重置為預設，不讓下一位使用者繼承上一位的版面偏好
+function loadUserPrefs() {
+  weatherCollapsed =
+    lsGet('zx_weather_collapsed:' + currentUsername) !== '0';
+  const savedEntry = lsGet('zx_entry_module:' + currentUsername);
+  currentEntryTab = ['sales', 'feed', 'expense', 'price', 'batch']
+    .indexOf(savedEntry) >= 0 ? savedEntry : 'sales';
+}
+function resetUserPrefs() {
+  weatherCollapsed = true;
+  currentEntryTab = 'sales';
 }
 
 // 後端依權限過濾欄位時，缺欄位一律補空陣列，避免渲染崩潰
@@ -4033,7 +4220,7 @@ const ENTRY_PAGES = [
   { key: 'price', btn: 'entryTabPrice', view: 'subPrice' },
   { key: 'batch', btn: 'entryTabBatch', view: 'subBatch' }
 ];
-let currentEntryTab = lsGet('zx_entry_module') || 'sales';
+let currentEntryTab = lsGet('zx_entry_module:' + currentUsername) || 'sales'; // 分帳號記憶
 
 function hasAnyEntry() {
   return ENTRY_PAGES.some(p => can('entry', p.key));
@@ -4050,7 +4237,7 @@ function switchEntryTab(key) {
     key = first.key;
   }
   currentEntryTab = key;
-  lsSet('zx_entry_module', key);
+  lsSet('zx_entry_module:' + currentUsername, key);
   ENTRY_PAGES.forEach(p => {
     $(p.btn).classList.toggle('active', p.key === key);
     $(p.view).classList.toggle('hidden', p.key !== key);
@@ -4139,6 +4326,7 @@ async function doSavePrice() {
   if (!requirePerm('entry', 'price')) return;
   if (!requireField('priceDate', 'priceDate')) return;
   if (!requireField('priceValue', 'eggPrice')) return;
+  if (!validateNumberFields([['priceValue', 'eggPrice']])) return;
   const price = num('priceValue');
   if (price <= 0) { showBanner('error', t('priceRequired')); return; }
   if (!confirmFuturePriceDate($('priceDate').value)) return;
@@ -4232,8 +4420,12 @@ async function loadBatchContext() {
 
 function batchAgeWeeks(b) {
   if (!validDateStr(b.entryDate) || !batchContext) return '';
-  const days = (new Date(inputDateStr(batchContext.serverDate)) -
-    new Date(b.entryDate.replace(/\//g, '-'))) / 86400000;
+  const localDate = str => {
+    const p = safeDateStr(str).split('/').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  };
+  const days = (localDate(batchContext.serverDate) -
+    localDate(b.entryDate)) / 86400000;
   return Number.isFinite(days) && days >= 0 ? fmt(days / 7, 1) : '';
 }
 
@@ -4385,6 +4577,9 @@ async function doSaveBatch() {
   if (!requireField('batchBreed', 'breed')) return;
   if (!requireField('batch_entryDate', 'entryDate')) return;
   if (!requireField('batchEntryCount', 'entryCount')) return;
+  if (!validateNumberFields([
+    ['batchEntryCount', 'entryCount', true],
+    ['batchCullCount', 'cullCount', true]])) return;
   const payload = {
     rowNumber: Number($('batchSelect').value) || 0,
     house: $('batchHouse').value,
@@ -4420,6 +4615,8 @@ async function doSaveBatch() {
       showBanner('error',
         err.detail && err.detail.kind === 'adminEditOnly'
           ? t('batchEditAdminOnly') : t('noPermissionPage'));
+    } else if (err.code === 'VALIDATION') {
+      showBanner('error', localizeValidation(err));
     } else showBanner('error', errText(err));
   } finally {
     setBtnBusy(btn, false);
@@ -4633,6 +4830,7 @@ async function doSaveTransfer() {
   if (!payload) return;
   const wasEditing = !!editingTransferRow;
   if (wasEditing) payload.rowNumber = editingTransferRow;
+  else payload.clientId = clientIdFor('saveTransfer', payload);
   transferBusy = true;
   const btn = $('saveTransferBtn');
   setBtnBusy(btn, true, 'processing');
@@ -4641,6 +4839,7 @@ async function doSaveTransfer() {
   try {
     const result = await api(
       wasEditing ? 'updateTransfer' : 'saveTransfer', payload);
+    if (!wasEditing) clearClientId('saveTransfer', payload);
     resetTransferForm();
     await refreshBatchAfterTransfer(result);
     showBanner('ok', t(wasEditing ? 'transferUpdated' : 'transferSaved'));
@@ -5004,7 +5203,7 @@ function wxSyncToggle() {
   btn.setAttribute('aria-expanded', weatherCollapsed ? 'false' : 'true');
   btn.onclick = () => {
     weatherCollapsed = !weatherCollapsed;
-    lsSet('zx_weather_collapsed', weatherCollapsed ? '1' : '0');
+    lsSet('zx_weather_collapsed:' + currentUsername, weatherCollapsed ? '1' : '0');
     renderWeather();
   };
 }
@@ -6231,6 +6430,7 @@ function clearUnauthorizedCaches() {
     clearFormIn('settingsView', ['editRole', 'editStatus', 'newRole']);
     if ($('codeDirty')) $('codeDirty').classList.add('hidden');
     if ($('accountEditor')) $('accountEditor').classList.add('hidden');
+    if ($('resetPwView')) $('resetPwView').classList.add('hidden');
     if ($('settingsTabbar')) $('settingsTabbar').classList.remove('hidden');
     if ($('accountListCard')) $('accountListCard').classList.remove('hidden');
     if ($('accountCreateCard')) $('accountCreateCard').classList.remove('hidden');
@@ -6244,6 +6444,7 @@ function clearUnauthorizedCaches() {
 // 登出/逾時：清空主要容器 DOM 與表單欄位（保留離線佇列與語言設定），
 // 下一位使用者登入前不留前一位的財務/人事/設定資料在頁面中
 function clearSessionDom() {
+  if ($('resetPwView')) $('resetPwView').classList.add('hidden');
   clearEls(['dashOverview', 'weatherBody', 'eggGrid', 'washBrokenGrid', 'lossGrid',
     'recentSales', 'recentFeeds', 'recentExpenses', 'recentPrices',
     'salesRecentFilter', 'feedsRecentFilter', 'expensesRecentFilter',
@@ -6398,9 +6599,10 @@ async function refreshPermissions(force) {
   const hadLoss = can('report', 'reportLoss');
   try {
     const data = await api('getPermissions', {});
-    if (data.username) {
+    if (data.username && data.username !== currentUsername) {
       currentUsername = data.username;
       lsSet('zx_username', currentUsername);
+      loadUserPrefs();
     }
     if (data.operatorName) {
       operatorName = data.operatorName;
@@ -6518,6 +6720,7 @@ function handleSessionExpired() {
   operatorName = '';
   userRole = '';
   currentUsername = '';
+  resetUserPrefs();
   clearCachedData();
   clearSessionStorage();
   clearSessionDom();
@@ -6570,14 +6773,36 @@ async function loadStatusOnce(prefill) {
 }
 
 async function doLogin() {
+  if ($('loginBtn').disabled) return;
   if (!requireField('username', 'username')) return;
   if (!requireField('password', 'password')) return;
   const username = $('username').value.trim();
   const password = $('password').value;
   setBtnBusy($('loginBtn'), true, 'processing');
   showBanner('', '');
+  // 登入逾時拉長至 180 秒：舊雜湊首次登入升級實測約 109 秒，
+  // 一般 60 秒上限會先逾時誤報；12 秒未回應先提示勿重複點按
+  const slowTimer = setTimeout(() => {
+    showBanner('warn', t('loginSlowHint'), { persistent: true });
+  }, 12000);
+  let data;
   try {
-    const data = await api('login', { username, password });
+    data = await api('login', { username, password },
+      { timeoutMs: 180000 });
+  } catch (err) {
+    showBanner('error',
+      err.code === 'TIMEOUT' ? t('loginTimeout')
+      : err.detail && err.detail.kind === 'loginLocked'
+        ? t('errLoginLocked')
+        : err.code === 'AUTH_FAILED' ? t('loginFailed')
+        : err.code === 'FORBIDDEN' ? t('noPermissionPage')
+        : errText(err));
+    return;
+  } finally {
+    clearTimeout(slowTimer);
+    setBtnBusy($('loginBtn'), false);
+  }
+  try {
     token = data.token;
     operatorName = data.operatorName;
     userRole = data.role || '';
@@ -6590,19 +6815,26 @@ async function doLogin() {
     lsSet('zx_username', currentUsername);
     lsSet('zx_perms', JSON.stringify(permissions));
     $('password').value = '';
+    loadUserPrefs(); // 天氣收合/登錄子頁依此帳號偏好
+    showBanner('', '');
     showReport();
-    if (tabAllowed('report')) {
-      await loadStatus(true);
-      flushQueue();
-    }
   } catch (err) {
-    showBanner('error',
-      err.detail && err.detail.kind === 'loginLocked'
-        ? t('errLoginLocked')
-        : err.code === 'AUTH_FAILED' ? t('loginFailed')
-        : err.code === 'FORBIDDEN' ? t('noPermissionPage') : errText(err));
-  } finally {
-    setBtnBusy($('loginBtn'), false);
+    showBanner('error', errText(err));
+    return;
+  }
+  // 登入已成功：後續載入失敗不得誤報為登入失敗；
+  // session 失效則清 session 回登入頁
+  if (tabAllowed('report')) {
+    try {
+      await loadStatus(true);
+    } catch (err) {
+      if (err.code === 'AUTH_REQUIRED') {
+        handleSessionExpired();
+        return;
+      }
+      showBanner('error', t('loginLoadFailed'));
+    }
+    flushQueue();
   }
 }
 
@@ -6865,11 +7097,22 @@ const VALIDATION_KEYS = {
   transferSameHouse: 'errTransferSameHouse',
   transferExceedsSource: 'errTransferExceedsSource',
   transferDateOutOfRange: 'errTransferDateOutOfRange',
-  invalidTransferSource: 'errInvalidTransferSource'
+  invalidTransferSource: 'errInvalidTransferSource',
+  attendanceEmployeeNotFound: 'errNotFound',
+  badWeather: 'wxErrParams', badWeatherParam: 'wxErrParams',
+  badWeatherEnabled: 'wxErrParams', badWeatherOrder: 'wxErrOrder',
+  unknownParamField: 'wxErrParams', badJson: 'errGeneric',
+  serverError: 'errGeneric',
+  invalidVendor: 'vendorRequired', invalidProduct: 'errProductRequired',
+  invalidCategory: 'categoryRequired', checkDueRequired: 'checkDue',
+  duplicateClientId: 'errClientIdConflict'
 };
 function localizeValidation(err) {
   if (err && err.code === 'BUSY') return t('busyError');
   const d = (err && err.detail) || {};
+  if (d.kind === 'checkDueRequired') {
+    return t('fieldRequired', { field: t('checkDue') });
+  }
   // detail 帶 name/month/date/value/values 等參數，以 {name} 等佔位符帶入；
   // 後端未帶的參數移除佔位符，不顯示 {value} 原文
   if (d.kind && VALIDATION_KEYS[d.kind]) {
@@ -6877,7 +7120,11 @@ function localizeValidation(err) {
       .replace(/\s*\{[a-zA-Z]+\}/g, '');
   }
   if (err && err.code === 'FORBIDDEN') return t('noPermissionPage');
-  return t('errGeneric');
+  if (err && (err.code === 'VALIDATION' || d.kind)) {
+    return t('errGeneric');
+  }
+  // 非驗證錯誤（逾時/斷網/BUSY）交 errText 分類，不一律顯示通用錯誤
+  return errText(err);
 }
 
 // ---------- 產蛋統計 ----------
@@ -7476,7 +7723,7 @@ function openRecordEdit(type, subId, viewId, rowNumber, titleKey, fieldsHtml) {
   view.innerHTML = '<div class="card"><h2>' + escapeHtml(t('editRecord')) +
     (titleKey ? '（' + escapeHtml(t(titleKey)) + '）' : '') + '</h2>' +
     fieldsHtml +
-    '<button class="primary" data-edit-save="1">' + t('saveChanges') + '</button>' +
+    '<button class="primary" data-edit-save="1" data-i18n="saveChanges">' + t('saveChanges') + '</button>' +
     '<button class="secondary" data-edit-cancel="1" style="margin-top:10px">' +
     t('cancel') + '</button></div>';
   Array.prototype.forEach.call($(subId).children, el => {
@@ -7612,6 +7859,16 @@ async function submitRecordEdit() {
     if (!confirmFuturePriceDate(payload.date)) return;
   } else return;
 
+  const editNumberFields = {
+    sale: [['efNormal', 'normalEggs'], ['efBroken', 'brokenEggs']],
+    feed: [['efPrice', 'unitPrice'], ['efWeight', 'netWeight'],
+      ['efFreight', 'freight'], ['efSpecialTotal', 'specialTotal'],
+      ['efSpecialDeduction', 'specialDeduction']],
+    expense: [['efAmount', 'expenseAmount']],
+    income: [['efAmount', 'expenseAmount']],
+    price: [['efPrice', 'eggPrice']]
+  }[type] || [];
+  if (!validateNumberFields(editNumberFields)) return;
   const btn = document.querySelector('[data-edit-save]');
   if (btn && btn.disabled) return;
   const cancelBtn = document.querySelector('[data-edit-cancel]');
@@ -7874,6 +8131,8 @@ async function doSaveSale() {
   const customer = $('saleCustomer').value === '__other'
     ? $('saleCustomerOther').value.trim() : $('saleCustomer').value;
   if (!customer) { showBanner('error', t('customerRequired')); return; }
+  if (!validateNumberFields([
+    ['saleNormal', 'normalEggs'], ['saleBroken', 'brokenEggs']])) return;
   const payload = {
     date: $('saleDate').value.replace(/-/g, '/'),
     customer: customer,
@@ -7886,6 +8145,7 @@ async function doSaveSale() {
     showBanner('error', t('boxesRequired'));
     return;
   }
+  payload.clientId = clientIdFor('saveSale', payload);
   const btn = $('saveSaleBtn');
   setBtnBusy(btn, true, 'processing');
   showBanner('', '');
@@ -7895,6 +8155,7 @@ async function doSaveSale() {
       if (!confirm(t('confirmNoPrice'))) return;
       result = await api('saveSale', Object.assign({}, payload, { confirmNoPrice: true }));
     }
+    clearClientId('saveSale', payload);
     showBanner('ok', t('saleSaved') + '（' +
       dispText(result.date || payload.date) + ' ' +
       dispText(result.customer || payload.customer) +
@@ -8253,8 +8514,10 @@ function renderEggDeposit() {
     '<div class="stat-grid"><div class="stat wide"><div class="label">' +
     t('depositBalance') + '</div><div class="value">$' +
     fmt(depositBalanceNow()) + '</div></div></div>' +
-    '<label>' + t('depositMethod') + '</label>' +
-    '<div class="mode-bar" id="depositMethodBar">' +
+    '<div class="field-label" id="depositMethodLabel">' +
+    t('depositMethod') + '</div>' +
+    '<div class="mode-bar" id="depositMethodBar" role="group" ' +
+    'aria-labelledby="depositMethodLabel">' +
     [['全現金', 'methodCash'], ['全支票', 'methodCheck'], ['現金＋支票', 'methodMixed']]
       .map(m => '<button type="button" data-method="' + m[0] + '"' +
         (form.method === m[0] ? ' class="active"' : '') + '>' + t(m[1]) + '</button>').join('') +
@@ -8266,12 +8529,16 @@ function renderEggDeposit() {
     t('addCheck') + '</button></div>' +
     '<div id="depositCashArea"' +
     (form.method === '全支票' ? ' class="hidden"' : '') +
-    '><label>' + t('cashAmount') + '（$）</label>' +
-    '<input id="depositAmount" type="number" min="0" inputmode="numeric" value="' +
-    escapeHtml(form.cash) + '"></div>' +
-    '<label>' + t('note') + '</label>' +
-    '<input id="depositNote" type="text" value="' + escapeHtml(form.note) + '">' +
-    '<button class="primary" id="depositSaveBtn" style="margin-top:10px">' +
+    '><label class="field" for="depositAmount"><span>' +
+    t('cashAmount') + '（$）</span>' +
+    '<input id="depositAmount" type="number" min="0" step="1" ' +
+    'inputmode="numeric" value="' +
+    escapeHtml(form.cash) + '"></label></div>' +
+    '<label class="field" for="depositNote"><span>' + t('note') +
+    '</span><input id="depositNote" type="text" value="' +
+    escapeHtml(form.note) + '"></label>' +
+    '<button class="primary" id="depositSaveBtn" data-i18n="depositIn" ' +
+    'style="margin-top:10px">' +
     t('depositIn') + '</button>' +
     deposits.slice(0, depositShowCount).map(d => {
       const details = [];
@@ -8298,19 +8565,28 @@ function renderEggDeposit() {
     depositShowCount += 10;
     renderEggDeposit();
   };
+  let checkSeq = 0;
   const addCheckRow = values => {
     values = values || {};
+    checkSeq++;
+    const noId = 'dcNo' + checkSeq;
+    const dueId = 'dcDue' + checkSeq;
+    const amtId = 'dcAmt' + checkSeq;
     const div = document.createElement('div');
     div.className = 'deposit-check-row';
-    div.innerHTML = '<label>' + t('checkNo') + '</label>' +
-      '<input class="dc-no" type="text" value="' +
-      escapeHtml(values.no || '') + '">' +
-      '<label>' + t('checkDue') + '</label>' +
-      '<input class="dc-due" type="date" value="' +
-      escapeHtml(values.due || '') + '">' +
-      '<label>' + t('checkAmount') + '（$）</label>' +
-      '<input class="dc-amt" type="number" min="0" inputmode="numeric" value="' +
-      escapeHtml(values.amount == null ? '' : values.amount) + '">';
+    div.innerHTML =
+      '<label class="field" for="' + noId + '"><span>' + t('checkNo') +
+      '</span><input class="dc-no" id="' + noId + '" type="text" value="' +
+      escapeHtml(values.no || '') + '"></label>' +
+      '<label class="field" for="' + dueId + '"><span>' + t('checkDue') +
+      '</span><input class="dc-due" id="' + dueId + '" type="date" value="' +
+      escapeHtml(values.due || '') + '"></label>' +
+      '<label class="field" for="' + amtId + '"><span>' +
+      t('checkAmount') + '（$）</span>' +
+      '<input class="dc-amt" id="' + amtId +
+      '" type="number" min="0" step="1" inputmode="numeric" value="' +
+      escapeHtml(values.amount == null ? '' : values.amount) +
+      '"></label>';
     $('depositChecks').appendChild(div);
   };
   if (form.checks && form.checks.length) form.checks.forEach(addCheckRow);
@@ -8335,33 +8611,80 @@ function renderEggDeposit() {
         .map(r => ({
           no: r.querySelector('.dc-no').value.trim(),
           due: r.querySelector('.dc-due').value.replace(/-/g, '/'),
-          amount: Number(r.querySelector('.dc-amt').value) || 0
-        }));
-    // 支票有金額無號碼：明確提示，不靜默丟棄
-    if (rawChecks.some(c => c.amount > 0 && !c.no)) {
-      showBanner('error', t('checkNoRequired'));
+          amountRaw: r.querySelector('.dc-amt').value.trim(),
+          amount: Number(r.querySelector('.dc-amt').value) || 0,
+          noEl: r.querySelector('.dc-no'),
+          dueEl: r.querySelector('.dc-due'),
+          amtEl: r.querySelector('.dc-amt')
+        }))
+        .filter(c => c.no || c.due || c.amountRaw !== '');
+    // 支票逐張驗證：號碼/到期日必填、金額正整數，不靜默丟棄或轉 0
+    for (const c of rawChecks) {
+      if (c.amountRaw !== '' &&
+          (!isFinite(Number(c.amountRaw)) || Number(c.amountRaw) < 0)) {
+        showBanner('error',
+          t('negativeNumber', { field: t('checkAmount') }));
+        c.amtEl.focus();
+        return;
+      }
+      if (c.amountRaw !== '' && !Number.isInteger(Number(c.amountRaw))) {
+        showBanner('error',
+          t('integerNumber', { field: t('checkAmount') }));
+        c.amtEl.focus();
+        return;
+      }
+      if (!c.no) {
+        showBanner('error', t('checkNoRequired'));
+        c.noEl.focus();
+        return;
+      }
+      if (!(c.amount > 0)) {
+        showBanner('error',
+          t('fieldRequired', { field: t('checkAmount') }));
+        c.amtEl.focus();
+        return;
+      }
+      if (!c.due) {
+        showBanner('error',
+          t('fieldRequired', { field: t('checkDue') }));
+        c.dueEl.focus();
+        return;
+      }
+    }
+    const seenCheckNos = new Set();
+    for (const c of rawChecks) {
+      if (seenCheckNos.has(c.no)) {
+        showBanner('error', t('errDuplicateCheck'));
+        c.noEl.focus();
+        return;
+      }
+      seenCheckNos.add(c.no);
+    }
+    const checks = rawChecks.map(c =>
+      ({ no: c.no, due: c.due, amount: c.amount }));
+    if (depositMethod !== '全支票' &&
+        !validateNumberFields([['depositAmount', 'cashAmount', true]])) {
       return;
     }
-    if (rawChecks.some(c => c.no && !(c.amount > 0))) {
-      showBanner('error', t('fieldRequired', { field: t('checkAmount') }));
-      return;
-    }
-    const checks = rawChecks.filter(c => c.no);
     const cash = depositMethod === '全支票'
       ? 0 : Number($('depositAmount').value) || 0;
     const amount = cash + checks.reduce((sum, c) => sum + c.amount, 0);
-    if (!(amount > 0) || cash < 0) {
+    if (!(amount > 0)) {
       showBanner('error', t('depositAmountRequired'));
       return;
     }
+    const depositPayload = {
+      type: '存入', amount: amount, note: $('depositNote').value.trim(),
+      method: depositMethod,
+      checks: checks
+    };
+    // 全現金無支票號碼防重：clientId 供逾時重送去重（其他方式一併送）
+    depositPayload.clientId = clientIdFor('saveDeposit', depositPayload);
     depositSaving = true;
     setBtnBusy($('depositSaveBtn'), true, 'processing');
     try {
-      const data = await api('saveDeposit', {
-        type: '存入', amount: amount, note: $('depositNote').value.trim(),
-        method: depositMethod,
-        checks: checks
-      });
+      const data = await api('saveDeposit', depositPayload);
+      clearClientId('saveDeposit', depositPayload);
       // 存入成功才清表單：立即清 DOM，重繪擷取到空白（新輸入仍保留）
       depositFormState = { method: depositMethod, cash: '', note: '', checks: [] };
       depositFormCleared = false;
@@ -8375,7 +8698,9 @@ function renderEggDeposit() {
     } catch (err) {
       if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
       else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermissionPage'));
-      else showBanner('error', errText(err));
+      else if (err.code === 'VALIDATION') {
+        showBanner('error', localizeValidation(err));
+      } else showBanner('error', errText(err));
       const btn = $('depositSaveBtn');
       if (btn) setBtnBusy(btn, false);
     } finally {
@@ -8487,13 +8812,15 @@ function renderWeeklySettlements(sales) {
         ? '<label class="field" style="margin-top:10px"><span>' +
           t('collectStatus') +
           '</span><select class="field-input" data-settle-status="' +
-          escapeHtml(ws) + '">' +
+          escapeHtml(ws) + '" data-prev-status="' +
+          escapeHtml(st.status || '待收款') + '">' +
           ['待收款', '已結清'].map(v => '<option value="' + v + '"' +
             (st.status === v ? ' selected' : '') + '>' +
             (v === '待收款' ? t('pendingCollect') : t('settledPaid')) +
             '</option>').join('') + '</select></label>'
         : '<button class="primary" data-settle-week="' + escapeHtml(ws) +
-          '" style="margin-top:10px">' + t('settleSave') + '</button>') +
+          '" data-i18n="settleSave" style="margin-top:10px">' +
+          t('settleSave') + '</button>') +
       '</div>';
   }).join('') + (starts.length > settlementShowCount
     ? '<button class="secondary" id="settlementMoreBtn" style="margin-top:10px">' +
@@ -8511,6 +8838,13 @@ document.addEventListener('change', async e => {
   if (!sel || !salesStatsData) return;
   if (!can('finance', 'settle')) { showBanner('error', t('noPermissionPage')); return; }
   const ws = sel.dataset.settleStatus;
+  const prevStatus = sel.dataset.prevStatus || sel.value;
+  if (sel.value === prevStatus) return;
+  if (!confirm(t('confirmCollectStatus',
+      { status: dispVal(sel.value) }))) {
+    sel.value = prevStatus;
+    return;
+  }
   sel.disabled = true;
   try {
     // 只送 weekStart+status，不覆寫封存明細（後端保留/重算）
@@ -8522,13 +8856,18 @@ document.addEventListener('change', async e => {
       renderFinanceSections();
       if (tabAllowed('overview')) renderDashboardOverview();
     }
+    sel.dataset.prevStatus = sel.value;
+    sel.disabled = false;
     showBanner('ok', t('collectStatusSaved') + '（' +
       dispVal(sel.value) + '）');
   } catch (err) {
+    sel.value = prevStatus;
     sel.disabled = false;
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermissionPage'));
-    else showBanner('error', errText(err));
+    else if (err.code === 'VALIDATION') {
+      showBanner('error', localizeValidation(err));
+    } else showBanner('error', errText(err));
   }
 });
 
@@ -8541,6 +8880,10 @@ document.addEventListener('click', async e => {
   const range = { start: ws, end: shiftDate(ws, 6) };
   const st = calcWeeklySettlement(range,
     (salesStatsData.sales || []).filter(s => saleWeekRange(s.date).start === ws));
+  // 封存不可逆且自動扣抵預存：存檔前二次確認（含週次與應收金額）
+  if (!confirm(t('confirmSettleSave', {
+    start: range.start, end: range.end, amount: fmt(st.amount)
+  }))) return;
   settleSaving = true;
   setBtnBusy(btn, true, 'processing');
   try {
@@ -8567,7 +8910,9 @@ document.addEventListener('click', async e => {
     setBtnBusy(btn, false);
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermissionPage'));
-    else showBanner('error', errText(err));
+    else if (err.code === 'VALIDATION') {
+      showBanner('error', localizeValidation(err));
+    } else showBanner('error', errText(err));
   } finally {
     settleSaving = false;
   }
@@ -8817,6 +9162,13 @@ async function doSaveFeed() {
   if (!requireField('feedProduct', 'product')) return;
   if (!requireField('feedPrice', 'unitPrice')) return;
   if (!requireField('feedWeight', 'netWeight')) return;
+  if (!validateNumberFields([
+    ['feedPrice', 'unitPrice'], ['feedWeight', 'netWeight'],
+    ['feedFreight', 'freight'],
+    ...($('feedSpecialNo').value.trim()
+      ? [['feedSpecialTotal', 'specialTotal'],
+         ['feedSpecialDeduction', 'specialDeduction']] : [])
+  ])) return;
   if (num('feedWeight') <= 0) { showBanner('error', t('weightRequired')); return; }
   const payload = {
     date: $('feedDate').value.replace(/-/g, '/'),
@@ -9271,6 +9623,7 @@ async function doSaveExpense() {
   if (!requireField('expenseDate', 'expenseDate')) return;
   if (!$('expenseCategory').value) { showBanner('error', t('categoryRequired')); return; }
   if (!requireField('expenseAmount', 'expenseAmount')) return;
+  if (!validateNumberFields([['expenseAmount', 'expenseAmount']])) return;
   if (num('expenseAmount') <= 0) { showBanner('error', t('amountRequired')); return; }
   const payload = {
     date: $('expenseDate').value.replace(/-/g, '/'),
@@ -9283,11 +9636,13 @@ async function doSaveExpense() {
     amount: num('expenseAmount'),
     note: $('expenseNote').value.trim()
   };
+  payload.clientId = clientIdFor('saveExpense', payload);
   const btn = $('saveExpenseBtn');
   setBtnBusy(btn, true, 'processing');
   showBanner('', '');
   try {
     const result = await api('saveExpense', payload);
+    clearClientId('saveExpense', payload);
     showBanner('ok', t('expenseSaved') + '（' +
       dispText(result.date || payload.date) + ' ' +
       dispText(result.category || payload.category) +
@@ -9612,6 +9967,7 @@ async function doSaveIncome() {
   if (!requireField('expenseDate', 'incomeDate')) return;
   if (!$('expenseCategory').value) { showBanner('error', t('categoryRequired')); return; }
   if (!requireField('expenseAmount', 'expenseAmount')) return;
+  if (!validateNumberFields([['expenseAmount', 'expenseAmount']])) return;
   if (num('expenseAmount') <= 0) { showBanner('error', t('amountRequired')); return; }
   const payload = {
     date: $('expenseDate').value.replace(/-/g, '/'),
@@ -9624,11 +9980,13 @@ async function doSaveIncome() {
     amount: num('expenseAmount'),
     note: $('expenseNote').value.trim()
   };
+  payload.clientId = clientIdFor('saveIncome', payload);
   const btn = $('saveExpenseBtn');
   setBtnBusy(btn, true, 'processing');
   showBanner('', '');
   try {
     const result = await api('saveIncome', payload);
+    clearClientId('saveIncome', payload);
     showBanner('ok', t('incomeSaved') + '（' +
       dispText(result.date || payload.date) + ' ' +
       dispText(result.category || payload.category) +
@@ -9682,8 +10040,10 @@ function renderLossStats() {
   const lastMonthPrefix = mp[1] === 1 ? (mp[0] - 1) + '/12'
     : mp[0] + '/' + String(mp[1] - 1).padStart(2, '0');
 
-  // 週定義與產蛋統計一致：週五到週四
-  const today = new Date(todayStr.replace(/\//g, '-'));
+  // 週定義與產蛋統計一致：週五到週四（以年月日分量建本地日期，
+  // 不以 UTC 解析，避免非台灣時區裝置差一天）
+  const tp = todayStr.split('/').map(Number);
+  const today = new Date(tp[0], tp[1] - 1, tp[2]);
   const dow = today.getDay();
   const daysSinceFri = (dow + 2) % 7;
   const weekStart = new Date(today); weekStart.setDate(today.getDate() - daysSinceFri);
@@ -10308,6 +10668,11 @@ async function deleteAccount(rowNumber, isReject, btn) {
 }
 
 function setAccountEditMode(on) {
+  if ($('resetPwView')) {
+    $('resetPwView').classList.add('hidden');
+    $('resetPwNew').value = '';
+    $('resetPwConfirm').value = '';
+  }
   $('accountEditor').classList.toggle('hidden', !on);
   $('accountListCard').classList.toggle('hidden', on);
   $('accountCreateCard').classList.toggle('hidden', on);
@@ -10372,21 +10737,53 @@ async function saveAccountEditor() {
   }
 }
 
-async function resetAccountPassword() {
+// 重設密碼專用流程：遮罩輸入＋二次確認，只顯示重設畫面本身
+function setResetPwMode(on) {
+  $('resetPwView').classList.toggle('hidden', !on);
+  $('accountEditor').classList.toggle('hidden', on);
+  if (!on) {
+    $('resetPwNew').value = '';
+    $('resetPwConfirm').value = '';
+  } else {
+    $('resetPwTitle').textContent = editingAccount
+      ? t('resetPwPrompt', { name: editingAccount.operatorName })
+      : t('resetPassword');
+    $('resetPwNew').value = '';
+    $('resetPwConfirm').value = '';
+    $('resetPwView').scrollIntoView({ behavior: 'smooth' });
+    $('resetPwNew').focus();
+  }
+}
+function resetAccountPassword() {
   if (!requireAdmin()) return;
-  if (!editingAccount || $('resetPwBtn').disabled) return;
-  const pw = prompt(t('resetPwPrompt', { name: editingAccount.operatorName }));
-  if (!pw) return;
-  if (pw.length < 6) { showBanner('error', t('errShortPassword')); return; }
-  setBtnBusy($('resetPwBtn'), true);
+  if (!editingAccount) return;
+  setResetPwMode(true);
+}
+async function saveResetAccountPassword() {
+  if (!requireAdmin()) return;
+  if (!editingAccount || $('resetPwSaveBtn').disabled) return;
+  if (!requireField('resetPwNew', 'newPassword')) return;
+  const pw = $('resetPwNew').value;
+  if (pw.length < 6) {
+    showBanner('error', t('errShortPassword'));
+    $('resetPwNew').focus();
+    return;
+  }
+  if (pw !== $('resetPwConfirm').value) {
+    showBanner('error', t('passwordMismatch'));
+    $('resetPwConfirm').focus();
+    return;
+  }
+  setBtnBusy($('resetPwSaveBtn'), true, 'processing');
   try {
     await api('resetAccountPassword', {
       rowNumber: editingAccount.rowNumber, newPassword: pw
     });
+    setResetPwMode(false);
     showBanner('ok', t('passwordReset'));
     invalidateSettingsCache('auditLogs');
   } catch (err) { settingsError(err); } finally {
-    setBtnBusy($('resetPwBtn'), false);
+    setBtnBusy($('resetPwSaveBtn'), false);
   }
 }
 
@@ -10396,6 +10793,11 @@ async function createAccount() {
   if (!requireField('newUsername', 'username')) return;
   if (!requireField('newOperatorName', 'displayName')) return;
   if (!requireField('newAccountPassword', 'initialPassword')) return;
+  if ($('newAccountPassword').value.length < 6) {
+    showBanner('error', t('errShortPassword'));
+    $('newAccountPassword').focus();
+    return;
+  }
   setBtnBusy($('createAccountBtn'), true);
   try {
     await api('createAccount', {
@@ -10691,16 +11093,25 @@ async function saveDiscount() {
   if (!requireField('discountMonth', 'yearMonth')) return;
   if (!requireField('discountVendor', 'vendorGeneric')) return;
   const month = $('discountMonth').value.replace('-', '/');
+  if (!validateNumberFields([
+    ['discCondition', 'discCondition'], ['discFreight', 'discFreight'],
+    ['discPriceCut', 'discPriceCut'], ['discFreeze', 'discFreeze'],
+    ['discSpecialRate', 'discSpecialRate'],
+    ['discProject', 'discProject'], ['discTail', 'discTail']])) return;
   if (!confirm(t('confirmSaveDiscount',
       { month: month, vendor: $('discountVendor').value }))) return;
   setBtnBusy($('saveDiscountBtn'), true);
   try {
     await api('saveDiscount', {
       month, vendor: $('discountVendor').value,
-      condition: $('discCondition').value, freight: $('discFreight').value,
-      priceCut: $('discPriceCut').value, freeze: $('discFreeze').value,
-      specialRate: $('discSpecialRate').value, project: $('discProject').value,
-      tail: $('discTail').value, lockedPrice: discountLockedPrice,
+      condition: Number($('discCondition').value) || 0,
+      freight: Number($('discFreight').value) || 0,
+      priceCut: Number($('discPriceCut').value) || 0,
+      freeze: Number($('discFreeze').value) || 0,
+      specialRate: Number($('discSpecialRate').value) || 0,
+      project: Number($('discProject').value) || 0,
+      tail: Number($('discTail').value) || 0,
+      lockedPrice: Number(discountLockedPrice) || 0,
       note: $('discNote').value
     });
     showBanner('ok', t('discountSaved'));
@@ -10756,6 +11167,12 @@ async function saveParams() {
     showBanner('error', t('errBadDeduction'));
     return;
   }
+  if (!Number.isInteger(Number($('paramBrokenDeduction').value))) {
+    showBanner('error',
+      t('integerNumber', { field: t('brokenDeduction') }));
+    $('paramBrokenDeduction').focus();
+    return;
+  }
   const weather = readWeatherParamsForm();
   if (!weather) return;
   if (!confirm(t('confirmSaveParams',
@@ -10805,6 +11222,11 @@ function refreshSettingsLabels() {
   if (editingAccount) {
     $('editAccountTitle').textContent =
       t('editAccountTitle', { name: editingAccount.username });
+    if ($('resetPwTitle') &&
+        !$('resetPwView').classList.contains('hidden')) {
+      $('resetPwTitle').textContent =
+        t('resetPwPrompt', { name: editingAccount.operatorName });
+    }
     renderPermToggles();
   }
   const vendorSel = $('discountVendor');
@@ -10824,7 +11246,10 @@ function refreshSettingsLabels() {
 
 function settingsError(err) {
   if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-  else showBanner('error', localizeValidation(err));
+  else if (err.code === 'FORBIDDEN') {
+    showBanner('error', err.detail && err.detail.kind
+      ? localizeValidation(err) : t('noPermissionPage'));
+  } else showBanner('error', errText(err));
 }
 
 // ---------- 初始化 ----------
@@ -10927,6 +11352,12 @@ $('logSearch').addEventListener('input', renderAuditLogs);
 $('saveAccountBtn').addEventListener('click', saveAccountEditor);
 $('cancelEditAccountBtn').addEventListener('click', () => setAccountEditMode(false));
 $('resetPwBtn').addEventListener('click', resetAccountPassword);
+$('resetPwSaveBtn').addEventListener('click', saveResetAccountPassword);
+$('resetPwCancelBtn').addEventListener('click', () => setResetPwMode(false));
+['resetPwNew', 'resetPwConfirm'].forEach(id =>
+  $(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') saveResetAccountPassword();
+  }));
 $('deleteAccountBtn').addEventListener('click', () => {
   if (editingAccount) {
     deleteAccount(editingAccount.rowNumber, false, $('deleteAccountBtn'));
@@ -10987,6 +11418,11 @@ $('savePwBtn').addEventListener('click', async () => {
   if (!requireField('currentPassword', 'currentPassword')) return;
   if (!requireField('newPassword', 'newPassword')) return;
   const newPassword = $('newPassword').value;
+  if (newPassword.length < 6) {
+    showBanner('error', t('errShortPassword'));
+    $('newPassword').focus();
+    return;
+  }
   if (newPassword !== $('newPassword2').value) {
     showBanner('error', t('passwordMismatch'));
     return;
@@ -11024,6 +11460,11 @@ $('applyBtn').addEventListener('click', async () => {
   const username = $('applyUsername').value.trim();
   const operatorName = $('applyName').value.trim();
   const password = $('applyPassword').value;
+  if (password.length < 6) {
+    showBanner('error', t('errShortPassword'));
+    $('applyPassword').focus();
+    return;
+  }
   if (password !== $('applyPassword2').value) {
     showBanner('error', t('passwordMismatch'));
     return;
@@ -11042,6 +11483,7 @@ $('applyBtn').addEventListener('click', async () => {
   }
 });
 $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('username').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 $('logoutBtn').addEventListener('click', () => {
   const btn = $('logoutBtn');
   const oldToken = token;
@@ -11054,6 +11496,7 @@ $('logoutBtn').addEventListener('click', () => {
   operatorName = '';
   userRole = '';
   permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
+  resetUserPrefs();
   clearCachedData();
   clearSessionStorage();
   clearSessionDom();
@@ -11176,6 +11619,12 @@ $('banner').addEventListener('click', () => {
   showBanner('', '');
   if (appUpdatePending) showAppUpdateBanner();
 });
+$('banner').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    $('banner').click();
+  }
+});
 applyI18n();
 if (token) {
   showReport();
@@ -11197,7 +11646,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v213';
+const APP_VERSION = 'v214';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION; })();
 if ('serviceWorker' in navigator) {
   // 新版 SW 接管後提示重新整理（首次安裝不提示）
@@ -11327,8 +11776,7 @@ let payrollSaving = false;
 function hrErrMsg(err) {
   if (err && err.code === 'BUSY') return t('busyError');
   if (err && err.code === 'FORBIDDEN') return t('noPermissionPage');
-  if (err && err.code === 'VALIDATION') return localizeValidation(err);
-  if (err && err.code && err.message && err.code !== 'ERROR') return err.message;
+  // 驗證/逾時/網路一律六語分類，不顯示後端原文
   return errText(err);
 }
 function hrNormalize(d) {
@@ -11375,8 +11823,9 @@ async function loadHR() {
   }
 }
 function hrField(id, label, val, type) {
-  return '<label>' + label + '</label><input id="' + id + '" type="' +
-    (type || 'text') + '" value="' + escapeHtml(val == null ? '' : val) + '">';
+  return '<label class="field" for="' + id + '"><span>' + label +
+    '</span><input id="' + id + '" type="' + (type || 'text') +
+    '" value="' + escapeHtml(val == null ? '' : val) + '"></label>';
 }
 // 出勤未送輸入保留：背景刷新/切頁/切語言重繪前擷取（日期不重置為今天）
 function captureHrAttForm() {
@@ -11437,20 +11886,24 @@ function renderHR() {
         escapeHtml(e.name) + '"><div class="de-head"><span class="de-title">' +
         escapeHtml(e.name) + '　' + escapeHtml(dispVal(e.payType)) + '</span></div>' +
         (monthly
-          ? '<label>' + t('hrLeaveEntry') + '</label><select id="attStatus' + i +
+          ? '<label class="field" for="attStatus' + i + '"><span>' +
+            t('hrLeaveEntry') + '</span><select id="attStatus' + i +
             '" class="field-input">' +
             opts.map(x => '<option value="' + escapeHtml(x) + '"' +
               (saved.status === x ? ' selected' : '') + '>' +
-              escapeHtml(dispVal(x)) + '</option>').join('') + '</select>'
+              escapeHtml(dispVal(x)) + '</option>').join('') +
+            '</select></label>'
           : '') +
         (['時薪', '日薪'].includes(e.payType)
-          ? '<label>' + t('hrHours') + '</label><input id="attHours' + i +
-            '" data-att-hours="1" type="number" value="' +
-            escapeHtml(saved.hours || '') + '">' : '') +
+          ? '<label class="field" for="attHours' + i + '"><span>' +
+            t('hrHours') + '</span><input id="attHours' + i +
+            '" data-att-hours="1" type="number" min="0" step="any" value="' +
+            escapeHtml(saved.hours || '') + '"></label>' : '') +
         (e.payType === '計件' && e.pieceSource === '手動'
-          ? '<label>' + t('hrBoxes') + '</label><input id="attBoxes' + i +
-            '" data-att-boxes="1" type="number" value="' +
-            escapeHtml(saved.boxes || '') + '">' : '') +
+          ? '<label class="field" for="attBoxes' + i + '"><span>' +
+            t('hrBoxes') + '</span><input id="attBoxes' + i +
+            '" data-att-boxes="1" type="number" min="0" step="1" value="' +
+            escapeHtml(saved.boxes || '') + '"></label>' : '') +
         (monthly || (e.payType === '計件' && e.pieceSource !== '手動') ? '' :
           '<label class="check-row"><input type="checkbox" id="attDaily' + i +
           '" data-att-daily="1"' +
@@ -11458,13 +11911,18 @@ function renderHR() {
           t('hrDailyPayNote') + '</label>') +
         '</div>';
     }).join('') +
-    '<button class="primary" id="attSaveBtn" style="margin-top:10px">' +
-    t('hrSaveAll') + '</button>';
+    '<button class="primary" id="attSaveBtn" data-i18n="hrSaveAll" ' +
+    'style="margin-top:10px">' + t('hrSaveAll') + '</button>';
   $('attSaveBtn').onclick = async () => {
     const btn = $('attSaveBtn');
     if (btn.disabled) return;
     if (!requirePerm('finance', 'hr')) return;
     if (!requireField('attDate', 'date')) return;
+    for (let i = 0; i < batchEmps.length; i++) {
+      if (!validateNumberFields([
+        ['attHours' + i, 'hrHours'],
+        ['attBoxes' + i, 'hrBoxes', true]])) return;
+    }
     setBtnBusy(btn, true, 'processing');
     const date = $('attDate').value.replace(/-/g, '/');
     let saved = 0, failed = 0, busy = false;
@@ -11546,9 +12004,11 @@ function renderHR() {
         !(emp.payType === '計件' && emp.pieceSource !== '手動') &&
         a.status === '上班'
         ? '<button class="secondary" data-daily="' + escapeHtml(a.row) +
-          '">' + t('hrDailyPayBtn') + '</button>' : '') +
-      (settled ? '' : '<button class="secondary" data-attdel="' + escapeHtml(a.row) +
-        '">' + t('hrDeleteRecord') + '</button>') +
+          '" data-i18n="hrDailyPayBtn">' + t('hrDailyPayBtn') +
+          '</button>' : '') +
+      (settled ? '' : '<button class="secondary" data-attdel="' +
+        escapeHtml(a.row) + '" data-i18n="hrDeleteRecord">' +
+        t('hrDeleteRecord') + '</button>') +
       '</div>';
   }).join('') : '<div class="empty-state">' + t('hrNoAttendanceMonth') + '</div>';
   $('hrAttendanceList').querySelectorAll('[data-daily]').forEach(btn => {
@@ -11563,6 +12023,16 @@ function renderHR() {
         : emp.payType === '計件' ? Math.round(emp.pieceRate * att.boxes) : 0;
       const amt = prompt(t('hrDailyAmountPrompt'), auto);
       if (amt === null) return;
+      if (!isFinite(Number(amt)) || Number(amt) < 0) {
+        showToast(t('negativeNumber',
+          { field: t('hrDailyAmountPrompt') }), 'error');
+        return;
+      }
+      if (!Number.isInteger(Number(amt))) {
+        showToast(t('integerNumber',
+          { field: t('hrDailyAmountPrompt') }), 'error');
+        return;
+      }
       setBtnBusy(btn, true, 'processing');
       try {
         hrData = hrNormalize(await api('dailySettle',
@@ -11638,22 +12108,28 @@ function fillEmployeeForm(e) {
     '<input type="hidden" id="empRow" value="' + escapeHtml(e.row || '') + '">' +
     hrField('empName', t('hrName'), e.name) + hrField('empAccount', t('hrAccount'), e.account) +
     hrField('empHire', t('hrHire'), (e.hireDate || '').replace(/\//g, '-'), 'date') +
-    '<label>' + t('hrStatus') + '</label><select id="empStatus" class="field-input">' +
+    '<label class="field" for="empStatus"><span>' + t('hrStatus') +
+    '</span><select id="empStatus" class="field-input">' +
     ['在職', '離職'].map(x => '<option value="' + escapeHtml(x) + '"' +
       (e.status === x ? ' selected' : '') + '>' + escapeHtml(dispVal(x)) + '</option>').join('') +
-    '</select>' +
+    '</select></label>' +
     hrField('empLeave', t('hrLeaveDate'), (e.leaveDate || '').replace(/\//g, '-'), 'date') +
-    '<label>' + t('hrPayType') + '</label><select id="empPayType" class="field-input">' +
+    '<label class="field" for="empPayType"><span>' + t('hrPayType') +
+    '</span><select id="empPayType" class="field-input">' +
     ['月薪', '時薪', '日薪', '計件'].map(x => '<option value="' + escapeHtml(x) + '"' +
-      (e.payType === x ? ' selected' : '') + '>' + escapeHtml(dispVal(x)) + '</option>').join('') + '</select>' +
+      (e.payType === x ? ' selected' : '') + '>' + escapeHtml(dispVal(x)) + '</option>').join('') +
+    '</select></label>' +
     '<div class="pay-monthly">' + hrField('empMonthly', t('hrMonthlyAmt'), e.monthly, 'number') + '</div>' +
     '<div class="pay-hourly">' + hrField('empHourly', t('hrHourlyAmt'), e.hourly, 'number') + '</div>' +
     '<div class="pay-daily">' + hrField('empDaily', t('hrDailyAmt'), e.daily, 'number') + '</div>' +
     '<div class="pay-piece">' +
     hrField('empPiece', t('hrPieceRate'), e.pieceRate, 'number') +
-    '<label>' + t('hrPieceSource') + '</label><select id="empPieceSource" class="field-input">' +
+    '<label class="field" for="empPieceSource"><span>' +
+    t('hrPieceSource') +
+    '</span><select id="empPieceSource" class="field-input">' +
     ['全場', '負責棟別', '手動'].map(x => '<option value="' + escapeHtml(x) + '"' +
-      (e.pieceSource === x ? ' selected' : '') + '>' + escapeHtml(dispVal(x)) + '</option>').join('') + '</select>' +
+      (e.pieceSource === x ? ' selected' : '') + '>' + escapeHtml(dispVal(x)) + '</option>').join('') +
+    '</select></label>' +
     hrField('empHouses', t('hrHouses'), e.houses) +
     hrField('empFloor', t('hrFloor'), e.floorPay, 'number') +
     '</div>' +
@@ -11666,9 +12142,10 @@ function fillEmployeeForm(e) {
     hrField('empSenBonus', t('hrSenBonus'), e.seniorityBonus, 'number') +
     hrField('empIncBonus', t('hrIncBonus'), e.incentiveBonus, 'number') +
     hrField('empNote', t('note'), e.note) +
-    '<button class="primary" id="empSaveBtn" style="margin-top:10px">' +
-    t('hrSaveEmployee') + '</button>' +
-    '<button class="secondary" id="empCancelBtn">' + t('cancel') + '</button>';
+    '<button class="primary" id="empSaveBtn" data-i18n="hrSaveEmployee" ' +
+    'style="margin-top:10px">' + t('hrSaveEmployee') + '</button>' +
+    '<button class="secondary" id="empCancelBtn" data-i18n="cancel">' +
+    t('cancel') + '</button>';
   const togglePayFields = () => {
     const t = $('empPayType').value;
     document.querySelector('.pay-monthly').classList.toggle('hidden', t !== '月薪');
@@ -11684,19 +12161,31 @@ function fillEmployeeForm(e) {
     if (btn.disabled) return;
     if (!requirePerm('finance', 'hr')) return;
     if (!requireField('empName', 'hrName')) return;
+    if (!validateNumberFields([
+      ['empMonthly', 'hrMonthlyAmt'], ['empHourly', 'hrHourlyAmt'],
+      ['empDaily', 'hrDailyAmt'], ['empPiece', 'hrPieceRate'],
+      ['empFloor', 'hrFloor'], ['empPayDay', 'hrPayDay', true],
+      ['empLabor', 'hrLabor'], ['empHealth', 'hrHealth'],
+      ['empPension', 'hrPension'], ['empEmployer', 'hrEmployer'],
+      ['empAttBonus', 'hrAttBonus'], ['empSenBonus', 'hrSenBonus'],
+      ['empIncBonus', 'hrIncBonus']])) return;
     setBtnBusy(btn, true, 'processing');
     const v = id => $(id).value;
+    const vn = id => Number($(id).value) || 0;
     try {
       hrData = hrNormalize(await api('saveEmployee', { employee: {
-        row: v('empRow'), name: v('empName'), account: v('empAccount'),
+        row: vn('empRow'), name: v('empName'), account: v('empAccount'),
         hireDate: v('empHire').replace(/-/g, '/'), payType: v('empPayType'),
-        monthly: v('empMonthly'), hourly: v('empHourly'), daily: v('empDaily'),
-        pieceRate: v('empPiece'), pieceSource: v('empPieceSource'),
-        houses: v('empHouses'), floorPay: v('empFloor'), payDay: v('empPayDay'),
-        laborSelf: v('empLabor'), healthSelf: v('empHealth'),
-        pensionSelf: v('empPension'), employerCost: v('empEmployer'),
-        attendanceBonus: v('empAttBonus'), seniorityBonus: v('empSenBonus'),
-        incentiveBonus: v('empIncBonus'), status: v('empStatus'),
+        monthly: vn('empMonthly'), hourly: vn('empHourly'),
+        daily: vn('empDaily'),
+        pieceRate: vn('empPiece'), pieceSource: v('empPieceSource'),
+        houses: v('empHouses'), floorPay: vn('empFloor'),
+        payDay: vn('empPayDay'),
+        laborSelf: vn('empLabor'), healthSelf: vn('empHealth'),
+        pensionSelf: vn('empPension'), employerCost: vn('empEmployer'),
+        attendanceBonus: vn('empAttBonus'),
+        seniorityBonus: vn('empSenBonus'),
+        incentiveBonus: vn('empIncBonus'), status: v('empStatus'),
         leaveDate: v('empLeave').replace(/-/g, '/'), note: v('empNote') } }));
       $('hrEmployeeForm').classList.add('hidden');
       renderHR(); showToast(t('hrEmployeeSaved'));
