@@ -91,6 +91,29 @@
   /* 縮小後標題、路徑字體及圖示保持原大小（使用者 2026-12-21），不另設 font-size/尺寸 */
   header.compact .page-subtitle { margin-top: 0; }
   header.compact .title svg { width: 24px; height: 24px; }
+  /* 表頭展開/縮小平滑過渡（使用者 2026-12-21 改善跳動）：
+     高度與 padding 漸變，移動元素以 FLIP transform 滑動，
+     語言/變更密碼淡入淡出；--header-h 由 ResizeObserver 逐幀同步，
+     sticky 子頁籤跟著平滑移動而非瞬間跳位。 */
+  header { transition: padding .3s cubic-bezier(.4,0,.2,1); }
+  header.header-animating {
+    overflow: hidden;
+    transition: height .3s cubic-bezier(.4,0,.2,1),
+      padding .3s cubic-bezier(.4,0,.2,1);
+  }
+  header .header-flip {
+    transition: transform .3s cubic-bezier(.4,0,.2,1);
+    will-change: transform;
+  }
+  #langSelect, #changePwBtn { transition: opacity .22s ease; }
+  .header-fade-clone {
+    position: absolute; margin: 0; pointer-events: none; z-index: 2;
+    transition: opacity .22s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    header, header.header-animating, header .header-flip,
+    #langSelect, #changePwBtn, .header-fade-clone { transition: none; }
+  }
   /* 底部留白依底部導覽實際高度 --tabbar-h（JS 同步，含 safe-area）；
      fallback 112px 供 JS 同步前/320px 長標籤導覽使用，避免遮擋 */
   main { max-width: var(--content-w); margin: 0 auto; padding: 16px var(--page-pad) calc(var(--tabbar-h, 112px) + 16px); }
@@ -3712,7 +3735,7 @@ function setContextLoading(id, on) {
 }
 function syncHeaderHeight() {
   const h = document.getElementById('appHeader');
-  if (h) document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px');
+  if (h) document.documentElement.style.setProperty('--header-h', h.getBoundingClientRect().height + 'px');
   const st = document.getElementById('entryTabbar');
   if (st && st.offsetHeight) {
     document.documentElement.style.setProperty('--subtab-h', st.offsetHeight + 'px');
@@ -3741,6 +3764,107 @@ if (typeof ResizeObserver !== 'undefined') {
 // 中間區間維持原狀（遲滯）避免邊界抖動。未登入/專用流程頁
 // （headerUser 隱藏）不縮小，語言選單保持可用。
 let headerCompact = false;
+let headerAnimTimer = null;
+const HEADER_MOVERS = ['.header-main', '#operatorName', '#pendingInfo',
+  '#pendingManageBtn', '#logoutBtn'];
+function cleanupHeaderAnim(header) {
+  if (headerAnimTimer) { clearTimeout(headerAnimTimer); headerAnimTimer = null; }
+  header.classList.remove('header-animating');
+  header.style.height = '';
+  header.querySelectorAll('.header-fade-clone').forEach(el => el.remove());
+  HEADER_MOVERS.forEach(sel => {
+    const el = header.querySelector(sel);
+    if (el) { el.classList.remove('header-flip'); el.style.transform = ''; }
+  });
+  ['#langSelect', '#changePwBtn'].forEach(sel => {
+    const el = header.querySelector(sel);
+    if (el) el.style.opacity = '';
+  });
+}
+function animateHeaderCompact(header, next) {
+  const reduce = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || document.hidden) {
+    cleanupHeaderAnim(header);
+    header.classList.toggle('compact', next);
+    syncHeaderHeight();
+    return;
+  }
+  // 先擷取目前視覺位置（含進行中動畫的 transform），中途反向也不跳
+  const headerRect = header.getBoundingClientRect();
+  const first = new Map();
+  HEADER_MOVERS.forEach(sel => {
+    const el = header.querySelector(sel);
+    if (el) {
+      const r = el.getBoundingClientRect();
+      if (r.width || r.height) first.set(sel, r);
+    }
+  });
+  const h1 = headerRect.height;
+  // 縮小時語言/變更密碼將 display:none，先複製淡出副本留在原位
+  const clones = [];
+  if (next) {
+    ['#langSelect', '#changePwBtn'].forEach(sel => {
+      const el = header.querySelector(sel);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      const c = el.cloneNode(true);
+      c.removeAttribute('id');
+      c.classList.add('header-fade-clone');
+      c.style.left = (r.left - headerRect.left) + 'px';
+      c.style.top = (r.top - headerRect.top) + 'px';
+      c.style.width = r.width + 'px';
+      c.style.height = r.height + 'px';
+      c.style.opacity = '1';
+      clones.push(c);
+    });
+  }
+  cleanupHeaderAnim(header);
+  clones.forEach(c => header.appendChild(c));
+  header.classList.toggle('compact', next);
+  const h2 = header.getBoundingClientRect().height;
+  // FLIP：元素先回到舊位置，再以 transition 滑到新位置
+  const movers = [];
+  first.forEach((r, sel) => {
+    const el = header.querySelector(sel);
+    if (!el) return;
+    const last = el.getBoundingClientRect();
+    const dx = r.left - last.left, dy = r.top - last.top;
+    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+      el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      movers.push(el);
+    }
+  });
+  // 展開時語言/變更密碼淡入
+  const appearing = [];
+  if (!next) {
+    ['#langSelect', '#changePwBtn'].forEach(sel => {
+      const el = header.querySelector(sel);
+      if (el && (el.offsetWidth || el.offsetHeight)) {
+        el.style.opacity = '0';
+        appearing.push(el);
+      }
+    });
+  }
+  header.style.height = h1 + 'px';
+  header.classList.add('header-animating');
+  void header.offsetHeight; // 強制 reflow，確保過渡起點生效
+  header.style.height = h2 + 'px';
+  movers.forEach(el => {
+    el.classList.add('header-flip');
+    el.style.transform = '';
+  });
+  requestAnimationFrame(() => {
+    clones.forEach(c => { c.style.opacity = '0'; });
+    appearing.forEach(el => { el.style.opacity = '1'; });
+  });
+  syncHeaderHeight();
+  headerAnimTimer = setTimeout(() => {
+    cleanupHeaderAnim(header);
+    syncHeaderHeight();
+  }, 340);
+}
 function syncHeaderCompact() {
   const hu = document.getElementById('headerUser');
   const loggedIn = !!hu && !hu.classList.contains('hidden');
@@ -3751,11 +3875,19 @@ function syncHeaderCompact() {
   else if (y < 30) next = false;
   if (next !== headerCompact) {
     headerCompact = next;
-    document.getElementById('appHeader').classList.toggle('compact', next);
-    syncHeaderHeight();
+    animateHeaderCompact(document.getElementById('appHeader'), next);
   }
 }
-window.addEventListener('scroll', syncHeaderCompact, { passive: true });
+// 捲動事件以 rAF 節流＋160/30 遲滯區間防抖，避免邊界反覆觸發
+let headerScrollRaf = false;
+window.addEventListener('scroll', () => {
+  if (headerScrollRaf) return;
+  headerScrollRaf = true;
+  requestAnimationFrame(() => {
+    headerScrollRaf = false;
+    syncHeaderCompact();
+  });
+}, { passive: true });
 function applyI18n() {
   syncHeaderHeight();
   document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant' : lang;
@@ -12214,7 +12346,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v228';
+const APP_VERSION = 'v229';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
