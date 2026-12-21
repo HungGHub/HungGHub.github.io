@@ -30,6 +30,7 @@
     --bg: #f6f7f4; --card: #ffffff; --text: #1a2b1e; --muted: #55665a;
     --border: #d9e2da; --warn-bg: #fef9c3; --warn-text: #854d0e;
     --error-bg: #fee2e2; --error-text: #991b1b; --ok-bg: #dcfce7; --ok-text: #166534;
+    --page-pad: 14px; --content-w: 560px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -39,12 +40,12 @@
   }
   header {
     background: linear-gradient(135deg, #1a7a3c, var(--green-dark));
-    color: #fff; padding: 14px 16px;
+    color: #fff; padding: 14px max(var(--page-pad), calc((100% - var(--content-w)) / 2 + var(--page-pad)));
     position: sticky; top: 0; z-index: 10;
     box-shadow: 0 2px 10px rgba(20, 83, 45, .35);
   }
   .header-top {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
     min-width: 0;
   }
   .header-top > div { min-width: 0; flex: 1 1 auto; }
@@ -54,11 +55,11 @@
   }
   .header-user {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    flex-wrap: wrap; margin-top: 10px; font-size: 16px;
+    flex-wrap: nowrap; margin-top: 10px; font-size: 16px; width: 100%;
   }
   .header-user > div { min-width: 0; flex: 1 1 auto; }
   .header-user > div:last-child {
-    flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end;
+    flex: none; display: flex; align-items: center; justify-content: flex-end;
   }
   header .pending {
     display: inline-block; max-width: 100%; vertical-align: middle;
@@ -86,7 +87,7 @@
   header select option { color: #111; }
   /* 底部留白依底部導覽實際高度 --tabbar-h（JS 同步，含 safe-area）；
      fallback 112px 供 JS 同步前/320px 長標籤導覽使用，避免遮擋 */
-  main { max-width: 560px; margin: 0 auto; padding: 16px 14px calc(var(--tabbar-h, 112px) + 16px); }
+  main { max-width: var(--content-w); margin: 0 auto; padding: 16px var(--page-pad) calc(var(--tabbar-h, 112px) + 16px); }
   .card {
     background: var(--card); border: 1px solid var(--border);
     border-radius: 16px; padding: 16px; margin-bottom: 14px;
@@ -213,7 +214,7 @@
     top: calc(var(--header-h, 124px) + var(--subtab-h, 72px) + 14px);
     box-shadow: 0 2px 10px rgba(26, 43, 30, .16);
   }
-  header.compact { padding: 8px 16px; display: flex; flex-direction: column;
+  header.compact { padding: 8px max(var(--page-pad), calc((100% - var(--content-w)) / 2 + var(--page-pad))); display: flex; flex-direction: column;
     align-items: stretch; gap: 2px; }
   header.compact .header-user { width: 100%; }
   /* compact 仍保留操作者名稱＋登出（凍結表頭規格），只隱藏副標/語言/改密碼 */
@@ -287,7 +288,7 @@
     #statTabbar button svg, #settingsTabbar button svg,
     #financeTabbar button svg { width: 20px; height: 20px; }
     /* 窄螢幕：表頭待送出 pill 與底部導覽長標籤防擠壓/截斷 */
-    header { padding: 12px 12px; }
+    header { padding: 12px max(var(--page-pad), calc((100% - var(--content-w)) / 2 + var(--page-pad))); }
     header .title { font-size: 16px; }
     header.compact .title { font-size: 15px; }
     header select { max-width: 92px; font-size: 14px; padding: 6px; }
@@ -12156,7 +12157,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v218';
+const APP_VERSION = 'v219';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
