@@ -3755,16 +3755,7 @@ if (typeof ResizeObserver !== 'undefined') {
   const tabbarEl = document.getElementById('tabbar');
   if (tabbarEl) headerRo.observe(tabbarEl);
 }
-let headerCompact = false;
-window.addEventListener('scroll', () => {
-  // 遲滯區間避免標題縮放造成捲動位置來回跨越門檻而閃爍
-  const compact = headerCompact ? window.scrollY > 30 : window.scrollY > 160;
-  if (compact !== headerCompact) {
-    headerCompact = compact;
-    document.getElementById('appHeader').classList.toggle('compact', compact);
-    syncHeaderHeight();
-  }
-}, { passive: true });
+// 置頂表頭維持舊樣式，不隨捲動縮小（使用者 2026-12-21）
 function applyI18n() {
   syncHeaderHeight();
   document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant' : lang;
@@ -12224,7 +12215,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v222';
+const APP_VERSION = 'v223';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
