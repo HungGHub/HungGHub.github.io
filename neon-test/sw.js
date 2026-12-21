@@ -1,11 +1,11 @@
 // 振馨畜牧場管理系統（新系統測試）— Service Worker
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 注意：與正式 PWA 同 origin，快取只清自有前綴，不刪正式快取（F-02）
-const CACHE_NAME = 'zx-farm-mirror-v216-neon4';
+const CACHE_NAME = 'zx-farm-mirror-v216-neon5';
 const CACHE_PREFIX = 'zx-farm-mirror-';
 // 核心 shell 缺一不可；圖示等非核心資源失敗不讓 install 整體失敗（F-05）
 const CORE_SHELL = ['./', './index.html', './manifest.json'];
-const OPTIONAL_SHELL = ['./icon.svg', '../icon-192.png', '../icon-512.png'];
+const OPTIONAL_SHELL = ['./icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
