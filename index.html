@@ -49,6 +49,8 @@
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "main user" "sub sub";
     column-gap: 8px; row-gap: 8px; align-items: center;
+    /* 高度動畫期間列高不拉伸：名字＋登出原地不位移/不縮小（使用者 2026-12-21） */
+    align-content: start;
   }
   .header-main { grid-area: main; min-width: 0; align-self: start; }
   header .title { min-width: 0; font-size: clamp(15px, 4.8vw, 20px); font-weight: 700; line-height: 1.25; }
@@ -60,8 +62,9 @@
     color: rgba(255,255,255,.88); overflow-wrap: anywhere;
   }
   #langSelect {
-    width: min(38vw, 150px); min-height: 44px;
-    font-size: 15px; padding: 8px 10px; border: none; border-radius: 10px;
+    /* 寬度依目前選項文字自動縮放（JS fitLangSelect 量測），不留大片空白 */
+    width: auto; max-width: min(52vw, 172px); min-height: 44px;
+    font-size: 15px; padding: 8px 6px 8px 10px; border: none; border-radius: 10px;
     background: rgba(255,255,255,.18); color: #fff; cursor: pointer;
   }
   #langSelect option { color: #111; background: #fff; }
@@ -91,7 +94,9 @@
     padding-top: 12px; padding-bottom: 8px; row-gap: 0;
   }
   header.compact .header-sub { display: none; } /* 縮小只隱藏下列（變更密碼＋語言） */
-  header.compact .header-user { justify-content: flex-end; }
+  header.compact .header-user { justify-content: flex-end; font-size: 15px; flex-wrap: nowrap; }
+  header.compact #operatorName, header.compact #logoutBtn { font-size: inherit; flex: none; }
+  header.compact #logoutBtn { padding: 10px 12px; }
   header.compact #operatorName { margin-right: 0; }
   /* 縮小後標題、路徑字體及圖示保持原大小（使用者 2026-12-21），不另設 font-size/尺寸 */
   header.compact .page-subtitle { margin-top: 2px; } /* 與展開相同，路徑不位移 */
@@ -310,6 +315,7 @@
     .header-user { gap: 6px; font-size: 15px; }
     header .pending { font-size: 13px; padding: 2px 8px; margin-left: 4px; }
     header button.ghost { padding: 10px 10px; font-size: 14px; }
+    header.compact #logoutBtn { padding: 10px 10px; font-size: 14px; }
     #tabbar { padding-left: 3px; padding-right: 3px; }
     #tabbar button { font-size: 14px; padding: 6px 1px; }
     #tabbar button svg { width: 21px; height: 21px; }
@@ -3772,7 +3778,7 @@ if (typeof ResizeObserver !== 'undefined') {
 // （headerUser 隱藏）不縮小，語言選單保持可用。
 let headerCompact = false;
 let headerAnimTimer = null;
-const HEADER_MOVERS = ['#pendingInfo', '#pendingManageBtn']; /* 標題＋路徑固定原地；名字＋登出直接顯示不滑動（使用者 2026-12-21） */
+const HEADER_MOVERS = []; /* 標題＋路徑、名字＋登出皆原地不動、不滑動（使用者 2026-12-21） */
 function cleanupHeaderAnim(header) {
   if (headerAnimTimer) { clearTimeout(headerAnimTimer); headerAnimTimer = null; }
   header.classList.remove('header-animating');
@@ -3894,6 +3900,18 @@ window.addEventListener('scroll', () => {
     syncHeaderCompact();
   });
 }, { passive: true });
+// 語言框寬度依目前選項文字量測（六語皆合適，不留大片空白、長名不截斷）
+function fitLangSelect(el) {
+  if (!el || !el.options || el.selectedIndex < 0) return;
+  const text = el.options[el.selectedIndex].textContent || '';
+  const canvas = fitLangSelect._canvas ||
+    (fitLangSelect._canvas = document.createElement('canvas'));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.font = getComputedStyle(el).font;
+  const w = Math.ceil(ctx.measureText(text).width) + 42; // 左內距＋下拉箭頭
+  el.style.width = Math.max(84, Math.min(172, w)) + 'px';
+}
 function applyI18n() {
   syncHeaderHeight();
   document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant' : lang;
@@ -3913,7 +3931,7 @@ function applyI18n() {
   });
   ['langSelect'].forEach(id => {
     const el = $(id);
-    if (el) { el.value = lang; el.setAttribute('aria-label', t('languageLabel')); }
+    if (el) { el.value = lang; el.setAttribute('aria-label', t('languageLabel')); fitLangSelect(el); }
   });
   syncBatchFormUi();
   if (bannerIsUpdate) {
@@ -12352,7 +12370,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v232';
+const APP_VERSION = 'v233';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
