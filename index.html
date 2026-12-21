@@ -9499,11 +9499,17 @@ function renderEggDeposit() {
   const depositsChronological =
     ((salesStatsData && salesStatsData.deposits) || []).slice();
   const checkAssignments = depositCheckAssignments(depositsChronological);
-  const deposits = depositsChronological.slice().reverse()
-    .filter(d => depositCustomer ? d.customer === depositCustomer : true);
+  // 預存明細依日期新到舊排序（同日維持後端原始順序的反序）；
+  // 選「全部客戶」列全部，選特定對象只列該對象。
+  const deposits = depositsChronological
+    .map((d, i) => ({ d: d, i: i }))
+    .filter(x => depositCustomer ? x.d.customer === depositCustomer : true)
+    .sort((a, b) => String(b.d.date || '').localeCompare(String(a.d.date || '')) || b.i - a.i)
+    .map(x => x.d);
   const balancesByCustomer =
     ((salesStatsData && salesStatsData.depositBalancesByCustomer) || [])
-      .filter(b => b.customer);
+      .filter(b => b.customer &&
+        (!depositCustomer || b.customer === depositCustomer));
   $('eggDepositSection').innerHTML =
     customerScopeSelect('depositCustomerSelect', 'depositCustomer',
       depositCustomer, 'depositAllCustomers') +
@@ -13226,7 +13232,7 @@ if (token) {
 if (API_MODE === 'old') {
   showBanner('warn', t('oldModeReadOnly'), { persistent: true });
 }
-const APP_VERSION = 'v243';
+const APP_VERSION = 'v244';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
