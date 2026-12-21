@@ -332,6 +332,8 @@
   .stat .value { font-size: clamp(15px, 4.6vw, 28px); font-weight: 800; color: var(--green-dark); white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; line-height: 1.25; min-width: 0; }
   .stat .sub { font-size: 15px; color: var(--muted); margin-top: 4px; }
   .stat .sub span { display: block; min-width: 0; overflow-wrap: break-word; }
+  .chart-note { max-width: 100%; overflow-wrap: break-word; word-break: break-word; }
+  .chart-note > span { display: block; max-width: 100%; overflow-wrap: break-word; }
   .up { color: #15803d; } .down { color: #b91c1c; }
   .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .seg button {
@@ -1339,7 +1341,7 @@
         <select id="trendHouse"></select>
       </div>
       <div id="trendChart"></div>
-      <div class="sub" id="trendNote" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
+      <div class="sub chart-note" id="trendNote" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
     </div>
 
     <div class="card">
@@ -1360,7 +1362,7 @@
     <div class="card">
       <h2 data-i18n="lossTrend">每日損耗（近30天）</h2>
       <div id="lossTrendChart"></div>
-      <div class="sub" id="lossTrendNote" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
+      <div class="sub chart-note" id="lossTrendNote" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
     </div>
     <div class="card">
       <h2 data-i18n="lossByHouse">各棟損耗（本月）</h2>
@@ -1384,7 +1386,7 @@
         <button data-range="month" data-i18n="thisMonth">本月</button>
       </div>
       <div id="salesTrendChart"></div>
-      <div class="sub" id="salesTrendNote" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
+      <div class="sub chart-note" id="salesTrendNote" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
     </div>
     <div class="card">
       <h2 data-i18n="customerShare">客戶占比</h2>
@@ -1407,7 +1409,7 @@
     <div class="card">
       <h2 data-i18n="feedTrend">每月進貨金額</h2>
       <div id="feedTrendChart"></div>
-      <div class="sub" id="feedTrendNote" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
+      <div class="sub chart-note" id="feedTrendNote" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
     </div>
     <div class="card">
       <h2 data-i18n="priceTrend">單價走勢</h2>
@@ -1434,7 +1436,7 @@
     <div class="card">
       <h2 data-i18n="monthlyIncomeExpense">每月收入與支出</h2>
       <div id="expenseTrendChart"></div>
-      <div class="sub" id="expenseTrendNote" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
+      <div class="sub chart-note" id="expenseTrendNote" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
     </div>
     <div class="card">
       <h2 data-i18n="categoryShare">支出大類占比</h2>
@@ -1610,6 +1612,7 @@
         <div class="sub" style="font-size:15px;color:var(--muted);margin-bottom:12px">
           <span data-i18n="brokenDeductionHint">每筆銷售登錄時會記錄當下的扣款值，修改參數只影響之後的新銷售，不影響歷史資料</span>
         </div>
+        <button class="primary" id="saveOpsParamsBtn" data-i18n="saveParams">儲存參數</button>
       </div>
       <div class="card">
         <h2 data-i18n="wxSettingsTitle">天氣警示</h2>
@@ -4669,6 +4672,8 @@ function switchReportTab(part) {
     $(p.view).classList.toggle('hidden', p.part !== part);
   });
   $('submitBtn').textContent = t(part === 'egg' ? 'submitEgg' : 'submitLoss');
+  if (typeof currentTab !== 'undefined' && currentTab === 'report' &&
+      typeof applyPageScroll === 'function') applyPageScroll('report:' + part);
   if (typeof updateSubtitle === 'function' && currentTab === 'report') updateSubtitle();
 }
 
@@ -4703,6 +4708,9 @@ function switchEntryTab(key) {
     $(p.view).classList.toggle('hidden', p.key !== key);
   });
   if (typeof updateSubtitle === 'function' && currentTab === 'entry') updateSubtitle();
+  if (typeof currentTab !== 'undefined' && currentTab === 'entry' &&
+      typeof applyPageScroll === 'function' && key !== 'expense')
+    applyPageScroll('entry:' + key);
   if (key === 'sales') loadSaleContext();
   if (key === 'feed') loadFeedContext();
   if (key === 'expense') setExpenseMode(expenseMode);
@@ -5387,6 +5395,8 @@ function switchStatTab(key) {
     $(p.view).classList.toggle('hidden', (p.id || p.key) !== key);
   });
   if (typeof updateSubtitle === 'function' && currentTab === 'dashboard') updateSubtitle();
+  if (typeof currentTab !== 'undefined' && currentTab === 'dashboard' &&
+      typeof applyPageScroll === 'function') applyPageScroll('dashboard:' + key);
   if (key === 'stats') loadStats();
   if (key === 'loss') loadStats().then(() => renderLossStats());
   if (key === 'salesStats') loadSalesStats();
@@ -7331,6 +7341,31 @@ async function refreshPermissions(force) {
     permRefreshInFlight = false;
   }
 }
+// 頁面捲動位置記憶：未點過的頁面回最上方，已捲動過的頁面還原原位置
+const pageScrollPos = {};
+let displayedPageKey = '';
+let pageScrollToken = 0;
+function applyPageScroll(key) {
+  if (!key || key === displayedPageKey) return;
+  if (displayedPageKey) pageScrollPos[displayedPageKey] = window.scrollY || 0;
+  displayedPageKey = key;
+  const target = pageScrollPos[key] || 0;
+  const token = ++pageScrollToken;
+  const restore = () => {
+    if (token !== pageScrollToken || displayedPageKey !== key) return;
+    window.scrollTo(0, target);
+  };
+  requestAnimationFrame(restore);
+  // 內容非同步載入後高度才足夠，短暫重試還原（期間使用者捲動則放棄）
+  [80, 250, 600].forEach(ms => setTimeout(() => {
+    if (token !== pageScrollToken) return;
+    if (Math.abs((window.scrollY || 0) - target) > 2 &&
+        (window.scrollY || 0) < target) restore();
+  }, ms));
+}
+window.addEventListener('scroll', () => {
+  if (displayedPageKey) pageScrollPos[displayedPageKey] = window.scrollY || 0;
+}, { passive: true });
 function switchTab(tab) {
   if (!tabAllowed(tab)) {
     // 無權限不進該頁（含填報）：改到第一個可用頁或無權限畫面
@@ -7350,7 +7385,8 @@ function switchTab(tab) {
     $(p.view).classList.toggle('hidden', p.key !== tab);
   });
   updateSubtitle();
-  if (tab === 'overview') loadOverview();
+  if (tab === 'overview') { applyPageScroll('overview'); loadOverview(); }
+  if (tab === 'report') applyPageScroll('report:' + currentReportPart);
   if (tab === 'entry') switchEntryTab(currentEntryTab);
   if (tab === 'dashboard') loadDashboard();
   if (tab === 'finance') switchFinanceTab(currentFinanceTab); // 只抓結算/預存或人事所需模組
@@ -8235,8 +8271,8 @@ function renderTrend() {
     '<polyline points="' + points + '" fill="none" stroke="#166534" stroke-width="2.5"/>' +
     dots + labels + '</svg>';
   const avg = values.reduce((s, v) => s + v, 0) / values.length;
-  $('trendNote').innerHTML = '<span style="white-space:nowrap">' + t('dailyAvg') + ' ' +
-    fmt(avg, 1) + ' ' + t('boxes') + '</span>　<span style="white-space:nowrap">' +
+  $('trendNote').innerHTML = '<span>' + t('dailyAvg') + ' ' +
+    fmt(avg, 1) + ' ' + t('boxes') + '</span><span>' +
     escapeHtml(days[0].date) + ' ~ ' + escapeHtml(days[days.length - 1].date) + '</span>';
 }
 
@@ -8320,7 +8356,10 @@ let editingRecord = null;
 function filterRecentList(key, list, serverDate) {
   const f = recentFilters[key];
   const today = serverDate || '';
-  return (list || []).filter(r => {
+  // 最近紀錄一律依日期新到舊（同日維持後端順序）；複製排序不動原陣列
+  return (list || []).slice()
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+    .filter(r => {
     if (f.mode === '7') return r.date >= shiftDate(today, -6) && r.date <= today;
     if (f.mode === '30') return r.date >= shiftDate(today, -29) && r.date <= today;
     if (f.from && r.date < f.from) return false;
@@ -9695,8 +9734,8 @@ function renderSalesTrend() {
   $('salesTrendChart').innerHTML =
     '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + bars + '</svg>';
   const total = dates.some(d => byDate[d] == null) ? null : values.reduce((s, v) => s + v, 0);
-  $('salesTrendNote').innerHTML = '<span style="white-space:nowrap">' + t('total') + ' ' +
-    fmtAmountOrError(total) + '</span>　<span style="white-space:nowrap">' +
+  $('salesTrendNote').innerHTML = '<span>' + t('total') + ' ' +
+    fmtAmountOrError(total) + '</span><span>' +
     escapeHtml(dates[0]) + ' ~ ' + escapeHtml(dates[dates.length - 1]) + '</span>';
 }
 
@@ -10069,8 +10108,8 @@ function renderFeedMonthlyChart(feeds) {
   $('feedTrendChart').innerHTML =
     '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + bars + '</svg>';
   const total = values.reduce((s, v) => s + v, 0);
-  $('feedTrendNote').innerHTML = '<span style="white-space:nowrap">' + t('total') + ' $' +
-    fmt(total) + '</span>　<span style="white-space:nowrap">' +
+  $('feedTrendNote').innerHTML = '<span>' + t('total') + ' $' +
+    fmt(total) + '</span><span>' +
     escapeHtml(months[0]) + ' ~ ' + escapeHtml(months[months.length - 1]) + '</span>';
 }
 
@@ -10507,9 +10546,9 @@ function renderExpenseMonthlyChart(expenses, incomes) {
   const totalIncome = months.reduce((s, m) => s + byMonth[m].income, 0);
   const totalExpense = months.reduce((s, m) => s + byMonth[m].expense, 0);
   $('expenseTrendNote').innerHTML =
-    '<span style="white-space:nowrap"><span style="color:#22c55e">■</span> ' +
+    '<span><span style="color:#22c55e">■</span> ' +
     t('incomeLabel') + ' $' + fmt(totalIncome) + '</span>　' +
-    '<span style="white-space:nowrap"><span style="color:#166534">■</span> ' +
+    '<span><span style="color:#166534">■</span> ' +
     t('expenseLabel') + ' $' + fmt(totalExpense) + '</span>';
 }
 
@@ -10633,6 +10672,10 @@ function setExpenseMode(mode) {
   $('expenseStatusLabel').textContent = t(inc ? 'receiveStatus' : 'statusGeneric');
   $('saveExpenseBtn').textContent = t(inc ? 'saveIncome' : 'saveExpense');
   $('recentTitle').textContent = t(inc ? 'recentIncomes' : 'recentExpenses');
+  if (typeof currentTab !== 'undefined' && currentTab === 'entry' &&
+      typeof currentEntryTab !== 'undefined' && currentEntryTab === 'expense' &&
+      typeof applyPageScroll === 'function')
+    applyPageScroll('entry:expense:' + mode);
   if (inc) loadIncomeContext(); else loadExpenseContext();
 }
 
@@ -10868,8 +10911,8 @@ function renderLossTrend(days) {
     '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + bars + '</svg>';
   const total = values.reduce((s, v) => s + v, 0);
   $('lossTrendNote').innerHTML =
-    '<span style="white-space:nowrap">' + t('total') + ' ' + fmt(total) + '</span>　' +
-    '<span style="white-space:nowrap">' + escapeHtml(recent[0].date) + ' ~ ' +
+    '<span>' + t('total') + ' ' + fmt(total) + '</span>' +
+    '<span>' + escapeHtml(recent[0].date) + ' ~ ' +
     escapeHtml(recent[recent.length - 1].date) + '</span>';
 }
 
@@ -10976,6 +11019,8 @@ function switchSettingTab(key) {
   });
   if (!allowed) return;
   if (typeof updateSubtitle === 'function' && currentTab === 'settings') updateSubtitle();
+  if (typeof currentTab !== 'undefined' && currentTab === 'settings' &&
+      typeof applyPageScroll === 'function') applyPageScroll('settings:' + key);
   if (key === 'accounts') loadAccounts();
   if (key === 'codes') loadCodeLists();
   if (key === 'params') { loadParams(); loadDiscount(); }
@@ -12039,7 +12084,7 @@ async function loadParams(force) {
 
 async function saveParams() {
   if (!requireAdmin()) return;
-  if ($('saveParamsBtn').disabled) return;
+  if ($('saveParamsBtn').disabled || ($('saveOpsParamsBtn') && $('saveOpsParamsBtn').disabled)) return;
   if (!requireField('paramBrokenDeduction', 'brokenDeduction')) return;
   if (!isFinite(Number($('paramBrokenDeduction').value)) ||
       Number($('paramBrokenDeduction').value) < 0) {
@@ -12057,6 +12102,7 @@ async function saveParams() {
   if (!confirm(t('confirmSaveParams',
       { v: $('paramBrokenDeduction').value }))) return;
   setBtnBusy($('saveParamsBtn'), true);
+  if ($('saveOpsParamsBtn')) setBtnBusy($('saveOpsParamsBtn'), true);
   try {
     await api('saveParams', {
       brokenDeduction: Number($('paramBrokenDeduction').value),
@@ -12090,6 +12136,7 @@ async function saveParams() {
     refreshStatsCaches().catch(() => {});
   } catch (err) { settingsError(err); } finally {
     setBtnBusy($('saveParamsBtn'), false);
+    if ($('saveOpsParamsBtn')) setBtnBusy($('saveOpsParamsBtn'), false);
   }
 }
 
@@ -12204,6 +12251,8 @@ function switchFinanceTab(key) {
   $('hrAttendanceCard').classList.toggle('hidden', !hrAllowed);
   $('hrPayrollCard').classList.toggle('hidden', !hrAllowed);
   if (!key) return;
+  if (typeof currentTab !== 'undefined' && currentTab === 'finance' &&
+      typeof applyPageScroll === 'function') applyPageScroll('finance:' + key);
   if (key === 'hr') loadHR();
   if ((key === 'settle' && can('finance', 'settle')) ||
       (key === 'deposit' && can('finance', 'deposit'))) {
@@ -12268,6 +12317,7 @@ $('discountMonth').addEventListener('change', () => loadDiscount());
 $('discountVendor').addEventListener('change', () => loadDiscount());
 $('saveDiscountBtn').addEventListener('click', saveDiscount);
 $('saveParamsBtn').addEventListener('click', saveParams);
+if ($('saveOpsParamsBtn')) $('saveOpsParamsBtn').addEventListener('click', saveParams);
 function setChangePwMode(on) {
   $('changePwView').classList.toggle('hidden', !on);
   if (on) {
@@ -12526,7 +12576,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v234';
+const APP_VERSION = 'v235';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
