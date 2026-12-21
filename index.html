@@ -38,45 +38,59 @@
     font-family: -apple-system, "Segoe UI", "Noto Sans TC", "Noto Sans", sans-serif;
     background: linear-gradient(180deg, #eef4ee 0, var(--bg) 220px); color: var(--text); min-height: 100vh;
   }
-  /* 表頭簡化（使用者 2026-12-21）：單列，標題左、操作者＋登出右；
-     不顯示副標、新系統標籤、變更密碼、語言切換（移至設定頁個人設定）。
-     標題一行不換行，字級隨寬度縮放，長語言標題亦不溢出。 */
+  /* 表頭（使用者 2026-12-21）：展開時語言＋變更密碼在表頭；
+     往下捲動縮小成一行，只留登入者名稱＋登出（待送出徽章保留）。
+     標題下方永遠顯示目前頁面路徑（大項／子項），展開/縮小皆然。 */
   header {
     background: linear-gradient(135deg, #1a7a3c, var(--green-dark));
     color: #fff; padding: 12px max(var(--page-pad), calc((100% - var(--content-w)) / 2 + var(--page-pad)));
     position: sticky; top: 0; z-index: 10;
     box-shadow: 0 2px 10px rgba(20, 83, 45, .35);
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "title user";
-    column-gap: 8px; align-items: center;
+    grid-template-areas: "main lang" "user user";
+    column-gap: 8px; row-gap: 8px; align-items: center;
   }
-  header .title { grid-area: title; min-width: 0; }
+  .header-main { grid-area: main; min-width: 0; }
+  header .title { min-width: 0; font-size: clamp(15px, 4.8vw, 20px); font-weight: 700; line-height: 1.25; }
+  html:not([lang="zh-Hant"]) header .title { font-size: clamp(13px, 4vw, 16px); letter-spacing: -.2px; }
+  header .title span { white-space: nowrap; }
+  html:not([lang="zh-Hant"]) header .title span { white-space: normal; overflow-wrap: anywhere; }
+  .page-subtitle {
+    display: block; margin-top: 2px; font-size: 15px; line-height: 1.35;
+    color: rgba(255,255,255,.88); overflow-wrap: anywhere;
+  }
+  #langSelect {
+    grid-area: lang; width: min(38vw, 150px); min-height: 44px;
+    font-size: 15px; padding: 8px 10px; border: none; border-radius: 10px;
+    background: rgba(255,255,255,.18); color: #fff; cursor: pointer;
+  }
+  #langSelect option { color: #111; background: #fff; }
   .header-user {
     grid-area: user; display: flex; align-items: center; justify-content: flex-end;
-    gap: 8px; flex-wrap: wrap; font-size: 15px; min-width: 0; white-space: nowrap;
+    flex-wrap: wrap; gap: 8px; font-size: 15px; min-width: 0; white-space: nowrap;
   }
+  #operatorName { margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   header .pending {
     display: inline-block; max-width: 100%; vertical-align: middle;
     color: #713f12; background: #fde68a; font-size: 14px; font-weight: 700;
-    padding: 2px 10px; border-radius: 999px; margin-left: 8px;
+    padding: 2px 10px; border-radius: 999px;
     white-space: normal; overflow-wrap: anywhere; line-height: 1.35;
   }
   header .pending:empty { display: none; }
   header button.ghost {
     background: rgba(255,255,255,.18); border: none; color: #fff; flex: none; padding: 10px 12px;
   }
-  header .title { font-size: clamp(15px, 4.8vw, 20px); font-weight: 700; line-height: 1.25; }
-  html:not([lang="zh-Hant"]) header .title { font-size: clamp(13px, 4vw, 16px); letter-spacing: -.2px; }
-  /* 長語言標題可換行不溢出；中文標題維持一行 */
-  html:not([lang="zh-Hant"]) header .title span { white-space: normal; overflow-wrap: anywhere; }
-  header .title span { white-space: nowrap; }
-  .install-hint { font-size: 15px; color: var(--muted); margin-top: 10px;
-    line-height: 1.5; }
-  /* 設定頁個人設定：語言選單全寬等高 */
-  .personal-settings select {
-    width: 100%; min-height: 56px; font-size: 17px; padding: 8px 12px;
-    border-radius: 10px; border: 1px solid var(--border); background: #fff; color: #111;
+  /* 縮小成一行：標題＋路徑在左，登入者＋登出在右；語言/變更密碼隱藏 */
+  header.compact {
+    grid-template-areas: "main user";
+    padding-top: 8px; padding-bottom: 8px; row-gap: 0;
   }
+  header.compact #langSelect, header.compact #changePwBtn { display: none; }
+  header.compact .header-user { justify-content: flex-end; }
+  header.compact #operatorName { margin-right: 0; }
+  header.compact .title { font-size: clamp(14px, 4.4vw, 18px); }
+  html:not([lang="zh-Hant"]) header.compact .title { font-size: clamp(12px, 3.6vw, 15px); }
+  header.compact .page-subtitle { font-size: 13px; margin-top: 0; }
   /* 底部留白依底部導覽實際高度 --tabbar-h（JS 同步，含 safe-area）；
      fallback 112px 供 JS 同步前/320px 長標籤導覽使用，避免遮擋 */
   main { max-width: var(--content-w); margin: 0 auto; padding: 16px var(--page-pad) calc(var(--tabbar-h, 112px) + 16px); }
@@ -628,12 +642,23 @@
 </head>
 <body>
 <header id="appHeader">
-  <div class="title"><svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#ffffff" fill-opacity="0.18"/><ellipse cx="256" cy="276" rx="128" ry="162" fill="#fff7e6"/><ellipse cx="256" cy="300" rx="64" ry="64" fill="#f59e0b"/></svg><span data-i18n="appTitle">振馨畜牧場管理系統</span></div>
+  <div class="header-main">
+    <div class="title"><svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#ffffff" fill-opacity="0.18"/><ellipse cx="256" cy="276" rx="128" ry="162" fill="#fff7e6"/><ellipse cx="256" cy="300" rx="64" ry="64" fill="#f59e0b"/></svg><span data-i18n="appTitle">振馨畜牧場管理系統</span></div>
+    <span class="page-subtitle" id="pageSubtitle">登入</span>
+  </div>
+  <select id="langSelect" aria-label="語言">
+    <option value="zh-TW">繁體中文</option>
+    <option value="vi">Tiếng Việt</option>
+    <option value="id">Bahasa Indonesia</option>
+    <option value="en">English</option>
+    <option value="th">ภาษาไทย</option>
+    <option value="fil">Filipino</option>
+  </select>
   <div class="header-user hidden" id="headerUser">
     <span id="operatorName"></span><span class="pending" id="pendingInfo"></span><button class="ghost hidden" id="pendingManageBtn" type="button"></button>
+    <button class="ghost" id="changePwBtn" type="button" data-i18n="changePassword">變更密碼</button>
     <button class="ghost" id="logoutBtn" data-i18n="logout">登出</button>
   </div>
-  <span class="hidden" id="pageSubtitle">登入</span>
 </header>
 
 <main>
@@ -674,17 +699,6 @@
 
   <section id="loginView" class="card hidden">
     <h2 id="loginTitle" data-i18n="login">登入</h2>
-    <label class="field personal-settings">
-      <span data-i18n="languageLabel">語言</span>
-      <select id="langSelectLogin" aria-label="語言">
-        <option value="zh-TW">繁體中文</option>
-        <option value="vi">Tiếng Việt</option>
-        <option value="id">Bahasa Indonesia</option>
-        <option value="en">English</option>
-        <option value="th">ภาษาไทย</option>
-        <option value="fil">Filipino</option>
-      </select>
-    </label>
     <div id="loginForm">
       <label class="field">
         <span data-i18n="username">帳號</span>
@@ -1368,21 +1382,6 @@
   </section>
 
   <section id="settingsView" class="hidden">
-    <div class="card personal-settings" id="personalSettings">
-      <h2 data-i18n="personalSettings">個人設定</h2>
-      <label class="field">
-        <span data-i18n="languageLabel">語言</span>
-        <select id="langSelect" aria-label="語言">
-        <option value="zh-TW">繁體中文</option>
-        <option value="vi">Tiếng Việt</option>
-        <option value="id">Bahasa Indonesia</option>
-        <option value="en">English</option>
-        <option value="th">ภาษาไทย</option>
-        <option value="fil">Filipino</option>
-        </select>
-      </label>
-      <button class="secondary" id="changePwBtn" data-i18n="changePassword">變更密碼</button>
-    </div>
     <nav class="tabbar" id="settingsTabbar">
       <button id="setTabAccounts" data-i18n="setAccounts">帳號</button>
       <button id="setTabCodes" data-i18n="setCodes">代碼</button>
@@ -3737,7 +3736,26 @@ if (typeof ResizeObserver !== 'undefined') {
   const tabbarEl = document.getElementById('tabbar');
   if (tabbarEl) headerRo.observe(tabbarEl);
 }
-// 置頂表頭維持舊樣式，不隨捲動縮小（使用者 2026-12-21）
+// 表頭捲動縮小（使用者 2026-12-21）：往下捲 >160px 縮成一行
+// （登入者＋登出，語言/變更密碼隱藏），回頂 <30px 展開；
+// 中間區間維持原狀（遲滯）避免邊界抖動。未登入/專用流程頁
+// （headerUser 隱藏）不縮小，語言選單保持可用。
+let headerCompact = false;
+function syncHeaderCompact() {
+  const hu = document.getElementById('headerUser');
+  const loggedIn = !!hu && !hu.classList.contains('hidden');
+  const y = window.scrollY || document.documentElement.scrollTop || 0;
+  let next = headerCompact;
+  if (!loggedIn) next = false;
+  else if (y > 160) next = true;
+  else if (y < 30) next = false;
+  if (next !== headerCompact) {
+    headerCompact = next;
+    document.getElementById('appHeader').classList.toggle('compact', next);
+    syncHeaderHeight();
+  }
+}
+window.addEventListener('scroll', syncHeaderCompact, { passive: true });
 function applyI18n() {
   syncHeaderHeight();
   document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant' : lang;
@@ -3755,7 +3773,7 @@ function applyI18n() {
   document.querySelectorAll('[data-house]').forEach(el => {
     el.textContent = t('house', { n: el.dataset.house });
   });
-  ['langSelect', 'langSelectLogin'].forEach(id => {
+  ['langSelect'].forEach(id => {
     const el = $(id);
     if (el) { el.value = lang; el.setAttribute('aria-label', t('languageLabel')); }
   });
@@ -6506,7 +6524,7 @@ const TAB_PAGES = [
   { key: 'settings', btn: 'tabSettings', view: 'settingsView', subtitle: 'tabSettings' }
 ];
 function tabAllowed(key) {
-  if (key === 'settings') return !!token; // 個人設定所有登入者可用，管理子頁仍限管理者
+  if (key === 'settings') return !!token && userRole === 'admin'; // 設定限管理者
   if (key === 'overview') return !!permissions.dashboard && hasAnyStats();
   if (key === 'finance') return can('finance', 'settle') || can('finance', 'deposit') || can('finance', 'hr');
   if (!permissions[key]) return false;
@@ -6523,6 +6541,7 @@ function showLogin() {
   $('tabbar').classList.add('hidden');
   $('headerUser').classList.add('hidden');
   updatePendingInfo(); // 未登入不顯示任何帳號的待送出計數
+  syncHeaderCompact(); // 未登入展開表頭（語言可用）
   syncHeaderHeight(); // 操作者列隱藏後表頭變矮，重新同步
 }
 function showReport() {
@@ -11843,7 +11862,6 @@ function onLangChange(e) {
   syncHeaderHeight(); // 語言切換完成後表頭高度可能改變
 }
 $('langSelect').addEventListener('change', onLangChange);
-$('langSelectLogin').addEventListener('change', onLangChange);
 $('loginBtn').addEventListener('click', doLogin);
 $('tabFinance').addEventListener('click', () => switchTab('finance'));
 function switchFinanceTab(key) {
@@ -11947,6 +11965,7 @@ function setChangePwMode(on) {
     $('headerUser').classList.add('hidden');
     TAB_PAGES.forEach(p => $(p.view).classList.add('hidden'));
     updateSubtitle();
+    syncHeaderCompact();
     syncHeaderHeight();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } else if (!token) {
@@ -12195,7 +12214,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v225';
+const APP_VERSION = 'v226';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
