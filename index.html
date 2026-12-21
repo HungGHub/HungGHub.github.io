@@ -38,42 +38,23 @@
     font-family: -apple-system, "Segoe UI", "Noto Sans TC", "Noto Sans", sans-serif;
     background: linear-gradient(180deg, #eef4ee 0, var(--bg) 220px); color: var(--text); min-height: 100vh;
   }
-  /* 表頭舊樣式（使用者 2026-12-21）：不隨捲動縮小。
-     第一列單列：標題左、操作者＋登出右；第二列：副標＋新系統標籤左、
-     變更密碼＋語言選單右（語言選單尺寸依舊版）。 */
+  /* 表頭簡化（使用者 2026-12-21）：單列，標題左、操作者＋登出右；
+     不顯示副標、新系統標籤、變更密碼、語言切換（移至設定頁個人設定）。
+     標題一行不換行，字級隨寬度縮放，長語言標題亦不溢出。 */
   header {
     background: linear-gradient(135deg, #1a7a3c, var(--green-dark));
-    color: #fff; padding: 14px max(var(--page-pad), calc((100% - var(--content-w)) / 2 + var(--page-pad)));
+    color: #fff; padding: 12px max(var(--page-pad), calc((100% - var(--content-w)) / 2 + var(--page-pad)));
     position: sticky; top: 0; z-index: 10;
     box-shadow: 0 2px 10px rgba(20, 83, 45, .35);
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "title user" "meta side";
-    column-gap: 8px; row-gap: 6px; align-items: center;
+    grid-template-areas: "title user";
+    column-gap: 8px; align-items: center;
   }
-  header .title { grid-area: title; }
-  .header-meta {
-    grid-area: meta; display: flex; align-items: center; flex-wrap: nowrap;
-    gap: 8px; min-width: 0; line-height: 1.4;
-  }
-  .header-side {
-    grid-area: side; display: flex; align-items: center; justify-content: flex-end;
-    flex-wrap: wrap; gap: 6px; min-width: 0;
-  }
+  header .title { grid-area: title; min-width: 0; }
   .header-user {
     grid-area: user; display: flex; align-items: center; justify-content: flex-end;
-    gap: 8px; flex-wrap: wrap; font-size: 16px; min-width: 0;
+    gap: 8px; flex-wrap: wrap; font-size: 15px; min-width: 0; white-space: nowrap;
   }
-  /* 未登入依舊版：標題左、語言選單右上，副標在標題下；無變更密碼 */
-  header:has(> .header-user.hidden) {
-    grid-template-areas: "title side" "meta meta";
-  }
-  header:has(> .header-user.hidden) #changePwBtn { display: none; }
-  /* 非中文標籤較長：副標＋標籤佔滿一列，變更密碼＋語言選單下一列靠右，
-     避免擠掉副標；中文維持兩列 */
-  html:not([lang="zh-Hant"]) header:not(:has(> .header-user.hidden)) {
-    grid-template-areas: "title user" "meta meta" "side side";
-  }
-  html:not([lang="zh-Hant"]) .header-side { flex-wrap: nowrap; }
   header .pending {
     display: inline-block; max-width: 100%; vertical-align: middle;
     color: #713f12; background: #fde68a; font-size: 14px; font-weight: 700;
@@ -82,23 +63,20 @@
   }
   header .pending:empty { display: none; }
   header button.ghost {
-    background: rgba(255,255,255,.18); border: none; color: #fff;
+    background: rgba(255,255,255,.18); border: none; color: #fff; flex: none; padding: 10px 12px;
   }
-  header .title { font-size: 20px; font-weight: 700; line-height: 1.25; }
-  header .subtitle { font-size: 14px; opacity: .85; min-width: 0;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* 新系統標籤與副標同列、不換行，高度不超過副標行高，不撐高表頭 */
-  .backend-mode { display: inline-block; flex: none; font-size: 12px; font-weight: 700;
-    padding: 0 8px; border-radius: 999px; line-height: 1.4; white-space: nowrap;
-    background: #fde68a; color: #713f12; }
-  .backend-mode.old { background: #fee2e2; color: #991b1b; }
+  header .title { font-size: clamp(15px, 4.8vw, 20px); font-weight: 700; line-height: 1.25; }
+  html:not([lang="zh-Hant"]) header .title { font-size: clamp(13px, 4vw, 16px); letter-spacing: -.2px; }
+  /* 長語言標題可換行不溢出；中文標題維持一行 */
+  html:not([lang="zh-Hant"]) header .title span { white-space: normal; overflow-wrap: anywhere; }
+  header .title span { white-space: nowrap; }
   .install-hint { font-size: 15px; color: var(--muted); margin-top: 10px;
     line-height: 1.5; }
-  header select {
-    font-size: 16px; padding: 8px; min-height: 44px; border-radius: 8px; border: none;
-    background: rgba(255,255,255,.18); color: #fff; max-width: 130px;
+  /* 設定頁個人設定：語言選單全寬等高 */
+  .personal-settings select {
+    width: 100%; min-height: 56px; font-size: 17px; padding: 8px 12px;
+    border-radius: 10px; border: 1px solid var(--border); background: #fff; color: #111;
   }
-  header select option { color: #111; }
   /* 底部留白依底部導覽實際高度 --tabbar-h（JS 同步，含 safe-area）；
      fallback 112px 供 JS 同步前/320px 長標籤導覽使用，避免遮擋 */
   main { max-width: var(--content-w); margin: 0 auto; padding: 16px var(--page-pad) calc(var(--tabbar-h, 112px) + 16px); }
@@ -230,10 +208,11 @@
     top: calc(var(--header-h, 124px) + var(--subtab-h, 72px) + 14px);
     box-shadow: 0 2px 10px rgba(26, 43, 30, .16);
   }
-  header .title { display: flex; align-items: center; gap: 8px; }
+  header .title { display: flex; align-items: center; gap: 6px; }
+  header .title svg { width: 24px; height: 24px; }
   header .title svg { flex: none; }
-  header .title span { min-width: 0; overflow-wrap: anywhere; }
-  header select { flex: none; }
+  header .title span { min-width: 0; white-space: nowrap; }
+  html:not([lang="zh-Hant"]) header .title span { white-space: normal; overflow-wrap: anywhere; }
   .empty-state {
     text-align: center; color: var(--muted); font-size: 16px;
     padding: 22px 10px; background: #f4f9f4; border: 1px dashed var(--border);
@@ -286,7 +265,6 @@
     #financeTabbar button svg { width: 20px; height: 20px; }
     /* 窄螢幕：表頭待送出 pill 與底部導覽長標籤防擠壓/截斷 */
     header { padding: 12px max(var(--page-pad), calc((100% - var(--content-w)) / 2 + var(--page-pad))); }
-    header select { max-width: 112px; font-size: 15px; }
     .header-user { gap: 6px; font-size: 15px; }
     header .pending { font-size: 13px; padding: 2px 8px; margin-left: 4px; }
     header button.ghost { padding: 10px 10px; font-size: 14px; }
@@ -655,18 +633,7 @@
     <span id="operatorName"></span><span class="pending" id="pendingInfo"></span><button class="ghost hidden" id="pendingManageBtn" type="button"></button>
     <button class="ghost" id="logoutBtn" data-i18n="logout">登出</button>
   </div>
-  <div class="header-meta"><span class="subtitle" id="pageSubtitle">登入</span><span class="backend-mode" id="backendMode"></span></div>
-  <div class="header-side">
-    <button class="ghost" id="changePwBtn" data-i18n="changePassword">變更密碼</button>
-    <select id="langSelect" aria-label="語言">
-      <option value="zh-TW">繁體中文</option>
-      <option value="vi">Tiếng Việt</option>
-      <option value="id">Bahasa Indonesia</option>
-      <option value="en">English</option>
-      <option value="th">ภาษาไทย</option>
-      <option value="fil">Filipino</option>
-    </select>
-  </div>
+  <span class="hidden" id="pageSubtitle">登入</span>
 </header>
 
 <main>
@@ -707,6 +674,17 @@
 
   <section id="loginView" class="card hidden">
     <h2 id="loginTitle" data-i18n="login">登入</h2>
+    <label class="field personal-settings">
+      <span data-i18n="languageLabel">語言</span>
+      <select id="langSelectLogin" aria-label="語言">
+        <option value="zh-TW">繁體中文</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="id">Bahasa Indonesia</option>
+        <option value="en">English</option>
+        <option value="th">ภาษาไทย</option>
+        <option value="fil">Filipino</option>
+      </select>
+    </label>
     <div id="loginForm">
       <label class="field">
         <span data-i18n="username">帳號</span>
@@ -1390,6 +1368,21 @@
   </section>
 
   <section id="settingsView" class="hidden">
+    <div class="card personal-settings" id="personalSettings">
+      <h2 data-i18n="personalSettings">個人設定</h2>
+      <label class="field">
+        <span data-i18n="languageLabel">語言</span>
+        <select id="langSelect" aria-label="語言">
+        <option value="zh-TW">繁體中文</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="id">Bahasa Indonesia</option>
+        <option value="en">English</option>
+        <option value="th">ภาษาไทย</option>
+        <option value="fil">Filipino</option>
+        </select>
+      </label>
+      <button class="secondary" id="changePwBtn" data-i18n="changePassword">變更密碼</button>
+    </div>
     <nav class="tabbar" id="settingsTabbar">
       <button id="setTabAccounts" data-i18n="setAccounts">帳號</button>
       <button id="setTabCodes" data-i18n="setCodes">代碼</button>
@@ -1666,7 +1659,7 @@ function apiKey(base) {
 const I18N = {
   'zh-TW': {
     capacityWarning: '容量維護提醒：', errBrokenDeductionMissing: '破蛋扣款參數缺失或不正確，請管理者至設定頁參數重新設定', errCapacityOrRange: '寫入失敗（容量或範圍錯誤），請聯絡管理者檢查工作表容量', errIdempotencyPending: '前次相同登錄可能已寫入但回應中斷，請先確認最近紀錄是否已有該筆，勿直接重送', errIdempotencyUnavailable: '登錄尚未寫入，請稍後以相同內容再試', errInvalidChecks: '支票清單格式不正確，請確認支票號碼、到期日與金額後再試', auditLoadOlder: '載入更早紀錄', auditTotalCount: '共 {n} 筆紀錄', actCapacityExtend: '容量自動延伸', actCapacitySlot: '槽位自動擴充', actCapacityExtendFailed: '容量延伸失敗', actSheetPermanent: '試算表永久化',
-    appTitle: '振馨畜牧場管理系統', languageLabel: '語言',
+    appTitle: '振馨畜牧場管理系統', languageLabel: '語言', personalSettings: '個人設定',
     loginSlowHint: '登入處理中，可能需要較久（首次登入可能約 2 分鐘），請勿重複點按或重新整理',
     loginTimeout: '登入逾時，伺服器可能仍在處理。請稍候片刻再試一次，不要連續重試',
     requestTimeout: '連線逾時，資料可能已送達。請先確認紀錄；若要重送，請勿修改內容，以免重複登錄',
@@ -1946,7 +1939,7 @@ const I18N = {
   },
   'vi': {
     capacityWarning: 'Cảnh báo bảo trì dung lượng: ', errBrokenDeductionMissing: 'Tham số khấu trừ trứng vỡ bị thiếu hoặc không đúng; quản trị viên vui lòng đặt lại trong Cài đặt', errCapacityOrRange: 'Ghi thất bại (lỗi dung lượng hoặc phạm vi); vui lòng liên hệ quản trị viên', errIdempotencyPending: 'Lần đăng ký giống trước có thể đã được ghi nhưng phản hồi bị gián đoạn. Hãy kiểm tra hồ sơ gần đây xem đã có mục này chưa; đừng gửi lại ngay', errIdempotencyUnavailable: 'Đăng ký chưa được ghi. Vui lòng thử lại sau với cùng nội dung', errInvalidChecks: 'Danh sách séc không đúng định dạng. Kiểm tra số séc, ngày đến hạn và số tiền rồi thử lại', auditLoadOlder: 'Tải bản ghi cũ hơn', auditTotalCount: 'Tổng {n} bản ghi', actCapacityExtend: 'Tự động mở rộng dung lượng', actCapacitySlot: 'Tự động thêm vị trí thống kê', actCapacityExtendFailed: 'Mở rộng dung lượng thất bại', actSheetPermanent: 'Bảo trì bảng tính lâu dài',
-    appTitle: 'Hệ thống quản lý trang trại chăn nuôi Zhenxin', languageLabel: 'Ngôn ngữ',
+    appTitle: 'Hệ thống quản lý trang trại chăn nuôi Zhenxin', languageLabel: 'Ngôn ngữ', personalSettings: 'Cài đặt cá nhân',
     loginSlowHint: 'Đang đăng nhập, có thể mất nhiều thời gian (lần đầu có thể khoảng 2 phút). Vui lòng không nhấn lại hoặc tải lại trang',
     loginTimeout: 'Đăng nhập quá thời gian, máy chủ có thể vẫn đang xử lý. Vui lòng chờ một lúc rồi thử lại một lần, không thử liên tục',
     requestTimeout: 'Kết nối quá thời gian, dữ liệu có thể đã được gửi. Vui lòng kiểm tra bản ghi trước; nếu gửi lại, không sửa nội dung để tránh ghi trùng',
@@ -2229,7 +2222,7 @@ const I18N = {
   },
   'id': {
     capacityWarning: 'Peringatan pemeliharaan kapasitas: ', errBrokenDeductionMissing: 'Parameter potongan telur pecah hilang atau tidak benar; admin harus mengatur ulang di Pengaturan', errCapacityOrRange: 'Penulisan gagal (kesalahan kapasitas atau rentang); hubungi admin', errIdempotencyPending: 'Pendaftaran yang sama sebelumnya mungkin sudah tercatat tetapi respons terputus. Periksa catatan terbaru apakah sudah ada; jangan langsung kirim ulang', errIdempotencyUnavailable: 'Pendaftaran belum tercatat. Coba lagi nanti dengan isi yang sama', errInvalidChecks: 'Format daftar cek tidak benar. Periksa nomor cek, tanggal jatuh tempo, dan jumlahnya lalu coba lagi', auditLoadOlder: 'Muat catatan lebih lama', auditTotalCount: 'Total {n} catatan', actCapacityExtend: 'Perluasan kapasitas otomatis', actCapacitySlot: 'Penambahan slot statistik otomatis', actCapacityExtendFailed: 'Perluasan kapasitas gagal', actSheetPermanent: 'Pemeliharaan spreadsheet jangka panjang',
-    appTitle: 'Sistem Manajemen Peternakan Zhenxin', languageLabel: 'Bahasa',
+    appTitle: 'Sistem Manajemen Peternakan Zhenxin', languageLabel: 'Bahasa', personalSettings: 'Pengaturan Pribadi',
     loginSlowHint: 'Sedang masuk, mungkin perlu waktu lebih lama (masuk pertama bisa sekitar 2 menit). Jangan menekan lagi atau memuat ulang halaman',
     loginTimeout: 'Masuk kehabisan waktu, server mungkin masih memproses. Tunggu sebentar lalu coba sekali lagi, jangan mencoba berulang kali',
     requestTimeout: 'Koneksi kehabisan waktu, data mungkin sudah terkirim. Periksa catatan terlebih dahulu; jika mengirim ulang, jangan ubah isinya agar tidak tercatat ganda',
@@ -2513,7 +2506,7 @@ const I18N = {
   },
   'en': {
     capacityWarning: 'Capacity maintenance warning: ', errBrokenDeductionMissing: 'The broken-egg deduction parameter is missing or invalid. An admin must reset it in Settings.', errCapacityOrRange: 'Write failed (capacity or range error). Contact an admin to check sheet capacity.', errIdempotencyPending: 'The previous identical entry may already have been saved, but the response was interrupted. Check recent records first; do not resend yet.', errIdempotencyUnavailable: 'The entry has not been saved yet. Please retry later with the same details.', errInvalidChecks: 'The check list is invalid. Check each check number, due date, and amount, then try again.', auditLoadOlder: 'Load older records', auditTotalCount: '{n} records in total', actCapacityExtend: 'Automatic capacity extension', actCapacitySlot: 'Automatic statistics slot expansion', actCapacityExtendFailed: 'Capacity extension failed', actSheetPermanent: 'Spreadsheet permanence maintenance',
-    appTitle: 'Zhenxin Livestock Farm Management System', languageLabel: 'Language',
+    appTitle: 'Zhenxin Livestock Farm Management System', languageLabel: 'Language', personalSettings: 'Personal Settings',
     loginSlowHint: 'Signing in may take a while (the first sign-in can take about 2 minutes). Please do not tap again or refresh',
     loginTimeout: 'Sign-in timed out and the server may still be processing. Wait a moment and try once more; do not retry repeatedly',
     requestTimeout: 'The connection timed out and the data may already have been received. Check the records first; if you resend, do not change the contents, to avoid a duplicate entry',
@@ -2797,7 +2790,7 @@ const I18N = {
   },
   'th': {
     capacityWarning: 'คำเตือนการบำรุงรักษาความจุ: ', errBrokenDeductionMissing: 'พารามิเตอร์หักไข่แตกขาดหายหรือไม่ถูกต้อง ผู้ดูแลต้องตั้งค่าใหม่ในหน้าตั้งค่า', errCapacityOrRange: 'เขียนข้อมูลไม่สำเร็จ (ข้อผิดพลาดด้านความจุหรือช่วง) โปรดติดต่อผู้ดูแล', errIdempotencyPending: 'รายการเดียวกันก่อนหน้านี้อาจถูกบันทึกแล้ว แต่การตอบกลับขาดหาย โปรดตรวจสอบรายการล่าสุดก่อน อย่าส่งซ้ำทันที', errIdempotencyUnavailable: 'รายการยังไม่ถูกบันทึก โปรดลองอีกครั้งภายหลังด้วยข้อมูลเดิม', errInvalidChecks: 'รูปแบบรายการเช็คไม่ถูกต้อง โปรดตรวจสอบเลขเช็ค วันครบกำหนด และจำนวนเงิน แล้วลองอีกครั้ง', auditLoadOlder: 'โหลดบันทึกที่เก่ากว่า', auditTotalCount: 'ทั้งหมด {n} รายการ', actCapacityExtend: 'ขยายความจุอัตโนมัติ', actCapacitySlot: 'เพิ่มช่องสถิติอัตโนมัติ', actCapacityExtendFailed: 'ขยายความจุไม่สำเร็จ', actSheetPermanent: 'บำรุงรักษาตารางระยะยาว',
-    appTitle: 'ระบบจัดการฟาร์มปศุสัตว์ Zhenxin', languageLabel: 'ภาษา',
+    appTitle: 'ระบบจัดการฟาร์มปศุสัตว์ Zhenxin', languageLabel: 'ภาษา', personalSettings: 'การตั้งค่าส่วนตัว',
     loginSlowHint: 'กำลังเข้าสู่ระบบ อาจใช้เวลานาน (ครั้งแรกอาจประมาณ 2 นาที) กรุณาอย่ากดซ้ำหรือโหลดหน้าใหม่',
     loginTimeout: 'เข้าสู่ระบบหมดเวลา เซิร์ฟเวอร์อาจยังประมวลผลอยู่ กรุณารอสักครู่แล้วลองอีกครั้งเดียว อย่าลองซ้ำต่อเนื่อง',
     requestTimeout: 'การเชื่อมต่อหมดเวลา ข้อมูลอาจถูกส่งแล้ว กรุณาตรวจสอบบันทึกก่อน หากส่งอีกครั้งอย่าแก้ไขเนื้อหา เพื่อหลีกเลี่ยงการบันทึกซ้ำ',
@@ -3080,7 +3073,7 @@ const I18N = {
   },
   'fil': {
     capacityWarning: 'Babala sa pagpapanatili ng kapasidad: ', errBrokenDeductionMissing: 'Nawawala o mali ang parameter ng bawas sa basag na itlog; kailangang i-reset ito ng admin sa Settings', errCapacityOrRange: 'Nabigo ang pagsulat (error sa kapasidad o saklaw); makipag-ugnayan sa admin', errIdempotencyPending: 'Maaaring na-save na ang naunang kaparehong entry ngunit naputol ang tugon. Suriin muna ang mga kamakailang record; huwag munang ipadala ulit', errIdempotencyUnavailable: 'Hindi pa na-save ang entry. Subukan ulit mamaya gamit ang parehong detalye', errInvalidChecks: 'Hindi wasto ang listahan ng tseke. Suriin ang numero, due date, at halaga ng bawat tseke, pagkatapos ay subukan ulit', auditLoadOlder: 'I-load ang mas lumang records', auditTotalCount: 'Kabuuang {n} records', actCapacityExtend: 'Awtomatikong pagpapalawak ng kapasidad', actCapacitySlot: 'Awtomatikong pagdagdag ng statistics slot', actCapacityExtendFailed: 'Nabigo ang pagpapalawak ng kapasidad', actSheetPermanent: 'Pangmatagalang pagpapanatili ng spreadsheet',
-    appTitle: 'Sistema ng Pamamahala ng Zhenxin Livestock Farm', languageLabel: 'Wika',
+    appTitle: 'Sistema ng Pamamahala ng Zhenxin Livestock Farm', languageLabel: 'Wika', personalSettings: 'Personal na Settings',
     loginSlowHint: 'Nagla-login, maaaring magtagal (ang unang login ay maaaring umabot ng mga 2 minuto). Huwag pindutin ulit o i-refresh ang page',
     loginTimeout: 'Nag-time out ang login at maaaring pinoproseso pa ng server. Maghintay sandali at subukan nang isang beses pa; huwag paulit-ulit na subukan',
     requestTimeout: 'Nag-time out ang koneksyon at maaaring natanggap na ang data. Suriin muna ang mga record; kung ipapadala ulit, huwag baguhin ang nilalaman upang maiwasan ang dobleng entry',
@@ -3751,11 +3744,6 @@ function applyI18n() {
   // 正式版標題不加後端後綴；僅 old 緊急模式標示舊系統警示
   document.title = API_MODE === 'neon' ? t('appTitle')
     : t('appTitle') + '（' + t('backendOld') + '）';
-  const bm = $('backendMode');
-  if (bm) {
-    bm.textContent = t(API_MODE === 'neon' ? 'backendNeon' : 'backendOld');
-    bm.classList.toggle('old', API_MODE !== 'neon');
-  }
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.dataset.i18n);
   });
@@ -3767,8 +3755,10 @@ function applyI18n() {
   document.querySelectorAll('[data-house]').forEach(el => {
     el.textContent = t('house', { n: el.dataset.house });
   });
-  $('langSelect').value = lang;
-  $('langSelect').setAttribute('aria-label', t('languageLabel'));
+  ['langSelect', 'langSelectLogin'].forEach(id => {
+    const el = $(id);
+    if (el) { el.value = lang; el.setAttribute('aria-label', t('languageLabel')); }
+  });
   syncBatchFormUi();
   if (bannerIsUpdate) {
     showBanner('ok', t('appUpdateReady'),
@@ -6516,7 +6506,7 @@ const TAB_PAGES = [
   { key: 'settings', btn: 'tabSettings', view: 'settingsView', subtitle: 'tabSettings' }
 ];
 function tabAllowed(key) {
-  if (key === 'settings') return userRole === 'admin';
+  if (key === 'settings') return !!token; // 個人設定所有登入者可用，管理子頁仍限管理者
   if (key === 'overview') return !!permissions.dashboard && hasAnyStats();
   if (key === 'finance') return can('finance', 'settle') || can('finance', 'deposit') || can('finance', 'hr');
   if (!permissions[key]) return false;
@@ -6903,7 +6893,7 @@ function updateSubtitle() {
   if (currentTab === 'dashboard') subKey = { stats: 'tabStats', salesStats: 'tabSalesStats',
     feedStats: 'tabFeedStats', loss: 'tabLoss', expenseStats: 'tabExpenseStats' }[currentStatTab];
   if (currentTab === 'finance') subKey = currentFinanceTab === 'settle' ? 'finSettle' : currentFinanceTab === 'hr' ? 'finHR' : 'finDeposit';
-  if (currentTab === 'settings') subKey = { accounts: 'setAccounts', codes: 'setCodes', logs: 'setLogs',
+  if (currentTab === 'settings' && userRole === 'admin') subKey = { accounts: 'setAccounts', codes: 'setCodes', logs: 'setLogs',
     discount: 'setDiscount', params: 'setParams' }[currentSettingTab];
   let text = t(page.subtitle) + (subKey ? '／' + t(subKey) : '');
   if (currentTab === 'entry' && currentEntryTab === 'expense') {
@@ -10644,8 +10634,8 @@ function switchSettingTab(key) {
   // 帳號編輯中（專用流程）子頁籤列保持隱藏，切回帳號頁也不露出
   if ($('settingsTabbar')) {
     $('settingsTabbar').classList.toggle('hidden',
-      allowed && key === 'accounts' && !!editingAccount &&
-      !$('accountEditor').classList.contains('hidden'));
+      !allowed || (key === 'accounts' && !!editingAccount &&
+      !$('accountEditor').classList.contains('hidden')));
   }
   SETTING_PAGES.forEach(p => {
     $(p.btn).classList.toggle('hidden', !allowed);
@@ -11812,7 +11802,7 @@ function settingsError(err) {
 }
 
 // ---------- 初始化 ----------
-$('langSelect').addEventListener('change', e => {
+function onLangChange(e) {
   const savedEdit = captureRecordEdit();
   const savedEmployee = captureEmployeeForm();
   lang = e.target.value;
@@ -11851,8 +11841,9 @@ $('langSelect').addEventListener('change', e => {
   if (statsData && can('dashboard', 'lossStats')) renderLossStats();
   restoreRecordEdit(savedEdit);
   syncHeaderHeight(); // 語言切換完成後表頭高度可能改變
-
-});
+}
+$('langSelect').addEventListener('change', onLangChange);
+$('langSelectLogin').addEventListener('change', onLangChange);
 $('loginBtn').addEventListener('click', doLogin);
 $('tabFinance').addEventListener('click', () => switchTab('finance'));
 function switchFinanceTab(key) {
@@ -11952,7 +11943,7 @@ function setChangePwMode(on) {
   if (on) {
     $('tabbar').classList.add('hidden');
     $('noPermView').classList.add('hidden');
-    // 專用流程頁只顯示本身：表頭操作者列（變更密碼/登出）一併隱藏
+    // 專用流程頁只顯示本身：表頭操作者列一併隱藏
     $('headerUser').classList.add('hidden');
     TAB_PAGES.forEach(p => $(p.view).classList.add('hidden'));
     updateSubtitle();
@@ -12204,7 +12195,7 @@ if (token) {
   showLogin();
 }
 
-const APP_VERSION = 'v224';
+const APP_VERSION = 'v225';
 (function () { const el = $('appVersion'); if (el) el.textContent = APP_VERSION + ' · ' + API_MODE; })();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
