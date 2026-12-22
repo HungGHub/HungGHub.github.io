@@ -863,6 +863,17 @@
     font-size: 17px; font-weight: 800; }
   .check-card .field input, .check-card .field select { background: #fff; }
   .de-check-card { margin-top: 10px; }
+  /* 支票號碼左、到期日右（2026-12-22 使用者要求）：半欄寬縮內距/字級，
+     日期與號碼不溢出；標籤換行時兩框仍等高對齊（.grid2 flex 底對齊） */
+  .check-pair { margin-top: 0; }
+  .check-pair > label.field { min-width: 0; }
+  .check-pair input { padding: 0 8px; font-size: 17px; }
+  @media (max-width: 380px) {
+    .check-pair input { padding: 0 6px; font-size: 16px; }
+  }
+  .settle-week-head { align-items: flex-start; gap: 10px; }
+  .settle-week-side { flex: none; display: flex; flex-direction: column;
+    align-items: flex-end; gap: 6px; }
   .deposit-check-total { font-size: 18px; font-weight: 700;
     color: var(--green-dark); margin: 8px 0 12px; line-height: 1.6; }
   #eggDepositSection .mode-bar { margin-bottom: 12px; }
@@ -1332,7 +1343,7 @@
       </div>
       <div id="expenseCheckFields" class="hidden">
         <div class="name" data-i18n="checkInfo">支票資訊</div>
-        <div class="grid2" style="margin-top:0">
+        <div class="grid2 check-pair">
           <label class="field">
             <span data-i18n="checkNo">支票號碼</span>
             <input type="text" id="expenseCheckNo" />
@@ -1759,18 +1770,44 @@
     </div>
     <div id="finHRView" class="hidden">
       <div id="hrTruncNote"></div>
-      <div class="card" id="hrAttendanceCard"><h2 data-i18n="hrAttendanceEntry">出勤登錄（管理者）</h2>
-        <div id="hrAttendanceForm"></div>
-        <h2 data-i18n="hrAttendanceMonth">出勤紀錄</h2>
-        <label class="field" for="hrAttMonth"><span data-i18n="yearMonth">年月</span><input id="hrAttMonth" type="month"></label>
-        <div id="hrAttendanceList"></div></div>
-      <div class="card" id="hrPayrollCard"><h2 data-i18n="hrPayroll">薪資結算</h2>
-        <label class="field" for="payrollMonth"><span data-i18n="hrPayrollMonth">結算年月</span><input id="payrollMonth" type="month"></label>
-        <div id="hrPayrollList"></div>
-        <button class="primary" id="payrollSaveBtn" style="margin-top:10px" data-i18n="hrPayrollSave">結算存檔</button>
+      <div class="card" id="hrAttendanceCard">
+        <div class="collapse-head">
+          <h2 data-i18n="hrAttendanceEntry">出勤登錄（管理者）</h2>
+          <button class="collapse-toggle" type="button" data-collapse="hrAttendanceEntryBody" aria-expanded="true">▾ 收合</button>
+        </div>
+        <div class="collapse-body" id="hrAttendanceEntryBody">
+          <div id="hrAttendanceForm"></div>
+        </div>
+        <div class="collapse-head" style="margin-top:18px">
+          <h2 data-i18n="hrAttendanceMonth">出勤紀錄</h2>
+          <button class="collapse-toggle" type="button" data-collapse="hrAttendanceListBody" aria-expanded="false">▸ 展開</button>
+        </div>
+        <div class="collapse-body hidden" id="hrAttendanceListBody">
+          <label class="field" for="hrAttMonth"><span data-i18n="yearMonth">年月</span><input id="hrAttMonth" type="month"></label>
+          <div id="hrAttendanceList"></div>
+        </div>
       </div>
-      <div class="card" id="hrEmployeeCard"><h2 data-i18n="hrEmployeeSettings">員工設定</h2><div id="hrEmployeeList"></div>
-        <button class="primary" id="empAddBtn" style="margin-top:10px" data-i18n="hrAddEmployee">＋ 新增員工</button><div id="hrEmployeeForm" class="hidden"></div></div>
+      <div class="card" id="hrPayrollCard">
+        <div class="collapse-head">
+          <h2 data-i18n="hrPayroll">薪資結算</h2>
+          <button class="collapse-toggle" type="button" data-collapse="hrPayrollBody" aria-expanded="false">▸ 展開</button>
+        </div>
+        <div class="collapse-body hidden" id="hrPayrollBody">
+          <label class="field" for="payrollMonth"><span data-i18n="hrPayrollMonth">結算年月</span><input id="payrollMonth" type="month"></label>
+          <div id="hrPayrollList"></div>
+          <button class="primary" id="payrollSaveBtn" style="margin-top:10px" data-i18n="hrPayrollSave">結算存檔</button>
+        </div>
+      </div>
+      <div class="card" id="hrEmployeeCard">
+        <div class="collapse-head">
+          <h2 data-i18n="hrEmployeeSettings">員工設定</h2>
+          <button class="collapse-toggle" type="button" data-collapse="hrEmployeeBody" aria-expanded="false">▸ 展開</button>
+        </div>
+        <div class="collapse-body hidden" id="hrEmployeeBody">
+          <div id="hrEmployeeList"></div>
+          <button class="primary" id="empAddBtn" style="margin-top:10px" data-i18n="hrAddEmployee">＋ 新增員工</button><div id="hrEmployeeForm" class="hidden"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -2105,7 +2142,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v311';
+const APP_VERSION = 'v312';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -2362,7 +2399,7 @@ const I18N = {
     wxHourlyTitle: "未來 24 小時",
     wxShowHourly: "展開逐小時",
     wxHideHourly: "收合逐小時",
-    wxExpand: "展開", wxCollapse: "收合", wxSummaryAlerts: "警示 {n} 則", wxSummaryNoAlert: "無警示",
+    wxExpand: "展開", depositEntry: "預存存入", depositDetail: "預存明細", wxCollapse: "收合", wxSummaryAlerts: "警示 {n} 則", wxSummaryNoAlert: "無警示",
     wxHigh: "最高溫",
     wxLow: "最低溫",
     wxMaxGust: "最大陣風",
@@ -2648,7 +2685,7 @@ const I18N = {
     wxHourlyTitle: "24 giờ tới",
     wxShowHourly: "Mở theo giờ",
     wxHideHourly: "Thu gọn theo giờ",
-    wxExpand: "Mở rộng", wxCollapse: "Thu gọn", wxSummaryAlerts: "{n} cảnh báo", wxSummaryNoAlert: "Không cảnh báo",
+    wxExpand: "Mở rộng", depositEntry: "Nạp tiền đặt cọc", depositDetail: "Chi tiết đặt cọc", wxCollapse: "Thu gọn", wxSummaryAlerts: "{n} cảnh báo", wxSummaryNoAlert: "Không cảnh báo",
     wxHigh: "Nhiệt độ cao nhất",
     wxLow: "Nhiệt độ thấp nhất",
     wxMaxGust: "Gió giật lớn nhất",
@@ -2935,7 +2972,7 @@ const I18N = {
     wxHourlyTitle: "24 jam ke depan",
     wxShowHourly: "Tampilkan per jam",
     wxHideHourly: "Sembunyikan per jam",
-    wxExpand: "Perluas", wxCollapse: "Ciutkan", wxSummaryAlerts: "{n} peringatan", wxSummaryNoAlert: "Tidak ada peringatan",
+    wxExpand: "Perluas", depositEntry: "Setor Deposit", depositDetail: "Rincian Deposit", wxCollapse: "Ciutkan", wxSummaryAlerts: "{n} peringatan", wxSummaryNoAlert: "Tidak ada peringatan",
     wxHigh: "Suhu tertinggi",
     wxLow: "Suhu terendah",
     wxMaxGust: "Hembusan terbesar",
@@ -3222,7 +3259,7 @@ const I18N = {
     wxHourlyTitle: "Next 24 hours",
     wxShowHourly: "Show hourly",
     wxHideHourly: "Hide hourly",
-    wxExpand: "Expand", wxCollapse: "Collapse", wxSummaryAlerts: "{n} alert(s)", wxSummaryNoAlert: "No alerts",
+    wxExpand: "Expand", depositEntry: "Deposit Entry", depositDetail: "Deposit Details", wxCollapse: "Collapse", wxSummaryAlerts: "{n} alert(s)", wxSummaryNoAlert: "No alerts",
     wxHigh: "High",
     wxLow: "Low",
     wxMaxGust: "Max gusts",
@@ -3508,7 +3545,7 @@ const I18N = {
     wxHourlyTitle: "24 ชั่วโมงข้างหน้า",
     wxShowHourly: "แสดงรายชั่วโมง",
     wxHideHourly: "ซ่อนรายชั่วโมง",
-    wxExpand: "ขยาย", wxCollapse: "ย่อ", wxSummaryAlerts: "แจ้งเตือน {n} รายการ", wxSummaryNoAlert: "ไม่มีการแจ้งเตือน",
+    wxExpand: "ขยาย", depositEntry: "บันทึกเงินฝาก", depositDetail: "รายละเอียดเงินฝาก", wxCollapse: "ย่อ", wxSummaryAlerts: "แจ้งเตือน {n} รายการ", wxSummaryNoAlert: "ไม่มีการแจ้งเตือน",
     wxHigh: "อุณหภูมิสูงสุด",
     wxLow: "อุณหภูมิต่ำสุด",
     wxMaxGust: "ลมกระโชกสูงสุด",
@@ -3795,7 +3832,7 @@ const I18N = {
     wxHourlyTitle: "Susunod na 24 oras",
     wxShowHourly: "Ipakita bawat oras",
     wxHideHourly: "Itago bawat oras",
-    wxExpand: "Palawakin", wxCollapse: "Paliitin", wxSummaryAlerts: "{n} babala", wxSummaryNoAlert: "Walang babala",
+    wxExpand: "Palawakin", depositEntry: "Pagdeposito", depositDetail: "Detalye ng Deposito", wxCollapse: "Paliitin", wxSummaryAlerts: "{n} babala", wxSummaryNoAlert: "Walang babala",
     wxHigh: "Pinakamataas",
     wxLow: "Pinakamababa",
     wxMaxGust: "Pinakamalakas na bugso",
@@ -4474,6 +4511,16 @@ function setCollapseOpen(bodyId, open) {
   if (body) body.classList.toggle('hidden', !open);
   syncCollapseLabels();
 }
+// 財務大項收合段（標題已翻譯/跳脫）：只留大項標題＋展開鈕
+function finSectionHtml(id, title, open, bodyHtml, marginTop) {
+  return '<div class="collapse-head"' +
+    (marginTop ? ' style="margin-top:16px"' : '') + '><h2>' + title +
+    '</h2><button type="button" class="collapse-toggle" data-collapse="' +
+    id + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    (open ? '▾ ' + t('wxCollapse') : '▸ ' + t('wxExpand')) +
+    '</button></div><div class="collapse-body' + (open ? '' : ' hidden') +
+    '" id="' + id + '">' + bodyHtml + '</div>';
+}
 document.addEventListener('click', e => {
   const btn = e.target.closest('[data-collapse]');
   if (!btn) return;
@@ -4485,6 +4532,12 @@ document.addEventListener('click', e => {
       if (open) depositChecksOpen.add(btn.dataset.collapse);
       else depositChecksOpen.delete(btn.dataset.collapse);
     }
+    // 財務大項/每週結算收合狀態跨重繪保留（2026-12-22 使用者要求）
+    if (btn.dataset.collapse.indexOf('depositSec-') === 0) {
+      depositSectionOpen[btn.dataset.collapse.slice(11)] = open;
+    }
+    const openKey = btn.getAttribute('data-open-key');
+    if (openKey) settleWeekOpenState[openKey] = open;
   }
 });
 function applyI18n() {
@@ -9493,7 +9546,7 @@ function openMiscEdit(type, id) {
     '<div id="efCheckFields" class="' +
       (e.payment === '支票' ? '' : 'hidden') + '">' +
     '<div class="name">' + escapeHtml(t('checkInfo')) + '</div>' +
-    '<div class="grid2" style="margin-top:0">' +
+    '<div class="grid2 check-pair">' +
     efText('efCheckNo', 'checkNo', e.check ? (e.check.number || e.check.no) : '') +
     efDate('efCheckDue', 'checkDue', e.check ? (e.check.dueDate || e.check.due) : '') +
     '</div>' +
@@ -10179,7 +10232,7 @@ function renderEggDeposit() {
   const balancesByCustomer = depositCustomer ? [] :
     ((salesStatsData && salesStatsData.depositBalancesByCustomer) || [])
       .filter(b => b.customer);
-  $('eggDepositSection').innerHTML =
+  const depositEntryHtml =
     customerScopeSelect('depositCustomerSelect', 'depositCustomer',
       depositCustomer, 'depositAllCustomers') +
     '<div class="stat-grid"><div class="stat wide"><div class="label">' +
@@ -10218,10 +10271,9 @@ function renderEggDeposit() {
     '<div id="depositDocMount"></div>' +
     '<button class="primary" id="depositSaveBtn" data-i18n="depositIn" ' +
     'style="margin-top:10px">' +
-    t('depositIn') + '</button>' +
-    (userRole === 'admin'
-      ? '<div style="margin-top:18px"><h2>' + t('depositAdjust') +
-        '</h2><div class="de-detail">' + escapeHtml(t('depositAdjustHint')) +
+    t('depositIn') + '</button>';
+  const depositAdjustHtml = userRole === 'admin'
+      ? '<div class="de-detail">' + escapeHtml(t('depositAdjustHint')) +
         '<br>' + escapeHtml(t('depositAdjustTarget')) + '：' +
         escapeHtml(depositCustomer ? dispVal(depositCustomer)
           : t('depositAllCustomers')) + '</div>' +
@@ -10256,7 +10308,8 @@ function renderEggDeposit() {
         '</button>' +
         '<button class="secondary" id="depositTransferBtn" ' +
         'style="margin-top:10px">' + t('depositTransfer') +
-        '</button></div>' : '') +
+        '</button>' : '';
+  const depositDetailHtml =
     deposits.slice(0, depositShowCount).map((d, di) => {
       const details = [];
       if (d.customer) details.push(escapeHtml(dispVal(d.customer)));
@@ -10294,13 +10347,14 @@ function renderEggDeposit() {
                 escapeHtml(c.id) + '">' + t('correctCheck') + '</button>' +
                 '<div class="hidden" data-correct-form="' +
                 escapeHtml(c.id) + '">' +
+                '<div class="grid2 check-pair">' +
                 '<label class="field"><span>' + t('checkNo') + '</span>' +
                 '<input type="text" data-cc-number value="' +
                 escapeHtml(c.no || '') + '"></label>' +
                 '<label class="field"><span>' + t('checkDue') + '</span>' +
                 '<input type="date" data-cc-due value="' +
                 escapeHtml(String(c.due || '').replace(/\//g, '-')) +
-                '"></label>' +
+                '"></label></div>' +
                 '<label class="field"><span>' + t('checkAmount') +
                 '</span><input type="number" min="1" step="1" ' +
                 'inputmode="numeric" data-cc-amount value="' +
@@ -10356,6 +10410,17 @@ function renderEggDeposit() {
       ? '<button class="secondary" id="depositMoreBtn" style="margin-top:10px">' +
         t('showMore') + '（' + depositShowCount + ' / ' + deposits.length +
         '）</button>' : '');
+  // 大項收合：存入預設展開，調整/明細預設收合，狀態跨重繪保留
+  $('eggDepositSection').innerHTML =
+    finSectionHtml('depositSec-entry', escapeHtml(t('depositEntry')),
+      depositSectionOpen.entry, depositEntryHtml, false) +
+    (depositAdjustHtml
+      ? finSectionHtml('depositSec-adjust', escapeHtml(t('depositAdjust')),
+          depositSectionOpen.adjust, depositAdjustHtml, true) : '') +
+    finSectionHtml('depositSec-detail',
+      escapeHtml(t('depositDetail')) + '（' + deposits.length + ' ' +
+        escapeHtml(t('recordsUnit')) + '）',
+      depositSectionOpen.detail, depositDetailHtml, true);
   mountDocPickers();
   docFillCounts($('eggDepositSection'));
   const depMore = $('depositMoreBtn');
@@ -10509,12 +10574,13 @@ function renderEggDeposit() {
     div.innerHTML =
       '<div class="check-card-head"><span class="check-card-no">' + cardNo +
       '</span><span>' + t('checkInfo') + ' ' + cardNo + '</span></div>' +
+      '<div class="grid2 check-pair">' +
       '<label class="field" for="' + noId + '"><span>' + t('checkNo') +
       '</span><input class="dc-no" id="' + noId + '" type="text" value="' +
       escapeHtml(values.no || '') + '"></label>' +
       '<label class="field" for="' + dueId + '"><span>' + t('checkDue') +
       '</span><input class="dc-due" id="' + dueId + '" type="date" value="' +
-      escapeHtml(values.due || '') + '"></label>' +
+      escapeHtml(values.due || '') + '"></label></div>' +
       '<label class="field" for="' + amtId + '"><span>' +
       t('checkAmount') + '（$）</span>' +
       '<input class="dc-amt" id="' + amtId +
@@ -10692,6 +10758,10 @@ function settleRow(label, calc, value, total) {
 let settlementShowCount = 12;
 let depositShowCount = 10;
 const depositChecksOpen = new Set(); // 預存支票明細展開狀態（預設收合，2026-12-22 使用者要求）
+// 財務大項收合狀態（2026-12-22 使用者要求）：預存存入展開、調整/明細收合
+const depositSectionOpen = { entry: true, adjust: false, detail: false };
+// 每週結算收合狀態：key=客戶|週起；未操作過的週最新一週展開、其餘收合
+const settleWeekOpenState = {};
 
 function renderWeeklySettlements(sales) {
   if (guardClear(can('finance', 'settle'), ['weeklySettlementCards', 'settleTruncNote'])) { return; }
@@ -10753,7 +10823,7 @@ function renderWeeklySettlements(sales) {
     (anyArchivedDeduct
       ? '<div class="de-detail" style="margin-bottom:10px">' +
         escapeHtml(t('archivedDetailRef')) + '</div>' : '') +
-    starts.slice(0, settlementShowCount).map(ws => {
+    starts.slice(0, settlementShowCount).map((ws, wi) => {
     const range = { start: ws, end: shiftDate(ws, 6) };
     const st = stByWs[ws];
     const deductOnly = isDeductOnlyWeek(st);
@@ -10771,9 +10841,27 @@ function renderWeeklySettlements(sales) {
             (settleCustomer ? x.customer === settleCustomer : true))
           .reduce((sum, x) => sum + (x.depositDeduct || 0), 0))
       : preview.before;
-    return '<div class="month-card"><div class="month-head">' +
-      '<div class="mname">' + escapeHtml(range.start) + ' ~ ' + escapeHtml(range.end.slice(5)) + '</div>' +
-      '<div class="mtotal">' + (deductOnly ? '—' : fmtAmountOrError(st.amount)) + '</div></div>' +
+    const weekKey = (settleCustomer || '') + '|' + ws;
+    const weekOpen = weekKey in settleWeekOpenState
+      ? settleWeekOpenState[weekKey] : wi === 0;
+    const weekBodyId = 'settleWeekBody-' + ws.replace(/\//g, '-');
+    return '<div class="month-card"><div class="month-head settle-week-head">' +
+      '<div class="mname">' + escapeHtml(range.start) + ' ~ ' + escapeHtml(range.end.slice(5)) +
+      '<div style="margin-top:6px">' +
+      statusChipHtml(st.saved ? '已結清' : '試算',
+        st.saved ? t('settledSaved') : t('trialCalc'), true) +
+      (st.saved && st.status
+        ? ' ' + statusChipHtml(st.status, null, true) : '') +
+      '</div></div>' +
+      '<div class="settle-week-side"><div class="mtotal">' +
+      (deductOnly ? '—' : fmtAmountOrError(st.amount)) + '</div>' +
+      '<button type="button" class="collapse-toggle" data-collapse="' +
+      weekBodyId + '" data-open-key="' + escapeHtml(weekKey) +
+      '" aria-expanded="' + (weekOpen ? 'true' : 'false') + '">' +
+      (weekOpen ? '▾ ' + t('wxCollapse') : '▸ ' + t('wxExpand')) +
+      '</button></div></div>' +
+      '<div class="collapse-body' + (weekOpen ? '' : ' hidden') +
+      '" id="' + weekBodyId + '">' +
       (settleCustomer
         ? '<div class="de-detail">' + escapeHtml(t('customer')) + '：' +
           escapeHtml(dispVal(settleCustomer)) + '</div>' : '') +
@@ -10853,7 +10941,7 @@ function renderWeeklySettlements(sales) {
           '" data-settle-customer="' + escapeHtml(settleCustomer) +
           '" data-i18n="settleSave" style="margin-top:10px">' +
           t('settleSave') + '</button>') +
-      '</div>';
+      '</div></div>';
   }).join('') + (starts.length > settlementShowCount
     ? '<button class="secondary" id="settlementMoreBtn" style="margin-top:10px">' +
       t('showMoreWeeks') + '（' + settlementShowCount + ' / ' + starts.length +
@@ -11933,13 +12021,14 @@ function feedMonthPaymentHtml(m, payable) {
       (v === method ? ' selected' : '') + '>' + escapeHtml(dispVal(v)) +
       '</option>').join('') + '</select></label>' +
     '<div data-fmp-check' + (method === '支票' ? '' : ' class="hidden"') + '>' +
+    '<div class="grid2 check-pair">' +
     '<label class="field"><span>' + t('checkNo') + '</span>' +
     '<input type="text" data-fmp-checkno value="' +
     escapeHtml(pay ? pay.checkNo || '' : '') + '"></label>' +
     '<label class="field"><span>' + t('checkDue') + '</span>' +
     '<input type="date" data-fmp-checkdue value="' +
     escapeHtml(pay && pay.checkDue ? pay.checkDue.replace(/\//g, '-') : '') +
-    '"></label></div>' +
+    '"></label></div></div>' +
     '<label class="field"><span>' + t('amount') + '（$）</span>' +
     '<input type="number" min="0" step="1" inputmode="numeric" ' +
     'data-fmp-amount value="' + escapeHtml(amt) + '"></label>' +
