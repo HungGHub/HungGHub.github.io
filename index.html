@@ -606,7 +606,7 @@
   .code-group-head {
     position: relative; flex: 1; width: 100%; min-height: 64px;
     display: block; cursor: pointer;
-    padding: 10px 34px 10px 12px; border-radius: 14px; text-align: left;
+    padding: 10px 12px; border-radius: 14px; text-align: left;
     border: 2px solid var(--border); background: #fff; color: var(--text);
     font-family: inherit; line-height: 1.3;
   }
@@ -627,14 +627,26 @@
   .code-group-head.has-current .code-group-arrow { color: #fff; }
   .code-group-head.has-current .code-dirty-dot { color: #fdba74; }
   .code-group-head .code-group-name {
+    display: block; padding-right: 20px;
     font-size: 17px; font-weight: 800; color: var(--green-dark);
-    overflow-wrap: break-word;
+    word-break: keep-all; line-break: strict; overflow-wrap: break-word;
+  }
+  /* 標籤不拆詞跳行（v309）：括號/斜線前後整段換行，
+     不再出現「（付／款）」「（支／出用）」這類斷字。 */
+  .code-label-seg {
+    display: inline-block; max-width: 100%;
+    word-break: keep-all; line-break: strict; overflow-wrap: break-word;
+  }
+  #codeItemsTitle {
+    word-break: keep-all; line-break: strict; overflow-wrap: break-word;
+    line-height: 1.4;
   }
   .code-group-head .code-group-current {
-    display: inline-block; margin-top: 6px; padding: 3px 9px;
+    display: inline-block; max-width: 100%; box-sizing: border-box;
+    margin-top: 6px; padding: 3px 9px;
     border-radius: 999px; background: #fff; color: var(--green-dark);
     font-size: 15px; font-weight: 800; line-height: 1.35;
-    overflow-wrap: break-word;
+    word-break: keep-all; line-break: strict; overflow-wrap: break-word;
   }
   .code-group-head .code-group-arrow {
     position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
@@ -649,7 +661,8 @@
   }
   .code-group-body-title {
     font-size: 15px; font-weight: 800; color: var(--green-dark);
-    margin: 0 2px 8px; overflow-wrap: break-word;
+    margin: 0 2px 8px; word-break: keep-all; line-break: strict;
+    overflow-wrap: break-word;
   }
   .code-group-body .code-pick-btn { border-color: #86c79b; }
   .code-pick-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -657,7 +670,8 @@
     min-height: 54px; padding: 10px 8px; border-radius: 14px; cursor: pointer;
     border: 2px solid var(--border); background: #fff; color: var(--text);
     font-size: 17px; font-weight: 700; font-family: inherit; line-height: 1.3;
-    overflow-wrap: break-word; text-align: center;
+    word-break: keep-all; line-break: strict; overflow-wrap: break-word;
+    text-align: center;
   }
   .code-pick-btn.active {
     background: var(--green); border-color: var(--green-dark); color: #fff;
@@ -2054,7 +2068,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v308';
+const APP_VERSION = 'v309';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -2166,7 +2180,7 @@ const I18N = {
     lastWeekLoss: '上週損耗', thisMonthLoss: '本月損耗', lastMonthLoss: '上月損耗',
     lossRate: '損耗率', lossTrend: '每日損耗（近30天）',
     lossByHouse: '各棟損耗（本月）', monthlyLoss: '月度損耗', submitEgg: '送出產蛋', submitLoss: '送出損耗', lastSubmitted: '最後送出', notSubmittedYet: '尚未送出', applyAccount: '申請帳號', displayName: '顯示名稱', confirmPassword: '確認密碼', submitApply: '送出申請', backToLogin: '返回登入', applySuccess: '申請已送出，請等管理者審核開通', applyFailed: '申請失敗，請確認資料', passwordMismatch: '兩次密碼不一致', changePassword: '變更密碼', currentPassword: '目前密碼', newPassword: '新密碼', cancel: '取消', passwordChanged: '密碼已變更，下次登入請用新密碼', tabSettings: '設定', dashboardLoadFailed: '部分統計資料載入失敗，請檢查連線後重試', errInvalidUsername: '帳號需為 3-20 個英文字母、數字或底線', errAccountExists: '此帳號已被使用，請換一個', errShortPassword: '密碼至少 10 個字元', errMissingName: '請填寫顯示名稱', errSelfGuard: '不能停用、降級或刪除自己的帳號', errLastAdmin: '不能移除最後一個啟用中的管理者', errNotFound: '找不到資料', errBadKey: '未知的代碼清單', errEmptyList: '清單不可為空', errBadMonth: '請選擇年月與廠商', errBadDeduction: '破蛋扣款需為 0 以上數字', errInvalidStatus: '狀態不正確', errForbidden: '此功能僅限管理者使用', errGeneric: '操作失敗，請確認資料後再試',
-    setAccounts: '帳號', setCodes: '代碼', setDiscount: '折讓', setParams: '參數', actSaveAccount: '帳號編輯', actCreateAccount: '帳號建立', actDeleteAccount: '帳號刪除', actResetPassword: '密碼重設', actSaveCodeList: '代碼儲存', actSaveDiscount: '折讓儲存', actSaveParams: '參數儲存', actSubmitReport: '每日填報', actSaveSale: '銷售登錄', actUpdateSale: '銷售編輯', actSaveFeed: '飼料登錄', actUpdateFeed: '飼料編輯', actSaveExpense: '支出登錄', actUpdateExpense: '支出編輯', actSaveIncome: '收入登錄', actUpdateIncome: '收入編輯', actSavePrice: '蛋價登錄', actSaveBatch: '批次儲存', modeAppend: '新增', modeUpdate: '修改', modeAuth: '認證', setLogs: '紀錄', logSearch: '搜尋操作者／動作／內容', accountList: '帳號列表', editAccount: '編輯帳號', role: '角色', roleOperator: '操作員', roleAdmin: '管理者', roleViewer: '唯讀（只能查看）', onlineNow: '在線', offlineNow: '離線', lastActivity: '最後活動', readOnlyAccount: '唯讀帳號，無法登錄或修改資料', statusGeneric: '狀態', statusActive: '啟用', statusDisabled: '停用', statusPending: '待審核', permissionsTap: '權限（點選切換）', saveAccount: '儲存帳號', resetPassword: '重設密碼', deleteAccount: '刪除帳號', backToList: '返回列表', addAccount: '新增帳號', initialPassword: '初始密碼', createAccount: '建立帳號', codeTable: '代碼表', codeListType: '清單類型（先選要編輯哪一類）', codeDirtyHint: '● 尚未儲存，按「儲存清單」後才寫入代碼表', addItem: '新增項目', addToList: '加入清單', saveList: '儲存清單', feedDiscount: '飼料折讓', yearMonth: '年月', vendorGeneric: '廠商', discCondition: '條件折讓（元/公斤）', discFreight: '運費折讓（元/公斤）', discPriceCut: '降價折讓（元/公斤）', discFreeze: '凍漲折讓（元/公斤）', discSpecialRate: '特配折數（折）', discProject: '專案折讓（元）', discTail: '尾數折讓（元）', saveDiscount: '儲存折讓', brokenDeduction: '破蛋每箱扣款（元）', brokenDeductionHint: '每筆銷售登錄時會記錄當下的扣款值，修改參數只影響之後的新銷售，不影響歷史資料', saveParams: '儲存參數', saveOpsParams: '儲存營運參數', saveWeatherParams: '儲存天氣警示', confirmSaveOpsParams: "儲存營運參數？破蛋每箱扣款 {v} 元。只影響之後的新銷售，歷史資料不變，天氣警示設定不變。", confirmSaveWeatherParams: '儲存天氣警示設定？營運參數（破蛋扣款）不變。', opsParamsSaved: '營運參數已儲存', weatherParamsSaved: '天氣警示已儲存', usageTitle: 'API／資料庫用量', usageStorage: '資料庫儲存', usageCompute: 'Neon 運算（本期）', usageTransfer: 'Neon 傳輸（本期）', usageWorkersToday: 'Workers 請求（今日）', usageWorkersMonth: 'Workers 請求（本月）', usageUpdated: '更新時間', usageRefresh: '手動更新', usageRefreshed: '用量已更新', usageRefreshFailed: '用量更新失敗，請稍後再試', usageStale: '已過期，請按手動更新', usageResetNeon: 'Neon 用量重置', usageResetWorkersDaily: 'Workers 每日重置', usageResetWorkersMonth: 'Workers 每月重置', usageUnavailable: '尚無資料', usageOcrLocal: 'OCR辨識（手機本地）', usageOcrFree: '免費無額度', usageDocStorage: '單據儲存', usageDocCount: '{n} 張', usageHours: '小時', edit: '編輯', approve: '核准', reject: '拒絕', delete: '刪除', approvedHint: '已核准，請再編輯開放需要的權限', rejectApply: '拒絕申請', confirmDeleteAccount: '{action}「{name}」？', rejectedDone: '已拒絕申請', accountDeleted: '帳號已刪除', editAccountTitle: '編輯帳號：{name}', accountSaved: '帳號已儲存', resetPwPrompt: '輸入「{name}」的新密碼（至少 10 個字元）', passwordReset: '密碼已重設', accountCreated: '帳號已建立，請編輯開放需要的權限', codeCurrentItems: '「{name}」目前項目（{n} 項）', codeNewPlaceholder: '輸入新的{name}名稱', noItems: '尚無項目', codeSaved: '{name}已儲存', codeRenameHint: '可直接修改名稱，儲存後會連動修正既有紀錄；標示「系統關鍵值」的項目不可改名', codeProtected: '系統關鍵值，不可改名', codeProtectedRename: '「{name}」是系統關鍵值，不可改名', codeRenamedRecords: '已連動修正 {n} 筆紀錄', codeEmptyItem: '項目名稱不可空白', codeDuplicateItem: '「{name}」已在清單中，請勿重複', discountExists: '{month} {vendor} 已有紀錄', discountNew: '{month} {vendor} 尚無紀錄，已帶入最近折讓值，儲存後新增一列', confirmSaveDiscount: '儲存 {month} {vendor} 的折讓？之後月份的公式會跟隨此月數值。', discountSaved: '折讓已儲存', confirmSaveParams: "儲存參數？破蛋每箱扣款 {v} 元，天氣警示設定將一併更新。只影響之後的新銷售，歷史資料不變。", paramsSaved: '參數已儲存', permReport: '每日填報', permReportMain: '每日填報（大項）', permReportEgg: '產蛋填報', permReportLoss: '損耗填報', permEntry: '業務登錄', permEntryMain: '業務登錄（大項）', permSales: '銷售', permFeed: '飼料', permExpense: '雜項', permPrice: '蛋價', permBatch: '批次', permDash: '營運總覽／綜合統計', permDashMain: '總覽與統計（大項）', permStatsEgg: '產蛋', permStatsSales: '銷售', permStatsFeed: '飼料', permStatsLoss: '損耗', permStatsExpense: '雜項', permFinance: '財務', permFinanceMain: '財務（大項）', permSettle: '結算', permDeposit: '預存', codeBreed: '品種', codeCustomer: '出貨對象', codeVendor: '飼料供應商', codeProduct: '飼料品名', codeExpenseCategory: '雜項支出大類', codePayment: '付款方式（支出用）', codeReceivePayment: '收款方式（收入用）', codeGroupBasic: '基本資料', codeGroupFeed: '飼料', codeGroupMiscExpense: '雜項支出（付款）', codeGroupMiscIncome: '雜項收入（收款）', codeGroupMiscShared: '雜項共用', codeGroupOtherStatus: '其他狀態', codeExpenseStatus: '報帳狀態', codeHouseAssign: '歸屬棟別', codeIncomeCategory: '雜項收入大類', codeIncomeStatus: '收款狀態', valPendingRecon: '待對帳', valCheckSettled: '已支票結清', valTransferSettled: '已匯款結清', valCashReceived: '已現金收款', valReconUnpaid: '已對帳（未付款）', valPendingPay: '待請款/未付', valCashPaid: '已現金付款', valAccountDebited: '已賬戶扣款', valEggDeducted: '已蛋款扣除', valFeedDeducted: '已飼料款扣除', valPendingCollect: '待收款', valTransferIn: '已匯款入帳', valCheckIn: '已支票入帳', valWholeFarm: '全場', valWholeShared: '全場共用', valWholeTotal: '全場合計', tenThousand: '萬', valBreedHyLine: '海藍白', valFeedProductJiaJ: '蛋雞嘉J殼好', valExpUtilities: '水電瓦斯', valExpRepair: '設備維修', valExpVaccine: '防疫疫苗/藥品', valExpPackaging: '包材耗材', valExpSalary: '人事薪資/津貼', valExpFuel: '油資運費', valExpTax: '稅費規費', valExpOther: '其他雜支', valPayCash: '零用金/現金', valPayFarmAssoc: '農會轉帳', valPayTransfer: '匯款', valPayCheck: '支票', valPayAccountDebit: '賬戶扣款', valPayEggDeduct: '蛋款扣除', valPayFeedDeduct: '飼料款扣除', valIncCulledHen: '淘汰雞出售', valIncManure: '雞糞出售', valIncSubsidy: '補助款', valIncRent: '租金收入', valIncInterest: '利息收入', valIncScrap: '廢品出售', valIncOther: '其他收入', valRetailOther: '散客/其他', valHouseGood: '良好', valHouseNormal: '正常', valHousePastCull: '已過淘汰日', valHouseCullSoon: '即將淘汰', valHouseLowLay: '產蛋偏低', valHouseCulled: '已淘汰',
+    setAccounts: '帳號', setCodes: '代碼', setDiscount: '折讓', setParams: '參數', actSaveAccount: '帳號編輯', actCreateAccount: '帳號建立', actDeleteAccount: '帳號刪除', actResetPassword: '密碼重設', actSaveCodeList: '代碼儲存', actSaveDiscount: '折讓儲存', actSaveParams: '參數儲存', actSubmitReport: '每日填報', actSaveSale: '銷售登錄', actUpdateSale: '銷售編輯', actSaveFeed: '飼料登錄', actUpdateFeed: '飼料編輯', actSaveExpense: '支出登錄', actUpdateExpense: '支出編輯', actSaveIncome: '收入登錄', actUpdateIncome: '收入編輯', actSavePrice: '蛋價登錄', actSaveBatch: '批次儲存', modeAppend: '新增', modeUpdate: '修改', modeAuth: '認證', setLogs: '紀錄', logSearch: '搜尋操作者／動作／內容', accountList: '帳號列表', editAccount: '編輯帳號', role: '角色', roleOperator: '操作員', roleAdmin: '管理者', roleViewer: '唯讀（只能查看）', onlineNow: '在線', offlineNow: '離線', lastActivity: '最後活動', readOnlyAccount: '唯讀帳號，無法登錄或修改資料', statusGeneric: '狀態', statusActive: '啟用', statusDisabled: '停用', statusPending: '待審核', permissionsTap: '權限（點選切換）', saveAccount: '儲存帳號', resetPassword: '重設密碼', deleteAccount: '刪除帳號', backToList: '返回列表', addAccount: '新增帳號', initialPassword: '初始密碼', createAccount: '建立帳號', codeTable: '代碼表', codeListType: '清單類型（先選要編輯哪一類）', codeDirtyHint: '● 尚未儲存，按「儲存清單」後才寫入代碼表', addItem: '新增項目', addToList: '加入清單', saveList: '儲存清單', feedDiscount: '飼料折讓', yearMonth: '年月', vendorGeneric: '廠商', discCondition: '條件折讓（元/公斤）', discFreight: '運費折讓（元/公斤）', discPriceCut: '降價折讓（元/公斤）', discFreeze: '凍漲折讓（元/公斤）', discSpecialRate: '特配折數（折）', discProject: '專案折讓（元）', discTail: '尾數折讓（元）', saveDiscount: '儲存折讓', brokenDeduction: '破蛋每箱扣款（元）', brokenDeductionHint: '每筆銷售登錄時會記錄當下的扣款值，修改參數只影響之後的新銷售，不影響歷史資料', saveParams: '儲存參數', saveOpsParams: '儲存營運參數', saveWeatherParams: '儲存天氣警示', confirmSaveOpsParams: "儲存營運參數？破蛋每箱扣款 {v} 元。只影響之後的新銷售，歷史資料不變，天氣警示設定不變。", confirmSaveWeatherParams: '儲存天氣警示設定？營運參數（破蛋扣款）不變。', opsParamsSaved: '營運參數已儲存', weatherParamsSaved: '天氣警示已儲存', usageTitle: 'API／資料庫用量', usageStorage: '資料庫儲存', usageCompute: 'Neon 運算（本期）', usageTransfer: 'Neon 傳輸（本期）', usageWorkersToday: 'Workers 請求（今日）', usageWorkersMonth: 'Workers 請求（本月）', usageUpdated: '更新時間', usageRefresh: '手動更新', usageRefreshed: '用量已更新', usageRefreshFailed: '用量更新失敗，請稍後再試', usageStale: '已過期，請按手動更新', usageResetNeon: 'Neon 用量重置', usageResetWorkersDaily: 'Workers 每日重置', usageResetWorkersMonth: 'Workers 每月重置', usageUnavailable: '尚無資料', usageOcrLocal: 'OCR辨識（手機本地）', usageOcrFree: '免費無額度', usageDocStorage: '單據儲存', usageDocCount: '{n} 張', usageHours: '小時', edit: '編輯', approve: '核准', reject: '拒絕', delete: '刪除', approvedHint: '已核准，請再編輯開放需要的權限', rejectApply: '拒絕申請', confirmDeleteAccount: '{action}「{name}」？', rejectedDone: '已拒絕申請', accountDeleted: '帳號已刪除', editAccountTitle: '編輯帳號：{name}', accountSaved: '帳號已儲存', resetPwPrompt: '輸入「{name}」的新密碼（至少 10 個字元）', passwordReset: '密碼已重設', accountCreated: '帳號已建立，請編輯開放需要的權限', codeCurrentItems: '「{name}」目前項目（{n} 項）', codeNewPlaceholder: '輸入新的{name}名稱', noItems: '尚無項目', codeSaved: '{name}已儲存', codeRenameHint: '可直接修改名稱，儲存後會連動修正既有紀錄；標示「系統關鍵值」的項目不可改名', codeProtected: '系統關鍵值，不可改名', codeProtectedRename: '「{name}」是系統關鍵值，不可改名', codeRenamedRecords: '已連動修正 {n} 筆紀錄', codeEmptyItem: '項目名稱不可空白', codeDuplicateItem: '「{name}」已在清單中，請勿重複', discountExists: '{month} {vendor} 已有紀錄', discountNew: '{month} {vendor} 尚無紀錄，已帶入最近折讓值，儲存後新增一列', confirmSaveDiscount: '儲存 {month} {vendor} 的折讓？之後月份的公式會跟隨此月數值。', discountSaved: '折讓已儲存', confirmSaveParams: "儲存參數？破蛋每箱扣款 {v} 元，天氣警示設定將一併更新。只影響之後的新銷售，歷史資料不變。", paramsSaved: '參數已儲存', permReport: '每日填報', permReportMain: '每日填報（大項）', permReportEgg: '產蛋填報', permReportLoss: '損耗填報', permEntry: '業務登錄', permEntryMain: '業務登錄（大項）', permSales: '銷售', permFeed: '飼料', permExpense: '雜項', permPrice: '蛋價', permBatch: '批次', permDash: '營運總覽／綜合統計', permDashMain: '總覽與統計（大項）', permStatsEgg: '產蛋', permStatsSales: '銷售', permStatsFeed: '飼料', permStatsLoss: '損耗', permStatsExpense: '雜項', permFinance: '財務', permFinanceMain: '財務（大項）', permSettle: '結算', permDeposit: '預存', codeBreed: '品種', codeCustomer: '出貨對象', codeVendor: '飼料供應商', codeProduct: '飼料品名', codeExpenseCategory: '雜項支出大類', codePayment: '付款方式', codeReceivePayment: '收款方式', codeGroupBasic: '基本資料', codeGroupFeed: '飼料', codeGroupMiscExpense: '雜項支出', codeGroupMiscIncome: '雜項收入', codeGroupMiscShared: '雜項共用', codeGroupOtherStatus: '其他狀態', codeExpenseStatus: '報帳狀態', codeHouseAssign: '歸屬棟別', codeIncomeCategory: '雜項收入大類', codeIncomeStatus: '收款狀態', valPendingRecon: '待對帳', valCheckSettled: '已支票結清', valTransferSettled: '已匯款結清', valCashReceived: '已現金收款', valReconUnpaid: '已對帳（未付款）', valPendingPay: '待請款/未付', valCashPaid: '已現金付款', valAccountDebited: '已賬戶扣款', valEggDeducted: '已蛋款扣除', valFeedDeducted: '已飼料款扣除', valPendingCollect: '待收款', valTransferIn: '已匯款入帳', valCheckIn: '已支票入帳', valWholeFarm: '全場', valWholeShared: '全場共用', valWholeTotal: '全場合計', tenThousand: '萬', valBreedHyLine: '海藍白', valFeedProductJiaJ: '蛋雞嘉J殼好', valExpUtilities: '水電瓦斯', valExpRepair: '設備維修', valExpVaccine: '防疫疫苗/藥品', valExpPackaging: '包材耗材', valExpSalary: '人事薪資/津貼', valExpFuel: '油資運費', valExpTax: '稅費規費', valExpOther: '其他雜支', valPayCash: '零用金/現金', valPayFarmAssoc: '農會轉帳', valPayTransfer: '匯款', valPayCheck: '支票', valPayAccountDebit: '賬戶扣款', valPayEggDeduct: '蛋款扣除', valPayFeedDeduct: '飼料款扣除', valIncCulledHen: '淘汰雞出售', valIncManure: '雞糞出售', valIncSubsidy: '補助款', valIncRent: '租金收入', valIncInterest: '利息收入', valIncScrap: '廢品出售', valIncOther: '其他收入', valRetailOther: '散客/其他', valHouseGood: '良好', valHouseNormal: '正常', valHousePastCull: '已過淘汰日', valHouseCullSoon: '即將淘汰', valHouseLowLay: '產蛋偏低', valHouseCulled: '已淘汰',
     hrEmployees: '員工',
     hrAddEmployee: '＋ 新增員工',
     hrAttendanceEntry: '出勤登錄（管理者）',
@@ -2339,7 +2353,7 @@ const I18N = {
     wxRainHint: "降雨警示以逐小時預報判斷：提前窗內當日的降雨機率與累計雨量同時達到門檻才警示。",
     wxErrParams: "天氣參數不正確，請檢查座標與門檻數值",
     wxErrOrder: "紅色門檻須比警告門檻更嚴格，不可相等（陣風與高溫較高、低溫較低）",
-    errNameInUse: '員工姓名重複，請確認', errAccountInUse: '此帳號已綁定其他員工', errPendingApproval: '帳號待審核，請聯絡管理者', errAccountDisabled: '此帳號已停用，請聯絡管理者', errPaymentRequired: '請選擇付款方式', errSystemUnavailable: '系統暫時無法處理，請稍後再試或聯絡管理者', errDuplicateRecord: '資料重複，請確認後再試', logReloginAllDevices: '全裝置需重新登入', logDisabledSessionsRevoked: '已停用並撤銷全部登入（紀錄保留供稽核參照）', logNoNumber: '無單號', logCull: '淘汰', settleCustomerScope: "結算對象", settleWholeFarm: "全場（不分客戶）", settleCustomerHint: "分客戶結算只計該客戶銷售與該客戶預存；全場結算與分客戶結算不可同週並存。", voidSettlement: "作廢結算", voidSettlementReason: "作廢理由（必填）", confirmVoidSettlement: "確定作廢 {start} ~ {end} 的結算？作廢後將沖回預存扣抵，可重新結算存檔。", settlementVoided: "結算已作廢，可重新結算存檔", valVoided: "已作廢", depositCustomer: "預存對象", depositAdjust: "預存調整（管理者）", depositAdjustAmount: "調整金額（可負數）", depositAdjustHint: "正數增加預存、負數減少預存；調整會留下紀錄。", depositAdjustReason: "調整理由（必填）", depositAdjustSave: "送出調整", depositAdjusted: "預存調整已登錄", depositAdjustTarget: "調整對象", depositTransferTo: "轉移至", depositTransfer: "轉移預存", depositTransferred: "預存轉移已登錄", depositFillBalance: "帶入全部餘額", errAdjustAmountZero: "調整金額不可為 0，請填寫要增加或減少的金額；轉移請用下方轉移功能", errTransferAmount: "轉移金額必須大於 0", confirmDepositTransfer: "確定將 {from} 的預存 ${amount} 轉移至 {to}？", actTransferDeposit: "預存轉移", logDepositTransfer: "預存轉移", checkStatus: "支票狀態", checkPending: "待兌現", checkCleared: "已兌現", checkBounced: "已退票", checkBounceReason: "退票理由（必填）", confirmCheckStatus: "確定將支票 {no} 狀態改為「{status}」？退票將扣回預存，取消退票將沖回。", checkStatusSaved: "支票狀態已更新", correctCheck: "更正支票", correctCheckSave: "儲存更正", checkCorrected: "支票已更正", actCorrectDepositCheck: "預存支票更正", correctionReason: "更正理由", correctionReasonPrompt: "此資料已封存/結算。請填寫更正理由（管理者）後再送出：", errPeriodLocked: "此資料已封存/結算，不可直接修改；請管理者填寫更正理由後以更正流程處理", errCorrectionReasonRequired: "請填寫更正理由", errAlreadyVoided: "該結算已作廢", actVoidWeeklySettlement: "結算作廢", actAdjustDeposit: "預存調整", actUpdateCheckStatus: "支票狀態更新", logVoided: "已作廢", logCheckBounced: "退票", logDepositAdjust: "預存調整", logCorrection: "更正", driver: '司機', driverEmpty: '未填', codeMiscVendor: '雜項廠商／對象', vendorManualAdd: '手動新增…', vendorManualRequired: '請輸入新廠商／對象', depositAllCustomers: '全部客戶（加總）', errSelectDepositCustomer: '請先選擇預存對象（全部客戶加總僅供查看）', checksUnit: '張', checkInfo: '支票資訊', checksTotal: '支票總計', payNotRecorded: '未登錄', savePayment: '儲存付款方式', paymentSaved: '付款方式已儲存', weekStart: '週起', weekEnd: '週迄', vendorEmpty: '（未填）', confirmCheckDuePast: '支票到期日 {date} 已是過去日期，確定年份沒填錯嗎？仍要儲存嗎？',
+    errNameInUse: '員工姓名重複，請確認', errAccountInUse: '此帳號已綁定其他員工', errPendingApproval: '帳號待審核，請聯絡管理者', errAccountDisabled: '此帳號已停用，請聯絡管理者', errPaymentRequired: '請選擇付款方式', errSystemUnavailable: '系統暫時無法處理，請稍後再試或聯絡管理者', errDuplicateRecord: '資料重複，請確認後再試', logReloginAllDevices: '全裝置需重新登入', logDisabledSessionsRevoked: '已停用並撤銷全部登入（紀錄保留供稽核參照）', logNoNumber: '無單號', logCull: '淘汰', settleCustomerScope: "結算對象", settleWholeFarm: "全場（不分客戶）", settleCustomerHint: "分客戶結算只計該客戶銷售與該客戶預存；全場結算與分客戶結算不可同週並存。", voidSettlement: "作廢結算", voidSettlementReason: "作廢理由（必填）", confirmVoidSettlement: "確定作廢 {start} ~ {end} 的結算？作廢後將沖回預存扣抵，可重新結算存檔。", settlementVoided: "結算已作廢，可重新結算存檔", valVoided: "已作廢", depositCustomer: "預存對象", depositAdjust: "預存調整（管理者）", depositAdjustAmount: "調整金額（可負數）", depositAdjustHint: "正數增加預存、負數減少預存；調整會留下紀錄。", depositAdjustReason: "調整理由（必填）", depositAdjustSave: "送出調整", depositAdjusted: "預存調整已登錄", depositAdjustTarget: "調整對象", depositTransferTo: "轉移至", depositTransfer: "轉移預存", depositTransferred: "預存轉移已登錄", depositFillBalance: "帶入全部餘額", errAdjustAmountZero: "調整金額不可為 0，請填寫要增加或減少的金額；轉移請用下方轉移功能", errTransferAmount: "轉移金額必須大於 0", confirmDepositTransfer: "確定將 {from} 的預存 ${amount} 轉移至 {to}？", actTransferDeposit: "預存轉移", logDepositTransfer: "預存轉移", checkStatus: "支票狀態", checkPending: "待兌現", checkCleared: "已兌現", checkBounced: "已退票", checkBounceReason: "退票理由（必填）", confirmCheckStatus: "確定將支票 {no} 狀態改為「{status}」？退票將扣回預存，取消退票將沖回。", checkStatusSaved: "支票狀態已更新", correctCheck: "更正支票", correctCheckSave: "儲存更正", checkCorrected: "支票已更正", actCorrectDepositCheck: "預存支票更正", correctionReason: "更正理由", correctionReasonPrompt: "此資料已封存/結算。請填寫更正理由（管理者）後再送出：", errPeriodLocked: "此資料已封存/結算，不可直接修改；請管理者填寫更正理由後以更正流程處理", errCorrectionReasonRequired: "請填寫更正理由", errAlreadyVoided: "該結算已作廢", actVoidWeeklySettlement: "結算作廢", actAdjustDeposit: "預存調整", actUpdateCheckStatus: "支票狀態更新", logVoided: "已作廢", logCheckBounced: "退票", logDepositAdjust: "預存調整", logCorrection: "更正", driver: '司機', driverEmpty: '未填', codeMiscVendor: '廠商／對象', vendorManualAdd: '手動新增…', vendorManualRequired: '請輸入新廠商／對象', depositAllCustomers: '全部客戶（加總）', errSelectDepositCustomer: '請先選擇預存對象（全部客戶加總僅供查看）', checksUnit: '張', checkInfo: '支票資訊', checksTotal: '支票總計', payNotRecorded: '未登錄', savePayment: '儲存付款方式', paymentSaved: '付款方式已儲存', weekStart: '週起', weekEnd: '週迄', vendorEmpty: '（未填）', confirmCheckDuePast: '支票到期日 {date} 已是過去日期，確定年份沒填錯嗎？仍要儲存嗎？',
     truncatedHint: "資料量超過顯示上限，本頁僅顯示最近 {n} 筆，較早資料未列入計算", truncatedHintFrom: "資料量超過顯示上限，本頁僅顯示 {from} 之後的資料，較早資料未列入計算", apiBuildMismatch: "前後端版本不一致，請重新整理或重新開啟 App 更新", errPayrollMismatch: "薪資金額與後端計算 ${serverValue} 不符，請重新整理人事頁後再結算", errUnknownField: "資料含不支援欄位（{field}），請重新整理後再送出", actRestoreDrill: "還原演練", actMigration: "資料庫遷移", actSchemaMigrationsBackfill: "版本登記補登", actCleanupTestData: "測試資料清理", actCleanup: "資料清理", sheetSchemaMigrations: "資料庫版本登記", sheetDatabase: "資料庫", modeDrill: "演練", logBackfill: "補登"
   },
   'vi': {
@@ -13559,6 +13573,13 @@ const codeItemOrigins = {};
 // 展開該組小項（同時只開一組），選完自動收合。含目前清單的
 // 大項標示「✓ 目前清單」，有未儲存編輯的大項/小項加橘點。
 let codeOpenGroup = null;
+// 標籤整段換行（v309）：以括號段、斜線段為單位包成 inline-block，
+// 半欄寬度不足時整段移到下一行，不拆「（付款）」等詞組。
+function codeLabelHtml(text) {
+  const parts = String(text).match(/[^（(／/]+[／/]?|[（(][^）)]*[）)]/g) || [String(text)];
+  return parts.map(part =>
+    '<span class="code-label-seg">' + escapeHtml(part) + '</span>').join('');
+}
 function buildCodeListSelect() {
   if (guardClear(userRole === 'admin', ['codeListSelect'])) { return; }
   const box = $('codeListSelect');
@@ -13576,23 +13597,23 @@ function buildCodeListSelect() {
       '" data-code-group-toggle="' + gi +
       '" aria-expanded="' + (open ? 'true' : 'false') + '"' +
       (hasCurrent ? ' aria-current="true"' : '') + '">' +
-      '<span class="code-group-name">' + escapeHtml(t(g.title)) +
+      '<span class="code-group-name">' + codeLabelHtml(t(g.title)) +
       (groupDirty ? ' <span class="code-dirty-dot">●</span>' : '') + '</span>' +
       (hasCurrent ? '<span class="code-group-current">✓ ' +
-        escapeHtml(t(CODE_LIST_LABELS[currentCodeKey])) + '</span>' : '') +
+        codeLabelHtml(t(CODE_LIST_LABELS[currentCodeKey])) + '</span>' : '') +
       '<span class="code-group-arrow" aria-hidden="true">' +
       (open ? '▾' : '▸') + '</span></button></div>';
   };
   const bodyHtml = g =>
     '<div class="code-group-body"><div class="code-group-body-title">▾ ' +
-    escapeHtml(t(g.title)) + '</div><div class="code-pick-grid">' +
+    codeLabelHtml(t(g.title)) + '</div><div class="code-pick-grid">' +
     g.keys.map(k => {
       const active = k === currentCodeKey;
       const dirty = !!codeDirtyKeys[k];
       return '<button type="button" class="code-pick-btn' +
         (active ? ' active' : '') + '" data-code-pick="' + escapeHtml(k) +
         '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
-        (active ? '✓ ' : '') + escapeHtml(t(CODE_LIST_LABELS[k])) +
+        (active ? '✓ ' : '') + codeLabelHtml(t(CODE_LIST_LABELS[k])) +
         (dirty ? ' <span class="code-dirty-dot">●</span>' : '') +
         '</button>';
     }).join('') + '</div></div>';
@@ -13648,8 +13669,12 @@ function renderCodeItems() {
   const curGroup = CODE_LIST_GROUPS.find(g => g.keys.indexOf(currentCodeKey) >= 0);
   const curPath = (curGroup ? t(curGroup.title) + ' › ' : '') +
     t(CODE_LIST_LABELS[currentCodeKey]);
-  $('codeItemsTitle').textContent = t('codeCurrentItems',
-    { name: curPath, n: items.length });
+  const titleTmpl = t('codeCurrentItems', { name: '\u0001', n: items.length });
+  const titleParts = titleTmpl.split('\u0001');
+  $('codeItemsTitle').innerHTML = escapeHtml(titleParts[0] || '') +
+    codeLabelHtml(curPath) +
+    '<span class="code-label-seg">' +
+    escapeHtml(titleParts.slice(1).join('')) + '</span>';
   $('newCodeItem').placeholder = t('codeNewPlaceholder',
     { name: t(CODE_LIST_LABELS[currentCodeKey]) });
   $('codeDirty').classList.toggle('hidden', !codeDirtyKeys[currentCodeKey]);
