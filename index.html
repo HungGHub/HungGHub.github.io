@@ -1399,8 +1399,13 @@
   <!-- 批次 -->
   <div id="subBatch" class="hidden">
     <div class="card">
-      <h2 data-i18n="batchList">批次總覽</h2>
-      <div id="batchCards"></div>
+      <div class="collapse-head">
+        <h2 data-i18n="batchList">批次總覽</h2>
+        <button class="collapse-toggle" type="button" data-collapse="batchListBody" aria-expanded="false">▸ 展開</button>
+      </div>
+      <div class="collapse-body hidden" id="batchListBody">
+        <div id="batchCards"></div>
+      </div>
     </div>
     <div class="card">
       <div class="collapse-head">
@@ -2175,7 +2180,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v318';
+const APP_VERSION = 'v319';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -3969,6 +3974,7 @@ let hrData = null; // 人事資料（宣告提前：啟動 applyPermissions 即�
 let hrAttFormState = null;
 let hrAttClearNext = false;
 let editingTransferId = ''; // 移入編輯中的紀錄 id（空字串=新增）
+let transferShowCount = 20; // 最近移入先顯示 20 筆（2026-12-23 使用者要求）
 // 天氣卡狀態（宣告提前：啟動 applyPermissions/clearCachedData 即需存取）
 let weatherParams = null;
 let weatherData = null;
@@ -5790,7 +5796,7 @@ function renderTransfers() {
     return;
   }
   const admin = isTransferAdmin();
-  box.innerHTML = list.map(tr => {
+  box.innerHTML = list.slice(0, transferShowCount).map(tr => {
     const lines = [
       subLine('transferHouse',
         escapeHtml(transferHouseLabel(tr.house))),
@@ -5819,7 +5825,16 @@ function renderTransfers() {
           escapeHtml(t('delete')) + '</button></div>'
         : '') +
       '</div>';
-  }).join('');
+  }).join('') +
+    (list.length > transferShowCount
+      ? '<button class="secondary" id="transferMoreBtn" style="margin-top:10px">' +
+        '＋ ' + escapeHtml(t('showMore')) + '（' + transferShowCount +
+        ' / ' + list.length + '）</button>' : '');
+  const trMore = $('transferMoreBtn');
+  if (trMore) trMore.onclick = () => {
+    transferShowCount += 20;
+    renderTransfers();
+  };
   box.querySelectorAll('[data-edit-transfer]').forEach(btn => {
     btn.addEventListener('click', () =>
       startEditTransfer(btn.dataset.editTransfer));
