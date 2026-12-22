@@ -12,7 +12,7 @@
      （僅 HTTP 標頭有效），GitHub Pages 無法設標頭，故不列；
      改以下方 frame-busting script 防 iframe 嵌入（clickjacking）。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -719,6 +719,50 @@
   }
   #reportView { padding-bottom: 10px; }
   .shared-note { font-size: 15px; color: var(--muted); margin-top: 10px; overflow-wrap: break-word; }
+
+  /* 單據圖檔（v256）：護眼大字、觸控 >=44px、手機寬不溢出 */
+  .doc-picker { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .doc-picker h3 { font-size: 18px; margin-bottom: 6px; color: var(--green-dark); }
+  .doc-hint { font-size: 15px; color: var(--muted); overflow-wrap: break-word; }
+  .doc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .doc-actions button, .doc-thumb-actions button, .doc-panel-actions button {
+    min-height: 44px; font-size: 17px; font-weight: 600; padding: 10px 16px;
+    border: 1px solid var(--green); border-radius: 12px; background: #fff;
+    color: var(--green-dark); cursor: pointer; }
+  .doc-actions button:disabled, .doc-thumb-actions button:disabled { opacity: .55; }
+  .doc-count-line { font-size: 16px; font-weight: 700; margin-top: 10px; }
+  .doc-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 10px; }
+  .doc-thumb { border: 1px solid var(--border); border-radius: 12px; padding: 8px; min-width: 0; background: #fff; }
+  .doc-thumb img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; display: block; cursor: pointer; }
+  .doc-thumb-name { font-size: 15px; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+  .doc-thumb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .doc-thumb-actions button { flex: 1 1 auto; padding: 10px 8px; }
+  .doc-thumb-actions button.doc-danger { border-color: #dc2626; color: #dc2626; }
+  .doc-pending { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--warn-bg); color: var(--warn-text); font-size: 16px; overflow-wrap: break-word; }
+  .doc-pending button { min-height: 44px; width: 100%; margin-top: 10px; font-size: 17px; font-weight: 700;
+    border: 1px solid var(--warn-text); border-radius: 12px; background: #fff; color: var(--warn-text); cursor: pointer; }
+  .doc-ocr { margin-top: 12px; padding: 12px; border: 1.5px solid var(--green); border-radius: 12px; background: #f0fdf4; }
+  .doc-ocr h4 { font-size: 18px; margin-bottom: 6px; color: var(--green-dark); }
+  .doc-ocr-row { display: block; padding: 10px 0; border-top: 1px dashed var(--border); font-size: 16px; cursor: pointer; }
+  .doc-ocr-row input[type="checkbox"] { width: 24px; height: 24px; vertical-align: middle; margin-right: 8px; }
+  .doc-ocr-row .doc-ocr-label { font-weight: 700; }
+  .doc-ocr-row .doc-ocr-vals { display: block; margin: 4px 0 0 32px; overflow-wrap: anywhere; }
+  .doc-ocr details { margin-top: 10px; font-size: 15px; }
+  .doc-ocr details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  .doc-ocr pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; margin-top: 6px; }
+  .doc-count-btn { margin-top: 8px; }
+  .doc-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.55);
+    display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 14px; }
+  .doc-panel { background: #fff; border-radius: 16px; padding: 16px; width: 100%; max-width: 560px;
+    max-height: calc(100vh - 28px); overflow-y: auto; }
+  .doc-panel h3 { font-size: 20px; color: var(--green-dark); margin-bottom: 8px; }
+  .doc-panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .doc-panel-actions button { flex: 1 1 auto; }
+  .doc-full { position: fixed; inset: 0; z-index: 210; background: rgba(0,0,0,.92);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
+  .doc-full img { max-width: 100%; max-height: calc(100vh - 90px); object-fit: contain; }
+  .doc-full button { min-height: 44px; margin-top: 12px; font-size: 17px; font-weight: 700;
+    padding: 10px 24px; border: none; border-radius: 12px; background: #fff; color: var(--text); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -938,6 +982,7 @@
         <span id="saleEst">—</span>
       </div>
       <div class="sub" id="salePriceInfo" style="font-size:15px;color:var(--muted);margin-top:6px"></div>
+      <div id="saleDocMount"></div>
     </div>
     <button class="primary" id="saveSaleBtn" data-i18n="saveSale">登錄銷售</button>
     <div class="card" style="margin-top:14px">
@@ -1042,6 +1087,7 @@
         <span data-i18n="estAmount">預估金額</span>
         <span id="feedEst">—</span>
       </div>
+      <div id="feedDocMount"></div>
     </div>
     <button class="primary" id="saveFeedBtn" data-i18n="saveFeed">登錄飼料</button>
     <div class="card" style="margin-top:14px">
@@ -1117,6 +1163,7 @@
         <span data-i18n="note">備註</span>
         <textarea class="field-input" id="expenseNote" rows="3"></textarea>
       </label>
+      <div id="miscDocMount"></div>
     </div>
     <button class="primary" id="saveExpenseBtn" data-i18n="saveExpense">登錄支出</button>
     <div class="card" style="margin-top:14px">
@@ -1843,12 +1890,13 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v255';
+const APP_VERSION = 'v256';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v20-rename-count-all';
 let apiBuildSeen = '';
 
 const I18N = {
   'zh-TW': {
+    docDocuments: "單據", docCount: "單據 {n} 張", docTakePhoto: "拍照", docPickAlbum: "從相簿選", docSelected: "已選 {n} / {max} 張", docHint: "每筆最多 {max} 張，儲存紀錄後自動上傳", docAddHint: "可拍照或從相簿多選補傳", docRemove: "移除", docRecognize: "辨識", docRecognizing: "辨識中…", docOcrTitle: "辨識結果確認", docOcrHint: "請逐欄確認後勾選帶入，不會自動覆寫，也不會自動儲存", docOcrValue: "辨識值", docCurrentValue: "目前表單值", docApplyChecked: "帶入勾選欄位", docOcrRaw: "辨識原文", docOcrFailed: "辨識失敗，可手動填寫", docOcrNoFields: "未辨識到可帶入欄位，可查看原文或手動填寫", docOcrApplied: "已帶入勾選欄位，請確認後再儲存", docOcrNoneChecked: "未勾選任何欄位", docTooMany: "最多 {max} 張，已忽略超出部分", docHeicUnsupported: "此圖片格式無法讀取（可能為 HEIC），請改用 JPG 再選", docImageUnreadable: "此圖片無法讀取，請改用 JPG 再選", docCompressFailed: "圖片處理失敗，請改用較小的 JPG", docTooLarge: "圖片壓縮後仍超過上限，請改用較小的圖片", docUploading: "上傳單據中…", docUploaded: "單據已上傳 {n} 張", docUploadFailed: "紀錄已儲存，但單據上傳失敗（剩 {n} 張），請按重試上傳，勿重複儲存紀錄", docRetryUpload: "重試上傳單據", docQueuedOffline: "紀錄已存在手機待送出；單據需連線、紀錄送出後再補傳。單據圖只保留在目前頁面，重新整理會遺失", docPendingUpload: "待上傳單據 {n} 張", docNoDocuments: "尚無單據", docLoading: "載入單據中…", docLoadFailed: "單據載入失敗，請稍後再試", docDeleteReason: "刪除單據原因（管理者）", docDeleted: "單據已刪除", docDeleteFailed: "單據刪除失敗", docClose: "關閉", docUploadNow: "上傳單據", docUploadPanelFailed: "單據上傳失敗（剩 {n} 張），請按重試上傳",
     capacityWarning: '容量維護提醒：', errBrokenDeductionMissing: '破蛋扣款參數缺失或不正確，請管理者至設定頁參數重新設定', errCapacityOrRange: '寫入失敗（容量或範圍錯誤），請聯絡管理者檢查工作表容量', errIdempotencyPending: '前次相同登錄可能已寫入但回應中斷，請先確認最近紀錄是否已有該筆，勿直接重送', errIdempotencyUnavailable: '登錄尚未寫入，請稍後以相同內容再試', errInvalidChecks: '支票清單格式不正確，請確認支票號碼、到期日與金額後再試', auditLoadOlder: '載入更早紀錄', auditTotalCount: '共 {n} 筆紀錄', actCapacityExtend: '容量自動延伸', actCapacitySlot: '槽位自動擴充', actCapacityExtendFailed: '容量延伸失敗', actSheetPermanent: '試算表永久化',
     appTitle: '振馨畜牧場管理系統', languageLabel: '語言', personalSettings: '個人設定',
     manualInput: '手動輸入', feedGroupInfo: '進貨資料', feedGroupSpecial: '特配', feedGroupAmount: '金額', opsParams: '營運參數', systemUsage: '系統用量', hrEmployeeSettings: '員工設定',
@@ -2131,6 +2179,7 @@ const I18N = {
     truncatedHint: "資料量超過顯示上限，本頁僅顯示最近 {n} 筆，較早資料未列入計算", truncatedHintFrom: "資料量超過顯示上限，本頁僅顯示 {from} 之後的資料，較早資料未列入計算", apiBuildMismatch: "前後端版本不一致，請重新整理或重新開啟 App 更新", errPayrollMismatch: "薪資金額與後端計算 ${serverValue} 不符，請重新整理人事頁後再結算", errUnknownField: "資料含不支援欄位（{field}），請重新整理後再送出", actRestoreDrill: "還原演練", actMigration: "資料庫遷移", actSchemaMigrationsBackfill: "版本登記補登", actCleanupTestData: "測試資料清理", actCleanup: "資料清理", sheetSchemaMigrations: "資料庫版本登記", sheetDatabase: "資料庫", modeDrill: "演練", logBackfill: "補登"
   },
   'vi': {
+    docDocuments: "Chứng từ", docCount: "Chứng từ {n} ảnh", docTakePhoto: "Chụp ảnh", docPickAlbum: "Chọn từ album", docSelected: "Đã chọn {n} / {max} ảnh", docHint: "Mỗi bản ghi tối đa {max} ảnh, tự tải lên sau khi lưu bản ghi", docAddHint: "Có thể chụp hoặc chọn nhiều ảnh từ album để bổ sung", docRemove: "Xóa", docRecognize: "Nhận dạng", docRecognizing: "Đang nhận dạng…", docOcrTitle: "Xác nhận kết quả nhận dạng", docOcrHint: "Hãy kiểm tra từng mục và đánh dấu để điền, không tự ghi đè, không tự lưu", docOcrValue: "Giá trị nhận dạng", docCurrentValue: "Giá trị hiện tại trong biểu mẫu", docApplyChecked: "Điền các mục đã chọn", docOcrRaw: "Văn bản gốc nhận dạng", docOcrFailed: "Nhận dạng thất bại, có thể nhập tay", docOcrNoFields: "Không nhận dạng được mục nào để điền, hãy xem văn bản gốc hoặc nhập tay", docOcrApplied: "Đã điền các mục đã chọn, hãy kiểm tra rồi lưu", docOcrNoneChecked: "Chưa chọn mục nào", docTooMany: "Tối đa {max} ảnh, phần vượt đã bị bỏ qua", docHeicUnsupported: "Không đọc được định dạng ảnh này (có thể là HEIC), hãy dùng JPG", docImageUnreadable: "Không đọc được ảnh này, hãy dùng JPG", docCompressFailed: "Xử lý ảnh thất bại, hãy dùng JPG nhỏ hơn", docTooLarge: "Ảnh sau khi nén vẫn vượt giới hạn, hãy dùng ảnh nhỏ hơn", docUploading: "Đang tải chứng từ…", docUploaded: "Đã tải lên {n} ảnh chứng từ", docUploadFailed: "Bản ghi đã lưu nhưng tải chứng từ thất bại (còn {n} ảnh), hãy bấm thử lại, đừng lưu lại bản ghi", docRetryUpload: "Thử tải chứng từ lại", docQueuedOffline: "Bản ghi đã lưu trên điện thoại chờ gửi; chứng từ cần mạng và sẽ bổ sung sau khi bản ghi được gửi. Ảnh chỉ giữ ở trang hiện tại, tải lại trang sẽ mất", docPendingUpload: "Chứng từ chờ tải {n} ảnh", docNoDocuments: "Chưa có chứng từ", docLoading: "Đang tải chứng từ…", docLoadFailed: "Tải chứng từ thất bại, hãy thử lại sau", docDeleteReason: "Lý do xóa chứng từ (quản trị viên)", docDeleted: "Đã xóa chứng từ", docDeleteFailed: "Xóa chứng từ thất bại", docClose: "Đóng", docUploadNow: "Tải chứng từ", docUploadPanelFailed: "Tải chứng từ thất bại (còn {n} ảnh), hãy bấm thử lại",
     capacityWarning: 'Cảnh báo bảo trì dung lượng: ', errBrokenDeductionMissing: 'Tham số khấu trừ trứng vỡ bị thiếu hoặc không đúng; quản trị viên vui lòng đặt lại trong Cài đặt', errCapacityOrRange: 'Ghi thất bại (lỗi dung lượng hoặc phạm vi); vui lòng liên hệ quản trị viên', errIdempotencyPending: 'Lần đăng ký giống trước có thể đã được ghi nhưng phản hồi bị gián đoạn. Hãy kiểm tra hồ sơ gần đây xem đã có mục này chưa; đừng gửi lại ngay', errIdempotencyUnavailable: 'Đăng ký chưa được ghi. Vui lòng thử lại sau với cùng nội dung', errInvalidChecks: 'Danh sách séc không đúng định dạng. Kiểm tra số séc, ngày đến hạn và số tiền rồi thử lại', auditLoadOlder: 'Tải bản ghi cũ hơn', auditTotalCount: 'Tổng {n} bản ghi', actCapacityExtend: 'Tự động mở rộng dung lượng', actCapacitySlot: 'Tự động thêm vị trí thống kê', actCapacityExtendFailed: 'Mở rộng dung lượng thất bại', actSheetPermanent: 'Bảo trì bảng tính lâu dài',
     appTitle: 'Hệ thống quản lý trang trại chăn nuôi Zhenxin', languageLabel: 'Ngôn ngữ', personalSettings: 'Cài đặt cá nhân',
     manualInput: 'Nhập thủ công', feedGroupInfo: 'Thông tin nhập hàng', feedGroupSpecial: 'Đặc biệt', feedGroupAmount: 'Số tiền', opsParams: 'Thông số vận hành', systemUsage: 'Mức dùng hệ thống', hrEmployeeSettings: 'Cài đặt nhân viên',
@@ -2416,6 +2465,7 @@ const I18N = {
     truncatedHint: "Dữ liệu vượt giới hạn hiển thị; trang này chỉ hiện {n} mục gần nhất, dữ liệu cũ hơn không được tính", truncatedHintFrom: "Dữ liệu vượt giới hạn hiển thị; trang này chỉ hiện dữ liệu từ {from}, dữ liệu cũ hơn không được tính", apiBuildMismatch: "Phiên bản giao diện và máy chủ không khớp; hãy tải lại hoặc mở lại ứng dụng để cập nhật", errPayrollMismatch: "Số tiền lương không khớp với số máy chủ tính ${serverValue}; hãy tải lại trang nhân sự rồi quyết toán lại", errUnknownField: "Dữ liệu chứa trường không được hỗ trợ ({field}); hãy tải lại rồi gửi lại", actRestoreDrill: "Diễn tập khôi phục", actMigration: "Di chuyển cơ sở dữ liệu", actSchemaMigrationsBackfill: "Bổ sung đăng ký phiên bản", actCleanupTestData: "Dọn dữ liệu thử", actCleanup: "Dọn dữ liệu", sheetSchemaMigrations: "Đăng ký phiên bản cơ sở dữ liệu", sheetDatabase: "Cơ sở dữ liệu", modeDrill: "Diễn tập", logBackfill: "Bổ sung ghi chép"
   },
   'id': {
+    docDocuments: "Dokumen", docCount: "Dokumen {n} foto", docTakePhoto: "Ambil foto", docPickAlbum: "Pilih dari album", docSelected: "Terpilih {n} / {max} foto", docHint: "Maksimal {max} foto per catatan, otomatis diunggah setelah catatan disimpan", docAddHint: "Ambil foto atau pilih banyak dari album untuk melengkapi", docRemove: "Hapus", docRecognize: "Kenali", docRecognizing: "Mengenali…", docOcrTitle: "Konfirmasi hasil pengenalan", docOcrHint: "Periksa tiap kolom dan centang untuk mengisi, tidak menimpa otomatis dan tidak menyimpan otomatis", docOcrValue: "Nilai hasil kenali", docCurrentValue: "Nilai formulir saat ini", docApplyChecked: "Isi kolom tercentang", docOcrRaw: "Teks asli hasil kenali", docOcrFailed: "Pengenalan gagal, dapat diisi manual", docOcrNoFields: "Tidak ada kolom yang dikenali untuk diisi, lihat teks asli atau isi manual", docOcrApplied: "Kolom tercentang telah diisi, periksa lalu simpan", docOcrNoneChecked: "Belum ada kolom tercentang", docTooMany: "Maksimal {max} foto, kelebihan diabaikan", docHeicUnsupported: "Format gambar ini tidak dapat dibaca (mungkin HEIC), gunakan JPG", docImageUnreadable: "Gambar ini tidak dapat dibaca, gunakan JPG", docCompressFailed: "Pemrosesan gambar gagal, gunakan JPG yang lebih kecil", docTooLarge: "Gambar setelah dikompresi masih melebihi batas, gunakan gambar lebih kecil", docUploading: "Mengunggah dokumen…", docUploaded: "{n} foto dokumen terunggah", docUploadFailed: "Catatan tersimpan, tetapi unggah dokumen gagal (sisa {n} foto), tekan coba lagi, jangan simpan catatan lagi", docRetryUpload: "Coba unggah dokumen lagi", docQueuedOffline: "Catatan tersimpan di ponsel menunggu kirim; dokumen perlu koneksi dan dilengkapi setelah catatan terkirim. Foto hanya disimpan di halaman ini, memuat ulang akan hilang", docPendingUpload: "Dokumen menunggu unggah {n} foto", docNoDocuments: "Belum ada dokumen", docLoading: "Memuat dokumen…", docLoadFailed: "Gagal memuat dokumen, coba lagi nanti", docDeleteReason: "Alasan menghapus dokumen (admin)", docDeleted: "Dokumen dihapus", docDeleteFailed: "Gagal menghapus dokumen", docClose: "Tutup", docUploadNow: "Unggah dokumen", docUploadPanelFailed: "Unggah dokumen gagal (sisa {n} foto), tekan coba lagi",
     capacityWarning: 'Peringatan pemeliharaan kapasitas: ', errBrokenDeductionMissing: 'Parameter potongan telur pecah hilang atau tidak benar; admin harus mengatur ulang di Pengaturan', errCapacityOrRange: 'Penulisan gagal (kesalahan kapasitas atau rentang); hubungi admin', errIdempotencyPending: 'Pendaftaran yang sama sebelumnya mungkin sudah tercatat tetapi respons terputus. Periksa catatan terbaru apakah sudah ada; jangan langsung kirim ulang', errIdempotencyUnavailable: 'Pendaftaran belum tercatat. Coba lagi nanti dengan isi yang sama', errInvalidChecks: 'Format daftar cek tidak benar. Periksa nomor cek, tanggal jatuh tempo, dan jumlahnya lalu coba lagi', auditLoadOlder: 'Muat catatan lebih lama', auditTotalCount: 'Total {n} catatan', actCapacityExtend: 'Perluasan kapasitas otomatis', actCapacitySlot: 'Penambahan slot statistik otomatis', actCapacityExtendFailed: 'Perluasan kapasitas gagal', actSheetPermanent: 'Pemeliharaan spreadsheet jangka panjang',
     appTitle: 'Sistem Manajemen Peternakan Zhenxin', languageLabel: 'Bahasa', personalSettings: 'Pengaturan Pribadi',
     manualInput: 'Input manual', feedGroupInfo: 'Data penerimaan', feedGroupSpecial: 'Khusus', feedGroupAmount: 'Jumlah', opsParams: 'Parameter operasional', systemUsage: 'Penggunaan sistem', hrEmployeeSettings: 'Pengaturan karyawan',
@@ -2702,6 +2752,7 @@ const I18N = {
     truncatedHint: "Data melebihi batas tampilan; halaman ini hanya menampilkan {n} data terbaru, data lama tidak dihitung", truncatedHintFrom: "Data melebihi batas tampilan; halaman ini hanya menampilkan data sejak {from}, data lama tidak dihitung", apiBuildMismatch: "Versi tampilan dan server tidak sama; muat ulang atau buka kembali aplikasi untuk memperbarui", errPayrollMismatch: "Jumlah gaji tidak sama dengan hitungan server ${serverValue}; muat ulang halaman SDM lalu hitung lagi", errUnknownField: "Data berisi kolom yang tidak didukung ({field}); muat ulang lalu kirim lagi", actRestoreDrill: "Latihan pemulihan", actMigration: "Migrasi database", actSchemaMigrationsBackfill: "Pelengkapan registrasi versi", actCleanupTestData: "Pembersihan data uji", actCleanup: "Pembersihan data", sheetSchemaMigrations: "Registrasi versi database", sheetDatabase: "Database", modeDrill: "Latihan", logBackfill: "Catatan susulan"
   },
   'en': {
+    docDocuments: "Documents", docCount: "Documents: {n}", docTakePhoto: "Take photo", docPickAlbum: "Choose from album", docSelected: "Selected {n} / {max}", docHint: "Up to {max} photos per record; uploaded automatically after the record is saved", docAddHint: "Take photos or choose multiple from the album to add", docRemove: "Remove", docRecognize: "Recognize", docRecognizing: "Recognizing…", docOcrTitle: "Confirm recognition result", docOcrHint: "Check each field and tick to fill it in. Nothing is overwritten or saved automatically", docOcrValue: "Recognized value", docCurrentValue: "Current form value", docApplyChecked: "Fill ticked fields", docOcrRaw: "Recognized text", docOcrFailed: "Recognition failed; you can enter values manually", docOcrNoFields: "No fillable fields recognized; view the text or enter manually", docOcrApplied: "Ticked fields filled in; please check before saving", docOcrNoneChecked: "No fields ticked", docTooMany: "Maximum {max} photos; extras were ignored", docHeicUnsupported: "This image format cannot be read (it may be HEIC); please use JPG", docImageUnreadable: "This image cannot be read; please use JPG", docCompressFailed: "Image processing failed; please use a smaller JPG", docTooLarge: "Image is still over the limit after compression; please use a smaller image", docUploading: "Uploading documents…", docUploaded: "Uploaded {n} document photos", docUploadFailed: "Record saved, but document upload failed ({n} remaining). Tap retry; do not save the record again", docRetryUpload: "Retry document upload", docQueuedOffline: "Record is saved on this phone awaiting sending; documents need a connection and will be added after the record is sent. Photos are kept only on this page and will be lost on refresh", docPendingUpload: "{n} document photos pending upload", docNoDocuments: "No documents yet", docLoading: "Loading documents…", docLoadFailed: "Failed to load documents; please try again later", docDeleteReason: "Reason for deleting document (admin)", docDeleted: "Document deleted", docDeleteFailed: "Failed to delete document", docClose: "Close", docUploadNow: "Upload documents", docUploadPanelFailed: "Document upload failed ({n} remaining); tap retry",
     capacityWarning: 'Capacity maintenance warning: ', errBrokenDeductionMissing: 'The broken-egg deduction parameter is missing or invalid. An admin must reset it in Settings.', errCapacityOrRange: 'Write failed (capacity or range error). Contact an admin to check sheet capacity.', errIdempotencyPending: 'The previous identical entry may already have been saved, but the response was interrupted. Check recent records first; do not resend yet.', errIdempotencyUnavailable: 'The entry has not been saved yet. Please retry later with the same details.', errInvalidChecks: 'The check list is invalid. Check each check number, due date, and amount, then try again.', auditLoadOlder: 'Load older records', auditTotalCount: '{n} records in total', actCapacityExtend: 'Automatic capacity extension', actCapacitySlot: 'Automatic statistics slot expansion', actCapacityExtendFailed: 'Capacity extension failed', actSheetPermanent: 'Spreadsheet permanence maintenance',
     appTitle: 'Zhenxin Livestock Farm Management System', languageLabel: 'Language', personalSettings: 'Personal Settings',
     manualInput: 'Manual entry', feedGroupInfo: 'Delivery details', feedGroupSpecial: 'Special mix', feedGroupAmount: 'Amount', opsParams: 'Operations parameters', systemUsage: 'System usage', hrEmployeeSettings: 'Employee settings',
@@ -2988,6 +3039,7 @@ const I18N = {
     truncatedHint: "Data exceeds the display limit; this page shows only the latest {n} records, older data is not included", truncatedHintFrom: "Data exceeds the display limit; this page shows only data from {from} onward, older data is not included", apiBuildMismatch: "App and server versions differ; please reload or reopen the app to update", errPayrollMismatch: "Payroll amount does not match the server calculation ${serverValue}; reload the HR page and settle again", errUnknownField: "Data contains an unsupported field ({field}); please reload and submit again", actRestoreDrill: "Restore drill", actMigration: "Database migration", actSchemaMigrationsBackfill: "Version record backfill", actCleanupTestData: "Test data cleanup", actCleanup: "Data cleanup", sheetSchemaMigrations: "Database version records", sheetDatabase: "Database", modeDrill: "Drill", logBackfill: "Backfilled record"
   },
   'th': {
+    docDocuments: "เอกสาร", docCount: "เอกสาร {n} รูป", docTakePhoto: "ถ่ายรูป", docPickAlbum: "เลือกจากอัลบั้ม", docSelected: "เลือกแล้ว {n} / {max} รูป", docHint: "แต่ละรายการสูงสุด {max} รูป อัปโหลดอัตโนมัติหลังบันทึกรายการ", docAddHint: "ถ่ายรูปหรือเลือกหลายรูปจากอัลบั้มเพื่อเพิ่ม", docRemove: "ลบออก", docRecognize: "รู้จำ", docRecognizing: "กำลังรู้จำ…", docOcrTitle: "ยืนยันผลการรู้จำ", docOcrHint: "โปรดตรวจทีละช่องและติ๊กเพื่อเติม จะไม่เขียนทับหรือบันทึกอัตโนมัติ", docOcrValue: "ค่าที่รู้จำ", docCurrentValue: "ค่าในแบบฟอร์มปัจจุบัน", docApplyChecked: "เติมช่องที่ติ๊ก", docOcrRaw: "ข้อความต้นฉบับที่รู้จำ", docOcrFailed: "รู้จำไม่สำเร็จ สามารถกรอกเองได้", docOcrNoFields: "ไม่พบช่องที่เติมได้ โปรดดูข้อความต้นฉบับหรือกรอกเอง", docOcrApplied: "เติมช่องที่ติ๊กแล้ว โปรดตรวจก่อนบันทึก", docOcrNoneChecked: "ยังไม่ได้ติ๊กช่องใด", docTooMany: "สูงสุด {max} รูป ส่วนเกินถูกข้าม", docHeicUnsupported: "อ่านรูปแบบภาพนี้ไม่ได้ (อาจเป็น HEIC) โปรดใช้ JPG", docImageUnreadable: "อ่านภาพนี้ไม่ได้ โปรดใช้ JPG", docCompressFailed: "ประมวลผลภาพไม่สำเร็จ โปรดใช้ JPG ที่เล็กลง", docTooLarge: "ภาพหลังบีบอัดยังเกินขีดจำกัด โปรดใช้ภาพที่เล็กลง", docUploading: "กำลังอัปโหลดเอกสาร…", docUploaded: "อัปโหลดเอกสารแล้ว {n} รูป", docUploadFailed: "บันทึกรายการแล้ว แต่อัปโหลดเอกสารไม่สำเร็จ (เหลือ {n} รูป) โปรดกดลองอีกครั้ง อย่าบันทึกรายการซ้ำ", docRetryUpload: "ลองอัปโหลดเอกสารอีกครั้ง", docQueuedOffline: "รายการบันทึกในโทรศัพท์รอส่ง เอกสารต้องใช้เครือข่ายและจะเพิ่มหลังส่งรายการ รูปเก็บเฉพาะหน้านี้ รีเฟรชจะหาย", docPendingUpload: "เอกสารรออัปโหลด {n} รูป", docNoDocuments: "ยังไม่มีเอกสาร", docLoading: "กำลังโหลดเอกสาร…", docLoadFailed: "โหลดเอกสารไม่สำเร็จ โปรดลองภายหลัง", docDeleteReason: "เหตุผลลบเอกสาร (ผู้ดูแล)", docDeleted: "ลบเอกสารแล้ว", docDeleteFailed: "ลบเอกสารไม่สำเร็จ", docClose: "ปิด", docUploadNow: "อัปโหลดเอกสาร", docUploadPanelFailed: "อัปโหลดเอกสารไม่สำเร็จ (เหลือ {n} รูป) โปรดกดลองอีกครั้ง",
     capacityWarning: 'คำเตือนการบำรุงรักษาความจุ: ', errBrokenDeductionMissing: 'พารามิเตอร์หักไข่แตกขาดหายหรือไม่ถูกต้อง ผู้ดูแลต้องตั้งค่าใหม่ในหน้าตั้งค่า', errCapacityOrRange: 'เขียนข้อมูลไม่สำเร็จ (ข้อผิดพลาดด้านความจุหรือช่วง) โปรดติดต่อผู้ดูแล', errIdempotencyPending: 'รายการเดียวกันก่อนหน้านี้อาจถูกบันทึกแล้ว แต่การตอบกลับขาดหาย โปรดตรวจสอบรายการล่าสุดก่อน อย่าส่งซ้ำทันที', errIdempotencyUnavailable: 'รายการยังไม่ถูกบันทึก โปรดลองอีกครั้งภายหลังด้วยข้อมูลเดิม', errInvalidChecks: 'รูปแบบรายการเช็คไม่ถูกต้อง โปรดตรวจสอบเลขเช็ค วันครบกำหนด และจำนวนเงิน แล้วลองอีกครั้ง', auditLoadOlder: 'โหลดบันทึกที่เก่ากว่า', auditTotalCount: 'ทั้งหมด {n} รายการ', actCapacityExtend: 'ขยายความจุอัตโนมัติ', actCapacitySlot: 'เพิ่มช่องสถิติอัตโนมัติ', actCapacityExtendFailed: 'ขยายความจุไม่สำเร็จ', actSheetPermanent: 'บำรุงรักษาตารางระยะยาว',
     appTitle: 'ระบบจัดการฟาร์มปศุสัตว์ Zhenxin', languageLabel: 'ภาษา', personalSettings: 'การตั้งค่าส่วนตัว',
     manualInput: 'กรอกเอง', feedGroupInfo: 'ข้อมูลการรับสินค้า', feedGroupSpecial: 'สูตรพิเศษ', feedGroupAmount: 'จำนวนเงิน', opsParams: 'พารามิเตอร์การดำเนินงาน', systemUsage: 'การใช้ระบบ', hrEmployeeSettings: 'ตั้งค่าพนักงาน',
@@ -3273,6 +3325,7 @@ const I18N = {
     truncatedHint: "ข้อมูลเกินขีดจำกัดการแสดงผล หน้านี้แสดงเพียง {n} รายการล่าสุด ข้อมูลเก่ากว่าไม่ถูกรวมในการคำนวณ", truncatedHintFrom: "ข้อมูลเกินขีดจำกัดการแสดงผล หน้านี้แสดงเฉพาะข้อมูลตั้งแต่ {from} ข้อมูลเก่ากว่าไม่ถูกรวมในการคำนวณ", apiBuildMismatch: "เวอร์ชันแอปและเซิร์ฟเวอร์ไม่ตรงกัน โปรดโหลดใหม่หรือเปิดแอปอีกครั้งเพื่ออัปเดต", errPayrollMismatch: "ยอดเงินเดือนไม่ตรงกับที่เซิร์ฟเวอร์คำนวณ ${serverValue} โปรดโหลดหน้าบุคลากรใหม่แล้วสรุปอีกครั้ง", errUnknownField: "ข้อมูลมีช่องที่ไม่รองรับ ({field}) โปรดโหลดใหม่แล้วส่งอีกครั้ง", actRestoreDrill: "ซ้อมกู้คืนข้อมูล", actMigration: "ย้ายฐานข้อมูล", actSchemaMigrationsBackfill: "บันทึกเวอร์ชันย้อนหลัง", actCleanupTestData: "ล้างข้อมูลทดสอบ", actCleanup: "ล้างข้อมูล", sheetSchemaMigrations: "บันทึกเวอร์ชันฐานข้อมูล", sheetDatabase: "ฐานข้อมูล", modeDrill: "ซ้อม", logBackfill: "บันทึกย้อนหลัง"
   },
   'fil': {
+    docDocuments: "Mga dokumento", docCount: "Mga dokumento: {n}", docTakePhoto: "Kumuha ng larawan", docPickAlbum: "Pumili mula sa album", docSelected: "Napili {n} / {max}", docHint: "Hanggang {max} larawan bawat record; awtomatikong ia-upload pagkatapos i-save ang record", docAddHint: "Kumuha ng larawan o pumili ng marami mula sa album upang idagdag", docRemove: "Alisin", docRecognize: "Kilalanin", docRecognizing: "Kinikilala…", docOcrTitle: "Kumpirmahin ang resulta ng pagkilala", docOcrHint: "Suriin ang bawat field at lagyan ng tsek upang punan; walang awtomatikong mapapatungan o mase-save", docOcrValue: "Nakilalang halaga", docCurrentValue: "Kasalukuyang halaga sa form", docApplyChecked: "Punan ang mga naka-tsek na field", docOcrRaw: "Orihinal na tekstong nakilala", docOcrFailed: "Nabigo ang pagkilala; maaari mong ilagay nang manu-mano", docOcrNoFields: "Walang nakilalang field na mapupunan; tingnan ang teksto o ilagay nang manu-mano", docOcrApplied: "Napunan ang mga naka-tsek na field; suriin bago i-save", docOcrNoneChecked: "Walang naka-tsek na field", docTooMany: "Maximum {max} larawan; binalewala ang sobra", docHeicUnsupported: "Hindi mabasa ang format ng larawang ito (maaaring HEIC); gumamit ng JPG", docImageUnreadable: "Hindi mabasa ang larawang ito; gumamit ng JPG", docCompressFailed: "Nabigo ang pagproseso ng larawan; gumamit ng mas maliit na JPG", docTooLarge: "Lampas pa rin sa limitasyon ang larawan pagkatapos i-compress; gumamit ng mas maliit na larawan", docUploading: "Ina-upload ang mga dokumento…", docUploaded: "Na-upload ang {n} larawan ng dokumento", docUploadFailed: "Na-save ang record, ngunit nabigo ang pag-upload ng dokumento ({n} natitira). I-tap ang subukang muli; huwag i-save muli ang record", docRetryUpload: "Subukang i-upload muli ang dokumento", docQueuedOffline: "Naka-save ang record sa teleponong ito na naghihintay ipadala; kailangan ng koneksyon ang mga dokumento at idaragdag pagkatapos maipadala ang record. Ang mga larawan ay nasa pahinang ito lamang at mawawala kapag ni-refresh", docPendingUpload: "{n} larawan ng dokumento ang naghihintay i-upload", docNoDocuments: "Wala pang dokumento", docLoading: "Nilo-load ang mga dokumento…", docLoadFailed: "Nabigong i-load ang mga dokumento; subukan muli mamaya", docDeleteReason: "Dahilan ng pagbura ng dokumento (admin)", docDeleted: "Nabura ang dokumento", docDeleteFailed: "Nabigong burahin ang dokumento", docClose: "Isara", docUploadNow: "I-upload ang mga dokumento", docUploadPanelFailed: "Nabigo ang pag-upload ng dokumento ({n} natitira); i-tap ang subukang muli",
     capacityWarning: 'Babala sa pagpapanatili ng kapasidad: ', errBrokenDeductionMissing: 'Nawawala o mali ang parameter ng bawas sa basag na itlog; kailangang i-reset ito ng admin sa Settings', errCapacityOrRange: 'Nabigo ang pagsulat (error sa kapasidad o saklaw); makipag-ugnayan sa admin', errIdempotencyPending: 'Maaaring na-save na ang naunang kaparehong entry ngunit naputol ang tugon. Suriin muna ang mga kamakailang record; huwag munang ipadala ulit', errIdempotencyUnavailable: 'Hindi pa na-save ang entry. Subukan ulit mamaya gamit ang parehong detalye', errInvalidChecks: 'Hindi wasto ang listahan ng tseke. Suriin ang numero, due date, at halaga ng bawat tseke, pagkatapos ay subukan ulit', auditLoadOlder: 'I-load ang mas lumang records', auditTotalCount: 'Kabuuang {n} records', actCapacityExtend: 'Awtomatikong pagpapalawak ng kapasidad', actCapacitySlot: 'Awtomatikong pagdagdag ng statistics slot', actCapacityExtendFailed: 'Nabigo ang pagpapalawak ng kapasidad', actSheetPermanent: 'Pangmatagalang pagpapanatili ng spreadsheet',
     appTitle: 'Sistema ng Pamamahala ng Zhenxin Livestock Farm', languageLabel: 'Wika', personalSettings: 'Personal na Settings',
     manualInput: 'Manual na input', feedGroupInfo: 'Detalye ng delivery', feedGroupSpecial: 'Special mix', feedGroupAmount: 'Halaga', opsParams: 'Mga parameter ng operasyon', systemUsage: 'Paggamit ng sistema', hrEmployeeSettings: 'Settings ng empleyado',
@@ -4264,7 +4317,8 @@ const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   'deleteAttendance', 'dailySettle', 'savePayroll', 'saveAccount',
   'createAccount', 'deleteAccount', 'resetAccountPassword',
   'saveCodeList', 'saveDiscount', 'saveParams',
-  'voidWeeklySettlement', 'adjustDeposit', 'transferDeposit', 'updateCheckStatus']);
+  'voidWeeklySettlement', 'adjustDeposit', 'transferDeposit', 'updateCheckStatus',
+  'deleteDocument', 'ocrDocument']);
 async function api(action, payload, opts) {
   opts = opts || {};
   if (API_MODE === 'old' && WRITE_ACTIONS.has(action)) {
@@ -6700,6 +6754,8 @@ async function flushEntryQueue() {
         }
         if (!removeEntryQueueItem(item)) break;
         sent++;
+        await docAfterQueuedFlush(item.action,
+          item.payload && item.payload.clientId, result);
         cfg.slice(2).forEach(m => markDirty(m));
         if (item.action === 'saveSale' || item.action === 'savePrice') {
           saleContext = null;
@@ -6733,7 +6789,13 @@ async function flushEntryQueue() {
       }
     }
     if (sent > 0 && sameIdentity()) {
-      showBanner('ok', t('entryQueueSent', { n: sent }));
+      if (docFlushDocNotice) {
+        showBanner(docFlushDocNotice.kind, docFlushDocNotice.message,
+          { persistent: docFlushDocNotice.kind === 'error' });
+        docFlushDocNotice = null;
+      } else {
+        showBanner('ok', t('entryQueueSent', { n: sent }));
+      }
       scheduleStatsRefresh(10000);
     }
   } finally {
@@ -7369,6 +7431,7 @@ function applyPermissions() {
   if (tabAllowed('overview') && (weatherData || weatherLoadFailed)) {
     renderWeather();
   }
+  mountDocPickers(); // 單據元件依權限顯示/隱藏（v256）
 }
 let currentTab = 'report';
 let currentFinanceTab = 'settle';
@@ -7660,6 +7723,7 @@ function handleSessionExpired() {
   clearCachedData();
   clearSessionStorage();
   clearSessionDom();
+  docResetAll();
   showLogin();
   showBanner('error', t('sessionExpired'));
 }
@@ -7746,6 +7810,7 @@ async function doLogin() {
     lsSet(apiKey('zx_role'), userRole);
     currentUsername = data.username;
     permissions = data.permissions || { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
+    docResetAll();
     clearCachedData();
     lsSet(apiKey('zx_token'), token);
     lsSet(apiKey('zx_token_at'), String(Date.now()));
@@ -7756,6 +7821,7 @@ async function doLogin() {
     loadUserPrefs(); // 天氣收合/登錄子頁依此帳號偏好
     showBanner('', '');
     showReport();
+    loadDocumentConfig(); // 登入後查一次單據設定並快取（v256）
   } catch (err) {
     showBanner('error', errText(err));
     return;
@@ -8670,12 +8736,15 @@ function renderRecentFilter(key, containerId, filtered, amountOf) {
 }
 
 function recentRow(mainHtml, subLines, amtHtml, editType, recordId) {
+  const docType = { sale: 'sale', feed: 'feed',
+    expense: 'misc_expense', income: 'misc_income' }[editType];
   return '<div class="sale-row"><div style="min-width:0">' +
     '<div class="s-main">' + mainHtml + '</div>' +
     '<div class="s-sub">' +
     subLines.filter(Boolean).map(s => '<span>' + s + '</span>').join('') +
     '</div></div><div class="s-side">' +
     (amtHtml ? '<div class="s-amt">' + amtHtml + '</div>' : '') +
+    (docType ? docCountButtonHtml(docType, recordId) : '') +
     (userRole === 'admin'
       ? '<button class="ghost" data-edit-rec="' + escapeHtml(editType + ':' + recordId) + '">' +
         t('edit') + '</button>'
@@ -9151,7 +9220,7 @@ async function loadSaleContext() {
 }
 
 function buildSaleForm() {
-  if (guardClear(can('entry', 'sales'), ['recentSales', 'salesRecentFilter', 'salePriceInfo', 'saleCustomer', 'saleStatus'])) { saleContext = null; clearFormIn('subSales', []); if ($('saleEst')) $('saleEst').textContent = '—'; return; }
+  if (guardClear(can('entry', 'sales'), ['recentSales', 'salesRecentFilter', 'salePriceInfo', 'saleCustomer', 'saleStatus'])) { saleContext = null; clearFormIn('subSales', []); if ($('saleEst')) $('saleEst').textContent = '—'; mountDocPickers(); return; }
   if (!saleContext) return;
   if (!$('saleDate').value) {
     $('saleDate').value = inputDateStr(saleContext.serverDate);
@@ -9180,6 +9249,7 @@ function buildSaleForm() {
     ? t('todayPrice') + ' ' + saleContext.todayPrice + ' ' + t('pricePerJin') : '';
   updateSaleEst();
   renderRecentSales();
+  mountDocPickers();
 }
 
 function updateSaleEst() {
@@ -9215,6 +9285,7 @@ function renderRecentSales() {
     '$' + fmt(s.amount), 'sale', s.id)).join('')
     : '<div style="color:var(--muted)">' +
       t(all.length ? 'noRecordsInRange' : 'noSales') + '</div>';
+  docFillCounts($('recentSales'));
 }
 
 async function doSaveSale() {
@@ -9251,7 +9322,9 @@ async function doSaveSale() {
       result = await api('saveSale', Object.assign({}, payload, { confirmNoPrice: true }));
     }
     clearClientId('saveSale', payload);
-    showBanner('ok', t('saleSaved') + '（' +
+    const docRes = await docAfterFormSave('sale',
+      docEntityIdFromResult('saveSale', result));
+    if (!docSaveResultBanner(docRes)) showBanner('ok', t('saleSaved') + '（' +
       dispText(result.date || payload.date) + ' ' +
       dispText(result.customer || payload.customer) +
       ' $' + fmt(result.amount) + '）');
@@ -9263,7 +9336,10 @@ async function doSaveSale() {
     refreshStatsCaches().catch(() => {});
     await loadSaleContext();
   } catch (err) {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    if (err.code === 'QUEUED_OFFLINE' &&
+        docMarkQueued('sale', payload.clientId)) {
+      // 單據待傳提示已顯示（紀錄在離線佇列）
+    } else if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') {
       showBanner('error', err.detail && err.detail.kind === 'needAdmin'
         ? t('needAdmin') : t('noPermissionPage'));
@@ -9744,6 +9820,7 @@ function renderEggDeposit() {
     '<label class="field" for="depositNote"><span>' + t('note') +
     '</span><input id="depositNote" type="text" value="' +
     escapeHtml(form.note) + '"></label>' +
+    '<div id="depositDocMount"></div>' +
     '<button class="primary" id="depositSaveBtn" data-i18n="depositIn" ' +
     'style="margin-top:10px">' +
     t('depositIn') + '</button>' +
@@ -9819,12 +9896,16 @@ function renderEggDeposit() {
         '<span class="de-amount">' + (signed < 0 ? '-$' : '+$') +
         fmt(Math.abs(signed)) + '</span></div>' +
         (details.length ? '<div class="de-detail">' +
-          details.join('<br>') + '</div>' : '') + checkHtml + '</div>';
+          details.join('<br>') + '</div>' : '') + checkHtml +
+        (d.id ? '<div>' + docCountButtonHtml('deposit', d.id) + '</div>' : '') +
+        '</div>';
     }).join('') +
     (deposits.length > depositShowCount
       ? '<button class="secondary" id="depositMoreBtn" style="margin-top:10px">' +
         t('showMore') + '（' + depositShowCount + ' / ' + deposits.length +
         '）</button>' : '');
+  mountDocPickers();
+  docFillCounts($('eggDepositSection'));
   const depMore = $('depositMoreBtn');
   if (depMore) depMore.onclick = () => {
     depositShowCount += 10;
@@ -10096,6 +10177,8 @@ function renderEggDeposit() {
     try {
       const data = await api('saveDeposit', depositPayload);
       clearClientId('saveDeposit', depositPayload);
+      const docRes = await docAfterFormSave('deposit',
+        docEntityIdFromResult('saveDeposit', data));
       // 存入成功才清表單：立即清 DOM，重繪擷取到空白（新輸入仍保留）
       depositFormState = { method: depositMethod, cash: '', note: '',
         checks: [], adjust: form.adjust || {} };
@@ -10108,9 +10191,13 @@ function renderEggDeposit() {
         if (data && data.checks) salesStatsData.checks = data.checks;
         renderFinanceSections();
       }
-      showBanner('ok', t('depositSaved') + ' $' + fmt(amount));
+      if (!docSaveResultBanner(docRes)) {
+        showBanner('ok', t('depositSaved') + ' $' + fmt(amount));
+      }
     } catch (err) {
-      if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+      if (err.code === 'QUEUED_OFFLINE' &&
+          docMarkQueued('deposit', depositPayload.clientId)) {
+      } else if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
       else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermissionPage'));
       else if (err.code === 'VALIDATION') {
         showBanner('error', localizeValidation(err));
@@ -10275,6 +10362,8 @@ function renderWeeklySettlements(sales) {
             (st.status === v ? ' selected' : '') + '>' +
             (v === '待收款' ? t('pendingCollect') : t('settledPaid')) +
             '</option>').join('') + '</select></label>' +
+          (st.id ? '<div>' + docCountButtonHtml('settlement', st.id) +
+            '</div>' : '') +
           (userRole === 'admin'
             ? '<button class="secondary" data-void-settle="' +
               escapeHtml(ws) + '" data-void-id="' +
@@ -10294,6 +10383,7 @@ function renderWeeklySettlements(sales) {
     ? '<button class="secondary" id="settlementMoreBtn" style="margin-top:10px">' +
       t('showMoreWeeks') + '（' + settlementShowCount + ' / ' + starts.length +
       '）</button>' : '');
+  docFillCounts($('weeklySettlementCards'));
   const moreBtn = $('settlementMoreBtn');
   if (moreBtn) moreBtn.onclick = () => {
     settlementShowCount += 12;
@@ -10698,7 +10788,7 @@ async function loadFeedContext() {
 }
 
 function buildFeedForm() {
-  if (guardClear(can('entry', 'feed'), ['recentFeeds', 'feedsRecentFilter', 'feedVendor', 'feedProduct', 'feedStatus'])) { feedContext = null; clearFormIn('subFeed', []); if ($('feedEst')) $('feedEst').textContent = '—'; return; }
+  if (guardClear(can('entry', 'feed'), ['recentFeeds', 'feedsRecentFilter', 'feedVendor', 'feedProduct', 'feedStatus'])) { feedContext = null; clearFormIn('subFeed', []); if ($('feedEst')) $('feedEst').textContent = '—'; mountDocPickers(); return; }
   if (!feedContext) return;
   if (!$('feedDate').value) {
     $('feedDate').value = inputDateStr(feedContext.serverDate);
@@ -10722,6 +10812,7 @@ function buildFeedForm() {
   toggleSpecialFields();
   updateFeedEst();
   renderRecentFeeds();
+  mountDocPickers();
 }
 
 function toggleSpecialFields() {
@@ -10755,6 +10846,7 @@ function renderRecentFeeds() {
     '$' + fmt(f.amount), 'feed', f.id)).join('')
     : '<div style="color:var(--muted)">' +
       t(all.length ? 'noRecordsInRange' : 'noFeeds') + '</div>';
+  docFillCounts($('recentFeeds'));
 }
 
 async function doSaveFeed() {
@@ -10787,6 +10879,7 @@ async function doSaveFeed() {
     specialDeduction: num('feedSpecialDeduction'),
     recipe: $('feedRecipe').value.trim()
   };
+  payload.clientId = clientIdFor('saveFeed', payload);
   const btn = $('saveFeedBtn');
   setBtnBusy(btn, true, 'processing');
   showBanner('', '');
@@ -10801,7 +10894,9 @@ async function doSaveFeed() {
       result = await api('saveFeed', Object.assign({}, payload,
         { confirmDuplicate: true, confirmPriceJump: true }));
     }
-    showBanner('ok', t('feedSaved') + '（' +
+    const docRes = await docAfterFormSave('feed',
+      docEntityIdFromResult('saveFeed', result));
+    if (!docSaveResultBanner(docRes)) showBanner('ok', t('feedSaved') + '（' +
       dispText(result.date || payload.date) + ' ' +
       dispText(result.vendor || payload.vendor) +
       ' $' + fmt(result.amount) + '）');
@@ -10817,7 +10912,9 @@ async function doSaveFeed() {
     refreshStatsCaches().catch(() => {});
     await loadFeedContext();
   } catch (err) {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    if (err.code === 'QUEUED_OFFLINE' &&
+        docMarkQueued('feed', payload.clientId)) {
+    } else if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') {
       showBanner('error', err.detail && err.detail.kind === 'needAdmin'
         ? t('needAdmin') : t('noPermissionPage'));
@@ -11305,7 +11402,7 @@ function applyMiscForm(mode) {
 }
 
 function buildExpenseForm() {
-  if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter', 'expenseCategory', 'expenseHouse', 'expenseVendor', 'expensePayment', 'expenseStatus'])) { expenseContext = null; miscBuiltMode = null; clearFormIn('subExpense', []); return; }
+  if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter', 'expenseCategory', 'expenseHouse', 'expenseVendor', 'expensePayment', 'expenseStatus'])) { expenseContext = null; miscBuiltMode = null; clearFormIn('subExpense', []); mountDocPickers(); return; }
   if (!expenseContext || expenseMode !== 'expense') return;
   if (!$('expenseDate').value) {
     $('expenseDate').value = inputDateStr(expenseContext.serverDate);
@@ -11326,6 +11423,7 @@ function buildExpenseForm() {
   miscBuiltMode = 'expense';
   syncMiscCheckFields();
   renderRecentExpenses();
+  mountDocPickers();
 }
 
 function renderRecentExpenses() {
@@ -11347,6 +11445,7 @@ function renderRecentExpenses() {
     ? list.map(e => miscRecentRow(e, 'expense')).join('')
     : '<div style="color:var(--muted)">' +
       t(all.length ? 'noRecordsInRange' : 'noExpenses') + '</div>';
+  docFillCounts($('recentExpenses'));
 }
 
 function miscRecentRow(e, type) {
@@ -11399,7 +11498,9 @@ async function doSaveExpense() {
   try {
     const result = await api('saveExpense', payload);
     clearClientId('saveExpense', payload);
-    showBanner('ok', t('expenseSaved') + '（' +
+    const docRes = await docAfterFormSave('misc_expense',
+      docEntityIdFromResult('saveExpense', result));
+    if (!docSaveResultBanner(docRes)) showBanner('ok', t('expenseSaved') + '（' +
       dispText(result.date || payload.date) + ' ' +
       dispText(result.category || payload.category) +
       ' $' + fmt(result.amount) + '）');
@@ -11414,7 +11515,9 @@ async function doSaveExpense() {
     refreshStatsCaches().catch(() => {});
     await loadExpenseContext();
   } catch (err) {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    if (err.code === 'QUEUED_OFFLINE' &&
+        docMarkQueued('misc_expense', payload.clientId)) {
+    } else if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermissionPage'));
     else if (err.code === 'VALIDATION') {
       const kind = err.detail && err.detail.kind;
@@ -11667,6 +11770,7 @@ function setExpenseMode(mode) {
       typeof currentEntryTab !== 'undefined' && currentEntryTab === 'expense' &&
       typeof applyPageScroll === 'function')
     applyPageScroll('entry:expense:' + mode);
+  mountDocPickers(); // 雜項單據依模式切換，已選圖各自保留
   if (inc) loadIncomeContext(); else loadExpenseContext();
 }
 
@@ -11698,7 +11802,7 @@ async function loadIncomeContext() {
 }
 
 function buildIncomeForm() {
-  if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter', 'expenseCategory', 'expenseHouse', 'expenseVendor', 'expensePayment', 'expenseStatus'])) { incomeContext = null; miscBuiltMode = null; clearFormIn('subExpense', []); return; }
+  if (guardClear(can('entry', 'expense'), ['recentExpenses', 'expensesRecentFilter', 'expenseCategory', 'expenseHouse', 'expenseVendor', 'expensePayment', 'expenseStatus'])) { incomeContext = null; miscBuiltMode = null; clearFormIn('subExpense', []); mountDocPickers(); return; }
   if (!incomeContext || expenseMode !== 'income') return;
   if (!$('expenseDate').value) {
     $('expenseDate').value = inputDateStr(incomeContext.serverDate);
@@ -11721,6 +11825,7 @@ function buildIncomeForm() {
   miscBuiltMode = 'income';
   syncMiscCheckFields();
   renderRecentList(incomeContext.recentIncomes, 'noIncomes');
+  mountDocPickers();
 }
 
 function renderRecentList(list, emptyKey) {
@@ -11742,6 +11847,7 @@ function renderRecentList(list, emptyKey) {
     ? filtered.map(e => miscRecentRow(e, 'income')).join('')
     : '<div style="color:var(--muted)">' +
       t(all.length ? 'noRecordsInRange' : emptyKey) + '</div>';
+  docFillCounts($('recentExpenses'));
 }
 
 async function doSaveIncome() {
@@ -11776,7 +11882,9 @@ async function doSaveIncome() {
   try {
     const result = await api('saveIncome', payload);
     clearClientId('saveIncome', payload);
-    showBanner('ok', t('incomeSaved') + '（' +
+    const docRes = await docAfterFormSave('misc_income',
+      docEntityIdFromResult('saveIncome', result));
+    if (!docSaveResultBanner(docRes)) showBanner('ok', t('incomeSaved') + '（' +
       dispText(result.date || payload.date) + ' ' +
       dispText(result.category || payload.category) +
       ' $' + fmt(result.amount) + '）');
@@ -11791,7 +11899,9 @@ async function doSaveIncome() {
     refreshStatsCaches().catch(() => {});
     await loadIncomeContext();
   } catch (err) {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    if (err.code === 'QUEUED_OFFLINE' &&
+        docMarkQueued('misc_income', payload.clientId)) {
+    } else if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
     else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermissionPage'));
     else if (err.code === 'VALIDATION') {
       const kind = err.detail && err.detail.kind;
@@ -13257,6 +13367,982 @@ function settingsError(err) {
   } else showBanner('error', errText(err));
 }
 
+// ---------- 單據圖檔（v256）：拍照/相簿多圖、OCR 人工確認 ----------
+// 設定閘門：getDocumentConfig configured=false、查詢失敗或 ?api=old
+// 一律不顯示任何單據 UI，不干擾現行操作。表單型單據先留本機，
+// 業務紀錄儲存成功取得 id 後才逐張上傳；上傳失敗保留待傳圖與
+// 重試按鈕，不重複儲存業務紀錄。離線佇列時圖只留記憶體
+// （重新整理遺失），佇列送出成功後以 clientId 對應補傳。
+let docConfig = null; // null=未查/查詢失敗（隱藏）；{configured,...}
+let docConfigLoading = false;
+const docCountsCache = {}; // 'type:id' -> n
+let docFlushDocNotice = null; // 離線佇列補傳結果提示（蓋過佇列送出提示）
+
+const DOC_PERMS = {
+  sale: ['entry', 'sales'],
+  feed: ['entry', 'feed'],
+  misc_expense: ['entry', 'expense'],
+  misc_income: ['entry', 'expense'],
+  deposit: ['finance', 'deposit'],
+  settlement: ['finance', 'settle']
+};
+function docEnabled() {
+  return API_MODE !== 'old' && !!(docConfig && docConfig.configured);
+}
+function docEnabledFor(entityType) {
+  const perm = DOC_PERMS[entityType];
+  return docEnabled() && !!perm && can(perm[0], perm[1]);
+}
+function docMaxFiles() {
+  const n = docConfig && Number(docConfig.maxFiles);
+  return n > 0 ? Math.floor(n) : 10;
+}
+function docMaxBytes() {
+  const n = docConfig && Number(docConfig.maxBytes);
+  return n > 0 ? n : 2097152;
+}
+function docApiOrigin() {
+  try { return new URL(API_URL).origin; } catch (e) { return ''; }
+}
+
+function newDocPickerState(key, entityType, formKey) {
+  return {
+    key: key, entityType: entityType, formKey: formKey || null,
+    items: [], ocr: null, busy: false,
+    pendingEntityId: null, // 紀錄已儲存、上傳失敗待重試的 entityId
+    queuedClientId: null   // 紀錄在離線佇列待送出的 clientId
+  };
+}
+const docPickers = {
+  sale: newDocPickerState('sale', 'sale', 'sale'),
+  feed: newDocPickerState('feed', 'feed', 'feed'),
+  misc_expense: newDocPickerState('misc_expense', 'misc_expense', 'misc'),
+  misc_income: newDocPickerState('misc_income', 'misc_income', 'misc'),
+  deposit: newDocPickerState('deposit', 'deposit', 'deposit')
+};
+function docClearPicker(state) {
+  state.items.forEach(it => { if (it.url) URL.revokeObjectURL(it.url); });
+  state.items = [];
+  state.ocr = null;
+  state.pendingEntityId = null;
+  state.queuedClientId = null;
+}
+function docResetAll() {
+  Object.values(docPickers).forEach(docClearPicker);
+  docConfig = null;
+  Object.keys(docCountsCache).forEach(k => delete docCountsCache[k]);
+  docFlushDocNotice = null;
+  closeDocPanel();
+  mountDocPickers();
+}
+
+async function loadDocumentConfig() {
+  if (API_MODE === 'old' || !token || docConfigLoading || docConfig) return;
+  docConfigLoading = true;
+  const startToken = token;
+  try {
+    const data = await api('getDocumentConfig', {}, { noQueue: true });
+    if (token !== startToken) return; // 登出/切帳號後不套用舊結果
+    docConfig = data && typeof data === 'object' ? data : { configured: false };
+  } catch (err) {
+    if (token !== startToken) return;
+    docConfig = null; // 查詢失敗隱藏；下次登入再查
+    return;
+  } finally {
+    docConfigLoading = false;
+  }
+  if (!docEnabled()) { mountDocPickers(); return; }
+  // 設定在列表已渲染後才到：掛載表單元件並重繪列表帶入單據按鈕/張數
+  mountDocPickers();
+  if (saleContext && can('entry', 'sales')) renderRecentSales();
+  if (feedContext && can('entry', 'feed')) renderRecentFeeds();
+  if (expenseMode === 'income' && incomeContext && can('entry', 'expense')) {
+    renderRecentList(incomeContext.recentIncomes, 'noIncomes');
+  } else if (expenseContext && can('entry', 'expense')) {
+    renderRecentExpenses();
+  }
+  if (salesStatsData &&
+      (can('finance', 'settle') || can('finance', 'deposit'))) {
+    renderFinanceSections();
+  }
+}
+
+// 表單掛載點：sale/feed/misc 為靜態 DOM，deposit 隨 renderEggDeposit
+// 重繪（狀態存 docPickers，DOM 重建不遺失已選圖）。
+// 雜項依目前模式切 misc_income/misc_expense，兩模式已選圖各自保留。
+function mountDocPickers() {
+  const mounts = [
+    ['saleDocMount', docPickers.sale],
+    ['feedDocMount', docPickers.feed],
+    ['miscDocMount',
+      expenseMode === 'income' ? docPickers.misc_income
+        : docPickers.misc_expense],
+    ['depositDocMount', docPickers.deposit]
+  ];
+  mounts.forEach(([id, state]) => {
+    const el = $(id);
+    if (!el) return;
+    if (!docEnabledFor(state.entityType)) {
+      // 功能未啟用/無權限：不顯示；已啟用但權限被收回時清掉已選圖，
+      // 不留他人/無權限模組的圖在畫面上
+      if (docEnabled() && state.items.length) docClearPicker(state);
+      el.innerHTML = '';
+      return;
+    }
+    renderDocPicker(el, state, { hintKey: 'docHint' });
+  });
+}
+
+// ---------- 圖片壓縮：canvas 重編碼去 EXIF、長邊 <=2200、JPEG 0.85 ----------
+function docLoadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('DECODE')); };
+    img.src = url;
+  });
+}
+function docCanvasBlob(canvas, quality) {
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+}
+async function docCompressImage(file) {
+  const img = await docLoadImage(file);
+  const maxBytes = docMaxBytes();
+  let maxDim = 2200;
+  let quality = 0.85;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const scale = Math.min(1, maxDim /
+      Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; // PNG 透明底轉 JPEG 不變黑
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const blob = await docCanvasBlob(canvas, quality);
+    if (!blob) throw new Error('ENCODE');
+    if (blob.size <= maxBytes) return blob;
+    // 超過上限：先降品質，再降尺寸
+    if (quality > 0.5) quality = Math.max(0.45, quality - 0.13);
+    else maxDim = Math.round(maxDim * 0.75);
+    if (attempt === 7) {
+      const err = new Error('TOO_LARGE');
+      err.code = 'TOO_LARGE';
+      throw err;
+    }
+  }
+  throw new Error('ENCODE');
+}
+
+async function docAddFiles(state, fileList, opts, rerender) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const maxTotal = opts && opts.maxTotal ? opts.maxTotal() : docMaxFiles();
+  const room = Math.max(0, maxTotal - state.items.length);
+  if (files.length > room) {
+    showBanner('warn', t('docTooMany', { max: fmt(maxTotal) }));
+  }
+  state.busy = true;
+  rerender();
+  for (const file of files.slice(0, room)) {
+    try {
+      const blob = await docCompressImage(file);
+      state.items.push({
+        uid: newClientId(),
+        blob: blob,
+        url: URL.createObjectURL(blob),
+        name: String(file.name || 'document.jpg').replace(/\.[^.]*$/, '') + '.jpg',
+        ocrText: '', ocrFields: null, sortOrder: null
+      });
+    } catch (err) {
+      const isHeic = /heic|heif/i.test(file.type || '') ||
+        /\.(heic|heif)$/i.test(file.name || '');
+      showBanner('error', err && err.code === 'TOO_LARGE'
+        ? t('docTooLarge')
+        : isHeic ? t('docHeicUnsupported')
+        : err && err.message === 'DECODE' ? t('docImageUnreadable')
+        : t('docCompressFailed'));
+    }
+    rerender();
+  }
+  state.busy = false;
+  rerender();
+  if (state.key !== 'panel') mountDocPickers();
+  else if (docPanelState && docPanelState.picker === state) renderDocPanel();
+}
+
+// ---------- OCR 欄位對照（只顯示表單實際存在的欄位） ----------
+function docOcrFieldMap(formKey) {
+  if (formKey === 'sale') return [
+    { field: 'date', elId: 'saleDate', labelKey: 'date', kind: 'date' },
+    { field: 'normalBoxes', elId: 'saleNormal', labelKey: 'normalEggs', kind: 'number' },
+    { field: 'brokenBoxes', elId: 'saleBroken', labelKey: 'brokenEggs', kind: 'number' }
+  ];
+  if (formKey === 'feed') return [
+    { field: 'date', elId: 'feedDate', labelKey: 'feedDate', kind: 'date' },
+    { field: 'deliveryNo', elId: 'feedDeliveryNo', labelKey: 'deliveryNo', kind: 'text' },
+    { field: 'specialNo', elId: 'feedSpecialNo', labelKey: 'specialNo', kind: 'text' },
+    { field: 'unitPrice', elId: 'feedPrice', labelKey: 'unitPrice', kind: 'number' },
+    { field: 'weightKg', elId: 'feedWeight', labelKey: 'netWeight', kind: 'number' }
+  ];
+  if (formKey === 'misc') return [
+    { field: 'date', elId: 'expenseDate',
+      labelKey: expenseMode === 'income' ? 'incomeDate' : 'expenseDate',
+      kind: 'date' },
+    { field: 'amount', elId: 'expenseAmount', labelKey: 'expenseAmount', kind: 'number' }
+  ];
+  if (formKey === 'deposit') {
+    // 支票模式（現金欄隱藏）不帶入；金額只進現金金額欄
+    const cashArea = $('depositCashArea');
+    if (cashArea && cashArea.classList.contains('hidden')) return [];
+    return [
+      { field: 'amount', elId: 'depositAmount', labelKey: 'cashAmount', kind: 'number' }
+    ];
+  }
+  return [];
+}
+const DOC_OCR_LABELS = {
+  date: 'date', amount: 'amount', deliveryNo: 'deliveryNo',
+  specialNo: 'specialNo', checkNo: 'checkNo', weightKg: 'netWeight',
+  unitPrice: 'unitPrice', normalBoxes: 'normalEggs',
+  brokenBoxes: 'brokenEggs'
+};
+function docOcrApplyValue(kind, raw) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  if (kind === 'date') {
+    const m = String(raw).trim().match(/(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+    if (!m) return null;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 ||
+        dt.getDate() !== d) return null;
+    return y + '-' + String(mo).padStart(2, '0') + '-' +
+      String(d).padStart(2, '0');
+  }
+  if (kind === 'number') {
+    const n = Number(String(raw).replace(/,/g, ''));
+    return isFinite(n) && n >= 0 ? String(n) : null;
+  }
+  return String(raw).trim() || null;
+}
+function docCurrentIsEmpty(kind, value) {
+  const v = String(value == null ? '' : value).trim();
+  if (v === '') return true;
+  if (kind === 'number' && Number(v) === 0) return true; // 表單預設 0 視為未填
+  return false;
+}
+function docBlobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const s = String(reader.result || '');
+      resolve(s.slice(s.indexOf(',') + 1));
+    };
+    reader.onerror = () => reject(new Error('READ'));
+    reader.readAsDataURL(blob);
+  });
+}
+async function docRecognize(state, item, rerender) {
+  if (state.busy) return;
+  state.busy = true;
+  rerender();
+  try {
+    const imageBase64 = await docBlobToBase64(item.blob);
+    const data = await api('ocrDocument', {
+      entityType: state.entityType,
+      imageBase64: imageBase64,
+      mimeType: 'image/jpeg'
+    }, { noQueue: true });
+    const fields = (data && data.fields) || {};
+    item.ocrText = (data && data.text) || '';
+    item.ocrFields = fields;
+    const map = docOcrFieldMap(state.formKey);
+    const rows = [];
+    map.forEach(spec => {
+      const el = $(spec.elId);
+      if (!el) return; // 找不到的欄位不顯示
+      const applyVal = docOcrApplyValue(spec.kind, fields[spec.field]);
+      if (applyVal === null) return;
+      const current = el.value;
+      rows.push({
+        field: spec.field, elId: spec.elId, labelKey: spec.labelKey,
+        kind: spec.kind, ocrVal: applyVal, currentVal: current,
+        // 預設不勾選會覆寫既有非空值的欄位
+        checked: docCurrentIsEmpty(spec.kind, current)
+      });
+    });
+    state.ocr = {
+      uid: item.uid, text: item.ocrText, fields: fields, rows: rows
+    };
+    if (!rows.length && state.formKey) {
+      showBanner('warn', t('docOcrNoFields'));
+    }
+  } catch (err) {
+    if (err && err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else showBanner('error', t('docOcrFailed'));
+  } finally {
+    state.busy = false;
+    rerender();
+    if (state.key !== 'panel') mountDocPickers();
+    else if (docPanelState && docPanelState.picker === state) renderDocPanel();
+  }
+}
+function docApplyOcr(state, rerender) {
+  if (!state.ocr) return;
+  const chosen = state.ocr.rows.filter(r => r.checked);
+  if (!chosen.length) {
+    showBanner('warn', t('docOcrNoneChecked'));
+    return;
+  }
+  // 只在使用者按「帶入勾選欄位」時寫入；絕不自動覆寫、絕不自動儲存
+  chosen.forEach(r => {
+    const el = $(r.elId);
+    if (!el) return;
+    el.value = r.ocrVal;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  state.ocr = null;
+  rerender();
+  showBanner('ok', t('docOcrApplied'));
+}
+
+// ---------- 通用單據元件（JS 建立 DOM） ----------
+function renderDocPicker(container, state, opts) {
+  opts = opts || {};
+  const rerender = () => {
+    if (container.isConnected) renderDocPicker(container, state, opts);
+  };
+  const maxTotal = opts.maxTotal ? opts.maxTotal() : docMaxFiles();
+  const locked = !!state.pendingEntityId; // 待重試時不混入下一筆的圖
+  const full = state.items.length >= maxTotal;
+  container.innerHTML = '';
+  const root = document.createElement('div');
+  root.className = 'doc-picker';
+
+  const title = document.createElement('h3');
+  title.textContent = t('docDocuments');
+  root.appendChild(title);
+  const hint = document.createElement('div');
+  hint.className = 'doc-hint';
+  hint.textContent = t(opts.hintKey || 'docHint', { max: fmt(maxTotal) });
+  root.appendChild(hint);
+
+  const actions = document.createElement('div');
+  actions.className = 'doc-actions';
+  const mkInput = (capture, multiple) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    if (capture) input.setAttribute('capture', 'environment');
+    if (multiple) input.multiple = true;
+    input.className = 'hidden';
+    input.addEventListener('change', () => {
+      const files = input.files;
+      input.value = '';
+      docAddFiles(state, files, opts, rerender);
+    });
+    return input;
+  };
+  const cameraInput = mkInput(true, false);
+  const albumInput = mkInput(false, true);
+  const cameraBtn = document.createElement('button');
+  cameraBtn.type = 'button';
+  cameraBtn.textContent = t('docTakePhoto');
+  cameraBtn.disabled = state.busy || locked || full;
+  cameraBtn.addEventListener('click', () => cameraInput.click());
+  const albumBtn = document.createElement('button');
+  albumBtn.type = 'button';
+  albumBtn.textContent = t('docPickAlbum');
+  albumBtn.disabled = state.busy || locked || full;
+  albumBtn.addEventListener('click', () => albumInput.click());
+  actions.append(cameraBtn, albumBtn, cameraInput, albumInput);
+  if (opts.onUploadNow) {
+    const upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.textContent = state.busy ? t('docUploading') : t('docUploadNow');
+    upBtn.disabled = state.busy || !state.items.length;
+    upBtn.addEventListener('click', () => opts.onUploadNow());
+    actions.appendChild(upBtn);
+  }
+  root.appendChild(actions);
+
+  const countLine = document.createElement('div');
+  countLine.className = 'doc-count-line';
+  countLine.textContent = t('docSelected', {
+    n: fmt(state.items.length), max: fmt(maxTotal)
+  });
+  root.appendChild(countLine);
+
+  if (state.items.length) {
+    const thumbs = document.createElement('div');
+    thumbs.className = 'doc-thumbs';
+    state.items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'doc-thumb';
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = item.name;
+      img.addEventListener('click', () => openDocFullscreen(item.url));
+      const name = document.createElement('div');
+      name.className = 'doc-thumb-name';
+      name.textContent = item.name;
+      const btns = document.createElement('div');
+      btns.className = 'doc-thumb-actions';
+      const ocrBtn = document.createElement('button');
+      ocrBtn.type = 'button';
+      ocrBtn.textContent = state.busy ? t('docRecognizing') : t('docRecognize');
+      ocrBtn.disabled = state.busy;
+      ocrBtn.addEventListener('click', () =>
+        docRecognize(state, item, rerender));
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'doc-danger';
+      rmBtn.textContent = t('docRemove');
+      rmBtn.disabled = state.busy;
+      rmBtn.addEventListener('click', () => {
+        URL.revokeObjectURL(item.url);
+        state.items = state.items.filter(x => x.uid !== item.uid);
+        if (state.ocr && state.ocr.uid === item.uid) state.ocr = null;
+        if (!state.items.length) {
+          state.pendingEntityId = null;
+          state.queuedClientId = null;
+        }
+        rerender();
+      });
+      btns.append(ocrBtn, rmBtn);
+      card.append(img, name, btns);
+      thumbs.appendChild(card);
+    });
+    root.appendChild(thumbs);
+  }
+
+  if (state.ocr) {
+    root.appendChild(docOcrPanel(state, rerender));
+  }
+
+  if (state.pendingEntityId && state.items.length) {
+    const box = document.createElement('div');
+    box.className = 'doc-pending';
+    const line = document.createElement('div');
+    line.textContent = t(state.key === 'panel'
+      ? 'docUploadPanelFailed' : 'docUploadFailed',
+      { n: fmt(state.items.length) });
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.textContent = state.busy ? t('docUploading') : t('docRetryUpload');
+    retryBtn.disabled = state.busy;
+    retryBtn.addEventListener('click', async () => {
+      const res = await docUploadPickerItems(state, state.pendingEntityId, 0);
+      rerender();
+      if (res.failed) {
+        showBanner('error', t('docUploadFailed', { n: fmt(res.failed) }));
+      } else if (res.uploaded) {
+        showBanner('ok', t('docUploaded', { n: fmt(res.uploaded) }));
+        docRefreshCountsIn(document);
+      }
+    });
+    box.append(line, retryBtn);
+    root.appendChild(box);
+  } else if (state.queuedClientId && state.items.length) {
+    const box = document.createElement('div');
+    box.className = 'doc-pending';
+    box.textContent = t('docQueuedOffline') + '（' +
+      t('docPendingUpload', { n: fmt(state.items.length) }) + '）';
+    root.appendChild(box);
+  }
+
+  container.appendChild(root);
+}
+
+function docOcrPanel(state, rerender) {
+  const ocr = state.ocr;
+  const panel = document.createElement('div');
+  panel.className = 'doc-ocr';
+  const title = document.createElement('h4');
+  title.textContent = t('docOcrTitle');
+  panel.appendChild(title);
+  if (state.formKey) {
+    const hint = document.createElement('div');
+    hint.className = 'doc-hint';
+    hint.textContent = t('docOcrHint');
+    panel.appendChild(hint);
+    ocr.rows.forEach(row => {
+      const label = document.createElement('label');
+      label.className = 'doc-ocr-row';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = row.checked;
+      cb.addEventListener('change', () => { row.checked = cb.checked; });
+      const name = document.createElement('span');
+      name.className = 'doc-ocr-label';
+      name.textContent = t(row.labelKey);
+      const vals = document.createElement('span');
+      vals.className = 'doc-ocr-vals';
+      const cur = String(row.currentVal == null ? '' : row.currentVal).trim();
+      vals.textContent =
+        t('docOcrValue') + '：' + row.ocrVal + '\n' +
+        t('docCurrentValue') + '：' + (cur === '' ? '—' : cur);
+      vals.style.whiteSpace = 'pre-line';
+      label.append(cb, name, vals);
+      panel.appendChild(label);
+    });
+  } else {
+    // 面板補傳（無表單欄位）：唯讀列出辨識欄位，原文隨圖上傳保存
+    Object.keys(ocr.fields || {}).forEach(k => {
+      const v = ocr.fields[k];
+      if (v === null || v === undefined || v === '') return;
+      const line = document.createElement('div');
+      line.className = 'doc-ocr-row';
+      line.textContent = t(DOC_OCR_LABELS[k] || k) + '：' + v;
+      panel.appendChild(line);
+    });
+  }
+  if (ocr.text) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = t('docOcrRaw');
+    const pre = document.createElement('pre');
+    pre.textContent = ocr.text;
+    details.append(summary, pre);
+    panel.appendChild(details);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'doc-actions';
+  if (state.formKey && ocr.rows.length) {
+    const applyBtn = document.createElement('button');
+    applyBtn.type = 'button';
+    applyBtn.textContent = t('docApplyChecked');
+    applyBtn.addEventListener('click', () => docApplyOcr(state, rerender));
+    actions.appendChild(applyBtn);
+  }
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.textContent = t('docClose');
+  closeBtn.addEventListener('click', () => {
+    state.ocr = null;
+    rerender();
+  });
+  actions.appendChild(closeBtn);
+  panel.appendChild(actions);
+  return panel;
+}
+
+// ---------- 上傳（multipart，Authorization Bearer） ----------
+async function docUploadOne(entityType, entityId, item, sortOrder) {
+  const form = new FormData();
+  form.append('entityType', entityType);
+  form.append('entityId', String(entityId));
+  form.append('file', item.blob, item.name);
+  form.append('sortOrder', String(sortOrder));
+  form.append('ocrText', item.ocrText || '');
+  form.append('ocrFields',
+    item.ocrFields ? JSON.stringify(item.ocrFields) : '');
+  const res = await fetch(docApiOrigin() + '/api/documents/upload', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token },
+    body: form
+  });
+  let data = null;
+  try { data = JSON.parse(await res.text()); } catch (e) { data = null; }
+  if (!res.ok || (data && data.ok === false)) {
+    const err = new Error('DOC_UPLOAD_FAILED');
+    err.code = (data && data.code) || 'DOC_UPLOAD_FAILED';
+    throw err;
+  }
+  return data;
+}
+// 逐張上傳；成功者移除，失敗者保留待重試（sortOrder 固定不重編）
+async function docUploadPickerItems(state, entityId, sortBase) {
+  const total = state.items.length;
+  if (!total) return { uploaded: 0, failed: 0 };
+  state.busy = true;
+  let uploaded = 0;
+  const snapshot = state.items.slice();
+  for (let i = 0; i < snapshot.length; i++) {
+    const item = snapshot[i];
+    if (item.sortOrder === null) item.sortOrder = (sortBase || 0) + i;
+    try {
+      await docUploadOne(state.entityType, entityId, item, item.sortOrder);
+      URL.revokeObjectURL(item.url);
+      state.items = state.items.filter(x => x.uid !== item.uid);
+      if (state.ocr && state.ocr.uid === item.uid) state.ocr = null;
+      uploaded++;
+    } catch (err) {
+      if (err && err.code === 'AUTH_REQUIRED') handleSessionExpired();
+      // 其餘失敗保留該張，繼續試其餘張數
+    }
+  }
+  state.busy = false;
+  const failed = state.items.length;
+  if (!failed) {
+    state.pendingEntityId = null;
+    state.queuedClientId = null;
+  } else {
+    state.pendingEntityId = entityId;
+    state.queuedClientId = null;
+  }
+  return { uploaded: uploaded, failed: failed };
+}
+
+// 表單儲存成功後呼叫：有圖才上傳；回傳結果供呼叫端決定提示，
+// 不假裝成功、不重複儲存業務紀錄。
+async function docAfterFormSave(key, entityId) {
+  const state = docPickers[key];
+  if (!state || !docEnabledFor(state.entityType) || !state.items.length) {
+    return { had: false, uploaded: 0, failed: 0 };
+  }
+  if (state.queuedClientId || state.pendingEntityId) {
+    // 圖屬於先前佇列/待重試的那筆，不可誤掛到這筆新紀錄
+    mountDocPickers();
+    return { had: true, uploaded: 0, failed: state.items.length, skipped: true };
+  }
+  if (entityId === null || entityId === undefined || entityId === '') {
+    mountDocPickers();
+    return { had: true, uploaded: 0, failed: state.items.length, noId: true };
+  }
+  showBanner('warn', t('docUploading'), { persistent: true });
+  const res = await docUploadPickerItems(state, entityId, 0);
+  mountDocPickers();
+  return { had: true, uploaded: res.uploaded, failed: res.failed };
+}
+function docSaveResultBanner(docRes) {
+  // 回傳 true 表示已顯示單據失敗/待傳提示，呼叫端不再覆蓋成功提示
+  if (!docRes || !docRes.had) return false;
+  if (docRes.skipped) {
+    showBanner('warn', t('docQueuedOffline'), { persistent: true });
+    return true;
+  }
+  if (docRes.failed) {
+    showBanner('error',
+      t('docUploadFailed', { n: fmt(docRes.failed) }),
+      { persistent: true });
+    return true;
+  }
+  return false;
+}
+// 離線佇列：圖留記憶體待傳，註明重新整理遺失
+function docMarkQueued(key, clientId) {
+  const state = docPickers[key];
+  if (!state || !docEnabledFor(state.entityType) || !state.items.length) {
+    return false;
+  }
+  state.queuedClientId = clientId || 'queued';
+  mountDocPickers();
+  showBanner('warn', t('docQueuedOffline'), { persistent: true });
+  return true;
+}
+const DOC_ACTION_PICKER = {
+  saveSale: 'sale', saveFeed: 'feed', saveExpense: 'misc_expense',
+  saveIncome: 'misc_income', saveDeposit: 'deposit'
+};
+function docEntityIdFromResult(action, result) {
+  if (!result) return null;
+  if (action === 'saveSale') {
+    return result.id || (result.sale && result.sale.id) || null;
+  }
+  if (action === 'saveDeposit') {
+    return result.depositId || result.id ||
+      (result.deposit && result.deposit.id) || null;
+  }
+  return result.id || null;
+}
+// 離線佇列送出成功後補傳（clientId 對應，避免誤掛其他筆）
+async function docAfterQueuedFlush(action, clientId, result) {
+  const key = DOC_ACTION_PICKER[action];
+  if (!key) return;
+  const state = docPickers[key];
+  if (!state.items.length || !state.queuedClientId ||
+      state.queuedClientId !== clientId) return;
+  const entityId = docEntityIdFromResult(action, result);
+  if (entityId === null || entityId === undefined || entityId === '') {
+    docFlushDocNotice = { kind: 'error',
+      message: t('docUploadFailed', { n: fmt(state.items.length) }) };
+    mountDocPickers();
+    return;
+  }
+  const res = await docUploadPickerItems(state, entityId, 0);
+  mountDocPickers();
+  docFlushDocNotice = res.failed
+    ? { kind: 'error',
+        message: t('docUploadFailed', { n: fmt(res.failed) }) }
+    : { kind: 'ok', message: t('docUploaded', { n: fmt(res.uploaded) }) };
+}
+
+// ---------- 張數與查看面板 ----------
+function docCountButtonHtml(entityType, entityId) {
+  if (!docEnabledFor(entityType) ||
+      entityId === null || entityId === undefined || entityId === '') {
+    return '';
+  }
+  const cached = docCountsCache[entityType + ':' + entityId];
+  const label = cached === undefined
+    ? t('docDocuments')
+    : t('docCount', { n: fmt(cached) });
+  return '<button type="button" class="ghost doc-count-btn" ' +
+    'data-doc-open-type="' + escapeHtml(entityType) + '" ' +
+    'data-doc-open-id="' + escapeHtml(entityId) + '">' +
+    '<span data-doc-count-type="' + escapeHtml(entityType) + '" ' +
+    'data-doc-count-id="' + escapeHtml(entityId) + '">' +
+    escapeHtml(label) + '</span></button>';
+}
+function docSetCount(entityType, entityId, n) {
+  docCountsCache[entityType + ':' + entityId] = n;
+  document.querySelectorAll('[data-doc-count-type]').forEach(el => {
+    if (el.dataset.docCountType === entityType &&
+        el.dataset.docCountId === String(entityId)) {
+      el.textContent = t('docCount', { n: fmt(n) });
+    }
+  });
+}
+// 批次查張數填入列表；失敗靜默，不擋列表
+function docFillCounts(root) {
+  if (!root || !docEnabled()) return;
+  const byType = {};
+  root.querySelectorAll('[data-doc-count-type]').forEach(el => {
+    const type = el.dataset.docCountType;
+    if (!docEnabledFor(type)) return;
+    if (!byType[type]) byType[type] = new Set();
+    byType[type].add(el.dataset.docCountId);
+  });
+  Object.keys(byType).forEach(async type => {
+    try {
+      const data = await api('listDocumentCounts', {
+        entityType: type, entityIds: Array.from(byType[type])
+      }, { noQueue: true });
+      const counts = (data && data.counts) || {};
+      byType[type].forEach(id => {
+        if (counts[id] !== undefined) docSetCount(type, id, Number(counts[id]) || 0);
+      });
+    } catch (err) { /* 靜默：按鈕維持「單據」字樣 */ }
+  });
+}
+function docRefreshCountsIn(root) { docFillCounts(root || document); }
+
+let docPanelState = null;
+function closeDocPanel() {
+  if (docPanelState) {
+    docPanelState.urls.forEach(u => URL.revokeObjectURL(u));
+    if (docPanelState.picker) docClearPicker(docPanelState.picker);
+    docPanelState = null;
+  }
+  const overlay = $('docPanelOverlay');
+  if (overlay) overlay.remove();
+  closeDocFullscreen();
+}
+function openDocFullscreen(url) {
+  closeDocFullscreen();
+  const wrap = document.createElement('div');
+  wrap.className = 'doc-full';
+  wrap.id = 'docFullOverlay';
+  const img = document.createElement('img');
+  img.src = url;
+  img.alt = t('docDocuments');
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.textContent = t('docClose');
+  closeBtn.addEventListener('click', closeDocFullscreen);
+  wrap.addEventListener('click', e => {
+    if (e.target === wrap) closeDocFullscreen();
+  });
+  wrap.append(img, closeBtn);
+  document.body.appendChild(wrap);
+}
+function closeDocFullscreen() {
+  const el = $('docFullOverlay');
+  if (el) el.remove();
+}
+async function docFetchFileUrl(id) {
+  const res = await fetch(
+    docApiOrigin() + '/api/documents/file?id=' + encodeURIComponent(id),
+    { headers: { Authorization: 'Bearer ' + token } });
+  if (!res.ok) throw new Error('DOC_FILE_FAILED');
+  const blob = await res.blob();
+  return URL.createObjectURL(blob);
+}
+async function openDocPanel(entityType, entityId) {
+  if (!docEnabledFor(entityType)) return;
+  closeDocPanel();
+  docPanelState = {
+    entityType: entityType, entityId: entityId,
+    docs: [], urls: [], loading: true, loadFailed: false,
+    picker: newDocPickerState('panel', entityType, null)
+  };
+  renderDocPanel();
+  await docPanelReload();
+}
+async function docPanelReload() {
+  const panel = docPanelState;
+  if (!panel) return;
+  panel.loading = true;
+  panel.loadFailed = false;
+  renderDocPanel();
+  try {
+    const data = await api('listDocuments', {
+      entityType: panel.entityType, entityId: panel.entityId
+    }, { noQueue: true });
+    if (docPanelState !== panel) return;
+    panel.docs = (data && data.documents) || [];
+    panel.urls.forEach(u => URL.revokeObjectURL(u));
+    panel.urls = [];
+    panel.docUrls = {};
+    await Promise.all(panel.docs.map(async doc => {
+      try {
+        const url = await docFetchFileUrl(doc.id);
+        if (docPanelState !== panel) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        panel.urls.push(url);
+        panel.docUrls[doc.id] = url;
+      } catch (err) { /* 單張載入失敗顯示檔名，不擋其餘 */ }
+    }));
+    if (docPanelState !== panel) return;
+    panel.loading = false;
+    docSetCount(panel.entityType, panel.entityId, panel.docs.length);
+    renderDocPanel();
+  } catch (err) {
+    if (docPanelState !== panel) return;
+    panel.loading = false;
+    panel.loadFailed = true;
+    renderDocPanel();
+    if (err && err.code === 'AUTH_REQUIRED') handleSessionExpired();
+  }
+}
+function renderDocPanel() {
+  const panel = docPanelState;
+  let overlay = $('docPanelOverlay');
+  if (!panel) {
+    if (overlay) overlay.remove();
+    return;
+  }
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.className = 'doc-overlay';
+    overlay.id = 'docPanelOverlay';
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) closeDocPanel();
+    });
+    document.body.appendChild(overlay);
+  }
+  overlay.innerHTML = '';
+  const box = document.createElement('div');
+  box.className = 'doc-panel';
+  const title = document.createElement('h3');
+  title.textContent = panel.loading
+    ? t('docDocuments')
+    : t('docCount', { n: fmt(panel.docs.length) });
+  box.appendChild(title);
+
+  if (panel.loading) {
+    const line = document.createElement('div');
+    line.className = 'doc-hint';
+    line.textContent = t('docLoading');
+    box.appendChild(line);
+  } else if (panel.loadFailed) {
+    const line = document.createElement('div');
+    line.className = 'doc-hint';
+    line.textContent = t('docLoadFailed');
+    box.appendChild(line);
+  } else if (!panel.docs.length) {
+    const line = document.createElement('div');
+    line.className = 'doc-hint';
+    line.textContent = t('docNoDocuments');
+    box.appendChild(line);
+  } else {
+    const thumbs = document.createElement('div');
+    thumbs.className = 'doc-thumbs';
+    panel.docs.forEach(doc => {
+      const card = document.createElement('div');
+      card.className = 'doc-thumb';
+      const url = panel.docUrls && panel.docUrls[doc.id];
+      if (url) {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = doc.fileName || t('docDocuments');
+        img.addEventListener('click', () => openDocFullscreen(url));
+        card.appendChild(img);
+      }
+      const name = document.createElement('div');
+      name.className = 'doc-thumb-name';
+      name.textContent = doc.fileName || '';
+      card.appendChild(name);
+      if (userRole === 'admin') {
+        const btns = document.createElement('div');
+        btns.className = 'doc-thumb-actions';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'doc-danger';
+        delBtn.textContent = t('delete');
+        delBtn.addEventListener('click', async () => {
+          const reason = prompt(t('docDeleteReason'), '');
+          if (reason === null) return;
+          delBtn.disabled = true;
+          try {
+            await api('deleteDocument',
+              { id: doc.id, reason: reason.trim().slice(0, 500) },
+              { noQueue: true });
+            showBanner('ok', t('docDeleted'));
+            await docPanelReload();
+          } catch (err) {
+            delBtn.disabled = false;
+            if (err && err.code === 'AUTH_REQUIRED') {
+              handleSessionExpired();
+            } else {
+              showBanner('error', t('docDeleteFailed'));
+            }
+          }
+        });
+        btns.appendChild(delBtn);
+        card.appendChild(btns);
+      }
+      thumbs.appendChild(card);
+    });
+    box.appendChild(thumbs);
+  }
+
+  // 補傳區（結算已封存週與其他既有紀錄皆可查看/上傳）
+  if (!panel.loading && !panel.loadFailed) {
+    const mount = document.createElement('div');
+    box.appendChild(mount);
+    renderDocPicker(mount, panel.picker, {
+      hintKey: 'docAddHint',
+      maxTotal: () => Math.max(0, docMaxFiles() - panel.docs.length),
+      onUploadNow: async () => {
+        const res = await docUploadPickerItems(
+          panel.picker, panel.entityId, panel.docs.length);
+        if (res.failed) {
+          showBanner('error',
+            t('docUploadPanelFailed', { n: fmt(res.failed) }));
+          renderDocPanel();
+        } else if (res.uploaded) {
+          showBanner('ok', t('docUploaded', { n: fmt(res.uploaded) }));
+          await docPanelReload();
+        }
+      }
+    });
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'doc-panel-actions';
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.textContent = t('docClose');
+  closeBtn.addEventListener('click', closeDocPanel);
+  actions.appendChild(closeBtn);
+  box.appendChild(actions);
+  overlay.appendChild(box);
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('[data-doc-open-type]');
+  if (!btn) return;
+  openDocPanel(btn.dataset.docOpenType, btn.dataset.docOpenId);
+});
+
 // ---------- 初始化 ----------
 function onLangChange(e) {
   const savedEdit = captureRecordEdit();
@@ -13296,6 +14382,8 @@ function onLangChange(e) {
   if (statsData && can('dashboard', 'stats')) renderStats();
   if (statsData && can('dashboard', 'lossStats')) renderLossStats();
   restoreRecordEdit(savedEdit);
+  mountDocPickers();
+  if (docPanelState) renderDocPanel();
   syncHeaderHeight(); // 語言切換完成後表頭高度可能改變
 }
 $('langSelect').addEventListener('change', onLangChange);
@@ -13511,6 +14599,7 @@ $('logoutBtn').addEventListener('click', () => {
   clearCachedData();
   clearSessionStorage();
   clearSessionDom();
+  docResetAll();
   showBanner('', '');
   showLogin();
   btn.disabled = false;
@@ -13673,6 +14762,7 @@ if (window.MutationObserver) {
 applyI18n();
 if (token) {
   showReport();
+  loadDocumentConfig(); // 已登入啟動：查一次單據設定並快取（v256）
   if (tabAllowed('report')) {
     loadStatus(true).then(flushQueue).catch(err => {
       if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
