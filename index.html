@@ -1894,8 +1894,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v276';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v35-ocr-estimate';
+const APP_VERSION = 'v277';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v36-ocr-backup';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13941,40 +13941,59 @@ async function docRecognizeOne(state, item) {
   // 免費備援 OCR（v275）：tiny 無欄位/無支票明細時，先跑 Paddle
   // small 全圖，再跑 small 下半部放大裁切；皆本地免費無額度，
   // AI 額度用完也可用。備援欄位只補缺、支票明細以備援為準。
+  // 支票明細不完整判定：無明細、合計異常（>=1千萬多半 7 誤讀 10）、
+  // 或已抓支票和遠小於合計（tiny 只抓 1 張時備援必須跑，v277 修：
+  // 舊版只要有 1 張就不跑備援，手機只剩 1 張支票）
+  const checksIncomplete = d => {
+    if (!wantsChecks) return false;
+    if (!hasChecks(d)) return true;
+    const f = d.fields;
+    const total = f.estimateTotal || f.amount || f.receivable || 0;
+    const sum = f.checkTotal || f.checks.reduce((a, c) =>
+      a + (Number(c.amount) || 0), 0);
+    return total >= 10000000 || (total > 0 && sum < total * 0.8);
+  };
   if (!data || !data.fields || !Object.keys(data.fields).length ||
-      (wantsChecks && !hasChecks(data))) {
+      wantsChecks) {
     const mergeBackup = backup => {
       if (!backup || !backup.fields) return;
       if (!data || !data.fields) { data = backup; return; }
       // 備援（small/裁切）品質較佳，欄位覆蓋 tiny 誤讀
       // （如合計 13045100）；支票明細保留張數較多者
       const merged = Object.assign({}, data.fields, backup.fields);
-      const curChecks = data.fields.checks || [];
-      const bakChecks = backup.fields.checks || [];
-      if (curChecks.length > bakChecks.length) {
-        merged.checks = curChecks;
-        merged.checkTotal = data.fields.checkTotal;
+      // 支票明細聯集（依號碼去重，備援值優先）：各備援各抓到不同
+      // 幾張時要累積，不能只留張數多者把其他張丟掉
+      const byNo = {};
+      (data.fields.checks || []).forEach(c => { byNo[c.number] = c; });
+      (backup.fields.checks || []).forEach(c => { byNo[c.number] = c; });
+      const union = Object.values(byNo).sort((a, b) =>
+        String(a.dueDate).localeCompare(String(b.dueDate)));
+      if (union.length) {
+        merged.checks = union;
+        merged.checkTotal = union.reduce((a, c) =>
+          a + (Number(c.amount) || 0), 0);
+        if (union.length > 1) delete merged.checkNo;
       }
       data = { text: (data.text || '') + '\n---\n' + (backup.text || ''),
         fields: merged };
     };
     try { mergeBackup(await docPaddleOcr(state, ocrBlob, 'small')); }
     catch (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; }
-    if (wantsChecks && !hasChecks(data)) {
+    if (checksIncomplete(data)) {
       try {
         const crop = await docOcrCropBlob(item.blob);
         mergeBackup(await docPaddleOcr(state, crop, 'small'));
       } catch (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; }
     }
     for (const variant of ['blue', 'bw']) {
-      if (!wantsChecks || hasChecks(data)) break;
+      if (!checksIncomplete(data)) break;
       try {
         const crop = await docOcrCropBlob(item.blob, variant);
         mergeBackup(await docPaddleOcr(state, crop, 'small'));
       } catch (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; }
     }
   }
-  const needAiChecks = wantsChecks && !hasChecks(data);
+  const needAiChecks = checksIncomplete(data);
   if (!data || !data.fields || !Object.keys(data.fields).length ||
       needAiChecks) {
     try {
