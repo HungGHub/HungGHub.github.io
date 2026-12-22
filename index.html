@@ -1972,7 +1972,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v298';
+const APP_VERSION = 'v299';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v52-usage-live-refresh';
 let apiBuildSeen = '';
 
@@ -8762,21 +8762,32 @@ function renderTrend() {
   const yr = v => padT + (H - padT - padB) * (1 - v / maxR);
   const points = values.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ');
   const ratePoints = rates.map((v, i) => x(i).toFixed(1) + ',' + yr(v).toFixed(1)).join(' ');
-  const valueLabels = chartLabelSet(values.length, W < 360 ? 4 : 6);
+  // 近7天（或更少）每日都標日期、箱數與產蛋率；較長區間才稀疏化
+  const dailyLabels = days.length <= 7;
+  const valueLabels = dailyLabels
+    ? chartLabelSet(values.length, values.length)
+    : chartLabelSet(values.length, W < 360 ? 4 : 6);
+  // 兩線接近時箱數標籤放兩點上方、產蛋率放下方，避免重疊（如截圖末日）
+  const boxLabelY = i => Math.abs(y(values[i]) - yr(rates[i])) < 30
+    ? Math.min(y(values[i]), yr(rates[i])) - 7 : y(values[i]) - 7;
+  const rateLabelY = i => Math.abs(y(values[i]) - yr(rates[i])) < 30
+    ? Math.max(y(values[i]), yr(rates[i])) + 18 : yr(rates[i]) + 18;
   const dots = values.map((v, i) =>
     '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3" fill="#166534"/>' +
     (valueLabels.has(i)
-      ? '<text x="' + x(i).toFixed(1) + '" y="' + (y(v) - 7).toFixed(1) +
+      ? '<text x="' + x(i).toFixed(1) + '" y="' + boxLabelY(i).toFixed(1) +
         '" font-size="15" text-anchor="middle" fill="#166534">' + fmt(v) + '</text>'
       : '')).join('');
   const rateDots = rates.map((v, i) =>
     '<circle cx="' + x(i).toFixed(1) + '" cy="' + yr(v).toFixed(1) + '" r="3" fill="#ea580c"/>' +
     (valueLabels.has(i)
-      ? '<text x="' + x(i).toFixed(1) + '" y="' + (yr(v) + 18).toFixed(1) +
+      ? '<text x="' + x(i).toFixed(1) + '" y="' + rateLabelY(i).toFixed(1) +
         '" font-size="15" text-anchor="middle" fill="#c2410c">' + fmt(v) + '%</text>'
       : '')).join('');
-  const labelIdx = [0, Math.floor((days.length - 1) / 2), days.length - 1]
-    .filter((v, i, a) => a.indexOf(v) === i);
+  const labelIdx = dailyLabels
+    ? days.map((d, i) => i)
+    : [0, Math.floor((days.length - 1) / 2), days.length - 1]
+      .filter((v, i, a) => a.indexOf(v) === i);
   const labels = labelIdx.map(i =>
     '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) +
     '" font-size="15" text-anchor="middle" fill="#6b7280">' + escapeHtml(days[i].date.slice(5)) + '</text>').join('');
