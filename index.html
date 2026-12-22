@@ -10,9 +10,12 @@
      api.open-meteo.com；script.google.com 與其 302 轉址
      script.googleusercontent.com 僅供 ?api=old 緊急回退，穩定後移除。frame-ancestors 在 meta CSP 無效
      （僅 HTTP 標頭有效），GitHub Pages 無法設標頭，故不列；
-     改以下方 frame-busting script 防 iframe 嵌入（clickjacking）。 -->
+     改以下方 frame-busting script 防 iframe 嵌入（clickjacking）。
+     script-src 另需 'unsafe-eval'：前端 OCR 的 PaddleOCR/onnxruntime-web
+     會以字串求值初始化（v269 實機錯誤確認），缺了 OCR 必失敗；
+     已有 'unsafe-inline'，邊際風險有限，防線仍靠全頁 escapeHtml。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1891,7 +1894,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v268';
+const APP_VERSION = 'v269';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v30-ocr-model-proxy';
 let apiBuildSeen = '';
 
