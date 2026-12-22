@@ -1460,12 +1460,21 @@
       </div>
     </div>
     <div class="card">
-      <h2 data-i18n="recentTransfers">最近移入紀錄</h2>
+      <div class="collapse-head">
+        <h2 data-i18n="recentTransfers">最近移入紀錄</h2>
+        <button class="collapse-toggle" type="button" data-collapse="recentTransfersBody" aria-expanded="false">▸ 展開</button>
+      </div>
+      <div class="collapse-body hidden" id="recentTransfersBody">
       <div id="recentTransfersTruncNote"></div>
       <div id="recentTransfers"></div>
+      </div>
     </div>
     <div class="card" id="batchFormCard">
-      <h2 id="batchFormTitle" data-i18n="editBatch">新增／編輯批次</h2>
+      <div class="collapse-head">
+        <h2 id="batchFormTitle" data-i18n="editBatch">新增／編輯批次</h2>
+        <button class="collapse-toggle" type="button" data-collapse="batchFormBody" aria-expanded="false">▸ 展開</button>
+      </div>
+      <div class="collapse-body hidden" id="batchFormBody">
       <div id="batchEditAdminHint" class="hidden" style="font-size:15px;color:var(--muted);margin-bottom:12px">
         <span data-i18n="batchEditAdminOnly">既有批次編輯僅限管理者，可新增批次。</span>
       </div>
@@ -1613,6 +1622,7 @@
       </div>
       </div>
       <button class="primary" id="saveBatchBtn" data-i18n="saveBatch" style="margin-top:16px">儲存批次</button>
+      </div>
     </div>
   </div>
   </section>
@@ -2165,7 +2175,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v317';
+const APP_VERSION = 'v318';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -5630,6 +5640,7 @@ document.addEventListener('click', e => {
   if (!isBatchAdmin()) { showBanner('error', t('batchEditAdminOnly')); return; }
   $('batchSelect').value = btn.dataset.editBatch;
   fillBatchForm();
+  setCollapseOpen('batchFormBody', true);
   const card = $('batchFormCard');
   if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
