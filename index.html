@@ -1891,8 +1891,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v260';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v24-workers-ai-ocr';
+const APP_VERSION = 'v261';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v25-ocr-models';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13661,7 +13661,7 @@ async function docRecognize(state, item, rerender) {
       entityType: state.entityType,
       imageBase64: imageBase64,
       mimeType: 'image/jpeg'
-    }, { noQueue: true });
+    }, { noQueue: true, timeoutMs: 180000 });
     const fields = (data && data.fields) || {};
     item.ocrText = (data && data.text) || '';
     item.ocrFields = fields;
