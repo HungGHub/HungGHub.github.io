@@ -1891,7 +1891,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v266';
+const APP_VERSION = 'v267';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v29-paddle-ocr';
 let apiBuildSeen = '';
 
@@ -13786,7 +13786,7 @@ async function docRecognize(state, item, rerender) {
       data = await docPaddleOcr(state, ocrBlob);
     } catch (paddleErr) {
       if (paddleErr && paddleErr.code === 'AUTH_REQUIRED') throw paddleErr;
-      data = null; // 前端引擎失敗才備援 Workers AI
+      data = null; var paddleFailure = paddleErr; // 前端引擎失敗才備援 Workers AI
     }
     if (!data || !data.fields || !Object.keys(data.fields).length) {
       try {
@@ -13800,7 +13800,7 @@ async function docRecognize(state, item, rerender) {
             Object.keys(aiData.fields).length) data = aiData;
         else if (!data) data = aiData;
       } catch (aiErr) {
-        if (!data) throw aiErr;
+        if (!data) throw (typeof paddleFailure!=='undefined'&&paddleFailure)||aiErr;
         // 前端已辨識到文字但無欄位、AI 又失敗（如額度用完）：
         // 保留前端原文供人工查看，不報錯蓋掉結果
       }
@@ -14994,7 +14994,7 @@ if ('serviceWorker' in navigator) {
   let swHadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!swHadController) { swHadController = true; return; }
-    if(!sessionStorage.getItem('swReloaded')){sessionStorage.setItem('swReloaded','1');location.reload();}
+    const k='swReloaded-'+APP_VERSION;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.reload();}
   });
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg => {
     // 主動檢查新版：啟動立即查一次，回前景/恢復連線再查，前景
