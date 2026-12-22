@@ -1894,7 +1894,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v271';
+const APP_VERSION = 'v272';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v32-ocr-all';
 let apiBuildSeen = '';
 
@@ -13623,7 +13623,9 @@ const DOC_OCR_LABELS = {
   date: 'date', amount: 'amount', deliveryNo: 'deliveryNo',
   specialNo: 'specialNo', checkNo: 'checkNo', weightKg: 'netWeight',
   unitPrice: 'unitPrice', normalBoxes: 'normalEggs',
-  brokenBoxes: 'brokenEggs'
+  brokenBoxes: 'brokenEggs', productName: 'product',
+  specialTotal: 'specialTotal', specialDeduction: 'specialDeduction',
+  recipe: 'recipe'
 };
 function docOcrApplyValue(kind, raw) {
   if (raw === null || raw === undefined || raw === '') return null;
