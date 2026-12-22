@@ -1896,7 +1896,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v285';
+const APP_VERSION = 'v286';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v43-feed-tail-after-misc';
 let apiBuildSeen = '';
 
@@ -11489,8 +11489,11 @@ function renderFeedMonthly(feeds) {
         ? fmt(r.list.reduce((sum2, f) =>
             sum2 + (f.price || 0) * (f.weight || 0), 0) / r.weight, 2) +
           ' ' + t('perKg') : '—') +
-      '</div></div>';
+      '</div>' +
+      '<div style="margin-top:8px">' +
+      docCountButtonHtml('feed_month', feedMonthDocId(m)) + '</div></div>';
   }).join('');
+  docFillCounts($('feedMonthlyCards'));
 }
 
 // ---------- 雜項支出登錄 ----------
@@ -13624,8 +13627,14 @@ const DOC_PERMS = {
   misc_expense: ['entry', 'expense'],
   misc_income: ['entry', 'expense'],
   deposit: ['finance', 'deposit'],
-  settlement: ['finance', 'settle']
+  settlement: ['finance', 'settle'],
+  feed_month: ['dashboard', 'feedStats']
 };
+// 月度飼料單據：月份決定性 UUID（與後端 feed_month 驗證一致）
+function feedMonthDocId(month) {
+  return '00000000-0000-4000-8000-' +
+    String(month).replace('/', '') + '000000';
+}
 function docEnabled() {
   return API_MODE !== 'old' && !!(docConfig && docConfig.configured);
 }
@@ -13709,6 +13718,7 @@ async function loadDocumentConfig() {
       (can('finance', 'settle') || can('finance', 'deposit'))) {
     renderFinanceSections();
   }
+  if (feedStatsData && can('dashboard', 'feedStats')) renderFeedStats();
 }
 
 // 表單掛載點：sale/feed/misc 為靜態 DOM，deposit 隨 renderEggDeposit
