@@ -12,7 +12,7 @@
      （僅 HTTP 標頭有效），GitHub Pages 無法設標頭，故不列；
      改以下方 frame-busting script 防 iframe 嵌入（clickjacking）。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1891,8 +1891,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v264';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v28-ocr-realfix';
+const APP_VERSION = 'v265';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v29-paddle-ocr';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -4319,7 +4319,7 @@ const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   'createAccount', 'deleteAccount', 'resetAccountPassword',
   'saveCodeList', 'saveDiscount', 'saveParams',
   'voidWeeklySettlement', 'adjustDeposit', 'transferDeposit', 'updateCheckStatus',
-  'deleteDocument', 'ocrDocument']);
+  'deleteDocument', 'ocrDocument', 'parseOcrText']);
 async function api(action, payload, opts) {
   opts = opts || {};
   if (API_MODE === 'old' && WRITE_ACTIONS.has(action)) {
@@ -13495,6 +13495,7 @@ function mountDocPickers() {
       return;
     }
     renderDocPicker(el, state, { hintKey: 'docHint' });
+    docPreloadOcr(); // 背景預載 OCR 引擎，按辨識時免等下載
   });
 }
 
@@ -13552,6 +13553,7 @@ async function docAddFiles(state, fileList, opts, rerender) {
     showBanner('warn', t('docTooMany', { max: fmt(maxTotal) }));
   }
   state.busy = true;
+  docPreloadOcr();
   rerender();
   for (const file of files.slice(0, room)) {
     try {
@@ -13655,17 +13657,154 @@ function docBlobToBase64(blob) {
     reader.readAsDataURL(blob);
   });
 }
+
+// ---------- 前端 OCR：PaddleOCR PP-OCRv6 tiny（v265） ----------
+// 免費、無每日額度、圖檔不離開手機；模型約 6.3MB 首次下載後存
+// Cache Storage，SDK 實例單例重用並在單據區掛載時背景預載，
+// 按「OCR辨識」時多半已就緒。辨識文字送後端 parseOcrText 共用
+// 欄位解析；前端引擎失敗才備援 Workers AI（有每日額度）。
+let paddleOcrPromise = null;
+function docOcrModelDirectUrl(name) {
+  return 'https://paddle-model-ecology.bj.bcebos.com/' +
+    'paddlex/official_inference_model/paddle3.0.0/' + name +
+    '_onnx_infer.tar';
+}
+async function docOcrModelAsset(name) {
+  const direct = docOcrModelDirectUrl(name);
+  try {
+    const cache = await caches.open('zx-ocr-models-v1');
+    const key = '/ocr-models/' + name + '.tar';
+    const hit = await cache.match(key);
+    if (hit) return { url: URL.createObjectURL(await hit.blob()) };
+    let blob = null;
+    for (let attempt = 0; attempt < 2 && !blob; attempt++) {
+      try {
+        const res = await fetch(direct +
+          (attempt ? '?r=' + Math.random().toString(36).slice(2) : ''));
+        if (res.ok) blob = await res.blob();
+      } catch (e) { /* Baidu CDN 偶缺 CORS header，重試一次 */ }
+    }
+    if (!blob) return { url: direct };
+    try { await cache.put(key, new Response(blob)); } catch (e) {}
+    return { url: URL.createObjectURL(blob) };
+  } catch (e) {
+    return { url: direct };
+  }
+}
+function docPreloadOcr() {
+  if (paddleOcrPromise || API_MODE === 'old') return paddleOcrPromise;
+  if (navigator.connection && navigator.connection.saveData) return null;
+  paddleOcrPromise = (async () => {
+    const mod = await import(
+      'https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm');
+    const assets = await Promise.all([
+      docOcrModelAsset('PP-OCRv6_tiny_det'),
+      docOcrModelAsset('PP-OCRv6_tiny_rec')]);
+    return mod.PaddleOCR.create({
+      textDetectionModelName: 'PP-OCRv6_tiny_det',
+      textDetectionModelAsset: assets[0],
+      textRecognitionModelName: 'PP-OCRv6_tiny_rec',
+      textRecognitionModelAsset: assets[1],
+      textRecognitionBatchSize: 16,
+      ortOptions: {
+        backend: 'auto', // 有 WebGPU 用 GPU，否則 WASM
+        wasmPaths: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.26.0/dist/',
+        numThreads: 1, simd: true
+      }
+    });
+  })().catch(err => { paddleOcrPromise = null; throw err; });
+  return paddleOcrPromise;
+}
+// OCR 用圖縮至長邊 1600（實測關鍵欄位不掉、速度明顯較快）；
+// 上傳保存仍用原壓縮圖，不受影響
+async function docOcrBlob(blob) {
+  try {
+    const img = await docLoadImage(blob);
+    const w0 = img.naturalWidth || 1, h0 = img.naturalHeight || 1;
+    const scale = Math.min(1, 1600 / Math.max(w0, h0));
+    if (scale >= 1) return blob;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w0 * scale);
+    canvas.height = Math.round(h0 * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return (await docCanvasBlob(canvas, 0.88)) || blob;
+  } catch (e) { return blob; }
+}
+// 依座標把碎片重組成列（橫式單據自動換軸），欄位標籤與值同列
+function docOcrJoinItems(items) {
+  const frags = (items || []).filter(i => i && i.text &&
+    String(i.text).trim() && Array.isArray(i.poly) && i.poly.length)
+    .map(i => {
+      const xs = i.poly.map(pt => pt[0]), ys = i.poly.map(pt => pt[1]);
+      return { text: String(i.text).trim(),
+        x: Math.min.apply(null, xs), y: Math.min.apply(null, ys),
+        w: Math.max.apply(null, xs) - Math.min.apply(null, xs),
+        h: Math.max.apply(null, ys) - Math.min.apply(null, ys) };
+    });
+  if (!frags.length) return '';
+  const tall = frags.filter(f => f.h > f.w).length;
+  const rotated = tall > frags.length / 2;
+  const rows = [];
+  frags.slice().sort((a, b) => rotated
+      ? (b.x - a.x) || (a.y - b.y) : (a.y - b.y) || (a.x - b.x))
+    .forEach(f => {
+      const c = rotated ? f.x + f.w / 2 : f.y + f.h / 2;
+      const size = Math.max(rotated ? f.w : f.h, 12);
+      const row = rows.find(r => Math.abs(r.c - c) <=
+        Math.max(r.size, size) * 0.6);
+      if (row) { row.items.push(f); }
+      else rows.push({ c: c, size: size, items: [f] });
+    });
+  return rows.map(r => r.items
+    .sort((a, b) => rotated ? a.y - b.y : a.x - b.x)
+    .map(f => f.text).join(' ')).join('\n');
+}
+async function docPaddleOcr(state, blob) {
+  const ocr = await docPreloadOcr();
+  if (!ocr) throw new Error('OCR_ENGINE_UNAVAILABLE');
+  const results = await ocr.predict(blob, { textRecScoreThresh: 0.3 });
+  const text = docOcrJoinItems(results && results[0] &&
+    results[0].items).slice(0, 20000);
+  if (text.replace(/\s/g, '').length < 10) {
+    throw new Error('OCR_EMPTY_RESULT');
+  }
+  return api('parseOcrText', { entityType: state.entityType, text: text },
+    { noQueue: true, timeoutMs: 30000 });
+}
+
 async function docRecognize(state, item, rerender) {
   if (state.busy) return;
   state.busy = true;
   rerender();
   try {
-    const imageBase64 = await docBlobToBase64(item.blob);
-    const data = await api('ocrDocument', {
-      entityType: state.entityType,
-      imageBase64: imageBase64,
-      mimeType: 'image/jpeg'
-    }, { noQueue: true, timeoutMs: 180000 });
+    const ocrBlob = await docOcrBlob(item.blob);
+    let data = null;
+    try {
+      data = await docPaddleOcr(state, ocrBlob);
+    } catch (paddleErr) {
+      if (paddleErr && paddleErr.code === 'AUTH_REQUIRED') throw paddleErr;
+      data = null; // 前端引擎失敗才備援 Workers AI
+    }
+    if (!data || !data.fields || !Object.keys(data.fields).length) {
+      try {
+        const imageBase64 = await docBlobToBase64(ocrBlob);
+        const aiData = await api('ocrDocument', {
+          entityType: state.entityType,
+          imageBase64: imageBase64,
+          mimeType: 'image/jpeg'
+        }, { noQueue: true, timeoutMs: 180000 });
+        if (aiData && aiData.fields &&
+            Object.keys(aiData.fields).length) data = aiData;
+        else if (!data) data = aiData;
+      } catch (aiErr) {
+        if (!data) throw aiErr;
+        // 前端已辨識到文字但無欄位、AI 又失敗（如額度用完）：
+        // 保留前端原文供人工查看，不報錯蓋掉結果
+      }
+    }
     const fields = (data && data.fields) || {};
     item.ocrText = (data && data.text) || '';
     item.ocrFields = fields;
