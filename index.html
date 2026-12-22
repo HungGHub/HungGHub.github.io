@@ -1891,7 +1891,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v265';
+const APP_VERSION = 'v266';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v29-paddle-ocr';
 let apiBuildSeen = '';
 
@@ -14994,9 +14994,9 @@ if ('serviceWorker' in navigator) {
   let swHadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!swHadController) { swHadController = true; return; }
-    showAppUpdateBanner();
+    if(!sessionStorage.getItem('swReloaded')){sessionStorage.setItem('swReloaded','1');location.reload();}
   });
-  navigator.serviceWorker.register('sw.js').then(reg => {
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg => {
     // 主動檢查新版：啟動立即查一次，回前景/恢復連線再查，前景
     // 停留每 15 分鐘查一次，PWA 長時間不關閉也不必等瀏覽器
     // 導覽檢查（最長約 24 小時）；60 秒節流避免事件連發重複查
