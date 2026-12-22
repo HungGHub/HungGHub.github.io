@@ -1796,9 +1796,9 @@
       <div class="card" id="hrAttendanceCard">
         <div class="collapse-head">
           <h2 data-i18n="hrAttendanceEntry">出勤登錄（管理者）</h2>
-          <button class="collapse-toggle" type="button" data-collapse="hrAttendanceEntryBody" aria-expanded="true">▾ 收合</button>
+          <button class="collapse-toggle" type="button" data-collapse="hrAttendanceEntryBody" aria-expanded="false">▸ 展開</button>
         </div>
-        <div class="collapse-body" id="hrAttendanceEntryBody">
+        <div class="collapse-body hidden" id="hrAttendanceEntryBody">
           <div id="hrAttendanceForm"></div>
         </div>
         <div class="collapse-head" style="margin-top:18px">
@@ -2165,7 +2165,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v315';
+const APP_VERSION = 'v316';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -10442,7 +10442,7 @@ function renderEggDeposit() {
       ? '<button class="secondary" id="depositMoreBtn" style="margin-top:10px">' +
         t('showMore') + '（' + depositShowCount + ' / ' + deposits.length +
         '）</button>' : '');
-  // 大項收合：存入預設展開，調整/明細預設收合，狀態跨重繪保留
+  // 大項收合：全部預設收合（2026-12-23 使用者要求），狀態跨重繪保留
   $('eggDepositSection').innerHTML =
     depositHeadHtml +
     finSectionHtml('depositSec-entry', escapeHtml(t('depositEntry')),
@@ -10814,9 +10814,9 @@ function settleRow(label, calc, value, total) {
 let settlementShowCount = 12;
 let depositShowCount = 10;
 const depositChecksOpen = new Set(); // 預存支票明細展開狀態（預設收合，2026-12-22 使用者要求）
-// 財務大項收合狀態（2026-12-22 使用者要求）：預存存入展開、調整/明細收合
-const depositSectionOpen = { entry: true, adjust: false, detail: false };
-// 每週結算收合狀態：key=客戶|週起；未操作過的週最新一週展開、其餘收合
+// 財務大項收合狀態：全部預設收合（2026-12-23 使用者要求）
+const depositSectionOpen = { entry: false, adjust: false, detail: false };
+// 每週結算收合狀態：key=客戶|週起；未操作過的週全部預設收合
 const settleWeekOpenState = {};
 
 function renderWeeklySettlements(sales) {
@@ -10899,7 +10899,7 @@ function renderWeeklySettlements(sales) {
       : preview.before;
     const weekKey = (settleCustomer || '') + '|' + ws;
     const weekOpen = weekKey in settleWeekOpenState
-      ? settleWeekOpenState[weekKey] : wi === 0;
+      ? settleWeekOpenState[weekKey] : false;
     const weekBodyId = 'settleWeekBody-' + ws.replace(/\//g, '-');
     return '<div class="month-card"><div class="month-head settle-week-head">' +
       '<div class="mname">' + escapeHtml(range.start) + ' ~ ' + escapeHtml(range.end.slice(5)) +
@@ -13619,7 +13619,7 @@ function openAccountEditor(id) {
   $('editOperatorName').value = a.operatorName;
   $('editRole').value = a.role;
   $('editStatus').value = a.status;
-  $('permToggles').innerHTML = ''; // 權限大項重置為展開
+  $('permToggles').innerHTML = ''; // 權限大項重置為全部收合（2026-12-23 使用者要求）
   renderPermToggles();
   $('accountEditor').scrollIntoView({ behavior: 'smooth' });
 }
@@ -13627,12 +13627,12 @@ function openAccountEditor(id) {
 function renderPermToggles() {
   if (guardClear(userRole === 'admin' && !!editingAccount, ['permToggles'])) { return; }
   // 權限大項可收合（v310）：重繪（切語言）保留各組收合狀態
-  const permCollapsed = new Set(
-    [...document.querySelectorAll('#permToggles .collapse-body.hidden')]
+  const permOpen = new Set(
+    [...document.querySelectorAll('#permToggles .collapse-body:not(.hidden)')]
       .map(el => el.id));
   $('permToggles').innerHTML = PERM_GROUPS.map((g, gi) => {
     const bodyId = 'permGroupBody-' + gi;
-    const open = !permCollapsed.has(bodyId);
+    const open = permOpen.has(bodyId);
     return '<div class="bgroup"><div class="collapse-head">' +
     '<div class="bgroup-title" style="margin-bottom:0">' + escapeHtml(t(g.title)) + '</div>' +
     '<button class="collapse-toggle" type="button" data-collapse="' + bodyId +
