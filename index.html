@@ -1894,8 +1894,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v270';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v31-ocr-merge';
+const APP_VERSION = 'v271';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v32-ocr-all';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13837,49 +13837,74 @@ function docOcrRemoveSource(state, uid) {
   } else if (state.ocr.uid === uid) state.ocr = null;
 }
 
+async function docRecognizeOne(state, item) {
+  const ocrBlob = await docOcrBlob(item.blob);
+  let data = null, paddleFailure = null;
+  try {
+    data = await docPaddleOcr(state, ocrBlob);
+  } catch (paddleErr) {
+    if (paddleErr && paddleErr.code === 'AUTH_REQUIRED') throw paddleErr;
+    paddleFailure = paddleErr; // 前端引擎失敗才備援 Workers AI
+  }
+  if (!data || !data.fields || !Object.keys(data.fields).length) {
+    try {
+      const imageBase64 = await docBlobToBase64(ocrBlob);
+      const aiData = await api('ocrDocument', {
+        entityType: state.entityType,
+        imageBase64: imageBase64,
+        mimeType: 'image/jpeg'
+      }, { noQueue: true, timeoutMs: 180000 });
+      if (aiData && aiData.fields &&
+          Object.keys(aiData.fields).length) data = aiData;
+      else if (!data) data = aiData;
+    } catch (aiErr) {
+      if (!data) throw paddleFailure || aiErr;
+      // 前端已辨識到文字但無欄位、AI 又失敗（如額度用完）：
+      // 保留前端原文供人工查看，不報錯蓋掉結果
+    }
+  }
+  const fields = docNormalizeOcrFields((data && data.fields) || {});
+  item.ocrText = (data && data.text) || '';
+  item.ocrFields = fields;
+  return { fields: fields, text: item.ocrText };
+}
 async function docRecognize(state, item, rerender) {
   if (state.busy) return;
   state.busy = true;
   rerender();
   try {
-    const ocrBlob = await docOcrBlob(item.blob);
-    let data = null;
-    try {
-      data = await docPaddleOcr(state, ocrBlob);
-    } catch (paddleErr) {
-      if (paddleErr && paddleErr.code === 'AUTH_REQUIRED') throw paddleErr;
-      data = null; var paddleFailure = paddleErr; // 前端引擎失敗才備援 Workers AI
-    }
-    if (!data || !data.fields || !Object.keys(data.fields).length) {
+    // 按任一張「OCR辨識」自動辨識全部已選圖並合併（v271）：
+    // 使用者只按特配單那張時，提貨單號/淨重也不會漏；
+    // 已辨識過的圖不重跑，按下的那張重跑刷新
+    const done = (state.ocr && state.ocr.sources) || {};
+    const targets = state.items.filter(i =>
+      i.uid === item.uid || !done[i.uid]);
+    const sources = Object.assign({}, done);
+    let seq = Object.values(sources)
+      .reduce((mx, x) => Math.max(mx, x.seq || 0), 0);
+    let firstErr = null, okCount = 0;
+    for (const target of targets) {
       try {
-        const imageBase64 = await docBlobToBase64(ocrBlob);
-        const aiData = await api('ocrDocument', {
-          entityType: state.entityType,
-          imageBase64: imageBase64,
-          mimeType: 'image/jpeg'
-        }, { noQueue: true, timeoutMs: 180000 });
-        if (aiData && aiData.fields &&
-            Object.keys(aiData.fields).length) data = aiData;
-        else if (!data) data = aiData;
-      } catch (aiErr) {
-        if (!data) throw (typeof paddleFailure!=='undefined'&&paddleFailure)||aiErr;
-        // 前端已辨識到文字但無欄位、AI 又失敗（如額度用完）：
-        // 保留前端原文供人工查看，不報錯蓋掉結果
+        const r = await docRecognizeOne(state, target);
+        sources[target.uid] = { fields: r.fields, text: r.text,
+          seq: ++seq };
+        okCount++;
+      } catch (err) {
+        if (err && err.code === 'AUTH_REQUIRED') throw err;
+        if (!firstErr) firstErr = err;
       }
     }
-    const fields = docNormalizeOcrFields((data && data.fields) || {});
-    item.ocrText = (data && data.text) || '';
-    item.ocrFields = fields;
-    // 與先前已辨識圖的欄位合併保留（提貨單+特配單一起帶入）
-    const sources = Object.assign({},
-      state.ocr && state.ocr.sources ? state.ocr.sources : {});
-    const seq = Object.values(sources)
-      .reduce((mx, x) => Math.max(mx, x.seq || 0), 0) + 1;
-    sources[item.uid] = { fields: fields, text: item.ocrText, seq: seq };
+    if (!okCount && firstErr) throw firstErr;
     state.ocr = docBuildMergedOcr(state, sources,
       state.ocr ? state.ocr.rows : null);
     if (state.ocr && !state.ocr.rows.length && state.formKey) {
       showBanner('warn', t('docOcrNoFields'));
+    } else if (firstErr) {
+      const reason = (firstErr.detail &&
+          (firstErr.detail.ocrReason || firstErr.detail.googleReason)) ||
+        firstErr.message || firstErr.code || '';
+      showBanner('warn', t('docOcrFailed') +
+        (reason ? '（' + String(reason).slice(0, 300) + '）' : ''));
     }
   } catch (err) {
     if (err && err.code === 'AUTH_REQUIRED') handleSessionExpired();
