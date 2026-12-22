@@ -192,6 +192,7 @@
   button.ghost {
     font-size: 15px; padding: 12px 16px; min-height: 44px; border: 1px solid var(--border);
     background: #fff; border-radius: 10px; cursor: pointer; color: var(--text);
+    flex: 0 0 auto; white-space: nowrap;
   }
   .banner {
     position: fixed; left: 50%; transform: translateX(-50%);
@@ -356,6 +357,7 @@
     margin-bottom: 10px; background: linear-gradient(180deg, #ffffff, #f4f9f4);
   }
   .house-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .house-head > div:first-child { min-width: 0; }
   .house-head .hname { font-size: 17px; font-weight: 700; }
   .house-head .hrate { font-size: clamp(16px, 5.4vw, 24px); font-weight: 800; color: var(--green-dark); white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
   .house-head .hrate.low { color: #b91c1c; }
@@ -365,7 +367,7 @@
   .status-chip {
     display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
     font-size: 15px; font-weight: 800; line-height: 1.35;
-    padding: 4px 12px; border-radius: 999px; overflow-wrap: anywhere;
+    padding: 4px 12px; border-radius: 999px; overflow-wrap: break-word;
     background: #dcfce7; color: #14532d; margin-left: 8px; vertical-align: 2px;
     border: 2px solid #16a34a;
   }
@@ -430,6 +432,28 @@
     display: flex; flex-wrap: wrap; gap: 2px 14px;
   }
   .house-detail span { min-width: 0; overflow-wrap: break-word; }
+  /* 帳號卡片（2026-12-22 v297）：名稱／標籤／帳號各一行，
+     編輯鈕固定寬不被標籤擠成直排；標籤列可換行但不縮字。 */
+  .account-head {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 12px;
+  }
+  .account-main { flex: 1 1 auto; min-width: 0; }
+  .account-name {
+    font-size: 17px; font-weight: 700; line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .account-chips {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+  }
+  .account-chips .status-chip { margin-left: 0; }
+  .account-username {
+    margin-top: 6px; font-size: 15px; color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  button.ghost.account-edit {
+    flex: 0 0 auto; white-space: nowrap; min-width: 76px;
+  }
   .settle-rows { margin-top: 8px; }
   .mode-bar { display: flex; gap: 8px; margin: 4px 0 8px; }
   .mode-bar button {
@@ -1948,7 +1972,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v296';
+const APP_VERSION = 'v297';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v52-usage-live-refresh';
 let apiBuildSeen = '';
 
@@ -13165,16 +13189,16 @@ function renderAccounts() {
   const sorted = settingsAccounts.slice().sort((a, b) =>
     (a.status === '待審核' ? 0 : 1) - (b.status === '待審核' ? 0 : 1));
   $('accountList').innerHTML = sorted.map(a =>
-    '<div class="house-card"><div class="house-head">' +
-    '<div><span class="hname">' + escapeHtml(a.operatorName) + '</span>' +
-    statusChipHtml(a.status) +
-    (a.role === 'admin'
-      ? '<span class="status-chip st-role">' + escapeHtml(t('roleAdmin')) + '</span>'
-      : a.role === 'viewer'
-      ? '<span class="status-chip st-role">' + escapeHtml(t('roleViewer')) + '</span>'
-      : '') + '</div>' +
-    '<button class="ghost" data-edit-account="' + escapeHtml(a.id) + '">' + escapeHtml(t('edit')) + '</button></div>' +
-    '<div class="house-detail"><span>' + escapeHtml(t('username')) + ' ' + escapeHtml(a.username) + '</span></div>' +
+    '<div class="house-card account-card"><div class="account-head">' +
+    '<div class="account-main">' +
+    '<div class="account-name">' + escapeHtml(a.operatorName) + '</div>' +
+    '<div class="account-chips">' + statusChipHtml(a.status) +
+    '<span class="status-chip st-role">' + escapeHtml(t(
+      a.role === 'admin' ? 'roleAdmin'
+      : a.role === 'viewer' ? 'roleViewer' : 'roleOperator')) + '</span></div>' +
+    '<div class="account-username">' + escapeHtml(t('username')) + ' ' +
+    escapeHtml(a.username) + '</div></div>' +
+    '<button class="ghost account-edit" data-edit-account="' + escapeHtml(a.id) + '">' + escapeHtml(t('edit')) + '</button></div>' +
     (a.status === '待審核'
       ? '<div style="display:flex;gap:8px;margin-top:10px">' +
         '<button class="ghost" data-approve="' + escapeHtml(a.id) + '">' + escapeHtml(t('approve')) + '</button>' +
