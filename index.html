@@ -1976,7 +1976,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v301';
+const APP_VERSION = 'v302';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -4004,13 +4004,16 @@ function setTruncNote(id, truncated, n, from) {
     : t('truncatedHint', { n: fmt(n || 0) });
   el.innerHTML = '<div class="trunc-note">' + escapeHtml(text) + '</div>';
 }
-// 版本列：前端版號一行、API build 一行（小資訊逐行），
-// neon 模式 build 與預期不一致時加更新提示行。
+// 版本列：簡短一行（v302 · API v54）；完整 build 只作內部比對，
+// neon 模式 build 與預期不一致時另加更新提示行。
 function renderAppVersion() {
   const el = $('appVersion');
   if (!el) return;
-  const lines = [APP_VERSION + ' · ' + API_MODE];
-  if (apiBuildSeen) lines.push('API ' + apiBuildSeen);
+  let line = APP_VERSION;
+  if (API_MODE !== 'neon') line += ' · ' + API_MODE;
+  const m = apiBuildSeen && String(apiBuildSeen).match(/worker-v(\d+)/);
+  if (m) line += ' · API v' + m[1];
+  const lines = [line];
   if (API_MODE === 'neon' && apiBuildSeen &&
       apiBuildSeen !== EXPECTED_API_BUILD) {
     lines.push(t('apiBuildMismatch'));
