@@ -1896,8 +1896,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v289';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v47-feed-check-fa';
+const APP_VERSION = 'v290';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v48-feed-check-amount';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13976,7 +13976,7 @@ function docOcrFieldMap(formKey) {
   if (formKey === 'feed_month') return [
     { field: 'checkNo', elId: null, labelKey: 'checkNo', kind: 'text' },
     { field: 'checkDue', elId: null, labelKey: 'checkDue', kind: 'date' },
-    { field: 'amount', elId: null, labelKey: 'amount', kind: 'number' }
+    { field: 'amount', elId: null, labelKey: 'checkAmount', kind: 'number' }
   ];
   return [];
 }
@@ -14082,6 +14082,11 @@ async function docOcrCropBlob(blob, variant) {
     cw = w0 - x0; ch = Math.round(h0 * 0.35);
   }
   if (variant === 'micr') { y0 = Math.round(h0 * 0.8); ch = h0 - y0; }
+  if (variant === 'receipt') { y0 = 0; ch = Math.round(h0 * 0.58); }
+  if (variant === 'checkamt') {
+    x0 = Math.round(w0 * 0.05); y0 = Math.round(h0 * 0.5);
+    cw = Math.round(w0 * 0.75); ch = Math.round(h0 * 0.35);
+  }
   const scale = Math.min(3, 2400 / Math.max(cw, ch));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(cw * scale);
@@ -14579,7 +14584,8 @@ async function docRecognizeOne(state, item) {
         if (data.fields.checkDue && !backup.fields.checkDue) {
           merged.checkDue = data.fields.checkDue;
         }
-        if (data.fields.amount && !backup.fields.amount) {
+        if (data.fields.amount &&
+            (!backup.fields.amount || backup.fields.amount < 10000)) {
           merged.amount = data.fields.amount;
         }
       }
@@ -14608,7 +14614,8 @@ async function docRecognizeOne(state, item) {
       } catch (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; }
     }
     if (state.entityType === 'feed_month') {
-      for (const variant of ['check', 'checktr', 'micr']) {
+      for (const variant of ['receipt', 'check', 'checktr',
+          'checkamt', 'micr']) {
         if (!checksIncomplete(data)) break;
         try {
           const crop = await docOcrCropBlob(item.blob, variant);
