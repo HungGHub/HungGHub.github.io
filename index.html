@@ -1894,8 +1894,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v277';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v36-ocr-backup';
+const APP_VERSION = 'v278';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v37-ocr-reconcile';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13820,8 +13820,158 @@ async function docPaddleOcr(state, blob, size) {
 
 // 配方品名誤辨正規化（真圖實測：钙粒→鈣粒、蛔/坷殼碎片→蚵殼碎片）；
 // 後端 parseOcrFields 亦同步修正，此處涵蓋 AI 備援回傳的欄位
-function docNormalizeOcrFields(fields) {
+// 支票去重校正＋合計勾稽（v278）：多道 OCR 備援聯集會產生同一張
+// 支票的誤讀變體（如 QJ5092594/QJ0925947 金額同為截斷的 2764、
+// AG5052416/AG0524161 同日同額），且金額有截斷（2764 應為
+// 276420 前綴）、多一位（2392490 應為 239240）等誤讀。以同到期
+// 月日＋同額/號碼相近聚類去重，再用估價單合計做精確勾稽：
+// 只有能湊出合計的校正才採用，不憑空猜金額。
+function docReconcileChecks(fields) {
   const out = Object.assign({}, fields || {});
+  if (!Array.isArray(out.checks) || !out.checks.length) return out;
+  const editDist = (a, b) => {
+    const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+    }
+    return dp[a.length][b.length];
+  };
+  const parseDue = s => {
+    const m = String(s || '').match(/(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+    return m ? { y: +m[1], mo: +m[2], d: +m[3] } : null;
+  };
+  const fmtDue = p => p.y + '/' + String(p.mo).padStart(2, '0') +
+    '/' + String(p.d).padStart(2, '0');
+  let list = out.checks.map(c => ({
+    number: String(c.number || '').toUpperCase(),
+    due: parseDue(c.dueDate), amount: Math.round(Number(c.amount) || 0)
+  })).filter(c => c.number && c.due && c.amount > 0);
+  if (!list.length) return out;
+  // 聚類：同月日且（同額，或號碼編輯距離<=2 且金額相容）
+  const amountCompat = (a, b) => a === b || a < 10000 || b < 10000 ||
+    String(a).startsWith(String(b)) || String(b).startsWith(String(a));
+  const clusters = [];
+  list.forEach(c => {
+    const hit = clusters.find(cl => cl.some(x =>
+      x.due.mo === c.due.mo && x.due.d === c.due.d &&
+      ((x.amount === c.amount && editDist(x.number, c.number) <= 3) ||
+       (editDist(x.number, c.number) <= 2 &&
+        amountCompat(x.amount, c.amount)))));
+    if (hit) hit.push(c); else clusters.push([c]);
+  });
+  // 代表挑選：與其他支票同前綴連號者優先（如 QJ0925946 的同伴
+  // 是 QJ0925947 而非 QJ5092594；AG0524160/162 的同伴是 161）
+  const allNums = list.map(c => c.number);
+  const score = c => {
+    let s = 0;
+    if (/^[A-Z]{2}\d{7}$/.test(c.number)) s += 2;
+    allNums.forEach(n => {
+      if (n === c.number) return;
+      let p = 0;
+      while (p < Math.min(n.length, c.number.length) &&
+          n[p] === c.number[p]) p++;
+      if (p >= 7) s += p;
+    });
+    if (c.amount >= 10000) s += 1;
+    return s;
+  };
+  list = clusters.map(cl => cl.slice().sort((a, b) =>
+    score(b) - score(a) || b.amount - a.amount)[0]);
+  // 跨年校正：多數 12 月、單張 1 月同年（115 誤讀，實為 116）→ +1 年
+  if (list.length >= 3) {
+    const decYears = list.filter(c => c.due.mo === 12).map(c => c.due.y);
+    list.forEach(c => {
+      if (c.due.mo === 1 && decYears.includes(c.due.y) &&
+          list.filter(x => x.due.mo === 12).length >= 2) c.due.y += 1;
+    });
+  }
+  list.sort((a, b) => fmtDue(a.due).localeCompare(fmtDue(b.due)) ||
+    a.number.localeCompare(b.number));
+  // 合計候選：各欄位值＋刪一位變體（13045170→1304570）
+  const totalCands = [];
+  [out.estimateTotal, out.amount, out.receivable].forEach(v => {
+    const n = Math.round(Number(v) || 0);
+    if (n >= 10000 && !totalCands.includes(n)) totalCands.push(n);
+    const s = String(n);
+    if (s.length >= 8) {
+      for (let i = 0; i < s.length; i++) {
+        const cand = Number(s.slice(0, i) + s.slice(i + 1));
+        if (cand >= 10000 && cand % 10 === 0 &&
+            !totalCands.includes(cand)) totalCands.push(cand);
+      }
+    }
+  });
+  // 每張金額候選：原值、尾 1/9 歸零、>=百萬刪一位（多讀一位）
+  const candAmounts = c => {
+    const set = [c.amount];
+    if (c.amount >= 10000 && c.amount % 10 !== 0) {
+      set.push(Math.floor(c.amount / 10) * 10);
+    }
+    if (c.amount >= 1000000) {
+      const s = String(c.amount);
+      for (let i = 0; i < s.length; i++) {
+        const v = Number(s.slice(0, i) + s.slice(i + 1));
+        if (v >= 10000 && v % 10 === 0 && !set.includes(v)) set.push(v);
+      }
+    }
+    return set;
+  };
+  // 精確勾稽搜尋：截斷金額（<1萬）以殘差補齊且殘差須以截斷
+  // 數字開頭（2764→276420）；其餘只能用候選變體湊合計
+  let solved = null;
+  for (const total of totalCands.slice().sort((a, b) => a - b)) {
+    const order = list.map((c, i) => i).sort((a, b) =>
+      (list[a].amount < 10000 ? 1 : 0) - (list[b].amount < 10000 ? 1 : 0));
+    const chosen = new Array(list.length).fill(null);
+    const dfs = (k, sum) => {
+      if (solved) return true;
+      if (k === order.length) {
+        if (sum === total) { solved = { total: total, chosen: chosen.slice() }; return true; }
+        return false;
+      }
+      const i = order[k], c = list[i];
+      if (c.amount < 10000 && k === order.length - 1) {
+        const rest = total - sum;
+        if (rest >= 10000 && rest % 10 === 0 &&
+            String(rest).startsWith(String(c.amount))) {
+          chosen[i] = rest;
+          return dfs(k + 1, total);
+        }
+        return false;
+      }
+      for (const v of candAmounts(c)) {
+        if (sum + v > total) continue;
+        chosen[i] = v;
+        if (dfs(k + 1, sum + v)) return true;
+      }
+      chosen[i] = null;
+      return false;
+    };
+    if (dfs(0, 0)) break;
+  }
+  if (solved) {
+    list.forEach((c, i) => { c.amount = solved.chosen[i]; });
+    out.amount = solved.total;
+    out.estimateTotal = solved.total;
+    out.receivable = solved.total;
+  }
+  out.checks = list.map(c => ({ number: c.number,
+    dueDate: fmtDue(c.due), amount: c.amount }));
+  out.checkTotal = list.reduce((a, c) => a + c.amount, 0);
+  if (list.length > 1) delete out.checkNo;
+  else if (list.length === 1 && !out.checkNo) out.checkNo = list[0].number;
+  // 支票到期日被誤當單據日期（估價單無日期標籤）→ 移除
+  if (list.length >= 3 && out.date &&
+      out.checks.some(c => c.dueDate ===
+        String(out.date).replace(/-/g, '/'))) delete out.date;
+  return out;
+}
+function docNormalizeOcrFields(fields) {
+  const out = docReconcileChecks(fields || {});
   if (typeof out.recipe === 'string') {
     out.recipe = out.recipe
       .replace(/钙/g, '鈣')
@@ -13975,7 +14125,7 @@ async function docRecognizeOne(state, item) {
         if (union.length > 1) delete merged.checkNo;
       }
       data = { text: (data.text || '') + '\n---\n' + (backup.text || ''),
-        fields: merged };
+        fields: docNormalizeOcrFields(merged) };
     };
     try { mergeBackup(await docPaddleOcr(state, ocrBlob, 'small')); }
     catch (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; }
@@ -14008,7 +14158,8 @@ async function docRecognizeOne(state, item) {
         // AI 支票明細優先，其餘欄位本地與 AI 合併
         data = data && data.fields
           ? { text: aiData.text || data.text,
-              fields: Object.assign({}, data.fields, aiData.fields) }
+              fields: docNormalizeOcrFields(
+              Object.assign({}, data.fields, aiData.fields)) }
           : aiData;
       } else if (!data) data = aiData;
     } catch (aiErr) {
@@ -14301,6 +14452,14 @@ function docOcrPanel(state, rerender) {
     // 面板補傳（無表單欄位）：唯讀列出辨識欄位，原文隨圖上傳保存
     Object.keys(ocr.fields || {}).forEach(k => {
       const v = ocr.fields[k];
+      // 多張支票時明細已含號碼/合計，唯讀面板不重複列單張欄位與
+      // 同值金額（金額/應收/支票金額三列同數易誤讀，v278）
+      const multiChecks = Array.isArray(ocr.fields.checks) &&
+        ocr.fields.checks.length > 1;
+      if (multiChecks && ['checkNo', 'checkTotal', 'estimateTotal']
+          .includes(k)) return;
+      if (k === 'amount' && ocr.fields.receivable &&
+          Number(v) === Number(ocr.fields.receivable)) return;
       if (v === null || v === undefined || v === '') return;
       const line = document.createElement('div');
       line.className = 'doc-ocr-row';
