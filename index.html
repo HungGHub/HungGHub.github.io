@@ -595,6 +595,19 @@
     color: var(--muted); margin-bottom: 6px;
   }
   .code-list-picker { margin-top: 8px; }
+  /* 代碼選擇可收合（v304）：預設收合只顯示目前清單＋展開鈕，
+     展開才顯示分組按鈕，選完自動收合，不佔版面。 */
+  .code-picker-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .code-picker-current {
+    flex: 1; min-width: 0; min-height: 54px; display: flex; align-items: center;
+    padding: 10px 14px; border-radius: 14px; overflow-wrap: break-word;
+    background: var(--green); border: 2px solid var(--green-dark); color: #fff;
+    font-size: 17px; font-weight: 700; line-height: 1.3;
+  }
+  .code-picker-current .code-dirty-dot { color: #fdba74; font-weight: 900; }
+  .code-picker-body { margin-top: 4px; }
   .code-group-title {
     font-size: 15px; font-weight: 800; color: var(--green-dark);
     margin: 14px 0 6px; padding-left: 8px; border-left: 4px solid var(--green);
@@ -2002,7 +2015,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v303';
+const APP_VERSION = 'v304';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -13502,13 +13515,29 @@ const codeDirtyKeys = {};
 // 刪除會同步 splice，避免刪掉前面項目後同位置比對把改名對到錯誤的舊名。
 const codeItemOrigins = {};
 
-// 代碼清單選擇（v303）：分組大按鈕取代原生下拉選單。選中綠底打勾、
-// 有未儲存編輯的清單加橘點；點按鈕直接切換編輯該清單。
+// 代碼清單選擇（v303 分組大按鈕、v304 可收合）：預設收合只顯示
+// 目前清單，展開才顯示分組按鈕，選完自動收合。選中綠底打勾、
+// 有未儲存編輯的清單加橘點（收合時目前清單或任一清單未儲存也顯示）。
+let codePickerOpen = false;
 function buildCodeListSelect() {
   if (guardClear(userRole === 'admin', ['codeListSelect'])) { return; }
   const box = $('codeListSelect');
   if (!box) return;
-  box.innerHTML = CODE_LIST_GROUPS.map(g =>
+  const anyDirty = Object.keys(codeDirtyKeys).some(k => codeDirtyKeys[k]);
+  const head =
+    '<div class="code-picker-head">' +
+    '<div class="code-picker-current">✓ ' +
+    escapeHtml(t(CODE_LIST_LABELS[currentCodeKey])) +
+    (anyDirty ? ' <span class="code-dirty-dot">●</span>' : '') +
+    '</div>' +
+    '<button type="button" class="collapse-toggle" data-code-picker-toggle' +
+    ' aria-expanded="' + (codePickerOpen ? 'true' : 'false') + '">' +
+    (codePickerOpen ? '▾ ' + escapeHtml(t('wxCollapse'))
+      : '▸ ' + escapeHtml(t('wxExpand'))) +
+    '</button></div>';
+  if (!codePickerOpen) { box.innerHTML = head; return; }
+  box.innerHTML = head + '<div class="code-picker-body">' +
+    CODE_LIST_GROUPS.map(g =>
     '<div class="code-group-title">' + escapeHtml(t(g.title)) + '</div>' +
     '<div class="code-pick-grid">' +
     g.keys.map(k => {
@@ -13521,7 +13550,7 @@ function buildCodeListSelect() {
         (dirty ? ' <span class="code-dirty-dot">●</span>' : '') +
         '</button>';
     }).join('') +
-    '</div>').join('');
+    '</div>').join('') + '</div>';
 }
 
 async function loadCodeLists(force) {
@@ -15899,9 +15928,15 @@ $('deleteAccountBtn').addEventListener('click', () => {
 });
 $('createAccountBtn').addEventListener('click', createAccount);
 $('codeListSelect').addEventListener('click', e => {
+  if (e.target.closest('[data-code-picker-toggle]')) {
+    codePickerOpen = !codePickerOpen;
+    buildCodeListSelect();
+    return;
+  }
   const btn = e.target.closest('[data-code-pick]');
   if (!btn) return;
   currentCodeKey = btn.dataset.codePick;
+  codePickerOpen = false; // 選完自動收合，版面留給項目編輯
   renderCodeItems();
 });
 $('addCodeItemBtn').addEventListener('click', () => {
