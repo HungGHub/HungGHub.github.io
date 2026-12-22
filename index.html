@@ -1894,8 +1894,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v269';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v30-ocr-model-proxy';
+const APP_VERSION = 'v270';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v31-ocr-merge';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13758,6 +13758,85 @@ async function docPaddleOcr(state, blob) {
     { noQueue: true, timeoutMs: 30000 });
 }
 
+// 配方品名誤辨正規化（真圖實測：钙粒→鈣粒、蛔殼碎片→蚵殼碎片）；
+// 後端 parseOcrFields 亦同步修正，此處涵蓋 AI 備援回傳的欄位
+function docNormalizeOcrFields(fields) {
+  const out = Object.assign({}, fields || {});
+  if (typeof out.recipe === 'string') {
+    out.recipe = out.recipe
+      .replace(/钙/g, '鈣')
+      .replace(/[蛔蚵][殼壳]/g, '蚵殼')
+      .replace(/壳/g, '殼');
+  }
+  return out;
+}
+// 多圖 OCR 合併（v270）：每張圖的辨識結果各存一份 source，
+// 面板顯示全部已辨識圖的欄位聯集——第二張（特配單）辨識後，
+// 第一張（提貨單）的提貨單號/淨重等欄位仍保留，不被洗掉。
+// 同欄位衝突以最後辨識者為準；使用者勾選狀態在值未變時保留。
+function docOcrRows(state, fields, prevRows) {
+  const prev = {};
+  (prevRows || []).forEach(r => { prev[r.field] = r; });
+  const rows = [];
+  docOcrFieldMap(state.formKey).forEach(spec => {
+    const el = $(spec.elId);
+    if (!el) return;
+    let applyVal = docOcrApplyValue(spec.kind, fields[spec.field]);
+    if (spec.kind === 'select' && applyVal) {
+      const norm = v => String(v).replace(/\s+/g, '');
+      const opt = Array.from(el.options || []).find(o =>
+        norm(o.value) === norm(applyVal) ||
+        norm(o.textContent).includes(norm(applyVal)) ||
+        norm(applyVal).includes(norm(o.value)));
+      applyVal = opt ? opt.value : null;
+    }
+    if (applyVal === null) return;
+    const current = el.value;
+    const old = prev[spec.field];
+    rows.push({
+      field: spec.field, elId: spec.elId, labelKey: spec.labelKey,
+      kind: spec.kind, ocrVal: applyVal, currentVal: current,
+      checked: old && old.ocrVal === applyVal ? old.checked
+        : docCurrentIsEmpty(spec.kind, current)
+    });
+  });
+  return rows;
+}
+function docBuildMergedOcr(state, sources, prevRows) {
+  const itemOrder = state.items.map(i => i.uid)
+    .filter(uid => sources[uid]);
+  Object.keys(sources).forEach(uid => {
+    if (!itemOrder.includes(uid)) itemOrder.push(uid);
+  });
+  if (!itemOrder.length) return null;
+  const fields = {};
+  itemOrder.slice()
+    .sort((a, b) => (sources[a].seq || 0) - (sources[b].seq || 0))
+    .forEach(uid => {
+      const f = sources[uid].fields || {};
+      Object.keys(f).forEach(k => {
+        if (f[k] !== null && f[k] !== undefined && f[k] !== '') {
+          fields[k] = f[k];
+        }
+      });
+    });
+  const text = itemOrder.map(uid => sources[uid].text || '')
+    .filter(Boolean).join('\n---\n');
+  return {
+    uid: itemOrder[itemOrder.length - 1], uids: itemOrder,
+    sources: sources, fields: fields, text: text,
+    rows: docOcrRows(state, fields, prevRows)
+  };
+}
+function docOcrRemoveSource(state, uid) {
+  if (!state.ocr) return;
+  if (state.ocr.sources && state.ocr.sources[uid]) {
+    const sources = Object.assign({}, state.ocr.sources);
+    delete sources[uid];
+    state.ocr = docBuildMergedOcr(state, sources, state.ocr.rows);
+  } else if (state.ocr.uid === uid) state.ocr = null;
+}
+
 async function docRecognize(state, item, rerender) {
   if (state.busy) return;
   state.busy = true;
@@ -13788,36 +13867,18 @@ async function docRecognize(state, item, rerender) {
         // 保留前端原文供人工查看，不報錯蓋掉結果
       }
     }
-    const fields = (data && data.fields) || {};
+    const fields = docNormalizeOcrFields((data && data.fields) || {});
     item.ocrText = (data && data.text) || '';
     item.ocrFields = fields;
-    const map = docOcrFieldMap(state.formKey);
-    const rows = [];
-    map.forEach(spec => {
-      const el = $(spec.elId);
-      if (!el) return; // 找不到的欄位不顯示
-      let applyVal = docOcrApplyValue(spec.kind, fields[spec.field]);
-      if (spec.kind === 'select' && applyVal) {
-        const norm = v => String(v).replace(/\s+/g, '');
-        const opt = Array.from(el.options || []).find(o =>
-          norm(o.value) === norm(applyVal) ||
-          norm(o.textContent).includes(norm(applyVal)) ||
-          norm(applyVal).includes(norm(o.value)));
-        applyVal = opt ? opt.value : null;
-      }
-      if (applyVal === null) return;
-      const current = el.value;
-      rows.push({
-        field: spec.field, elId: spec.elId, labelKey: spec.labelKey,
-        kind: spec.kind, ocrVal: applyVal, currentVal: current,
-        // 預設不勾選會覆寫既有非空值的欄位
-        checked: docCurrentIsEmpty(spec.kind, current)
-      });
-    });
-    state.ocr = {
-      uid: item.uid, text: item.ocrText, fields: fields, rows: rows
-    };
-    if (!rows.length && state.formKey) {
+    // 與先前已辨識圖的欄位合併保留（提貨單+特配單一起帶入）
+    const sources = Object.assign({},
+      state.ocr && state.ocr.sources ? state.ocr.sources : {});
+    const seq = Object.values(sources)
+      .reduce((mx, x) => Math.max(mx, x.seq || 0), 0) + 1;
+    sources[item.uid] = { fields: fields, text: item.ocrText, seq: seq };
+    state.ocr = docBuildMergedOcr(state, sources,
+      state.ocr ? state.ocr.rows : null);
+    if (state.ocr && !state.ocr.rows.length && state.formKey) {
       showBanner('warn', t('docOcrNoFields'));
     }
   } catch (err) {
@@ -13954,7 +14015,7 @@ function renderDocPicker(container, state, opts) {
       rmBtn.addEventListener('click', () => {
         URL.revokeObjectURL(item.url);
         state.items = state.items.filter(x => x.uid !== item.uid);
-        if (state.ocr && state.ocr.uid === item.uid) state.ocr = null;
+        docOcrRemoveSource(state, item.uid);
         if (!state.items.length) {
           state.pendingEntityId = null;
           state.queuedClientId = null;
@@ -14123,7 +14184,7 @@ async function docUploadPickerItems(state, entityId, sortBase) {
       await docUploadOne(state.entityType, entityId, item, item.sortOrder);
       URL.revokeObjectURL(item.url);
       state.items = state.items.filter(x => x.uid !== item.uid);
-      if (state.ocr && state.ocr.uid === item.uid) state.ocr = null;
+      docOcrRemoveSource(state, item.uid);
       uploaded++;
     } catch (err) {
       if (err && err.code === 'AUTH_REQUIRED') handleSessionExpired();
