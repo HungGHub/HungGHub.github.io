@@ -610,7 +610,15 @@
     border: 2px solid var(--border); background: #fff; color: var(--text);
     font-family: inherit; line-height: 1.3;
   }
-  .code-group-head.open { border-color: var(--green); background: #f0fdf4; }
+  /* 展開區別（v307）：展開中的大項綠底白字，展開的小項收在
+     綠框淺底面板內（含大項名稱標題列），與大項一眼分開不混淆。 */
+  .code-group-head.open {
+    border-color: var(--green-dark); background: var(--green);
+    box-shadow: 0 2px 8px rgba(20, 83, 45, .35);
+  }
+  .code-group-head.open .code-group-name,
+  .code-group-head.open .code-group-arrow { color: #fff; }
+  .code-group-head.open .code-group-current { color: #bbf7d0; }
   .code-group-head .code-group-name {
     font-size: 17px; font-weight: 800; color: var(--green-dark);
     overflow-wrap: break-word;
@@ -625,7 +633,16 @@
     white-space: nowrap;
   }
   .code-group-head .code-dirty-dot { color: #ea580c; font-weight: 900; }
-  .code-group-body { grid-column: 1 / -1; min-width: 0; }
+  .code-group-body {
+    grid-column: 1 / -1; min-width: 0;
+    background: #f0fdf4; border: 2px solid var(--green);
+    border-radius: 14px; padding: 10px;
+  }
+  .code-group-body-title {
+    font-size: 15px; font-weight: 800; color: var(--green-dark);
+    margin: 0 2px 8px; overflow-wrap: break-word;
+  }
+  .code-group-body .code-pick-btn { border-color: #86c79b; }
   .code-pick-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .code-pick-btn {
     min-height: 54px; padding: 10px 8px; border-radius: 14px; cursor: pointer;
@@ -2028,7 +2045,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v306';
+const APP_VERSION = 'v307';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -13556,7 +13573,8 @@ function buildCodeListSelect() {
       (open ? '▾' : '▸') + '</span></button></div>';
   };
   const bodyHtml = g =>
-    '<div class="code-group-body"><div class="code-pick-grid">' +
+    '<div class="code-group-body"><div class="code-group-body-title">▾ ' +
+    escapeHtml(t(g.title)) + '</div><div class="code-pick-grid">' +
     g.keys.map(k => {
       const active = k === currentCodeKey;
       const dirty = !!codeDirtyKeys[k];
