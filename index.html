@@ -1612,8 +1612,8 @@
         </label>
       </div>
       </div>
+      <button class="primary" id="saveBatchBtn" data-i18n="saveBatch" style="margin-top:16px">儲存批次</button>
     </div>
-    <button class="primary" id="saveBatchBtn" data-i18n="saveBatch">儲存批次</button>
   </div>
   </section>
 
@@ -2165,7 +2165,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v316';
+const APP_VERSION = 'v317';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -4561,6 +4561,10 @@ document.addEventListener('click', e => {
     }
     const openKey = btn.getAttribute('data-open-key');
     if (openKey) settleWeekOpenState[openKey] = open;
+    if (btn.dataset.collapse.indexOf('batchCardBody-') === 0 &&
+        typeof batchCardOpenState !== 'undefined') {
+      batchCardOpenState[btn.dataset.collapse.slice(14)] = open;
+    }
   }
 });
 function applyI18n() {
@@ -5484,6 +5488,8 @@ function batchAgeWeeks(b) {
   return Number.isFinite(days) && days >= 0 ? fmt(days / 7, 1) : '';
 }
 
+// 批次小卡收合狀態跨重繪保留；預設全部收合（2026-12-23 使用者要求）
+const batchCardOpenState = {};
 function batchCardHtml(b) {
   const remaining = b.entryCount - b.totalLoss - (b.cullCount || 0) +
     (Number(b.transferNet) || 0);
@@ -5498,10 +5504,20 @@ function batchCardHtml(b) {
         '<div class="batch-grid">' + inner + '</div></div>'
       : '';
   };
+  const cardKey = String(b.id || b.house || '');
+  const cardOpen = !!batchCardOpenState[cardKey.replace(/[^A-Za-z0-9_-]/g, '-')];
+  const cardBodyId = 'batchCardBody-' +
+    cardKey.replace(/[^A-Za-z0-9_-]/g, '-');
   return '<div class="house-card"><div class="house-head">' +
     '<div><span class="hname">' + escapeHtml(dispVal(b.house)) + '</span>' +
     (b.status ? statusChipHtml(b.status) : '') + '</div>' +
-    '<div class="hrate">' + fmt(remaining) + '</div></div>' +
+    '<div class="settle-week-side"><div class="hrate">' + fmt(remaining) +
+    '</div><button type="button" class="collapse-toggle" data-collapse="' +
+    cardBodyId + '" aria-expanded="' + (cardOpen ? 'true' : 'false') + '">' +
+    (cardOpen ? '▾ ' + t('wxCollapse') : '▸ ' + t('wxExpand')) +
+    '</button></div></div>' +
+    '<div class="collapse-body' + (cardOpen ? '' : ' hidden') +
+    '" id="' + cardBodyId + '">' +
     group(t('basicInfo'), [
       cell(t('breed'), dispVal(b.breed)),
       cell(t('entryDate'), b.entryDate),
@@ -5544,7 +5560,7 @@ function batchCardHtml(b) {
       ? '<button class="secondary" type="button" data-edit-batch="' +
         escapeHtml(b.id) + '">' + escapeHtml(t('edit')) + '</button>'
       : '') +
-    '</div>';
+    '</div></div>';
 }
 
 function buildBatchView(preserveForm) {
