@@ -1894,8 +1894,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v275';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v34-neon-storage-ocr-backup';
+const APP_VERSION = 'v276';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v35-ocr-estimate';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13633,7 +13633,7 @@ const DOC_OCR_LABELS = {
   unitPrice: 'unitPrice', normalBoxes: 'normalEggs',
   brokenBoxes: 'brokenEggs', productName: 'product',
   specialTotal: 'specialTotal', specialDeduction: 'specialDeduction',
-  recipe: 'recipe', checks: 'checkInfo',
+  recipe: 'recipe', checks: 'checkInfo', estimateTotal: 'amount',
   checkTotal: 'checkAmount', weekStart: 'weekStart', weekEnd: 'weekEnd',
   receivable: 'receivable', depositDeduct: 'depositDeduct',
   eggDeduct: 'eggDeductLine', brokenDeduct: 'brokenDeductLine',
@@ -13726,7 +13726,7 @@ function docPreloadOcr(size) {
 }
 // 備援裁切：估價單支票列在下半部，裁下 60% 放大+對比後重跑，
 // 手寫號碼/日期/金額較易分欄（免費本地，不耗 AI 額度）
-async function docOcrCropBlob(blob) {
+async function docOcrCropBlob(blob, variant) {
   const img = await docLoadImage(blob);
   const w0 = img.naturalWidth || 1, h0 = img.naturalHeight || 1;
   const y0 = Math.round(h0 * 0.4), ch = h0 - y0;
@@ -13739,6 +13739,23 @@ async function docOcrCropBlob(blob) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   try { ctx.filter = 'grayscale(1) contrast(1.25)'; } catch (e) {}
   ctx.drawImage(img, 0, y0, w0, ch, 0, 0, canvas.width, canvas.height);
+  if (variant === 'blue' || variant === 'bw') {
+    // 藍筆手寫：強調藍色通道；bw：二值化去表格底紋（2026-12-22）
+    try {
+      const px = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = px.data;
+      for (let i = 0; i < d.length; i += 4) {
+        let v;
+        if (variant === 'blue') {
+          v = 255 - Math.max(0, d[i + 2] - d[i]) * 2;
+        } else {
+          v = d[i] > 170 ? 255 : 0;
+        }
+        d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, v));
+      }
+      ctx.putImageData(px, 0, 0);
+    } catch (e) {}
+  }
   return (await docCanvasBlob(canvas, 0.9)) || blob;
 }
 // OCR 用圖縮至長邊 1600（實測關鍵欄位不掉、速度明顯較快）；
@@ -13864,6 +13881,8 @@ function docOcrRows(state, fields, prevRows) {
       field: spec.field, elId: spec.elId, labelKey: spec.labelKey,
       kind: spec.kind, ocrVal: applyVal, currentVal: current,
       checked: old && old.ocrVal === applyVal ? old.checked
+        : (spec.field === 'amount' && fields.estimateTotal &&
+           !hasChecks) ? false // 估價單合計非現金，預設不勾
         : docCurrentIsEmpty(spec.kind, current)
     });
   });
@@ -13927,12 +13946,14 @@ async function docRecognizeOne(state, item) {
     const mergeBackup = backup => {
       if (!backup || !backup.fields) return;
       if (!data || !data.fields) { data = backup; return; }
-      const merged = Object.assign({}, backup.fields, data.fields);
-      if (hasChecks(backup)) {
-        merged.checks = backup.fields.checks;
-        if (backup.fields.checkTotal) {
-          merged.checkTotal = backup.fields.checkTotal;
-        }
+      // 備援（small/裁切）品質較佳，欄位覆蓋 tiny 誤讀
+      // （如合計 13045100）；支票明細保留張數較多者
+      const merged = Object.assign({}, data.fields, backup.fields);
+      const curChecks = data.fields.checks || [];
+      const bakChecks = backup.fields.checks || [];
+      if (curChecks.length > bakChecks.length) {
+        merged.checks = curChecks;
+        merged.checkTotal = data.fields.checkTotal;
       }
       data = { text: (data.text || '') + '\n---\n' + (backup.text || ''),
         fields: merged };
@@ -13942,6 +13963,13 @@ async function docRecognizeOne(state, item) {
     if (wantsChecks && !hasChecks(data)) {
       try {
         const crop = await docOcrCropBlob(item.blob);
+        mergeBackup(await docPaddleOcr(state, crop, 'small'));
+      } catch (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; }
+    }
+    for (const variant of ['blue', 'bw']) {
+      if (!wantsChecks || hasChecks(data)) break;
+      try {
+        const crop = await docOcrCropBlob(item.blob, variant);
         mergeBackup(await docPaddleOcr(state, crop, 'small'));
       } catch (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; }
     }
