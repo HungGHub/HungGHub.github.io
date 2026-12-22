@@ -879,6 +879,11 @@
     padding: 8px 12px; margin-bottom: 10px; line-height: 1.5; }
   .adjust-card .field input, .adjust-card .field select { background: #fff; }
   .adjust-card .secondary { width: 100%; min-height: 52px; font-size: 17px; }
+  /* 帶入全部餘額左、轉移預存右（2026-12-23 使用者要求）：兩鈕等寬等高，
+     文字整段換行不拆詞 */
+  .transfer-actions { margin-top: 10px; }
+  .transfer-actions .secondary { margin-top: 0; height: 100%;
+    word-break: keep-all; overflow-wrap: normal; padding: 8px 6px; }
   .de-check-card { margin-top: 10px; }
   /* 支票號碼左、到期日右（2026-12-22 使用者要求）：半欄寬縮內距/字級，
      日期與號碼不溢出；標籤換行時兩框仍等高對齊（.grid2 flex 底對齊） */
@@ -2160,7 +2165,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v314';
+const APP_VERSION = 'v315';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -10331,12 +10336,11 @@ function renderEggDeposit() {
             (adjustForm.transferTo === n ? ' selected' : '') + '>' +
             escapeHtml(dispVal(n)) + '</option>').join('') +
         '</select></label>' +
-        '<button class="secondary" id="depositFillBalanceBtn" ' +
-        'style="margin-top:10px">' + t('depositFillBalance') +
-        '</button>' +
-        '<button class="secondary" id="depositTransferBtn" ' +
-        'style="margin-top:10px">' + t('depositTransfer') +
-        '</button></div>' : '';
+        '<div class="grid2 transfer-actions">' +
+        '<button class="secondary" id="depositFillBalanceBtn">' +
+        t('depositFillBalance') + '</button>' +
+        '<button class="secondary" id="depositTransferBtn">' +
+        t('depositTransfer') + '</button></div></div>' : '';
   const depositDetailHtml =
     deposits.slice(0, depositShowCount).map((d, di) => {
       const details = [];
