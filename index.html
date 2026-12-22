@@ -1896,8 +1896,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v283';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v42-feed-vendor-misc';
+const APP_VERSION = 'v284';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v43-feed-tail-after-misc';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -1963,7 +1963,7 @@ const I18N = {
     confirmPriceJump: '單價與最近價格差異超過 10%，確定正確嗎？',
     monthlyFeed: '月度飼料', feedTrend: '每月進貨金額', vendorShare: '廠商占比',
     priceTrend: '單價走勢', thisYearTotal: '今年累計', avgPrice: '平均單價',
-    totalWeight: '總重量', perKg: '元/公斤', perJin: '元/台斤', lastYearTotal: '去年累計', actualPaid: '實付總額', feedPaidLine: '飼料實付', vendorMiscLine: '嘉吉雜項', listTotal: '牌價小計',
+    totalWeight: '總重量', perKg: '元/公斤', perJin: '元/台斤', lastYearTotal: '去年累計', actualPaid: '實付總額', feedPaidLine: '飼料實付', vendorMiscLine: '雜項', feedTailLine: '尾數折讓', listTotal: '牌價小計',
     specialTotal: '特配總價（元）', specialDeduction: '扣藥重（元）', recipe: '配方內容',
     tabExpense: '雜項', tabExpenseStats: '雜項', expenseDate: '支出日期',
     category: '支出大類', itemDetail: '支出項目明細', houseAssign: '歸屬棟別',
@@ -2249,7 +2249,7 @@ const I18N = {
     confirmPriceJump: 'Đơn giá lệch trên 10% so với lần trước, đúng không?',
     monthlyFeed: 'Theo tháng', feedTrend: 'Tiền nhập theo tháng', vendorShare: 'Theo nhà cung cấp',
     priceTrend: 'Đơn giá', thisYearTotal: 'Năm nay', avgPrice: 'Giá TB',
-    totalWeight: 'Tổng khối lượng', perKg: '/kg', perJin: '/jin', lastYearTotal: 'Năm ngoái', actualPaid: 'Thực trả', feedPaidLine: 'Thức ăn thực trả', vendorMiscLine: 'Chi khác Cargill', listTotal: 'Giá niêm yết',
+    totalWeight: 'Tổng khối lượng', perKg: '/kg', perJin: '/jin', lastYearTotal: 'Năm ngoái', actualPaid: 'Thực trả', feedPaidLine: 'Thức ăn thực trả', vendorMiscLine: 'Chi khác', feedTailLine: 'Chiết khấu làm tròn', listTotal: 'Giá niêm yết',
     specialTotal: 'Tổng giá đặc biệt', specialDeduction: 'Khấu trừ', recipe: 'Công thức',
     tabExpense: 'Khác', tabExpenseStats: 'Khác', expenseDate: 'Ngày chi',
     category: 'Loại chi', itemDetail: 'Chi tiết', houseAssign: 'Chuồng',
@@ -2536,7 +2536,7 @@ const I18N = {
     confirmPriceJump: 'Harga beda lebih dari 10% dari terakhir, benar?',
     monthlyFeed: 'Pakan Bulanan', feedTrend: 'Biaya Bulanan', vendorShare: 'Per Pemasok',
     priceTrend: 'Harga Satuan', thisYearTotal: 'Tahun Ini', avgPrice: 'Harga Rata-rata',
-    totalWeight: 'Total Berat', perKg: '/kg', perJin: '/jin', lastYearTotal: 'Tahun Lalu', actualPaid: 'Total Dibayar', feedPaidLine: 'Pakan Dibayar', vendorMiscLine: 'Lain-lain Cargill', listTotal: 'Subtotal Harga Daftar',
+    totalWeight: 'Total Berat', perKg: '/kg', perJin: '/jin', lastYearTotal: 'Tahun Lalu', actualPaid: 'Total Dibayar', feedPaidLine: 'Pakan Dibayar', vendorMiscLine: 'Lain-lain', feedTailLine: 'Diskon Pembulatan', listTotal: 'Subtotal Harga Daftar',
     specialTotal: 'Total Khusus', specialDeduction: 'Potongan', recipe: 'Resep',
     tabExpense: 'Lainnya', tabExpenseStats: 'Lainnya', expenseDate: 'Tanggal',
     category: 'Kategori', itemDetail: 'Rincian', houseAssign: 'Kandang',
@@ -2823,7 +2823,7 @@ const I18N = {
     confirmPriceJump: 'Unit price differs from the latest by over 10%. Is it correct?',
     monthlyFeed: 'Monthly Feed', feedTrend: 'Monthly Feed Cost', vendorShare: 'By Vendor',
     priceTrend: 'Unit Price Trend', thisYearTotal: 'This Year', avgPrice: 'Avg Price',
-    totalWeight: 'Total Weight', perKg: '/kg', perJin: '/jin', lastYearTotal: 'Last Year', actualPaid: 'Actual Paid', feedPaidLine: 'Feed Paid', vendorMiscLine: 'Cargill Misc', listTotal: 'List Subtotal',
+    totalWeight: 'Total Weight', perKg: '/kg', perJin: '/jin', lastYearTotal: 'Last Year', actualPaid: 'Actual Paid', feedPaidLine: 'Feed Paid', vendorMiscLine: 'Misc', feedTailLine: 'Rounding Discount', listTotal: 'List Subtotal',
     specialTotal: 'Special-Mix Total', specialDeduction: 'Deduction', recipe: 'Recipe',
     tabExpense: 'Misc', tabExpenseStats: 'Misc', expenseDate: 'Expense Date',
     category: 'Category', itemDetail: 'Item Detail', houseAssign: 'House',
@@ -3109,7 +3109,7 @@ const I18N = {
     confirmPriceJump: 'ราคาต่างจากครั้งก่อนเกิน 10% ถูกต้องหรือไม่?',
     monthlyFeed: 'อาหารรายเดือน', feedTrend: 'ค่าใช้จ่ายรายเดือน', vendorShare: 'ตามผู้จำหน่าย',
     priceTrend: 'แนวโน้มราคา', thisYearTotal: 'ปีนี้', avgPrice: 'ราคาเฉลี่ย',
-    totalWeight: 'น้ำหนักรวม', perKg: '/กก.', perJin: '/จิน', lastYearTotal: 'ปีที่แล้ว', actualPaid: 'จ่ายจริง', feedPaidLine: 'ค่าอาหารจ่ายจริง', vendorMiscLine: 'เบ็ดเตล็ด Cargill', listTotal: 'ราคารวม',
+    totalWeight: 'น้ำหนักรวม', perKg: '/กก.', perJin: '/จิน', lastYearTotal: 'ปีที่แล้ว', actualPaid: 'จ่ายจริง', feedPaidLine: 'ค่าอาหารจ่ายจริง', vendorMiscLine: 'เบ็ดเตล็ด', feedTailLine: 'ส่วนลดปัดเศษ', listTotal: 'ราคารวม',
     specialTotal: 'ราคารวมสูตรพิเศษ', specialDeduction: 'หักน้ำหนักยา', recipe: 'สูตรอาหาร',
     tabExpense: 'อื่นๆ', tabExpenseStats: 'อื่นๆ', expenseDate: 'วันที่จ่าย',
     category: 'หมวดค่าใช้จ่าย', itemDetail: 'รายละเอียด', houseAssign: 'เล้า',
@@ -3396,7 +3396,7 @@ const I18N = {
     confirmPriceJump: 'Lumampas sa 10% ang pagkakaiba ng presyo. Tama ba?',
     monthlyFeed: 'Buwanang Feed', feedTrend: 'Buwanang Gastos', vendorShare: 'Ayon sa Vendor',
     priceTrend: 'Presyo Bawat Kilo', thisYearTotal: 'Ngayong Taon', avgPrice: 'Karaniwang Presyo',
-    totalWeight: 'Kabuuang Timbang', perKg: '/kg', perJin: '/jin', lastYearTotal: 'Nakaraang Taon', actualPaid: 'Aktwal na Bayad', feedPaidLine: 'Pakain na Binayaran', vendorMiscLine: 'Iba pa Cargill', listTotal: 'Subtotal ng List Price',
+    totalWeight: 'Kabuuang Timbang', perKg: '/kg', perJin: '/jin', lastYearTotal: 'Nakaraang Taon', actualPaid: 'Aktwal na Bayad', feedPaidLine: 'Pakain na Binayaran', vendorMiscLine: 'Iba pa', feedTailLine: 'Diskwento sa Butal', listTotal: 'Subtotal ng List Price',
     specialTotal: 'Kabuuang Espesyal na Mix (NT$)', specialDeduction: 'Bawas', recipe: 'Nilalaman ng Timpla',
     tabExpense: 'Iba pa', tabExpenseStats: 'Iba pa', expenseDate: 'Petsa',
     category: 'Kategorya', itemDetail: 'Detalye', houseAssign: 'Kulungan',
@@ -11057,14 +11057,41 @@ function feedVendorMiscSum(prefix) {
   return Math.round(feedVendorMisc(prefix)
     .reduce((sum, e) => sum + (Number(e.amount) || 0), 0));
 }
-// 參照銷售上週累計：總額下逐行明細（飼料實付／嘉吉雜項）
-function feedCumulativeLines(feedAmount, miscList) {
+// 參照銷售上週累計：總額下逐行明細（飼料實付／雜項／尾數折讓）
+// 尾數折讓在飼料＋雜項之後才扣（例：1,008,562＋1,276−4,838＝1,005,000），
+// 飼料行顯示折讓前金額，不先扣尾數。
+function feedCumulativeLines(feedAmount, miscList, tailAmount) {
   const misc = Math.round((miscList || [])
     .reduce((sum, e) => sum + (Number(e.amount) || 0), 0));
-  if (!misc) return [];
-  return [t('feedPaidLine') + ' $' + fmt(feedAmount),
-    t('vendorMiscLine') + ' $' + fmt(misc) +
-      '（' + miscList.length + ' ' + t('recordsUnit') + '）'];
+  const tail = Math.round(tailAmount || 0);
+  if (!misc && !tail) return [];
+  const lines = [t('feedPaidLine') + ' $' + fmt(feedAmount)];
+  if (misc) lines.push(t('vendorMiscLine') + ' $' + fmt(misc) +
+    '（' + miscList.length + ' ' + t('recordsUnit') + '）');
+  if (tail) lines.push(t('feedTailLine') + ' -$' + fmt(tail));
+  return lines;
+}
+// 期間尾數折讓合計（逐月逐廠商；該月有主產品進貨才計，與實付同口徑）
+function feedTailForMonth(month, list) {
+  const discounts = (feedStatsData && feedStatsData.discounts) || [];
+  const mainVendors = [...new Set((list || [])
+    .filter(f => !f.product || f.product === '蛋雞嘉J殼好')
+    .map(f => f.vendor))];
+  return Math.round(mainVendors.reduce((sum, vendor) => {
+    const d = discounts.find(x => x.month === month && x.vendor === vendor);
+    return sum + (d ? (Number(d.tail) || 0) : 0);
+  }, 0));
+}
+// 期間明細：飼料（尾數折讓前）／尾數折讓；淨額＝飼料−尾數
+function feedBreakdownForList(list) {
+  const months = [...new Set((list || []).map(f => f.date.slice(0, 7)))];
+  let feed = 0, tail = 0;
+  months.forEach(m => {
+    const monthList = list.filter(f => f.date.startsWith(m));
+    feed += feedActualPaid(m, monthList, true);
+    tail += feedTailForMonth(m, monthList);
+  });
+  return { feed: feed, tail: tail, net: feed - tail };
 }
 
 function renderFeedStats() {
@@ -11096,13 +11123,13 @@ function renderFeedStats() {
 
   // 累計含嘉吉雜項（與飼料款一同付款），明細逐行如銷售上週累計
   const cumCard = (label, list, prefix) => {
-    const feedAmt = feedActualForList(list);
+    const bd = feedBreakdownForList(list);
     const miscList = feedVendorMisc(prefix);
     const miscAmt = Math.round(miscList
       .reduce((sum, e) => sum + (Number(e.amount) || 0), 0));
-    return stat(label, '$' + fmt(feedAmt + miscAmt),
+    return stat(label, '$' + fmt(bd.feed + miscAmt - bd.tail),
       [prefix, fmt(weight(list)) + ' ' + t('kgUnit')]
-        .concat(feedCumulativeLines(feedAmt, miscList)));
+        .concat(feedCumulativeLines(bd.feed, miscList, bd.tail)));
   };
   let html = '';
   html += cumCard(t('thisMonthTotal'), monthList, monthPrefix);
@@ -11122,7 +11149,7 @@ function renderFeedStats() {
     '$' + fmt(pendingActual.total + pendingMiscAmt),
     [pendingMonths.join('、'),
      (pendingList.length + pendingMisc.length) + ' ' + t('recordsUnit')]
-      .concat(feedCumulativeLines(pendingActual.total, pendingMisc)));
+      .concat(feedCumulativeLines(pendingActual.feedBefore, pendingMisc, pendingActual.tail)));
   const avgWeight = monthList.reduce((sum2, f) => sum2 + (f.weight || 0), 0);
   const avgPrice = avgWeight > 0
     ? monthList.reduce((sum2, f) =>
@@ -11314,7 +11341,7 @@ function renderFeedStatusBars(feeds) {
   }).join('');
 }
 
-function feedActualPaid(month, list) {
+function feedActualPaid(month, list, beforeTail) {
   const discounts = (feedStatsData && feedStatsData.discounts) || [];
   const byVendor = {};
   const vendorOf = name => {
@@ -11354,7 +11381,7 @@ function feedActualPaid(month, list) {
         ((d.condition || 0) + (d.freight || 0) + (d.priceCut || 0) +
           (d.freeze || 0)));
     total += v.weight * unit + v.freight + specialPaid -
-      (d.project || 0) - (d.tail || 0) + (v.other || 0);
+      (d.project || 0) - (beforeTail ? 0 : (d.tail || 0)) + (v.other || 0);
   });
   return Math.max(0, Math.round(total));
 }
@@ -11368,15 +11395,20 @@ function feedActualForList(list) {
 function feedPendingActual(feeds) {
   const pending = feeds.filter(f => f.status === '待對帳');
   const months = [...new Set(pending.map(f => f.date.slice(0, 7)))].sort();
-  let total = 0;
+  let feedBefore = 0, tail = 0;
   months.forEach(m => {
     const monthList = feeds.filter(f => f.date.startsWith(m));
     const monthPending = pending.filter(f => f.date.startsWith(m));
     const monthAmount = monthList.reduce((s, f) => s + f.amount, 0);
     const pendingAmount = monthPending.reduce((s, f) => s + f.amount, 0);
-    total += monthAmount ? feedActualPaid(m, monthList) * pendingAmount / monthAmount : 0;
+    const share = monthAmount ? pendingAmount / monthAmount : 0;
+    feedBefore += feedActualPaid(m, monthList, true) * share;
+    tail += feedTailForMonth(m, monthList) * share;
   });
-  return { total: Math.round(total), months: months };
+  feedBefore = Math.round(feedBefore);
+  tail = Math.round(tail);
+  return { total: feedBefore - tail, feedBefore: feedBefore,
+    tail: tail, months: months };
 }
 
 function renderFeedMonthly(feeds) {
@@ -11404,13 +11436,17 @@ function renderFeedMonthly(feeds) {
       .filter(e => e.status === '待請款/未付' ||
         canonicalStatus(e.status) === '已對帳（未付款）')
       .reduce((sum, e) => sum + (Number(e.amount) || 0), 0));
+    const feedBefore = feedActualPaid(m, r.list, true);
+    const tailAmt = feedTailForMonth(m, r.list);
+    const payable = feedBefore + miscAmt - tailAmt;
     return '<div class="month-card"><div class="month-head">' +
       '<div class="mname">' + escapeHtml(m) + '</div>' +
-      '<div class="mtotal">$' + fmt(feedActualPaid(m, r.list) + miscAmt) + '</div></div>' +
+      '<div class="mtotal">$' + fmt(payable) + '</div></div>' +
       '<div class="month-grid">' +
-      cell(t('actualPaid'), '$' + fmt(feedActualPaid(m, r.list) + miscAmt)) +
-      cell(t('feedPaidLine'), '$' + fmt(feedActualPaid(m, r.list))) +
+      cell(t('actualPaid'), '$' + fmt(payable)) +
+      cell(t('feedPaidLine'), '$' + fmt(feedBefore)) +
       cell(t('vendorMiscLine'), '$' + fmt(miscAmt)) +
+      (tailAmt ? cell(t('feedTailLine'), '-$' + fmt(tailAmt)) : '') +
       cell(t('listTotal'), '$' + fmt(r.amount)) +
       cell(t('totalWeight'), fmt(r.weight) + ' ' + t('kgUnit')) +
       cell(t('recordsCount'), r.count + ' ' + t('recordsUnit')) +
