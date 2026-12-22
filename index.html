@@ -193,7 +193,7 @@
   .banner {
     position: fixed; left: 50%; transform: translateX(-50%);
     bottom: calc(var(--tabbar-h, 112px) + 10px);
-    width: calc(100% - 28px); max-width: 532px; z-index: 100;
+    width: calc(100% - 28px); max-width: 532px; z-index: 300;
     border-radius: 12px; padding: 13px 15px; font-size: 16px; display: none;
     box-shadow: 0 6px 22px rgba(26, 43, 30, .28); cursor: pointer;
   }
@@ -1890,8 +1890,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v256';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v20-rename-count-all';
+const APP_VERSION = 'v257';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v22-documents-hardening';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13446,7 +13446,11 @@ async function loadDocumentConfig() {
     docConfig = data && typeof data === 'object' ? data : { configured: false };
   } catch (err) {
     if (token !== startToken) return;
-    docConfig = null; // 查詢失敗隱藏；下次登入再查
+    docConfig = null; // 查詢失敗先隱藏，5 秒後重查一次（暫時斷網不整段停用）
+    const retryToken = token;
+    setTimeout(() => {
+      if (token === retryToken && !docConfig) loadDocumentConfig();
+    }, 5000);
     return;
   } finally {
     docConfigLoading = false;
@@ -13718,7 +13722,7 @@ function renderDocPicker(container, state, opts) {
     if (container.isConnected) renderDocPicker(container, state, opts);
   };
   const maxTotal = opts.maxTotal ? opts.maxTotal() : docMaxFiles();
-  const locked = !!state.pendingEntityId; // 待重試時不混入下一筆的圖
+  const locked = !!(state.pendingEntityId || state.queuedClientId); // 待重試/佇列待傳時不混入下一筆的圖
   const full = state.items.length >= maxTotal;
   container.innerHTML = '';
   const root = document.createElement('div');
@@ -13945,11 +13949,13 @@ async function docUploadOne(entityType, entityId, item, sortOrder) {
   const res = await fetch(docApiOrigin() + '/api/documents/upload', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + token },
-    body: form
+    body: form,
+    signal: AbortSignal.timeout(60000)
   });
   let data = null;
   try { data = JSON.parse(await res.text()); } catch (e) { data = null; }
-  if (!res.ok || (data && data.ok === false)) {
+  if (!res.ok || !data || data.ok !== true ||
+      !(data.data && data.data.document)) {
     const err = new Error('DOC_UPLOAD_FAILED');
     err.code = (data && data.code) || 'DOC_UPLOAD_FAILED';
     throw err;
@@ -13960,6 +13966,10 @@ async function docUploadOne(entityType, entityId, item, sortOrder) {
 async function docUploadPickerItems(state, entityId, sortBase) {
   const total = state.items.length;
   if (!total) return { uploaded: 0, failed: 0 };
+  if (state.uploading) {
+    return { uploaded: 0, failed: total, busy: true };
+  }
+  state.uploading = true;
   state.busy = true;
   let uploaded = 0;
   const snapshot = state.items.slice();
@@ -13978,6 +13988,7 @@ async function docUploadPickerItems(state, entityId, sortBase) {
     }
   }
   state.busy = false;
+  state.uploading = false;
   const failed = state.items.length;
   if (!failed) {
     state.pendingEntityId = null;
@@ -14159,7 +14170,8 @@ function closeDocFullscreen() {
 async function docFetchFileUrl(id) {
   const res = await fetch(
     docApiOrigin() + '/api/documents/file?id=' + encodeURIComponent(id),
-    { headers: { Authorization: 'Bearer ' + token } });
+    { headers: { Authorization: 'Bearer ' + token },
+      signal: AbortSignal.timeout(60000) });
   if (!res.ok) throw new Error('DOC_FILE_FAILED');
   const blob = await res.blob();
   return URL.createObjectURL(blob);
