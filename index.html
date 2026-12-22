@@ -1843,8 +1843,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v254';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v19-rename-count';
+const APP_VERSION = 'v255';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v20-rename-count-all';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -12736,7 +12736,7 @@ const CODE_PROTECTED_VALUES = new Set([
   '已賬戶扣款', '已蛋款扣除', '蛋款扣除', '賬戶扣款',
   '待請款/未付', '待請款', '待收款',
   '已匯款入帳', '已支票入帳', '人事薪資', '人事薪資/津貼',
-  '全場共用', '全場', '零用金/現金', '蛋雞嘉J殼好'
+  '全場共用', '全場', '零用金/現金', '蛋雞嘉J殼好', '支票'
 ]);
 const codeDirtyKeys = {};
 // 每項的原始名稱（與工作清單同位置對齊；新增項為 null）。
