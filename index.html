@@ -1891,8 +1891,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v262';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v26-ocr-parse';
+const APP_VERSION = 'v263';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v27-ocr-special';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13589,10 +13589,14 @@ function docOcrFieldMap(formKey) {
   ];
   if (formKey === 'feed') return [
     { field: 'date', elId: 'feedDate', labelKey: 'feedDate', kind: 'date' },
+    { field: 'productName', elId: 'feedProduct', labelKey: 'product', kind: 'select' },
     { field: 'deliveryNo', elId: 'feedDeliveryNo', labelKey: 'deliveryNo', kind: 'text' },
     { field: 'specialNo', elId: 'feedSpecialNo', labelKey: 'specialNo', kind: 'text' },
     { field: 'unitPrice', elId: 'feedPrice', labelKey: 'unitPrice', kind: 'number' },
-    { field: 'weightKg', elId: 'feedWeight', labelKey: 'netWeight', kind: 'number' }
+    { field: 'weightKg', elId: 'feedWeight', labelKey: 'netWeight', kind: 'number' },
+    { field: 'specialTotal', elId: 'feedSpecialTotal', labelKey: 'specialTotal', kind: 'number' },
+    { field: 'specialDeduction', elId: 'feedSpecialDeduction', labelKey: 'specialDeduction', kind: 'number' },
+    { field: 'recipe', elId: 'feedRecipe', labelKey: 'recipe', kind: 'text' }
   ];
   if (formKey === 'misc') return [
     { field: 'date', elId: 'expenseDate',
@@ -13670,7 +13674,15 @@ async function docRecognize(state, item, rerender) {
     map.forEach(spec => {
       const el = $(spec.elId);
       if (!el) return; // 找不到的欄位不顯示
-      const applyVal = docOcrApplyValue(spec.kind, fields[spec.field]);
+      let applyVal = docOcrApplyValue(spec.kind, fields[spec.field]);
+      if (spec.kind === 'select' && applyVal) {
+        const norm = v => String(v).replace(/\s+/g, '');
+        const opt = Array.from(el.options || []).find(o =>
+          norm(o.value) === norm(applyVal) ||
+          norm(o.textContent).includes(norm(applyVal)) ||
+          norm(applyVal).includes(norm(o.value)));
+        applyVal = opt ? opt.value : null;
+      }
       if (applyVal === null) return;
       const current = el.value;
       rows.push({
