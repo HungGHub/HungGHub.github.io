@@ -850,7 +850,19 @@
     font-size: 16px; line-height: 1.6; padding: 12px; border-radius: 12px;
     margin-bottom: 12px; }
   .field-label { display: block; font-size: 15px; color: var(--muted); margin-bottom: 6px; }
-  .deposit-check-row { margin-bottom: 6px; }
+  .deposit-check-row { margin-bottom: 14px; }
+  /* 支票逐張卡片（2026-12-22 使用者要求）：每張獨立框＋編號標題，2 張以上不混 */
+  .check-card { border: 2px solid var(--green); border-radius: 14px;
+    background: #f0fdf4; padding: 12px 12px 2px; }
+  .check-card-head { display: flex; align-items: center; gap: 8px;
+    font-size: 18px; font-weight: 800; color: var(--green-dark);
+    margin-bottom: 10px; }
+  .check-card-no { flex: none; min-width: 30px; height: 30px; padding: 0 6px;
+    border-radius: 999px; background: var(--green); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 800; }
+  .check-card .field input, .check-card .field select { background: #fff; }
+  .de-check-card { margin-top: 10px; }
   .deposit-check-total { font-size: 18px; font-weight: 700;
     color: var(--green-dark); margin: 8px 0 12px; line-height: 1.6; }
   #eggDepositSection .mode-bar { margin-bottom: 12px; }
@@ -2093,7 +2105,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v310';
+const APP_VERSION = 'v311';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -10251,12 +10263,16 @@ function renderEggDeposit() {
       if (d.method) details.push(statusChipHtml(d.method, null, true));
       if (d.note) details.push(escapeHtml(d.note));
       const entryChecks = checkAssignments.get(d) || [];
-      const checkHtml = entryChecks.map(c => {
+      const checkHtml = entryChecks.map((c, ci) => {
         const st = c.status === 'cleared' || c.status === 'bounced'
           ? c.status : 'pending';
         const stLabel = st === 'cleared' ? t('checkCleared')
           : st === 'bounced' ? t('checkBounced') : t('checkPending');
-        return '<div class="de-detail">' + escapeHtml(c.no) +
+        return '<div class="check-card de-check-card">' +
+          '<div class="check-card-head"><span class="check-card-no">' +
+          (ci + 1) + '</span><span>' + t('checkInfo') + ' ' + (ci + 1) +
+          '</span></div>' +
+          '<div class="de-detail">' + escapeHtml(c.no) +
           (c.due ? '（' + escapeHtml(c.due) + '）' : '') +
           (c.amount ? ' $' + fmt(c.amount) : '') + '<br>' +
           statusChipHtml(st === 'cleared' ? '已兌現'
@@ -10295,7 +10311,7 @@ function renderEggDeposit() {
                 '<button type="button" class="primary" ' +
                 'style="margin-top:6px" data-correct-save="' +
                 escapeHtml(c.id) + '">' + t('correctCheckSave') +
-                '</button></div>' : '') : '');
+                '</button></div>' : '') : '') + '</div>';
       }).join('');
       const signed = d.type === '扣抵' ? -(Number(d.amount) || 0)
         : (Number(d.amount) || 0);
@@ -10488,8 +10504,11 @@ function renderEggDeposit() {
     const dueId = 'dcDue' + checkSeq;
     const amtId = 'dcAmt' + checkSeq;
     const div = document.createElement('div');
-    div.className = 'deposit-check-row';
+    div.className = 'deposit-check-row check-card';
+    const cardNo = document.querySelectorAll('.deposit-check-row').length + 1;
     div.innerHTML =
+      '<div class="check-card-head"><span class="check-card-no">' + cardNo +
+      '</span><span>' + t('checkInfo') + ' ' + cardNo + '</span></div>' +
       '<label class="field" for="' + noId + '"><span>' + t('checkNo') +
       '</span><input class="dc-no" id="' + noId + '" type="text" value="' +
       escapeHtml(values.no || '') + '"></label>' +
