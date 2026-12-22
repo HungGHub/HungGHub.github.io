@@ -12,7 +12,7 @@
      （僅 HTTP 標頭有效），GitHub Pages 無法設標頭，故不列；
      改以下方 frame-busting script 防 iframe 嵌入（clickjacking）。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1891,8 +1891,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v267';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v29-paddle-ocr';
+const APP_VERSION = 'v268';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v30-ocr-model-proxy';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13665,31 +13665,11 @@ function docBlobToBase64(blob) {
 // 欄位解析；前端引擎失敗才備援 Workers AI（有每日額度）。
 let paddleOcrPromise = null;
 function docOcrModelDirectUrl(name) {
-  return 'https://paddle-model-ecology.bj.bcebos.com/' +
-    'paddlex/official_inference_model/paddle3.0.0/' + name +
-    '_onnx_infer.tar';
+  // 經 Worker 代理（Baidu CDN 無 CORS header，手機 fetch 必失敗）
+  return new URL(API_URL).origin + '/ocr-models/' + name + '.tar';
 }
 async function docOcrModelAsset(name) {
-  const direct = docOcrModelDirectUrl(name);
-  try {
-    const cache = await caches.open('zx-ocr-models-v1');
-    const key = '/ocr-models/' + name + '.tar';
-    const hit = await cache.match(key);
-    if (hit) return { url: URL.createObjectURL(await hit.blob()) };
-    let blob = null;
-    for (let attempt = 0; attempt < 2 && !blob; attempt++) {
-      try {
-        const res = await fetch(direct +
-          (attempt ? '?r=' + Math.random().toString(36).slice(2) : ''));
-        if (res.ok) blob = await res.blob();
-      } catch (e) { /* Baidu CDN 偶缺 CORS header，重試一次 */ }
-    }
-    if (!blob) return { url: direct };
-    try { await cache.put(key, new Response(blob)); } catch (e) {}
-    return { url: URL.createObjectURL(blob) };
-  } catch (e) {
-    return { url: direct };
-  }
+  return { url: docOcrModelDirectUrl(name) };
 }
 function docPreloadOcr() {
   if (paddleOcrPromise || API_MODE === 'old') return paddleOcrPromise;
@@ -13839,11 +13819,13 @@ async function docRecognize(state, item, rerender) {
     }
   } catch (err) {
     if (err && err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else showBanner('error', t('docOcrFailed') +
-        (err && err.detail &&
-          (err.detail.ocrReason || err.detail.googleReason)
-          ? '（' + (err.detail.ocrReason || err.detail.googleReason) +
-            '）' : ''));
+    else {
+      const reason = (err && err.detail &&
+          (err.detail.ocrReason || err.detail.googleReason)) ||
+        (err && (err.message || err.code)) || String(err || '');
+      showBanner('error', t('docOcrFailed') +
+        (reason ? '（' + String(reason).slice(0, 300) + '）' : ''));
+    }
   } finally {
     state.busy = false;
     rerender();
