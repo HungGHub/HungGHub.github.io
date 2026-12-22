@@ -610,21 +610,30 @@
     border: 2px solid var(--border); background: #fff; color: var(--text);
     font-family: inherit; line-height: 1.3;
   }
-  /* 展開區別（v307）：展開中的大項綠底白字，展開的小項收在
-     綠框淺底面板內（含大項名稱標題列），與大項一眼分開不混淆。 */
+  /* 展開區別（v307）：展開的小項收在綠框淺底面板內（含大項名稱
+     標題列），與大項一眼分開不混淆。選小項後標示（v308）：
+     目前小項所屬大項不論展開或收合一律深綠底白字，目前小項
+     另以白色標籤列在大項名稱下方；只展開、非目前的大項用淺綠底，
+     三種狀態（目前／展開中／未選）一眼分明，不再大小項混亂。 */
   .code-group-head.open {
-    border-color: var(--green-dark); background: var(--green);
-    box-shadow: 0 2px 8px rgba(20, 83, 45, .35);
+    border-color: var(--green); background: var(--green-light);
+    box-shadow: inset 0 0 0 1px var(--green);
   }
-  .code-group-head.open .code-group-name,
-  .code-group-head.open .code-group-arrow { color: #fff; }
-  .code-group-head.open .code-group-current { color: #bbf7d0; }
+  .code-group-head.has-current {
+    border: 3px solid var(--green-dark); background: var(--green-dark);
+    box-shadow: 0 3px 10px rgba(20, 83, 45, .45);
+  }
+  .code-group-head.has-current .code-group-name,
+  .code-group-head.has-current .code-group-arrow { color: #fff; }
+  .code-group-head.has-current .code-dirty-dot { color: #fdba74; }
   .code-group-head .code-group-name {
     font-size: 17px; font-weight: 800; color: var(--green-dark);
     overflow-wrap: break-word;
   }
   .code-group-head .code-group-current {
-    display: block; font-size: 15px; font-weight: 700; color: var(--green);
+    display: inline-block; margin-top: 6px; padding: 3px 9px;
+    border-radius: 999px; background: #fff; color: var(--green-dark);
+    font-size: 15px; font-weight: 800; line-height: 1.35;
     overflow-wrap: break-word;
   }
   .code-group-head .code-group-arrow {
@@ -2045,7 +2054,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v307';
+const APP_VERSION = 'v308';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -13563,8 +13572,10 @@ function buildCodeListSelect() {
     const groupDirty = g.keys.some(k => codeDirtyKeys[k]);
     return '<div class="code-group">' +
       '<button type="button" class="code-group-head' + (open ? ' open' : '') +
+      (hasCurrent ? ' has-current' : '') +
       '" data-code-group-toggle="' + gi +
-      '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '" aria-expanded="' + (open ? 'true' : 'false') + '"' +
+      (hasCurrent ? ' aria-current="true"' : '') + '">' +
       '<span class="code-group-name">' + escapeHtml(t(g.title)) +
       (groupDirty ? ' <span class="code-dirty-dot">●</span>' : '') + '</span>' +
       (hasCurrent ? '<span class="code-group-current">✓ ' +
@@ -13632,8 +13643,13 @@ function renderCodeItems() {
   if (!codeLists) return;
   buildCodeListSelect(); // 同步選中狀態與未儲存橘點
   const items = codeLists[currentCodeKey] || [];
+  // 標題帶大項路徑（v308）：「大項 › 小項」目前項目，與上方
+  // 深綠大項互相對照，選完小項也清楚知道屬於哪個大項。
+  const curGroup = CODE_LIST_GROUPS.find(g => g.keys.indexOf(currentCodeKey) >= 0);
+  const curPath = (curGroup ? t(curGroup.title) + ' › ' : '') +
+    t(CODE_LIST_LABELS[currentCodeKey]);
   $('codeItemsTitle').textContent = t('codeCurrentItems',
-    { name: t(CODE_LIST_LABELS[currentCodeKey]), n: items.length });
+    { name: curPath, n: items.length });
   $('newCodeItem').placeholder = t('codeNewPlaceholder',
     { name: t(CODE_LIST_LABELS[currentCodeKey]) });
   $('codeDirty').classList.toggle('hidden', !codeDirtyKeys[currentCodeKey]);
