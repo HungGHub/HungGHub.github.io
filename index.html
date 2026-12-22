@@ -1896,8 +1896,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v288';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v46-feed-month-check-ocr';
+const APP_VERSION = 'v289';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v47-feed-check-fa';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -14072,16 +14072,25 @@ function docPreloadOcr(size) {
 async function docOcrCropBlob(blob, variant) {
   const img = await docLoadImage(blob);
   const w0 = img.naturalWidth || 1, h0 = img.naturalHeight || 1;
-  const y0 = Math.round(h0 * 0.4), ch = h0 - y0;
-  const scale = Math.min(2.2, 1600 / Math.max(w0, ch));
+  // 支票專用裁切（v289）：check=下半支票區、checktr=支票右上
+  // （票號 FA2739044/到期日在右上）、micr=底部磁性字列；
+  // 放大至長邊 2400，印刷小字較易辨識
+  let x0 = 0, y0 = Math.round(h0 * 0.4), cw = w0, ch = h0 - y0;
+  if (variant === 'check') { y0 = Math.round(h0 * 0.45); ch = h0 - y0; }
+  if (variant === 'checktr') {
+    x0 = Math.round(w0 * 0.35); y0 = Math.round(h0 * 0.45);
+    cw = w0 - x0; ch = Math.round(h0 * 0.35);
+  }
+  if (variant === 'micr') { y0 = Math.round(h0 * 0.8); ch = h0 - y0; }
+  const scale = Math.min(3, 2400 / Math.max(cw, ch));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(w0 * scale);
+  canvas.width = Math.round(cw * scale);
   canvas.height = Math.round(ch * scale);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  try { ctx.filter = 'grayscale(1) contrast(1.25)'; } catch (e) {}
-  ctx.drawImage(img, 0, y0, w0, ch, 0, 0, canvas.width, canvas.height);
+  try { ctx.filter = 'grayscale(1) contrast(1.3)'; } catch (e) {}
+  ctx.drawImage(img, x0, y0, cw, ch, 0, 0, canvas.width, canvas.height);
   if (variant === 'blue' || variant === 'bw') {
     // 藍筆手寫：強調藍色通道；bw：二值化去表格底紋（2026-12-22）
     try {
@@ -14103,11 +14112,11 @@ async function docOcrCropBlob(blob, variant) {
 }
 // OCR 用圖縮至長邊 1600（實測關鍵欄位不掉、速度明顯較快）；
 // 上傳保存仍用原壓縮圖，不受影響
-async function docOcrBlob(blob) {
+async function docOcrBlob(blob, maxEdge) {
   try {
     const img = await docLoadImage(blob);
     const w0 = img.naturalWidth || 1, h0 = img.naturalHeight || 1;
-    const scale = Math.min(1, 1600 / Math.max(w0, h0));
+    const scale = Math.min(1, (maxEdge || 1600) / Math.max(w0, h0));
     if (scale >= 1) return blob;
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(w0 * scale);
@@ -14151,7 +14160,8 @@ function docOcrJoinItems(items) {
 async function docPaddleOcr(state, blob, size) {
   const ocr = await docPreloadOcr(size);
   if (!ocr) throw new Error('OCR_ENGINE_UNAVAILABLE');
-  const results = await ocr.predict(blob, { textRecScoreThresh: 0.3 });
+  const results = await ocr.predict(blob, { textRecScoreThresh:
+    state.entityType === 'feed_month' ? 0.1 : 0.3 });
   const text = docOcrJoinItems(results && results[0] &&
     results[0].items).slice(0, 20000);
   if (text.replace(/\s/g, '').length < 10) {
@@ -14511,7 +14521,8 @@ function docOcrRemoveSource(state, uid) {
 }
 
 async function docRecognizeOne(state, item) {
-  const ocrBlob = await docOcrBlob(item.blob);
+  const ocrBlob = await docOcrBlob(item.blob,
+    state.entityType === 'feed_month' ? 2400 : 1600);
   let data = null, paddleFailure = null;
   try {
     data = await docPaddleOcr(state, ocrBlob);
@@ -14540,7 +14551,8 @@ async function docRecognizeOne(state, item) {
       const f = (d && d.fields) || {};
       const one = hasChecks(d) ? d.fields.checks[0] : null;
       return !((f.checkNo || (one && one.number)) &&
-        (f.checkDue || (one && one.dueDate)));
+        (f.checkDue || (one && one.dueDate)) &&
+        (f.amount || (one && one.amount)));
     }
     if (!hasChecks(d)) return true;
     const f = d.fields;
@@ -14557,6 +14569,20 @@ async function docRecognizeOne(state, item) {
       // 備援（small/裁切）品質較佳，欄位覆蓋 tiny 誤讀
       // （如合計 13045100）；支票明細保留張數較多者
       const merged = Object.assign({}, data.fields, backup.fields);
+      if (state.entityType === 'feed_month') {
+        // 票號以兩字母＋7碼（如 FA2739044）為準，後續裁切的
+        // 純數字 MICR 結果不可覆蓋已抓到的完整票號
+        const good = v => /^[A-Za-z]{2}\d{7}$/.test(String(v || ''));
+        if (good(data.fields.checkNo) && !good(backup.fields.checkNo)) {
+          merged.checkNo = data.fields.checkNo;
+        }
+        if (data.fields.checkDue && !backup.fields.checkDue) {
+          merged.checkDue = data.fields.checkDue;
+        }
+        if (data.fields.amount && !backup.fields.amount) {
+          merged.amount = data.fields.amount;
+        }
+      }
       // 支票明細聯集（依號碼去重，備援值優先）：各備援各抓到不同
       // 幾張時要累積，不能只留張數多者把其他張丟掉
       const byNo = {};
@@ -14580,6 +14606,15 @@ async function docRecognizeOne(state, item) {
         const crop = await docOcrCropBlob(item.blob);
         mergeBackup(await docPaddleOcr(state, crop, 'small'));
       } catch (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; }
+    }
+    if (state.entityType === 'feed_month') {
+      for (const variant of ['check', 'checktr', 'micr']) {
+        if (!checksIncomplete(data)) break;
+        try {
+          const crop = await docOcrCropBlob(item.blob, variant);
+          mergeBackup(await docPaddleOcr(state, crop, 'small'));
+        } catch (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; }
+      }
     }
     for (const variant of ['blue', 'bw']) {
       if (!checksIncomplete(data)) break;
