@@ -1896,8 +1896,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v287';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v43-feed-tail-after-misc';
+const APP_VERSION = 'v288';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v46-feed-month-check-ocr';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13973,6 +13973,11 @@ function docOcrFieldMap(formKey) {
       { field: 'amount', elId: 'depositAmount', labelKey: 'cashAmount', kind: 'number' }
     ];
   }
+  if (formKey === 'feed_month') return [
+    { field: 'checkNo', elId: null, labelKey: 'checkNo', kind: 'text' },
+    { field: 'checkDue', elId: null, labelKey: 'checkDue', kind: 'date' },
+    { field: 'amount', elId: null, labelKey: 'amount', kind: 'number' }
+  ];
   return [];
 }
 const DOC_OCR_LABELS = {
@@ -13985,7 +13990,8 @@ const DOC_OCR_LABELS = {
   checkTotal: 'checkAmount', weekStart: 'weekStart', weekEnd: 'weekEnd',
   receivable: 'receivable', depositDeduct: 'depositDeduct',
   eggDeduct: 'eggDeductLine', brokenDeduct: 'brokenDeductLine',
-  totalBoxes: 'totalBoxesLabel', eggPrice: 'eggPrice'
+  totalBoxes: 'totalBoxesLabel', eggPrice: 'eggPrice',
+  checkDue: 'checkDue', paymentMethod: 'paymentMethod'
 };
 function docOcrApplyValue(kind, raw) {
   if (raw === null || raw === undefined || raw === '') return null;
@@ -14386,6 +14392,38 @@ function docOcrRows(state, fields, prevRows) {
   (prevRows || []).forEach(r => { prev[r.field] = r; });
   const rows = [];
   const hasChecks = Array.isArray(fields.checks) && fields.checks.length;
+  if (state.formKey === 'feed_month') {
+    // 月度飼料收款單＋支票：辨識值勾選後帶入該月付款編輯表單，
+    // 不自動儲存；目前值取已登錄付款（無則空白、預設勾選）
+    const one = hasChecks ? fields.checks[0] : null;
+    const vals = {
+      checkNo: fields.checkNo || (one && one.number) || null,
+      checkDue: fields.checkDue || (one && one.dueDate) || null,
+      amount: fields.amount || (one && one.amount) ||
+        fields.checkTotal || null
+    };
+    const pay = state.feedMonth ? feedMonthPaymentOf(state.feedMonth)
+      : null;
+    const cur = {
+      checkNo: pay ? pay.checkNo || '' : '',
+      checkDue: pay ? pay.checkDue || '' : '',
+      amount: pay && pay.amount !== null && pay.amount !== undefined
+        ? String(pay.amount) : ''
+    };
+    docOcrFieldMap('feed_month').forEach(spec => {
+      const applyVal = docOcrApplyValue(spec.kind, vals[spec.field]);
+      if (applyVal === null) return;
+      const old = prev[spec.field];
+      rows.push({
+        field: spec.field, elId: null, labelKey: spec.labelKey,
+        kind: spec.kind, ocrVal: applyVal,
+        currentVal: cur[spec.field],
+        checked: old && old.ocrVal === applyVal ? old.checked
+          : docCurrentIsEmpty(spec.kind, cur[spec.field])
+      });
+    });
+    return rows;
+  }
   docOcrFieldMap(state.formKey).forEach(spec => {
     if (spec.field === 'amount' && hasChecks) return; // 總額≠現金
     const el = $(spec.elId);
@@ -14486,7 +14524,8 @@ async function docRecognizeOne(state, item) {
   const hasChecks = d => !!(d && d.fields &&
     Array.isArray(d.fields.checks) && d.fields.checks.length);
   const wantsChecks = state.formKey === 'deposit' ||
-    state.entityType === 'settlement';
+    state.entityType === 'settlement' ||
+    state.entityType === 'feed_month';
   // 本地備援 OCR（v275）：tiny 無欄位/無支票明細時，先跑 Paddle
   // small 全圖，再跑 small 下半部放大裁切；皆手機本地免費無額度。
   // 備援欄位只補缺、支票明細以備援為準。
@@ -14495,6 +14534,14 @@ async function docRecognizeOne(state, item) {
   // 舊版只要有 1 張就不跑備援，手機只剩 1 張支票）
   const checksIncomplete = d => {
     if (!wantsChecks) return false;
+    if (state.entityType === 'feed_month') {
+      // 單張銀行支票：票號＋到期日齊全才算完整，否則跑
+      // small/下半部裁切（支票在收款單下方）多道本地辨識
+      const f = (d && d.fields) || {};
+      const one = hasChecks(d) ? d.fields.checks[0] : null;
+      return !((f.checkNo || (one && one.number)) &&
+        (f.checkDue || (one && one.dueDate)));
+    }
     if (!hasChecks(d)) return true;
     const f = d.fields;
     const total = f.estimateTotal || f.amount || f.receivable || 0;
@@ -14612,6 +14659,40 @@ function docApplyOcr(state, rerender) {
     return;
   }
   // 只在使用者按「帶入勾選欄位」時寫入；絕不自動覆寫、絕不自動儲存
+  if (state.formKey === 'feed_month' && state.feedMonth) {
+    const month = state.feedMonth;
+    const picked = {};
+    chosen.forEach(r => { picked[r.field] = r.ocrVal; });
+    closeDocPanel();
+    feedMonthPayEdit = month;
+    renderFeedStats();
+    const saveBtn = document.querySelector(
+      '[data-fmp-save="' + month + '"]');
+    const card = saveBtn && saveBtn.closest('.month-card');
+    if (card) {
+      if (picked.checkNo || picked.checkDue) {
+        const sel = card.querySelector('[data-fmp-method]');
+        if (sel) {
+          sel.value = '支票';
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+      const setVal = (sel, v) => {
+        const el = card.querySelector(sel);
+        if (el && v !== undefined) {
+          el.value = v;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      };
+      setVal('[data-fmp-checkno]', picked.checkNo);
+      setVal('[data-fmp-checkdue]', picked.checkDue);
+      setVal('[data-fmp-amount]', picked.amount);
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    showBanner('ok', t('docOcrApplied'));
+    return;
+  }
   chosen.forEach(r => {
     if (r.kind === 'checks' && Array.isArray(r.rawChecks)) {
       // 切到全支票並依明細補足列數後逐列帶入（不自動儲存）
@@ -15128,8 +15209,14 @@ async function openDocPanel(entityType, entityId) {
   docPanelState = {
     entityType: entityType, entityId: entityId,
     docs: [], urls: [], loading: true, loadFailed: false,
-    picker: newDocPickerState('panel', entityType, null)
+    picker: newDocPickerState('panel', entityType,
+      entityType === 'feed_month' ? 'feed_month' : null)
   };
+  if (entityType === 'feed_month') {
+    // 月份決定性 UUID 尾段 YYYYMM -> YYYY/MM
+    const mm = String(entityId).match(/(\d{4})(\d{2})000000$/);
+    docPanelState.picker.feedMonth = mm ? mm[1] + '/' + mm[2] : null;
+  }
   renderDocPanel();
   await docPanelReload();
 }
