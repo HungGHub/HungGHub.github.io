@@ -595,24 +595,32 @@
     color: var(--muted); margin-bottom: 6px;
   }
   .code-list-picker { margin-top: 8px; }
-  /* 代碼選擇可收合（v304）：預設收合只顯示目前清單＋展開鈕，
-     展開才顯示分組按鈕，選完自動收合，不佔版面。 */
-  .code-picker-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  /* 代碼選擇以大項展開/收合（v305）：大項（基本資料/飼料/雜項支出…
+     ）常駐顯示，小項預設收合，點大項才展開該組小項，選完自動收合。 */
+  .code-group { margin-top: 8px; }
+  .code-group:first-child { margin-top: 0; }
+  .code-group-head {
+    width: 100%; min-height: 54px; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; cursor: pointer;
+    padding: 10px 14px; border-radius: 14px; text-align: left;
+    border: 2px solid var(--border); background: #fff; color: var(--text);
+    font-family: inherit; line-height: 1.3;
   }
-  .code-picker-current {
-    flex: 1; min-width: 0; min-height: 54px; display: flex; align-items: center;
-    padding: 10px 14px; border-radius: 14px; overflow-wrap: break-word;
-    background: var(--green); border: 2px solid var(--green-dark); color: #fff;
-    font-size: 17px; font-weight: 700; line-height: 1.3;
+  .code-group-head.open { border-color: var(--green); background: #f0fdf4; }
+  .code-group-head .code-group-name {
+    font-size: 17px; font-weight: 800; color: var(--green-dark);
+    overflow-wrap: break-word;
   }
-  .code-picker-current .code-dirty-dot { color: #fdba74; font-weight: 900; }
-  .code-picker-body { margin-top: 4px; }
-  .code-group-title {
-    font-size: 15px; font-weight: 800; color: var(--green-dark);
-    margin: 14px 0 6px; padding-left: 8px; border-left: 4px solid var(--green);
+  .code-group-head .code-group-current {
+    display: block; font-size: 15px; font-weight: 700; color: var(--green);
+    overflow-wrap: break-word;
   }
-  .code-group-title:first-child { margin-top: 2px; }
+  .code-group-head .code-group-arrow {
+    flex: none; font-size: 17px; font-weight: 800; color: var(--green-dark);
+    white-space: nowrap;
+  }
+  .code-group-head .code-dirty-dot { color: #ea580c; font-weight: 900; }
+  .code-group-body { margin-top: 8px; }
   .code-pick-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .code-pick-btn {
     min-height: 54px; padding: 10px 8px; border-radius: 14px; cursor: pointer;
@@ -2015,7 +2023,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v304';
+const APP_VERSION = 'v305';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -13515,42 +13523,47 @@ const codeDirtyKeys = {};
 // 刪除會同步 splice，避免刪掉前面項目後同位置比對把改名對到錯誤的舊名。
 const codeItemOrigins = {};
 
-// 代碼清單選擇（v303 分組大按鈕、v304 可收合）：預設收合只顯示
-// 目前清單，展開才顯示分組按鈕，選完自動收合。選中綠底打勾、
-// 有未儲存編輯的清單加橘點（收合時目前清單或任一清單未儲存也顯示）。
-let codePickerOpen = false;
+// 代碼清單選擇（v303 分組大按鈕、v305 以大項展開/收合）：
+// 大項（基本資料/飼料/雜項支出…）常駐，小項預設收合；點大項
+// 展開該組小項（同時只開一組），選完自動收合。含目前清單的
+// 大項標示「✓ 目前清單」，有未儲存編輯的大項/小項加橘點。
+let codeOpenGroup = null;
 function buildCodeListSelect() {
   if (guardClear(userRole === 'admin', ['codeListSelect'])) { return; }
   const box = $('codeListSelect');
   if (!box) return;
-  const anyDirty = Object.keys(codeDirtyKeys).some(k => codeDirtyKeys[k]);
-  const head =
-    '<div class="code-picker-head">' +
-    '<div class="code-picker-current">✓ ' +
-    escapeHtml(t(CODE_LIST_LABELS[currentCodeKey])) +
-    (anyDirty ? ' <span class="code-dirty-dot">●</span>' : '') +
-    '</div>' +
-    '<button type="button" class="collapse-toggle" data-code-picker-toggle' +
-    ' aria-expanded="' + (codePickerOpen ? 'true' : 'false') + '">' +
-    (codePickerOpen ? '▾ ' + escapeHtml(t('wxCollapse'))
-      : '▸ ' + escapeHtml(t('wxExpand'))) +
-    '</button></div>';
-  if (!codePickerOpen) { box.innerHTML = head; return; }
-  box.innerHTML = head + '<div class="code-picker-body">' +
-    CODE_LIST_GROUPS.map(g =>
-    '<div class="code-group-title">' + escapeHtml(t(g.title)) + '</div>' +
-    '<div class="code-pick-grid">' +
-    g.keys.map(k => {
-      const active = k === currentCodeKey;
-      const dirty = !!codeDirtyKeys[k];
-      return '<button type="button" class="code-pick-btn' +
-        (active ? ' active' : '') + '" data-code-pick="' + escapeHtml(k) +
-        '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
-        (active ? '✓ ' : '') + escapeHtml(t(CODE_LIST_LABELS[k])) +
-        (dirty ? ' <span class="code-dirty-dot">●</span>' : '') +
-        '</button>';
-    }).join('') +
-    '</div>').join('') + '</div>';
+  box.innerHTML = CODE_LIST_GROUPS.map((g, gi) => {
+    const open = codeOpenGroup === gi;
+    const hasCurrent = g.keys.indexOf(currentCodeKey) >= 0;
+    const groupDirty = g.keys.some(k => codeDirtyKeys[k]);
+    let html = '<div class="code-group">' +
+      '<button type="button" class="code-group-head' + (open ? ' open' : '') +
+      '" data-code-group-toggle="' + gi +
+      '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<span><span class="code-group-name">' + escapeHtml(t(g.title)) +
+      (groupDirty ? ' <span class="code-dirty-dot">●</span>' : '') + '</span>' +
+      (hasCurrent ? '<span class="code-group-current">✓ ' +
+        escapeHtml(t(CODE_LIST_LABELS[currentCodeKey])) + '</span>' : '') +
+      '</span>' +
+      '<span class="code-group-arrow">' +
+      (open ? '▾ ' + escapeHtml(t('wxCollapse'))
+        : '▸ ' + escapeHtml(t('wxExpand'))) +
+      '</span></button>';
+    if (open) {
+      html += '<div class="code-group-body"><div class="code-pick-grid">' +
+        g.keys.map(k => {
+          const active = k === currentCodeKey;
+          const dirty = !!codeDirtyKeys[k];
+          return '<button type="button" class="code-pick-btn' +
+            (active ? ' active' : '') + '" data-code-pick="' + escapeHtml(k) +
+            '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+            (active ? '✓ ' : '') + escapeHtml(t(CODE_LIST_LABELS[k])) +
+            (dirty ? ' <span class="code-dirty-dot">●</span>' : '') +
+            '</button>';
+        }).join('') + '</div></div>';
+    }
+    return html + '</div>';
+  }).join('');
 }
 
 async function loadCodeLists(force) {
@@ -15928,15 +15941,17 @@ $('deleteAccountBtn').addEventListener('click', () => {
 });
 $('createAccountBtn').addEventListener('click', createAccount);
 $('codeListSelect').addEventListener('click', e => {
-  if (e.target.closest('[data-code-picker-toggle]')) {
-    codePickerOpen = !codePickerOpen;
+  const head = e.target.closest('[data-code-group-toggle]');
+  if (head) {
+    const gi = Number(head.dataset.codeGroupToggle);
+    codeOpenGroup = codeOpenGroup === gi ? null : gi;
     buildCodeListSelect();
     return;
   }
   const btn = e.target.closest('[data-code-pick]');
   if (!btn) return;
   currentCodeKey = btn.dataset.codePick;
-  codePickerOpen = false; // 選完自動收合，版面留給項目編輯
+  codeOpenGroup = null; // 選完收合小項，只留大項，版面留給項目編輯
   renderCodeItems();
 });
 $('addCodeItemBtn').addEventListener('click', () => {
