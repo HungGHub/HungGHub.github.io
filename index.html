@@ -1896,7 +1896,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v284';
+const APP_VERSION = 'v285';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v43-feed-tail-after-misc';
 let apiBuildSeen = '';
 
@@ -4205,8 +4205,14 @@ document.addEventListener('click', e => {
   const btn = e.target.closest('[data-collapse]');
   if (!btn) return;
   const body = $(btn.dataset.collapse);
-  if (body) setCollapseOpen(btn.dataset.collapse,
-    body.classList.contains('hidden'));
+  if (body) {
+    const open = body.classList.contains('hidden');
+    setCollapseOpen(btn.dataset.collapse, open);
+    if (btn.dataset.collapse.indexOf('depositChecksBody-') === 0) {
+      if (open) depositChecksOpen.add(btn.dataset.collapse);
+      else depositChecksOpen.delete(btn.dataset.collapse);
+    }
+  }
 });
 function applyI18n() {
   renderAppVersion();
@@ -9871,12 +9877,13 @@ function renderEggDeposit() {
         '<button class="secondary" id="depositTransferBtn" ' +
         'style="margin-top:10px">' + t('depositTransfer') +
         '</button></div>' : '') +
-    deposits.slice(0, depositShowCount).map(d => {
+    deposits.slice(0, depositShowCount).map((d, di) => {
       const details = [];
       if (d.customer) details.push(escapeHtml(dispVal(d.customer)));
       if (d.method) details.push(escapeHtml(dispVal(d.method)));
       if (d.note) details.push(escapeHtml(d.note));
-      const checkHtml = (checkAssignments.get(d) || []).map(c => {
+      const entryChecks = checkAssignments.get(d) || [];
+      const checkHtml = entryChecks.map(c => {
         const st = c.status === 'cleared' || c.status === 'bounced'
           ? c.status : 'pending';
         const stLabel = st === 'cleared' ? t('checkCleared')
@@ -9929,7 +9936,33 @@ function renderEggDeposit() {
         '<span class="de-amount">' + (signed < 0 ? '-$' : '+$') +
         fmt(Math.abs(signed)) + '</span></div>' +
         (details.length ? '<div class="de-detail">' +
-          details.join('<br>') + '</div>' : '') + checkHtml +
+          details.join('<br>') + '</div>' : '') +
+        (entryChecks.length ? (() => {
+          const bodyId = 'depositChecksBody-' +
+            String(d.id || di).replace(/[^A-Za-z0-9_-]/g, '-');
+          const open = depositChecksOpen.has(bodyId);
+          const total = entryChecks.reduce((a, c) =>
+            a + (Number(c.amount) || 0), 0);
+          const pending = entryChecks.filter(c =>
+            c.status !== 'cleared' && c.status !== 'bounced').length;
+          const bounced = entryChecks.filter(c =>
+            c.status === 'bounced').length;
+          return '<div class="collapse-head" style="margin-top:6px">' +
+            '<div class="de-detail">' + t('checkInfo') + '：' +
+            entryChecks.length + ' ' + t('checksUnit') +
+            (total ? '<br>' + t('checksTotal') + ' $' + fmt(total) : '') +
+            (pending ? '<br>' + t('checkPending') + ' ' + pending +
+              ' ' + t('checksUnit') : '') +
+            (bounced ? '<br>' + t('checkBounced') + ' ' + bounced +
+              ' ' + t('checksUnit') : '') +
+            '</div>' +
+            '<button type="button" class="collapse-toggle" data-collapse="' +
+            bodyId + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+            (open ? '▾ ' + t('wxCollapse') : '▸ ' + t('wxExpand')) +
+            '</button></div>' +
+            '<div class="collapse-body' + (open ? '' : ' hidden') +
+            '" id="' + bodyId + '">' + checkHtml + '</div>';
+        })() : '') +
         (d.id ? '<div>' + docCountButtonHtml('deposit', d.id) + '</div>' : '') +
         '</div>';
     }).join('') +
@@ -10268,6 +10301,7 @@ function settleRow(label, calc, value, total) {
 
 let settlementShowCount = 12;
 let depositShowCount = 10;
+const depositChecksOpen = new Set(); // 預存支票明細展開狀態（預設收合，2026-12-22 使用者要求）
 
 function renderWeeklySettlements(sales) {
   if (guardClear(can('finance', 'settle'), ['weeklySettlementCards', 'settleTruncNote'])) { return; }
