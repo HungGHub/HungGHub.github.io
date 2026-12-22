@@ -1896,8 +1896,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v279';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v38-ocr-serial-total';
+const APP_VERSION = 'v280';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v39-ocr-as-prefix';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -13840,7 +13840,7 @@ async function docPaddleOcr(state, blob, size) {
 // 後端 parseOcrFields 亦同步修正，此處涵蓋 AI 備援回傳的欄位
 // 支票去重校正＋合計勾稽（v278）：多道 OCR 備援聯集會產生同一張
 // 支票的誤讀變體（如 QJ5092594/QJ0925947 金額同為截斷的 2764、
-// AG5052416/AG0524161 同日同額），且金額有截斷（2764 應為
+// AS5052416/AS0524161 同日同額），且金額有截斷（2764 應為
 // 276420 前綴）、多一位（2392490 應為 239240）等誤讀。以同到期
 // 月日＋同額/號碼相近聚類去重，再用估價單合計做精確勾稽：
 // 只有能湊出合計的校正才採用，不憑空猜金額。
@@ -13869,6 +13869,21 @@ function docReconcileChecks(fields) {
     due: parseDue(c.dueDate), amount: Math.round(Number(c.amount) || 0)
   })).filter(c => c.number && c.due && c.amount > 0);
   if (!list.length) return out;
+  // AS/AG 前綴校正（v280 使用者指正估價單實為 AS，非 AG）：
+  // 手寫 S 易誤讀 G/5，多道備援可能混出 AG 變體；已有 AS 同伴
+  // 且號碼相近（連號或編輯距離<=3）時，AG 變體統一回 AS。
+  // 無 AS 證據時不擅改，避免把真正的 AG 支票改掉。
+  const asNums = list.filter(c => /^AS\d{7}$/.test(c.number));
+  if (asNums.length) {
+    list.forEach(c => {
+      if (/^AG\d{7}$/.test(c.number) && asNums.some(x =>
+          Math.abs(Number(x.number.slice(2)) -
+            Number(c.number.slice(2))) <= 10 ||
+          editDist(x.number, c.number) <= 3)) {
+        c.number = 'AS' + c.number.slice(2);
+      }
+    });
+  }
   // 聚類：同月日且（同額，或號碼編輯距離<=2 且金額相容）
   const amountCompat = (a, b) => a === b || a < 10000 || b < 10000 ||
     String(a).startsWith(String(b)) || String(b).startsWith(String(a));
@@ -13882,11 +13897,12 @@ function docReconcileChecks(fields) {
     if (hit) hit.push(c); else clusters.push([c]);
   });
   // 代表挑選：與其他支票同前綴連號者優先（如 QJ0925946 的同伴
-  // 是 QJ0925947 而非 QJ5092594；AG0524160/162 的同伴是 161）
+  // 是 QJ0925947 而非 QJ5092594；AS0524160/162 的同伴是 161）
   const allNums = list.map(c => c.number);
   const score = c => {
     let s = 0;
     if (/^[A-Z]{2}\d{7}$/.test(c.number)) s += 2;
+    if (/^AS\d{7}$/.test(c.number)) s += 1; // AS 為實字，AG 多為 S 誤讀
     allNums.forEach(n => {
       if (n === c.number) return;
       let p = 0;
@@ -13900,7 +13916,7 @@ function docReconcileChecks(fields) {
   list = clusters.map(cl => cl.slice().sort((a, b) =>
     score(b) - score(a) || b.amount - a.amount)[0]);
   // 連號推定校正（v279 手機實測）：正確變體未出現、只剩誤讀
-  // 號碼（AG5052416 應為 AG0524161、QJ5092594 應為 QJ0925947）
+  // 號碼（AS5052416 應為 AS0524161、QJ5092594 應為 QJ0925947）
   // 時，以同前綴連號缺號推定。條件嚴格：號碼數值遠離同前綴
   // 連號區間（正確號碼不會被改）、候選為同伴±1 缺號、與誤讀
   // 號碼編輯距離<=2、到期先後與連號順序一致、候選唯一。
