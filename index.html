@@ -1902,8 +1902,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v291';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v49-viewer-role';
+const APP_VERSION = 'v292';
+const EXPECTED_API_BUILD = '2026-12-22-worker-v50-check-ocr-acct';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -14585,8 +14585,17 @@ async function docRecognizeOne(state, item) {
       // small/下半部裁切（支票在收款單下方）多道本地辨識
       const f = (d && d.fields) || {};
       const one = hasChecks(d) ? d.fields.checks[0] : null;
-      return !((f.checkNo || (one && one.number)) &&
-        (f.checkDue || (one && one.dueDate)) &&
+      const no = f.checkNo || (one && one.number) || '';
+      const due = String(f.checkDue || (one && one.dueDate) || '')
+        .replace(/\//g, '-');
+      const today = new Date();
+      const todayStr = today.getFullYear() + '-' +
+        String(today.getMonth() + 1).padStart(2, '0') + '-' +
+        String(today.getDate()).padStart(2, '0');
+      // 純數字票號多半誤抓帳號（3072410）、到期日<=今天多半
+      // 誤抓收款日期（2026-12-22 手機實測）：視為不完整，
+      // 繼續跑裁切備援找 FA 開頭票號與真正到期日
+      return !(/^[A-Za-z]{2}\d{7}$/.test(no) && due > todayStr &&
         (f.amount || (one && one.amount)));
     }
     if (!hasChecks(d)) return true;
@@ -14611,7 +14620,11 @@ async function docRecognizeOne(state, item) {
         if (good(data.fields.checkNo) && !good(backup.fields.checkNo)) {
           merged.checkNo = data.fields.checkNo;
         }
-        if (data.fields.checkDue && !backup.fields.checkDue) {
+        // 到期日取較晚者：收款日期（12/22）常被誤當到期日，
+        // 真正到期日（12/31）不早於收款日
+        const dueOf = v => String(v || '').replace(/\//g, '-');
+        if (data.fields.checkDue &&
+            dueOf(data.fields.checkDue) > dueOf(backup.fields.checkDue)) {
           merged.checkDue = data.fields.checkDue;
         }
         if (data.fields.amount &&
@@ -14624,8 +14637,25 @@ async function docRecognizeOne(state, item) {
       const byNo = {};
       (data.fields.checks || []).forEach(c => { byNo[c.number] = c; });
       (backup.fields.checks || []).forEach(c => { byNo[c.number] = c; });
-      const union = Object.values(byNo).sort((a, b) =>
+      let union = Object.values(byNo).sort((a, b) =>
         String(a.dueDate).localeCompare(String(b.dueDate)));
+      if (state.entityType === 'feed_month') {
+        // 單張銀行支票：有兩字母完整票號時，純數字（帳號誤抓）
+        // 明細一律剔除，避免面板取到 checks[0] 的帳號
+        const goodOnes = union.filter(c =>
+          /^[A-Za-z]{2}\d{7}$/.test(String(c.number || '')));
+        if (goodOnes.length) {
+          union = goodOnes.slice(0, 1);
+          merged.checkNo = union[0].number;
+          const dueOf2 = v => String(v || '').replace(/\//g, '-');
+          if (dueOf2(union[0].dueDate) > dueOf2(merged.checkDue)) {
+            merged.checkDue = union[0].dueDate;
+          } else if (merged.checkDue) {
+            union[0] = Object.assign({}, union[0],
+              { dueDate: merged.checkDue });
+          }
+        }
+      }
       if (union.length) {
         merged.checks = union;
         merged.checkTotal = union.reduce((a, c) =>
