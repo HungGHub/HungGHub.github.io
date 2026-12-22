@@ -1772,8 +1772,13 @@
 
     <div id="subSetAccounts">
       <div class="card" id="accountListCard">
-        <h2 data-i18n="accountList">帳號列表</h2>
-        <div id="accountList"></div>
+        <div class="collapse-head">
+          <h2 data-i18n="accountList">帳號列表</h2>
+          <button class="collapse-toggle" type="button" data-collapse="accountListBody" aria-expanded="false">▸ 展開</button>
+        </div>
+        <div class="collapse-body hidden" id="accountListBody">
+          <div id="accountList"></div>
+        </div>
       </div>
       <div class="card hidden" id="accountEditor">
         <h2 id="editAccountTitle" data-i18n="editAccount">編輯帳號</h2>
@@ -1873,8 +1878,12 @@
     </div>
 
     <div id="subSetParams" class="hidden">
-      <div class="card">
-        <h2 data-i18n="opsParams">營運參數</h2>
+      <div class="card" id="opsParamsCard">
+        <div class="collapse-head">
+          <h2 data-i18n="opsParams">營運參數</h2>
+          <button class="collapse-toggle" type="button" data-collapse="opsParamsBody" aria-expanded="false">▸ 展開</button>
+        </div>
+        <div class="collapse-body hidden" id="opsParamsBody">
         <label class="field">
           <span data-i18n="brokenDeduction">破蛋每箱扣款（元）</span>
           <input type="number" step="1" min="0" id="paramBrokenDeduction" />
@@ -1883,9 +1892,14 @@
           <span data-i18n="brokenDeductionHint">每筆銷售登錄時會記錄當下的扣款值，修改參數只影響之後的新銷售，不影響歷史資料</span>
         </div>
         <button class="primary" id="saveOpsParamsBtn" data-i18n="saveOpsParams">儲存營運參數</button>
+        </div>
       </div>
-      <div class="card">
-        <h2 data-i18n="wxSettingsTitle">天氣警示</h2>
+      <div class="card" id="wxParamsCard">
+        <div class="collapse-head">
+          <h2 data-i18n="wxSettingsTitle">天氣警示</h2>
+          <button class="collapse-toggle" type="button" data-collapse="wxParamsBody" aria-expanded="false">▸ 展開</button>
+        </div>
+        <div class="collapse-body hidden" id="wxParamsBody">
         <div class="bgroup wx-group" style="margin-top:0">
           <div class="grid2" style="margin-top:0">
           <label class="field"><span data-i18n="wxLat">緯度</span>
@@ -1974,9 +1988,14 @@
         </div>
           </div>
         <button class="primary" id="saveParamsBtn" style="margin-top:16px" data-i18n="saveWeatherParams">儲存天氣警示</button>
+        </div>
       </div>
       <div class="card" id="discountCard">
-        <h2 data-i18n="feedDiscount">飼料折讓</h2>
+        <div class="collapse-head">
+          <h2 data-i18n="feedDiscount">飼料折讓</h2>
+          <button class="collapse-toggle" type="button" data-collapse="discountBody" aria-expanded="false">▸ 展開</button>
+        </div>
+        <div class="collapse-body hidden" id="discountBody">
         <div class="grid2" style="margin-top:0">
           <label class="field">
             <span data-i18n="yearMonth">年月</span>
@@ -2013,12 +2032,18 @@
           <textarea class="field-input" id="discNote" rows="3"></textarea>
         </label>
         <button class="primary" id="saveDiscountBtn" data-i18n="saveDiscount">儲存折讓</button>
+        </div>
       </div>
-      <div class="card">
-        <h2 data-i18n="systemUsage">系統用量</h2>
+      <div class="card" id="usageCard">
+        <div class="collapse-head">
+          <h2 data-i18n="systemUsage">系統用量</h2>
+          <button class="collapse-toggle" type="button" data-collapse="usageBody" aria-expanded="false">▸ 展開</button>
+        </div>
+        <div class="collapse-body hidden" id="usageBody">
         <div class="bgroup-title form-group-title" data-i18n="usageTitle">API／資料庫用量</div>
         <div id="usageList" style="font-size:16px;line-height:1.9"></div>
         <button class="primary" id="refreshUsageBtn" data-i18n="usageRefresh" style="margin-top:12px">手動更新</button>
+        </div>
       </div>
     </div>
 
@@ -2068,7 +2093,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v309';
+const APP_VERSION = 'v310';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -13430,20 +13455,34 @@ function openAccountEditor(id) {
   $('editOperatorName').value = a.operatorName;
   $('editRole').value = a.role;
   $('editStatus').value = a.status;
+  $('permToggles').innerHTML = ''; // 權限大項重置為展開
   renderPermToggles();
   $('accountEditor').scrollIntoView({ behavior: 'smooth' });
 }
 
 function renderPermToggles() {
   if (guardClear(userRole === 'admin' && !!editingAccount, ['permToggles'])) { return; }
-  $('permToggles').innerHTML = PERM_GROUPS.map(g =>
-    '<div class="bgroup"><div class="bgroup-title">' + escapeHtml(t(g.title)) + '</div>' +
+  // 權限大項可收合（v310）：重繪（切語言）保留各組收合狀態
+  const permCollapsed = new Set(
+    [...document.querySelectorAll('#permToggles .collapse-body.hidden')]
+      .map(el => el.id));
+  $('permToggles').innerHTML = PERM_GROUPS.map((g, gi) => {
+    const bodyId = 'permGroupBody-' + gi;
+    const open = !permCollapsed.has(bodyId);
+    return '<div class="bgroup"><div class="collapse-head">' +
+    '<div class="bgroup-title" style="margin-bottom:0">' + escapeHtml(t(g.title)) + '</div>' +
+    '<button class="collapse-toggle" type="button" data-collapse="' + bodyId +
+    '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    (open ? '▾ ' + escapeHtml(t('wxCollapse')) : '▸ ' + escapeHtml(t('wxExpand'))) +
+    '</button></div>' +
+    '<div class="collapse-body' + (open ? '' : ' hidden') + '" id="' + bodyId + '">' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
     g.items.map(([key, label]) =>
       '<button class="ghost perm-chip' +
       (editingAccount.permissions[key] ? ' on' : '') +
       '" data-perm="' + escapeHtml(key) + '">' + escapeHtml(t(label)) + '</button>').join('') +
-    '</div></div>').join('');
+    '</div></div></div>';
+  }).join('');
   document.querySelectorAll('[data-perm]').forEach(btn =>
     btn.addEventListener('click', () => {
       const key = btn.dataset.perm;
