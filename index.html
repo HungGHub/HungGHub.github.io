@@ -594,15 +594,19 @@
     display: block; font-size: 15px; overflow-wrap: break-word;
     color: var(--muted); margin-bottom: 6px;
   }
-  .code-list-picker { margin-top: 8px; }
+  /* 代碼大項兩欄三列（v306）：6 個大項每列兩個、共三列，
+     展開的小項整列全寬顯示在該列下方，不擠壓大項。 */
+  .code-list-picker {
+    margin-top: 8px; display: grid; gap: 8px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
   /* 代碼選擇以大項展開/收合（v305）：大項（基本資料/飼料/雜項支出…
      ）常駐顯示，小項預設收合，點大項才展開該組小項，選完自動收合。 */
-  .code-group { margin-top: 8px; }
-  .code-group:first-child { margin-top: 0; }
+  .code-group { display: flex; min-width: 0; }
   .code-group-head {
-    width: 100%; min-height: 54px; display: flex; align-items: center;
-    justify-content: space-between; gap: 10px; cursor: pointer;
-    padding: 10px 14px; border-radius: 14px; text-align: left;
+    position: relative; flex: 1; width: 100%; min-height: 64px;
+    display: block; cursor: pointer;
+    padding: 10px 34px 10px 12px; border-radius: 14px; text-align: left;
     border: 2px solid var(--border); background: #fff; color: var(--text);
     font-family: inherit; line-height: 1.3;
   }
@@ -616,11 +620,12 @@
     overflow-wrap: break-word;
   }
   .code-group-head .code-group-arrow {
-    flex: none; font-size: 17px; font-weight: 800; color: var(--green-dark);
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    font-size: 20px; font-weight: 800; color: var(--green-dark);
     white-space: nowrap;
   }
   .code-group-head .code-dirty-dot { color: #ea580c; font-weight: 900; }
-  .code-group-body { margin-top: 8px; }
+  .code-group-body { grid-column: 1 / -1; min-width: 0; }
   .code-pick-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .code-pick-btn {
     min-height: 54px; padding: 10px 8px; border-radius: 14px; cursor: pointer;
@@ -2023,7 +2028,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v305';
+const APP_VERSION = 'v306';
 const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
 let apiBuildSeen = '';
 
@@ -13532,38 +13537,45 @@ function buildCodeListSelect() {
   if (guardClear(userRole === 'admin', ['codeListSelect'])) { return; }
   const box = $('codeListSelect');
   if (!box) return;
-  box.innerHTML = CODE_LIST_GROUPS.map((g, gi) => {
+  // 大項兩欄三列（v306）：每列兩個大項；展開的小項整列全寬
+  // 插在該列下方，選完自動收合。箭頭只顯示 ▸/▾ 省版面，
+  // aria-expanded 保留展開狀態語意。
+  const headHtml = (g, gi) => {
     const open = codeOpenGroup === gi;
     const hasCurrent = g.keys.indexOf(currentCodeKey) >= 0;
     const groupDirty = g.keys.some(k => codeDirtyKeys[k]);
-    let html = '<div class="code-group">' +
+    return '<div class="code-group">' +
       '<button type="button" class="code-group-head' + (open ? ' open' : '') +
       '" data-code-group-toggle="' + gi +
       '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-      '<span><span class="code-group-name">' + escapeHtml(t(g.title)) +
+      '<span class="code-group-name">' + escapeHtml(t(g.title)) +
       (groupDirty ? ' <span class="code-dirty-dot">●</span>' : '') + '</span>' +
       (hasCurrent ? '<span class="code-group-current">✓ ' +
         escapeHtml(t(CODE_LIST_LABELS[currentCodeKey])) + '</span>' : '') +
-      '</span>' +
-      '<span class="code-group-arrow">' +
-      (open ? '▾ ' + escapeHtml(t('wxCollapse'))
-        : '▸ ' + escapeHtml(t('wxExpand'))) +
-      '</span></button>';
-    if (open) {
-      html += '<div class="code-group-body"><div class="code-pick-grid">' +
-        g.keys.map(k => {
-          const active = k === currentCodeKey;
-          const dirty = !!codeDirtyKeys[k];
-          return '<button type="button" class="code-pick-btn' +
-            (active ? ' active' : '') + '" data-code-pick="' + escapeHtml(k) +
-            '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
-            (active ? '✓ ' : '') + escapeHtml(t(CODE_LIST_LABELS[k])) +
-            (dirty ? ' <span class="code-dirty-dot">●</span>' : '') +
-            '</button>';
-        }).join('') + '</div></div>';
+      '<span class="code-group-arrow" aria-hidden="true">' +
+      (open ? '▾' : '▸') + '</span></button></div>';
+  };
+  const bodyHtml = g =>
+    '<div class="code-group-body"><div class="code-pick-grid">' +
+    g.keys.map(k => {
+      const active = k === currentCodeKey;
+      const dirty = !!codeDirtyKeys[k];
+      return '<button type="button" class="code-pick-btn' +
+        (active ? ' active' : '') + '" data-code-pick="' + escapeHtml(k) +
+        '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+        (active ? '✓ ' : '') + escapeHtml(t(CODE_LIST_LABELS[k])) +
+        (dirty ? ' <span class="code-dirty-dot">●</span>' : '') +
+        '</button>';
+    }).join('') + '</div></div>';
+  let html = '';
+  for (let i = 0; i < CODE_LIST_GROUPS.length; i += 2) {
+    html += headHtml(CODE_LIST_GROUPS[i], i);
+    if (CODE_LIST_GROUPS[i + 1]) html += headHtml(CODE_LIST_GROUPS[i + 1], i + 1);
+    if (codeOpenGroup === i || codeOpenGroup === i + 1) {
+      html += bodyHtml(CODE_LIST_GROUPS[codeOpenGroup]);
     }
-    return html + '</div>';
-  }).join('');
+  }
+  box.innerHTML = html;
 }
 
 async function loadCodeLists(force) {
