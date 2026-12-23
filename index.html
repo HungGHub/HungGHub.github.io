@@ -2195,7 +2195,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v322';
+const APP_VERSION = 'v323';
 const EXPECTED_API_BUILD = '2026-12-23-worker-v55-voucher-ocr';
 let apiBuildSeen = '';
 
@@ -2232,7 +2232,6 @@ const I18N = {
     trend: '產蛋趨勢', trendBoxes: '產蛋箱數', layingRate: '產蛋率', houseCompare: '各棟比較', monthly: '月度彙總',
     todayEggs: '今日產蛋', eggRate: '全場產蛋率', brokenRate: '破蛋率',
     thisWeek: '本週累計', thisMonthTotal: '本月累計', dailyAvg: '日均',
-    vsYesterday: '較昨日', vsLastWeek: '較上週同日',
     last7: '近7天', last30: '近30天', customRange: '自訂', fromDate: '起始日期', toDate: '結束日期', saveChanges: '儲存變更', editRecord: '編輯紀錄', adminEditOnly: '最近紀錄編輯僅限管理者', recordUpdated: '紀錄已更新', noRecordsInRange: '此區間尚無紀錄', thisMonth: '本月', wholeFarm: '全場',
     ageWeeks: '週齡', noAlerts: '目前沒有異常', noData: '尚無資料',
     alertNotReported: '今日尚未填報',
@@ -2518,7 +2517,6 @@ const I18N = {
     trend: 'Xu hướng trứng', trendBoxes: 'Số thùng trứng', layingRate: 'Tỷ lệ đẻ', houseCompare: 'So sánh chuồng', monthly: 'Tổng hợp tháng',
     todayEggs: 'Trứng hôm nay', eggRate: 'Tỷ lệ đẻ toàn trại', brokenRate: 'Tỷ lệ vỡ',
     thisWeek: 'Tuần này', thisMonthTotal: 'Tháng này', dailyAvg: 'TB/ngày',
-    vsYesterday: 'so với hôm qua', vsLastWeek: 'so với tuần trước',
     last7: '7 ngày', last30: '30 ngày', customRange: 'Tùy chọn', fromDate: 'Từ ngày', toDate: 'Đến ngày', saveChanges: 'Lưu thay đổi', editRecord: 'Sửa bản ghi', adminEditOnly: 'Chỉ quản trị viên mới sửa được bản ghi gần đây', recordUpdated: 'Đã cập nhật', noRecordsInRange: 'Không có dữ liệu trong khoảng này', thisMonth: 'Tháng này', wholeFarm: 'Toàn trại',
     ageWeeks: 'tuần tuổi', noAlerts: 'Không có bất thường', noData: 'Chưa có dữ liệu',
     alertNotReported: 'Hôm nay chưa báo cáo',
@@ -2805,7 +2803,6 @@ const I18N = {
     trend: 'Tren Telur', trendBoxes: 'Kotak Telur', layingRate: 'Tingkat Bertelur', houseCompare: 'Perbandingan Kandang', monthly: 'Rekap Bulanan',
     todayEggs: 'Telur Hari Ini', eggRate: 'Produksi Seluruh Peternakan', brokenRate: 'Telur Pecah',
     thisWeek: 'Minggu Ini', thisMonthTotal: 'Bulan Ini', dailyAvg: 'Rata-rata/hari',
-    vsYesterday: 'vs kemarin', vsLastWeek: 'vs minggu lalu',
     last7: '7 hari', last30: '30 hari', customRange: 'Kustom', fromDate: 'Tanggal Mulai', toDate: 'Tanggal Akhir', saveChanges: 'Simpan Perubahan', editRecord: 'Edit Data', adminEditOnly: 'Edit data terakhir hanya untuk admin', recordUpdated: 'Data diperbarui', noRecordsInRange: 'Tidak ada data pada rentang ini', thisMonth: 'Bulan ini', wholeFarm: 'Semua',
     ageWeeks: 'minggu', noAlerts: 'Tidak ada kelainan', noData: 'Belum ada data',
     alertNotReported: 'Hari ini belum dilaporkan',
@@ -3092,7 +3089,6 @@ const I18N = {
     trend: 'Egg Trend', trendBoxes: 'Egg Boxes', layingRate: 'Laying Rate', houseCompare: 'House Comparison', monthly: 'Monthly Summary',
     todayEggs: 'Eggs Today', eggRate: 'Farm Egg Rate', brokenRate: 'Broken Rate',
     thisWeek: 'This Week', thisMonthTotal: 'This Month', dailyAvg: 'Daily avg',
-    vsYesterday: 'vs yesterday', vsLastWeek: 'vs last week',
     last7: '7 days', last30: '30 days', customRange: 'Custom', fromDate: 'From', toDate: 'To', saveChanges: 'Save Changes', editRecord: 'Edit Record', adminEditOnly: 'Editing recent records is admin only', recordUpdated: 'Record updated', noRecordsInRange: 'No records in this range', thisMonth: 'This month', wholeFarm: 'Whole farm',
     ageWeeks: 'weeks old', noAlerts: 'No alerts', noData: 'No data yet',
     alertNotReported: 'Not reported yet today',
@@ -3378,7 +3374,6 @@ const I18N = {
     trend: 'แนวโน้มไข่', trendBoxes: 'จำนวนลังไข่', layingRate: 'อัตราการไข่', houseCompare: 'เปรียบเทียบโรงเรือน', monthly: 'สรุปรายเดือน',
     todayEggs: 'ไข่วันนี้', eggRate: 'อัตราการไข่ทั้งฟาร์ม', brokenRate: 'อัตราไข่แตก',
     thisWeek: 'สัปดาห์นี้', thisMonthTotal: 'เดือนนี้', dailyAvg: 'เฉลี่ย/วัน',
-    vsYesterday: 'เทียบเมื่อวาน', vsLastWeek: 'เทียบสัปดาห์ก่อน',
     last7: '7 วัน', last30: '30 วัน', customRange: 'กำหนดเอง', fromDate: 'วันที่เริ่ม', toDate: 'วันที่สิ้นสุด', saveChanges: 'บันทึกการเปลี่ยนแปลง', editRecord: 'แก้ไขรายการ', adminEditOnly: 'แก้ไขรายการล่าสุดได้เฉพาะผู้ดูแลระบบ', recordUpdated: 'อัปเดตรายการแล้ว', noRecordsInRange: 'ไม่มีรายการในช่วงนี้', thisMonth: 'เดือนนี้', wholeFarm: 'ทั้งฟาร์ม',
     ageWeeks: 'สัปดาห์', noAlerts: 'ไม่มีความผิดปกติ', noData: 'ยังไม่มีข้อมูล',
     alertNotReported: 'วันนี้ยังไม่รายงาน',
@@ -3665,7 +3660,6 @@ const I18N = {
     trend: 'Trend ng Itlog', trendBoxes: 'Kahon ng Itlog', layingRate: 'Laying Rate', houseCompare: 'Paghahambing ng Kulungan', monthly: 'Buwanang Buod',
     todayEggs: 'Itlog Ngayon', eggRate: 'Egg Rate ng Buong Farm', brokenRate: 'Basag na Rate',
     thisWeek: 'Linggong Ito', thisMonthTotal: 'Buwang Ito', dailyAvg: 'Avg/araw',
-    vsYesterday: 'kumpara kahapon', vsLastWeek: 'kumpara nakaraang linggo',
     last7: '7 araw', last30: '30 araw', customRange: 'Pasadya', fromDate: 'Mula', toDate: 'Hanggang', saveChanges: 'I-save ang Pagbabago', editRecord: 'I-edit ang Record', adminEditOnly: 'Admin lang ang maaaring mag-edit ng kamakailang record', recordUpdated: 'Na-update ang record', noRecordsInRange: 'Walang record sa saklaw na ito', thisMonth: 'Buwang ito', wholeFarm: 'Buong farm',
     ageWeeks: 'linggo', noAlerts: 'Walang alerto', noData: 'Wala pang data',
     alertNotReported: 'Hindi pa naiulat ngayon',
@@ -8834,8 +8828,6 @@ function renderStats() {
   const brokenLine = list => t('brokenEggs') + ' ' + fmt(brokenSum(list)) + ' ' + t('boxes');
   const washLine = list => t('washEggs') + ' ' +
     fmt(list.reduce((s, d) => s + (d.washEggs || 0), 0)) + ' ' + t('boxes');
-  const yesterday = byDate[shiftDate(todayStr, -1)];
-  const lastWeek = byDate[shiftDate(todayStr, -7)];
 
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
@@ -8851,9 +8843,7 @@ function renderStats() {
       [ref.date.slice(5),
        t('normalEggs') + ' ' + fmt(dayNormal(ref)) + ' ' + t('boxes'),
        t('washEggs') + ' ' + fmt(ref.washEggs) + ' ' + t('boxes'),
-       t('brokenEggs') + ' ' + fmt(ref.brokenEggs) + ' ' + t('boxes'),
-       today && yesterday ? t('vsYesterday') + pctChange(dayTotal(today), dayTotal(yesterday)) : '',
-       today && lastWeek ? t('vsLastWeek') + pctChange(dayTotal(today), dayTotal(lastWeek)) : ''], true);
+       t('brokenEggs') + ' ' + fmt(ref.brokenEggs) + ' ' + t('boxes')], true);
     html += stat(t('eggRate'), fmt(farmRate(ref), 1) + '%',
       [ref.date.slice(5),
        t('birdsOnHand') + ' ' + fmt(birdsOn(ref.date)) + ' ' + t('birds'),
