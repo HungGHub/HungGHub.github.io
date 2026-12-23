@@ -2195,8 +2195,8 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v321';
-const EXPECTED_API_BUILD = '2026-12-22-worker-v54-feed-deduction';
+const APP_VERSION = 'v322';
+const EXPECTED_API_BUILD = '2026-12-23-worker-v55-voucher-ocr';
 let apiBuildSeen = '';
 
 const I18N = {
@@ -15292,8 +15292,12 @@ async function docRecognizeOne(state, item) {
       a + (Number(c.amount) || 0), 0);
     return total >= 10000000 || (total > 0 && sum < total * 0.8);
   };
+  // 雜項 tiny 有日期無金額（如傳票認證列未讀到）也要跑 small
+  // 備援，否則金額欄整欄缺席（2026-12-23 農會傳票）
+  const miscNoAmount = state.formKey === 'misc' &&
+    !(data && data.fields && data.fields.amount);
   if (!data || !data.fields || !Object.keys(data.fields).length ||
-      wantsChecks) {
+      wantsChecks || miscNoAmount) {
     const mergeBackup = backup => {
       if (!backup || !backup.fields) return;
       if (!data || !data.fields) { data = backup; return; }
