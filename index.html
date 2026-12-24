@@ -2195,7 +2195,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v323';
+const APP_VERSION = 'v324';
 const EXPECTED_API_BUILD = '2026-12-23-worker-v55-voucher-ocr';
 let apiBuildSeen = '';
 
@@ -8828,6 +8828,8 @@ function renderStats() {
   const brokenLine = list => t('brokenEggs') + ' ' + fmt(brokenSum(list)) + ' ' + t('boxes');
   const washLine = list => t('washEggs') + ' ' +
     fmt(list.reduce((s, d) => s + (d.washEggs || 0), 0)) + ' ' + t('boxes');
+  // yesterday 供 renderAlerts 異常提醒用（v323 移除較昨日百分比時誤刪）
+  const yesterday = byDate[shiftDate(todayStr, -1)];
 
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
