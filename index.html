@@ -16,7 +16,7 @@
      已有 'unsafe-inline'，邊際風險有限，防線仍靠全頁 escapeHtml。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
-<script>try{var _th=localStorage.getItem("zx_theme")||"auto";var _dark=_th==="dark"||(_th==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=_dark?"dark":"light";document.documentElement.dataset.themePref=_th;}catch(e){}</script>
+<script>try{var _th=localStorage.getItem("zx_theme")||"light";var _dark=_th==="dark"||(_th==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=_dark?"dark":"light";document.documentElement.dataset.themePref=_th;}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1078,7 +1078,14 @@
   .tabbar button svg, .seg button svg { width:20px; height:20px; }
   .wx-cond-ic { vertical-align:-6px; margin-right:4px; flex:none; }
   .wx-alert-ic { flex:none; margin-right:6px; vertical-align:-5px; }
-  .alert-item { display:flex; align-items:flex-start; gap:4px; }
+  .alert-item { display:block; }
+  .wx-alert-title { display:flex; align-items:center; gap:6px; font-size:18px; font-weight:800; word-break:keep-all; overflow-wrap:break-word; }
+  .wx-alert-title .wx-alert-ic { margin-right:0; vertical-align:0; }
+  .wx-alert-row { display:block; margin-top:3px; overflow-wrap:break-word; word-break:normal; }
+  .wx-alert-advice { margin-top:6px; }
+  .wx-loc-summary .wx-loc-sum-line { display:flex; align-items:center; gap:6px; }
+  .wx-loc-summary .wx-loc-sum-line .wx-cond-ic { margin-right:0; vertical-align:0; }
+  .wx-loc-summary .wx-loc-sum-temp { display:inline; }
   .empty-state::before { content:"○"; display:block; font-size:26px; line-height:1.2; color:var(--muted); opacity:.65; }
   .stat .value, .uvalue { font-variant-numeric: tabular-nums; }
   #themeBtn { min-height:44px; padding:10px 12px; white-space:nowrap; flex:none; }
@@ -2341,7 +2348,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v335';
+const APP_VERSION = 'v336';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v56-weather-locations';
 let apiBuildSeen = '';
 
@@ -2594,6 +2601,7 @@ const I18N = {
     wxActionRain: "建議：檢查排水，保持排水暢通",
     wxActionHeat: "建議：加強通風，確保飲水充足",
     wxActionCold: "建議：做好保溫，減少冷風直吹",
+    wxAlertTitleGust: "陣風{level}", wxAlertTitleRain: "降雨{level}", wxAlertTitleHeat: "高溫{level}", wxAlertTitleCold: "低溫{level}", wxAlertTime: "時間：{range}", wxAlertPeak: "高峰：{time}",
     wxDailyTitle: "未來 7 天",
     wxHourlyTitle: "未來 24 小時",
     wxShowHourlyLoc: "展開「{name}」逐小時",
@@ -2903,6 +2911,7 @@ const I18N = {
     wxActionRain: "Đề nghị: kiểm tra thoát nước, giữ thông thoáng",
     wxActionHeat: "Đề nghị: tăng thông gió, đảm bảo đủ nước uống",
     wxActionCold: "Đề nghị: giữ ấm, giảm gió lạnh thổi trực tiếp",
+    wxAlertTitleGust: "{level} gió giật", wxAlertTitleRain: "{level} mưa", wxAlertTitleHeat: "{level} nóng", wxAlertTitleCold: "{level} lạnh", wxAlertTime: "Thời gian: {range}", wxAlertPeak: "Cao điểm: {time}",
     wxDailyTitle: "7 ngày tới",
     wxHourlyTitle: "24 giờ tới",
     wxShowHourlyLoc: "Mở theo giờ của {name}",
@@ -3213,6 +3222,7 @@ const I18N = {
     wxActionRain: "Saran: periksa drainase, jaga tetap lancar",
     wxActionHeat: "Saran: tingkatkan ventilasi, pastikan air minum cukup",
     wxActionCold: "Saran: jaga kehangatan, kurangi angin dingin langsung",
+    wxAlertTitleGust: "{level} hembusan", wxAlertTitleRain: "{level} hujan", wxAlertTitleHeat: "{level} panas", wxAlertTitleCold: "{level} dingin", wxAlertTime: "Waktu: {range}", wxAlertPeak: "Puncak: {time}",
     wxDailyTitle: "7 hari ke depan",
     wxHourlyTitle: "24 jam ke depan",
     wxShowHourlyLoc: "Tampilkan per jam {name}",
@@ -3523,6 +3533,7 @@ const I18N = {
     wxActionRain: "Action: check drainage and keep it clear",
     wxActionHeat: "Action: improve ventilation and ensure enough drinking water",
     wxActionCold: "Action: keep birds warm and reduce direct cold drafts",
+    wxAlertTitleGust: "Gust {level}", wxAlertTitleRain: "Rain {level}", wxAlertTitleHeat: "Heat {level}", wxAlertTitleCold: "Cold {level}", wxAlertTime: "Time: {range}", wxAlertPeak: "Peak: {time}",
     wxDailyTitle: "Next 7 days",
     wxHourlyTitle: "Next 24 hours",
     wxShowHourlyLoc: "Show hourly for {name}",
@@ -3832,6 +3843,7 @@ const I18N = {
     wxActionRain: "แนะนำ: ตรวจทางระบายน้ำ ให้ระบายได้สะดวก",
     wxActionHeat: "แนะนำ: เพิ่มการระบายอากาศ ให้น้ำดื่มเพียงพอ",
     wxActionCold: "แนะนำ: รักษาความอบอุ่น ลดลมหนาวพัดตรง",
+    wxAlertTitleGust: "{level}ลมกระโชก", wxAlertTitleRain: "{level}ฝน", wxAlertTitleHeat: "{level}อากาศร้อน", wxAlertTitleCold: "{level}อากาศหนาว", wxAlertTime: "เวลา: {range}", wxAlertPeak: "สูงสุด: {time}",
     wxDailyTitle: "7 วันข้างหน้า",
     wxHourlyTitle: "24 ชั่วโมงข้างหน้า",
     wxShowHourlyLoc: "แสดงรายชั่วโมงของ {name}",
@@ -4142,6 +4154,7 @@ const I18N = {
     wxActionRain: "Gawin: suriin ang drainage at panatilihing malinis",
     wxActionHeat: "Gawin: pagbutihin ang bentilasyon at tiyaking sapat ang inuming tubig",
     wxActionCold: "Gawin: panatilihing mainit at bawasan ang direktang malamig na hangin",
+    wxAlertTitleGust: "{level} sa bugso", wxAlertTitleRain: "{level} sa ulan", wxAlertTitleHeat: "{level} sa init", wxAlertTitleCold: "{level} sa lamig", wxAlertTime: "Oras: {range}", wxAlertPeak: "Pinakamataas: {time}",
     wxDailyTitle: "Susunod na 7 araw",
     wxHourlyTitle: "Susunod na 24 oras",
     wxShowHourlyLoc: "Ipakita bawat oras ng {name}",
@@ -6464,7 +6477,7 @@ function computeWeatherAlerts(data, params, nowMs) {
   const times = hourly.time || [];
   const alerts = [];
   const hourlyExtreme = (leadHours, values, isHit, better) => {
-    let startMs = null, peak = null, peakIdx = -1;
+    let startMs = null, peak = null, peakIdx = -1, lastMs = null;
     const end = now + leadHours * 3600e3;
     for (let i = 0; i < times.length; i++) {
       const ms = wxParseTime(times[i]);
@@ -6474,17 +6487,23 @@ function computeWeatherAlerts(data, params, nowMs) {
       if (v === null || !isHit(v)) continue;
       // 起始不早於 now（當前小時整點最多早 59 分，與降雨 clamp 一致）
       if (startMs === null) startMs = Math.max(ms, now);
+      lastMs = ms;
       if (peak === null || better(v, peak)) { peak = v; peakIdx = i; }
     }
     return startMs === null ? null
-      : { startMs: startMs, peak: peak, peakIdx: peakIdx };
+      : { startMs: startMs, peak: peak, peakIdx: peakIdx,
+          peakMs: wxParseTime(times[peakIdx]),
+          endMs: lastMs === null ? null : lastMs + 3600e3 };
   };
   if (p.enabled.gust) {
     const hit = hourlyExtreme(p.gustLeadHours, hourly.wind_gusts_10m,
       v => v >= p.gustWarn, (v, peak) => v > peak);
     if (hit) alerts.push({ type: 'gust',
       level: hit.peak >= p.gustRed ? 'red' : 'warn',
-      startMs: hit.startMs, value: hit.peak,
+      startMs: hit.startMs, endMs: hit.endMs, peakMs: hit.peakMs,
+      value: hit.peak,
+      avgWind: wxVal(hourly.wind_speed_10m &&
+        hourly.wind_speed_10m[hit.peakIdx]),
       dir: wxVal(hourly.wind_direction_10m &&
         hourly.wind_direction_10m[hit.peakIdx]) });
   }
@@ -6551,7 +6570,7 @@ function computeWeatherAlerts(data, params, nowMs) {
           prob >= p.rainProb && mm >= p.rainMm) {
         alerts.push({ type: 'rain', level: 'warn',
           startMs: Math.max(startMs === null ? now : startMs, now),
-          prob: prob, mm: mm });
+          endMs: dayEnd, prob: prob, mm: mm });
         break;
       }
     }
@@ -6561,14 +6580,16 @@ function computeWeatherAlerts(data, params, nowMs) {
       v => v >= p.heatWarn, (v, peak) => v > peak);
     if (hit) alerts.push({ type: 'heat',
       level: hit.peak >= p.heatRed ? 'red' : 'warn',
-      startMs: hit.startMs, value: hit.peak });
+      startMs: hit.startMs, endMs: hit.endMs, peakMs: hit.peakMs,
+      value: hit.peak });
   }
   if (p.enabled.cold) {
     const hit = hourlyExtreme(p.coldLeadHours, hourly.temperature_2m,
       v => v <= p.coldWarn, (v, peak) => v < peak);
     if (hit) alerts.push({ type: 'cold',
       level: hit.peak <= p.coldRed ? 'red' : 'warn',
-      startMs: hit.startMs, value: hit.peak });
+      startMs: hit.startMs, endMs: hit.endMs, peakMs: hit.peakMs,
+      value: hit.peak });
   }
   alerts.sort((a, b) => a.startMs - b.startMs);
   return alerts;
@@ -6703,27 +6724,39 @@ function wxAlertIcon(type) {
   return '<svg class="wx-alert-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[type] || paths.gust) + '</svg>';
 }
 function wxAlertLine(a) {
-  let line;
-  if (a.type === 'rain') {
-    line = t('wxAlertRain', { time: wxFmtTime(a.startMs),
-      prob: fmt(a.prob), mm: fmt(a.mm, 1) });
-  } else {
-    const key = a.type === 'gust' ? 'wxAlertGust'
-      : a.type === 'heat' ? 'wxAlertHeat' : 'wxAlertCold';
-    line = t(key, { time: wxFmtTime(a.startMs),
-      value: fmt(a.value, a.type === 'gust' ? 0 : 1) });
-    if (a.type === 'gust') {
-      line += ' (' + t('wxBeaufort', { n: wxBeaufort(a.value) }) + ') ' +
-        t('wxWindDir') + ' ' + wxDirText(a.dir, true);
-    }
-  }
+  const titleKey = { gust: 'wxAlertTitleGust', rain: 'wxAlertTitleRain',
+    heat: 'wxAlertTitleHeat', cold: 'wxAlertTitleCold' }[a.type];
   const actionKey = { gust: 'wxActionGust', rain: 'wxActionRain',
     heat: 'wxActionHeat', cold: 'wxActionCold' }[a.type];
-  return '<div class="alert-item' + (a.level === 'red' ? ' bad' : '') +
-    '">' + wxAlertIcon(a.type) + '<span>' + escapeHtml(t(a.level === 'red'
-      ? 'wxLevelRed' : 'wxLevelWarn')) + '</span>' +
-    '<span>' + escapeHtml(line) + '</span>' +
-    '<span>' + escapeHtml(t(actionKey)) + '</span></div>';
+  const row = (html, cls) => '<div class="wx-alert-row' +
+    (cls ? ' ' + cls : '') + '">' + html + '</div>';
+  let html = '<div class="alert-item' + (a.level === 'red' ? ' bad' : '') +
+    '"><div class="wx-alert-title">' + wxAlertIcon(a.type) + '<span>' +
+    escapeHtml(t(titleKey, { level: t(a.level === 'red'
+      ? 'wxLevelRed' : 'wxLevelWarn') })) + '</span></div>';
+  const range = wxFmtTime(a.startMs) +
+    (a.endMs && a.endMs > a.startMs ? ' ～ ' + wxFmtTime(a.endMs) : '');
+  html += row(escapeHtml(t('wxAlertTime', { range: range })));
+  if (a.peakMs && a.peakMs > a.startMs) {
+    html += row(escapeHtml(t('wxAlertPeak',
+      { time: wxFmtTime(a.peakMs) })));
+  }
+  if (a.type === 'gust') {
+    html += row(escapeHtml(t('wxMaxGust') + ' ' + wxWindShow(a.value)));
+    html += row(escapeHtml(t('wxWind') + ' ' +
+      (a.avgWind === null || a.avgWind === undefined
+        ? '—' : wxWindShow(a.avgWind))));
+    html += row(escapeHtml(t('wxWindDir') + ' ' + wxDirText(a.dir, true)));
+  } else if (a.type === 'rain') {
+    html += row(escapeHtml(t('wxRainProb') + ' ' + fmt(a.prob) + '%'));
+    html += row(escapeHtml(t('wxRainMm') + ' ' + fmt(a.mm, 1) + ' mm'));
+  } else if (a.type === 'heat') {
+    html += row(escapeHtml(t('wxHigh') + ' ' + fmt(a.value, 1) + '°C'));
+  } else {
+    html += row(escapeHtml(t('wxLow') + ' ' + fmt(a.value, 1) + '°C'));
+  }
+  html += row(escapeHtml(t(actionKey)), 'wx-alert-advice');
+  return html + '</div>';
 }
 function renderWeather() {
   const card = $('weatherCard'), body = $('weatherBody');
@@ -6852,9 +6885,11 @@ function renderWeather() {
     } else {
       const cur0 = entry.data.current || {};
       sumCls = hasRed ? ' bad' : entry.alerts.length ? ' warn' : '';
-      sumHtml = wxCondIcon(cur0.weather_code) + '<span class="wx-loc-sum-temp">' +
+      sumHtml = '<span class="wx-loc-sum-line">' +
+        wxCondIcon(cur0.weather_code) +
+        '<span class="wx-loc-sum-temp">' +
         escapeHtml(wxShow(cur0.temperature_2m, 1, '°C')) + ' ' +
-        escapeHtml(t(wxCodeKey(cur0.weather_code))) + '</span>' +
+        escapeHtml(t(wxCodeKey(cur0.weather_code))) + '</span></span>' +
         '<span class="wx-loc-sum-alert">' +
         escapeHtml(entry.alerts.length
           ? t(hasRed ? 'wxLevelRed' : 'wxLevelWarn') + '：' +
@@ -18428,7 +18463,7 @@ function renderPayroll() {
 }
 
 // ===== v334 深色模式（淺色/深色/跟隨系統）=====
-function zxThemePref() { try { return localStorage.getItem('zx_theme') || 'auto'; } catch (e) { return 'auto'; } }
+function zxThemePref() { try { return localStorage.getItem('zx_theme') || 'light'; } catch (e) { return 'light'; } }
 function zxApplyTheme() {
   const pref = zxThemePref();
   const dark = pref === 'dark' || (pref === 'auto' && window.matchMedia &&
@@ -18449,7 +18484,7 @@ function zxApplyTheme() {
 (function initTheme() {
   const btn = $('themeBtn');
   if (btn) btn.addEventListener('click', () => {
-    const order = ['auto', 'light', 'dark'];
+    const order = ['light', 'dark', 'auto'];
     const next = order[(order.indexOf(zxThemePref()) + 1) % 3];
     try { localStorage.setItem('zx_theme', next); } catch (e) {}
     zxApplyTheme();
