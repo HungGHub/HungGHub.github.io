@@ -16,14 +16,17 @@
      已有 'unsafe-inline'，邊際風險有限，防線仍靠全頁 escapeHtml。
      B-M5 評估（v344）：unsafe-eval 目前無法移除（onnxruntime-web
      初始化需要），移除即 OCR 失效；替代防線為全頁 escapeHtml、
-     object/base/form/frame 全鎖、connect-src 白名單。OCR CDN 為
-     動態 import 的 +esm 模組（含傳遞相依），import() 無法加 SRI
-     integrity；自架需把 paddleocr-js＋onnxruntime wasm 全套固定
-     檔案放同源（數 MB、SW 快取與更新維護成本），本版未自架，
-     殘餘風險：CDN 被竄改等同 script 注入，靠版本釘選（@0.4.2 /
-     onnxruntime-web@1.26.0）降低漂移。 -->
+     object/base/form/frame 全鎖、connect-src 白名單。OCR 已自架
+     （v346，使用者核准）：paddleocr-js@0.4.2＋onnxruntime-web
+     @1.26.0＋相依與 PP-OCRv6 模型全放同源 ./ocr/（來源/授權/
+     hash/更新方式見 ocr/README.md），script-src/connect-src/
+     worker-src 不再放行 jsdelivr 與 bcebos，CDN 竄改面移除。
+     自架後殘餘：'unsafe-eval'/'wasm-unsafe-eval' 仍為
+     onnxruntime-web/OpenCV.js 初始化必需（同 v269 實機結論），
+     且自架檔案本身即同源 script，完整性靠 repo 版控與
+     README 記錄的 sha256 核對。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://zx-farm-api.h-kuofeng.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <script>try{var _th=localStorage.getItem("zx_theme")||"light";var _dark=_th==="dark"||(_th==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=_dark?"dark":"light";document.documentElement.dataset.themePref=_th;}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
@@ -2427,8 +2430,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v345';
-const EXPECTED_API_BUILD = '2026-12-26-worker-v61-residual-fix';
+const APP_VERSION = 'v346';
+const EXPECTED_API_BUILD = '2026-12-26-worker-v62-lowfix-selfhost-ocr';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -2634,7 +2637,7 @@ const DATA_VALUE_KEYS = {
   '防疫疫苗/藥品': 'valExpVaccine',
   '包材耗材': 'valExpPackaging',
   '人事薪資/津貼': 'valExpSalary',
-  '油資運費': 'valExpFuel',
+  '油資運費': 'valExpFuel', '運輸': 'valExpTransport',
   '稅費規費': 'valExpTax',
   '其他雜支': 'valExpOther',
   '零用金/現金': 'valPayCash',
@@ -3252,9 +3255,9 @@ const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   'voidWeeklySettlement', 'adjustDeposit', 'transferDeposit', 'updateCheckStatus',
   'correctDepositCheck', 'saveFeedMonthPayment',
   'deleteDocument', 'parseOcrText',
-  // 天氣回補獨立寫入 action（後端路新增；名稱未定案前多列無害，
-  // 未使用者不會送出）與單據上傳偽 action（C-L2 old 模式攔截）
-  'backfillWeatherDaily', 'saveWeatherDaily', 'refreshWeatherDaily',
+  // 天氣每日紀錄寫入 action（saveWeatherDaily，含回補）與
+  // 單據上傳偽 action（C-L2 old 模式攔截）
+  'saveWeatherDaily',
   'uploadDocument']);
 async function api(action, payload, opts) {
   opts = opts || {};
@@ -3276,7 +3279,7 @@ async function api(action, payload, opts) {
   payload = payload || {};
   // B-M3：所有寫入 action 統一帶 clientId 冪等鍵（逾時重送去重）；
   // submitReport 自帶 clientId（佇列確認重送），一併列入不重複產生
-  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','deleteDocument','changePassword','applyAccount','backfillWeatherDaily','saveWeatherDaily','refreshWeatherDaily'];
+  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
   if (IDEMPOTENT_ACTIONS.indexOf(action) >= 0 && !payload.clientId) {
     payload = Object.assign({}, payload, { clientId: clientIdFor(action, payload) });
   }
@@ -14344,16 +14347,20 @@ function docCurrentIsEmpty(kind, value) {
 // 按「OCR辨識」時多半已就緒。辨識文字送後端 parseOcrText 共用
 // 欄位解析。OCR 只用手機本地引擎（tiny/small/裁切皆本地免費
 // 無額度），不使用任何雲端 AI 備援（2026-12-22 使用者決定）。
+// v346 自架：SDK/相依/wasm/模型由自家 Worker /ocr/ 供應
+// （Neon 物件儲存，原 jsdelivr CDN＋bcebos），SW 獨立 OCR 快取
+// 保存，換版不重下載；來源/授權/hash 見 ocr/README.md。
 let paddleOcrPromise = null;
 let paddleOcrSmallPromise = null; // 免費備援（v275）
+const DOC_OCR_BASE = new URL(API_URL).origin + '/ocr/';
 function docOcrModelDirectUrl(name) {
-  // 經 Worker 代理（Baidu CDN 無 CORS header，手機 fetch 必失敗）
-  return new URL(API_URL).origin + '/ocr-models/' + name + '.tar';
+  // 自家儲存模型檔（v346 自架，Worker 供應 Neon 物件儲存）
+  return DOC_OCR_BASE + 'models/' + name + '.tar';
 }
 async function docOcrModelAsset(name) {
   return { url: docOcrModelDirectUrl(name) };
 }
-// A-L1：背景預載失敗靜默（離線/CDN 失敗不留 unhandled rejection）；
+// A-L1：背景預載失敗靜默（離線/下載失敗不留 unhandled rejection）；
     // 使用者按辨識走 docPaddleOcr -> docPreloadOcr，錯誤照常傳遞提示
 function docPreloadOcrBackground() {
   const p = docPreloadOcr();
@@ -14368,8 +14375,7 @@ function docPreloadOcr(size) {
   if (sz === 'tiny' && navigator.connection &&
       navigator.connection.saveData) return null;
   const promise = (async () => {
-    const mod = await import(
-      'https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm');
+    const mod = await import(DOC_OCR_BASE + 'paddleocr-js.js');
     const assets = await Promise.all([
       docOcrModelAsset('PP-OCRv6_' + sz + '_det'),
       docOcrModelAsset('PP-OCRv6_' + sz + '_rec')]);
@@ -14381,7 +14387,9 @@ function docPreloadOcr(size) {
       textRecognitionBatchSize: 16,
       ortOptions: {
         backend: 'auto', // 有 WebGPU 用 GPU，否則 WASM
-        wasmPaths: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.26.0/dist/',
+        // 同源 wasm（v346 自架）；ort 以 new URL(檔名, wasmPaths)
+        // 解析，必須是絕對 URL，故以頁面 URL 換算
+        wasmPaths: DOC_OCR_BASE + 'ort/',
         numThreads: 1, simd: true
       }
     });

@@ -1,10 +1,19 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v345，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v346，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v345';
+const CACHE_NAME = 'zx-farm-v346';
 const CACHE_PREFIX = 'zx-farm-v';
+// 自架 OCR（v346）：./ocr/ 下 SDK/wasm/模型共約 76MB，不進
+// CORE_SHELL（首次安裝不下載大檔，維持省流量不預載邏輯）；
+// 首次使用時 runtime cache-first 存入獨立快取，app 換版
+// （CACHE_NAME 變更）不清它，離線辨識與省流量不受換版影響。
+// 更新 ocr/ 檔案時必須同步 bump OCR_CACHE_NAME，舊快取於
+// activate 清除、首次使用重新下載（見 ocr/README.md）。
+// 前綴 zx-farm-ocr- 不被 CACHE_PREFIX（zx-farm-v）命中。
+const OCR_CACHE_NAME = 'zx-farm-ocr-v1';
+const OCR_CACHE_PREFIX = 'zx-farm-ocr-';
 // 核心 shell 缺一不可；圖示等非核心資源失敗不讓 install 整體失敗（F-05）
 const CORE_SHELL = ['./', './index.html', './i18n.js', './manifest.json'];
 const OPTIONAL_SHELL = ['./icon.svg', './icon-192.png', './icon-512.png'];
@@ -28,7 +37,8 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys
-        .filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+        .filter(k => (k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME) ||
+          (k.startsWith(OCR_CACHE_PREFIX) && k !== OCR_CACHE_NAME))
         .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
@@ -38,10 +48,39 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   // API（Apps Script / Workers）與天氣（Open-Meteo）不快取：一律走網路
   // （network-only），天氣不顯示上一輪快取卻標示剛更新
-  if (url.hostname.endsWith('script.google.com') ||
+  const isOcrAsset = url.hostname === 'zx-farm-api.h-kuofeng.workers.dev' &&
+    url.pathname.startsWith('/ocr/');
+  if (!isOcrAsset && (url.hostname.endsWith('script.google.com') ||
       url.hostname === 'zx-farm-api.h-kuofeng.workers.dev' ||
       url.hostname === 'api.open-meteo.com' ||
-      event.request.method !== 'GET') {
+      event.request.method !== 'GET')) {
+    return;
+  }
+  // 自架 OCR 資產：獨立快取 cache-first，不做背景更新（檔案
+  // 版本釘選、內容不變；更新靠 bump OCR_CACHE_NAME）。命中即
+  // 回、不打網路，離線可辨識；未命中才下載並存入。Range 請求
+  // 不快取（避免存入部分內容），直接走網路。
+  if (isOcrAsset) {
+    if (event.request.headers.has('range')) return;
+    event.respondWith((async () => {
+      const ocrCache = await caches.open(OCR_CACHE_NAME);
+      const hit = await ocrCache.match(url.origin + url.pathname);
+      if (hit) return hit;
+      try {
+        // no-cache 重新驗證，避免 HTTP 快取舊檔存入新 OCR 快取
+        const response = await fetch(event.request.url,
+          { cache: 'no-cache' });
+        if (response && response.ok) {
+          try {
+            await ocrCache.put(url.origin + url.pathname,
+              response.clone());
+          } catch (e) { /* 快取寫入失敗不影響本次回應 */ }
+        }
+        return response;
+      } catch (e) {
+        return new Response('', { status: 504, statusText: 'Offline' });
+      }
+    })());
     return;
   }
   event.respondWith((async () => {
