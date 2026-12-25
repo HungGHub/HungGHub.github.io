@@ -1,12 +1,12 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v252，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v344，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v343';
+const CACHE_NAME = 'zx-farm-v344';
 const CACHE_PREFIX = 'zx-farm-v';
 // 核心 shell 缺一不可；圖示等非核心資源失敗不讓 install 整體失敗（F-05）
-const CORE_SHELL = ['./', './index.html', './manifest.json'];
+const CORE_SHELL = ['./', './index.html', './i18n.js', './manifest.json'];
 const OPTIONAL_SHELL = ['./icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
