@@ -810,7 +810,7 @@
     .wx-day .wx-day-value { letter-spacing: -0.3px; }
   }
   .wx-hour .sv > span { display: block; overflow-wrap: break-word; word-break: normal; }
-  #weatherHourlyToggle { margin-top: 10px; }
+  .wx-hourly-toggle { margin-top: 10px; width: 100%; min-height: 52px; overflow-wrap: anywhere; word-break: keep-all; }
   #weatherBody { margin-top: 8px; }
   .wx-loc-card { border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px; background:#fff; }
   .wx-loc-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -2219,7 +2219,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v326';
+const APP_VERSION = 'v327';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v56-weather-locations';
 let apiBuildSeen = '';
 
@@ -2473,8 +2473,8 @@ const I18N = {
     wxActionCold: "建議：做好保溫，減少冷風直吹",
     wxDailyTitle: "未來 7 天",
     wxHourlyTitle: "未來 24 小時",
-    wxShowHourly: "展開逐小時",
-    wxHideHourly: "收合逐小時",
+    wxShowHourlyLoc: "展開「{name}」逐小時",
+    wxHideHourlyLoc: "收合「{name}」逐小時",
     wxExpand: "展開", depositEntry: "預存存入", depositDetail: "預存明細", wxCollapse: "收合", wxSummaryAlerts: "警示 {n} 則", wxSummaryNoAlert: "無警示",
     wxHigh: "最高溫",
     wxLow: "最低溫",
@@ -2776,8 +2776,8 @@ const I18N = {
     wxActionCold: "Đề nghị: giữ ấm, giảm gió lạnh thổi trực tiếp",
     wxDailyTitle: "7 ngày tới",
     wxHourlyTitle: "24 giờ tới",
-    wxShowHourly: "Mở theo giờ",
-    wxHideHourly: "Thu gọn theo giờ",
+    wxShowHourlyLoc: "Mở theo giờ của {name}",
+    wxHideHourlyLoc: "Thu gọn theo giờ của {name}",
     wxExpand: "Mở rộng", depositEntry: "Nạp tiền đặt cọc", depositDetail: "Chi tiết đặt cọc", wxCollapse: "Thu gọn", wxSummaryAlerts: "{n} cảnh báo", wxSummaryNoAlert: "Không cảnh báo",
     wxHigh: "Nhiệt độ cao nhất",
     wxLow: "Nhiệt độ thấp nhất",
@@ -3080,8 +3080,8 @@ const I18N = {
     wxActionCold: "Saran: jaga kehangatan, kurangi angin dingin langsung",
     wxDailyTitle: "7 hari ke depan",
     wxHourlyTitle: "24 jam ke depan",
-    wxShowHourly: "Tampilkan per jam",
-    wxHideHourly: "Sembunyikan per jam",
+    wxShowHourlyLoc: "Tampilkan per jam {name}",
+    wxHideHourlyLoc: "Sembunyikan per jam {name}",
     wxExpand: "Perluas", depositEntry: "Setor Deposit", depositDetail: "Rincian Deposit", wxCollapse: "Ciutkan", wxSummaryAlerts: "{n} peringatan", wxSummaryNoAlert: "Tidak ada peringatan",
     wxHigh: "Suhu tertinggi",
     wxLow: "Suhu terendah",
@@ -3384,8 +3384,8 @@ const I18N = {
     wxActionCold: "Action: keep birds warm and reduce direct cold drafts",
     wxDailyTitle: "Next 7 days",
     wxHourlyTitle: "Next 24 hours",
-    wxShowHourly: "Show hourly",
-    wxHideHourly: "Hide hourly",
+    wxShowHourlyLoc: "Show hourly for {name}",
+    wxHideHourlyLoc: "Hide hourly for {name}",
     wxExpand: "Expand", depositEntry: "Deposit Entry", depositDetail: "Deposit Details", wxCollapse: "Collapse", wxSummaryAlerts: "{n} alert(s)", wxSummaryNoAlert: "No alerts",
     wxHigh: "High",
     wxLow: "Low",
@@ -3687,8 +3687,8 @@ const I18N = {
     wxActionCold: "แนะนำ: รักษาความอบอุ่น ลดลมหนาวพัดตรง",
     wxDailyTitle: "7 วันข้างหน้า",
     wxHourlyTitle: "24 ชั่วโมงข้างหน้า",
-    wxShowHourly: "แสดงรายชั่วโมง",
-    wxHideHourly: "ซ่อนรายชั่วโมง",
+    wxShowHourlyLoc: "แสดงรายชั่วโมงของ {name}",
+    wxHideHourlyLoc: "ซ่อนรายชั่วโมงของ {name}",
     wxExpand: "ขยาย", depositEntry: "บันทึกเงินฝาก", depositDetail: "รายละเอียดเงินฝาก", wxCollapse: "ย่อ", wxSummaryAlerts: "แจ้งเตือน {n} รายการ", wxSummaryNoAlert: "ไม่มีการแจ้งเตือน",
     wxHigh: "อุณหภูมิสูงสุด",
     wxLow: "อุณหภูมิต่ำสุด",
@@ -3991,8 +3991,8 @@ const I18N = {
     wxActionCold: "Gawin: panatilihing mainit at bawasan ang direktang malamig na hangin",
     wxDailyTitle: "Susunod na 7 araw",
     wxHourlyTitle: "Susunod na 24 oras",
-    wxShowHourly: "Ipakita bawat oras",
-    wxHideHourly: "Itago bawat oras",
+    wxShowHourlyLoc: "Ipakita bawat oras ng {name}",
+    wxHideHourlyLoc: "Itago bawat oras ng {name}",
     wxExpand: "Palawakin", depositEntry: "Pagdeposito", depositDetail: "Detalye ng Deposito", wxCollapse: "Paliitin", wxSummaryAlerts: "{n} babala", wxSummaryNoAlert: "Walang babala",
     wxHigh: "Pinakamataas",
     wxLow: "Pinakamababa",
@@ -4124,7 +4124,7 @@ let weatherLastLoadAt = 0;
 let weatherLastAttemptAt = 0;
 let weatherStale = false;
 let weatherLoadFailed = false;
-let weatherHourlyOpen = false;
+let weatherHourlyOpenState = {}; // 每地點逐小時展開狀態，鍵=name|lat|lng，預設收合
 let weatherLocOpenState = {}; // 總覽天氣每地點展開狀態，鍵=name|lat|lng，預設收合
 let weatherCollapsed = true; // 預設收合；使用者展開後記住（存 '0'）
 weatherCollapsed = (lsGet(apiKey('zx_weather_collapsed:' + currentUsername)) ?? lsGet('zx_weather_collapsed:' + currentUsername)) !== '0'; // 分帳號+後端偏好：新帳號預設收合
@@ -6470,7 +6470,7 @@ function clearWeather(removeCache) {
   weatherLastAttemptAt = 0;
   weatherStale = false;
   weatherLoadFailed = false;
-  weatherHourlyOpen = false;
+  weatherHourlyOpenState = {};
   weatherLocOpenState = {};
   if (removeCache) {
     lsRemove(WEATHER_CACHE_KEY);
@@ -6754,8 +6754,17 @@ function renderWeather() {
         '</div>';
     });
     html += '</div>';
-    if (weatherHourlyOpen) {
+    // 逐小時歸屬該地點（2026-12-25 使用者問「逐小時是哪一個地點？」）：
+    // 按鈕在該地點展開內容內、標籤含地點名，狀態逐組獨立預設收合
+    const hourlyOpen = !!weatherHourlyOpenState[locKey];
+    html += '<button type="button" class="secondary wx-hourly-toggle" ' +
+      'data-wx-hourly-key="' + escapeHtml(locKey) +
+      '" aria-expanded="' + (hourlyOpen ? 'true' : 'false') + '">' +
+      escapeHtml(t(hourlyOpen ? 'wxHideHourlyLoc' : 'wxShowHourlyLoc',
+        { name: loc.name })) + '</button>';
+    if (hourlyOpen) {
       html += '<h2 style="margin-top:12px">' +
+        escapeHtml(loc.name) + ' · ' +
         escapeHtml(t('wxHourlyTitle')) + '</h2>';
       let shown = 0;
       (hourly.time || []).forEach((ts, i) => {
@@ -6784,17 +6793,14 @@ function renderWeather() {
     }
     html += '</div></div>';
   });
-  html += '<button class="secondary" id="weatherHourlyToggle">' +
-    escapeHtml(t(weatherHourlyOpen ? 'wxHideHourly' : 'wxShowHourly')) +
-    '</button>';
   body.innerHTML = html;
-  const toggle = $('weatherHourlyToggle');
-  if (toggle) {
-    toggle.addEventListener('click', () => {
-      weatherHourlyOpen = !weatherHourlyOpen;
+  body.querySelectorAll('[data-wx-hourly-key]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-wx-hourly-key');
+      weatherHourlyOpenState[key] = !weatherHourlyOpenState[key];
       renderWeather();
     });
-  }
+  });
 }
 // 載入天氣：先以快取渲染（離線可用），再抓參數＋Open-Meteo 更新；
 // 失敗保留快取並提示離線，無快取只顯示載入失敗，不擋總覽其他卡。
