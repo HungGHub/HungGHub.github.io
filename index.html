@@ -7,7 +7,7 @@
      style-src 需 'unsafe-inline'（殘餘風險：若已有 XSS 注入點，inline
      仍可執行；防線靠全頁 escapeHtml）。connect-src 含 Apps Script 的
      zx-farm-api.h-kuofeng.workers.dev（Neon 後端）與天氣
-     api.open-meteo.com；script.google.com 與其 302 轉址
+     api.open-meteo.com，img-src 另含 tile.openstreetmap.org 供地圖點選圖磚（免費無金鑰）；script.google.com 與其 302 轉址
      script.googleusercontent.com 僅供 ?api=old 緊急回退，穩定後移除。frame-ancestors 在 meta CSP 無效
      （僅 HTTP 標頭有效），GitHub Pages 無法設標頭，故不列；
      改以下方 frame-busting script 防 iframe 嵌入（clickjacking）。
@@ -15,7 +15,7 @@
      會以字串求值初始化（v269 實機錯誤確認），缺了 OCR 必失敗；
      已有 'unsafe-inline'，邊際風險有限，防線仍靠全頁 escapeHtml。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -823,6 +823,24 @@
   .wx-loc-body { margin-top:10px; }
   .wx-loc-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
   .wx-loc-actions button { min-height:48px; }
+  .wx-map-overlay { position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; flex-direction:column; }
+  .wx-map-head { padding:14px; background:linear-gradient(135deg,#1a7a3c,var(--green-dark)); color:#fff; }
+  .wx-map-head h2 { color:#fff; margin:0; font-size:20px; overflow-wrap:anywhere; word-break:keep-all; }
+  .wx-map-hint { padding:10px 14px; font-size:15px; color:var(--muted); }
+  .wx-map-box { position:relative; flex:1; min-height:280px; overflow:hidden; background:#e8efe8; touch-action:none; cursor:grab; }
+  .wx-map-box:active { cursor:grabbing; }
+  .wx-map-tile { position:absolute; width:256px; height:256px; user-select:none; -webkit-user-drag:none; pointer-events:none; }
+  .wx-map-marker { position:absolute; width:34px; height:34px; margin:-32px 0 0 -17px; pointer-events:none; z-index:3; }
+  .wx-map-marker::before { content:''; position:absolute; left:50%; top:0; width:24px; height:24px; margin-left:-13px; background:#dc2626; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  .wx-map-zoom { position:absolute; right:12px; top:12px; z-index:4; display:flex; flex-direction:column; gap:8px; }
+  .wx-map-zoom button { width:48px; height:48px; min-height:48px; font-size:24px; font-weight:800; border-radius:12px; border:1.5px solid var(--border); background:#fff; color:var(--green-dark); }
+  .wx-map-attr { position:absolute; right:8px; bottom:6px; z-index:4; font-size:12px; background:rgba(255,255,255,.85); padding:2px 6px; border-radius:6px; color:#374151; }
+  .wx-map-fail { position:absolute; left:14px; right:14px; top:14px; z-index:5; background:var(--error-bg); color:var(--error-text); border:1.5px solid #dc2626; border-radius:12px; padding:12px; font-size:16px; font-weight:700; }
+  .wx-map-coords { padding:12px 14px 0; font-size:18px; font-weight:800; color:var(--green-dark); overflow-wrap:anywhere; }
+  .wx-map-coords span { display:block; }
+  .wx-map-savehint { padding:6px 14px 0; font-size:15px; color:var(--muted); }
+  .wx-map-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:12px 14px calc(14px + env(safe-area-inset-bottom)); }
+  .wx-map-actions button { min-height:52px; font-size:17px; }
   .wx-loc-section { border-top:2px solid var(--border); padding-top:12px; margin-top:14px; }
   .wx-loc-section:first-of-type { border-top:none; padding-top:0; margin-top:0; }
   .wx-loc-title { font-size:20px; font-weight:800; color:var(--green-dark); display:flex; gap:8px; align-items:center; flex-wrap:wrap; overflow-wrap:anywhere; }
@@ -2219,7 +2237,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v327';
+const APP_VERSION = 'v328';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v56-weather-locations';
 let apiBuildSeen = '';
 
@@ -2485,6 +2503,10 @@ const I18N = {
     wxLocations: "地點清單",
     wxLocationName: "地點名稱",
     wxAddLocation: "＋ 新增地點",
+    wxPickOnMap: "用地圖點選", wxMapTitle: "地圖點選「{name}」",
+    wxMapHint: "點地圖或拖曳標記選位置，可拖曳平移、雙指或按鈕縮放。",
+    wxMapFailed: "地圖載入失敗，請檢查連線，或取消後手動輸入經緯度。",
+    wxMapConfirm: "確定", wxMapSaveHint: "確定後只填入欄位，仍需按「儲存天氣警示」才會儲存。",
     wxPrimary: "主要",
     wxVisible: "顯示",
     wxHidden: "隱藏",
@@ -2788,6 +2810,10 @@ const I18N = {
     wxLocations: "Danh sách địa điểm",
     wxLocationName: "Tên địa điểm",
     wxAddLocation: "＋ Thêm địa điểm",
+    wxPickOnMap: "Chọn trên bản đồ", wxMapTitle: "Chọn trên bản đồ: {name}",
+    wxMapHint: "Chạm bản đồ hoặc kéo dấu để chọn vị trí. Kéo để di chuyển, chụm hoặc dùng nút để thu phóng.",
+    wxMapFailed: "Không tải được bản đồ. Kiểm tra kết nối hoặc hủy và nhập tọa độ thủ công.",
+    wxMapConfirm: "Xác nhận", wxMapSaveHint: "Xác nhận chỉ điền vào ô; vẫn cần nhấn Lưu cảnh báo thời tiết để lưu.",
     wxPrimary: "Chính",
     wxVisible: "Hiển thị",
     wxHidden: "Ẩn",
@@ -3092,6 +3118,10 @@ const I18N = {
     wxLocations: "Daftar Lokasi",
     wxLocationName: "Nama Lokasi",
     wxAddLocation: "＋ Tambah Lokasi",
+    wxPickOnMap: "Pilih di Peta", wxMapTitle: "Pilih di Peta: {name}",
+    wxMapHint: "Ketuk peta atau seret penanda untuk memilih lokasi. Seret untuk menggeser, cubit atau tombol untuk zoom.",
+    wxMapFailed: "Peta gagal dimuat. Periksa koneksi atau batalkan dan isi koordinat manual.",
+    wxMapConfirm: "Konfirmasi", wxMapSaveHint: "Konfirmasi hanya mengisi kolom; tetap tekan Simpan Peringatan Cuaca untuk menyimpan.",
     wxPrimary: "Utama",
     wxVisible: "Tampil",
     wxHidden: "Sembunyi",
@@ -3396,6 +3426,10 @@ const I18N = {
     wxLocations: "Locations",
     wxLocationName: "Location Name",
     wxAddLocation: "＋ Add Location",
+    wxPickOnMap: "Pick on Map", wxMapTitle: "Pick on Map: {name}",
+    wxMapHint: "Tap the map or drag the marker to choose a location. Drag to pan; pinch or use buttons to zoom.",
+    wxMapFailed: "Map failed to load. Check your connection, or cancel and enter coordinates manually.",
+    wxMapConfirm: "Confirm", wxMapSaveHint: "Confirm only fills the fields; still tap Save Weather Alerts to save.",
     wxPrimary: "Primary",
     wxVisible: "Shown",
     wxHidden: "Hidden",
@@ -3699,6 +3733,10 @@ const I18N = {
     wxLocations: "รายการสถานที่",
     wxLocationName: "ชื่อสถานที่",
     wxAddLocation: "＋ เพิ่มสถานที่",
+    wxPickOnMap: "เลือกบนแผนที่", wxMapTitle: "เลือกบนแผนที่: {name}",
+    wxMapHint: "แตะแผนที่หรือลากหมุดเพื่อเลือกตำแหน่ง ลากเพื่อเลื่อน บีบนิ้วหรือใช้ปุ่มเพื่อซูม",
+    wxMapFailed: "โหลดแผนที่ไม่สำเร็จ ตรวจสอบการเชื่อมต่อ หรือยกเลิกแล้วกรอกพิกัดเอง",
+    wxMapConfirm: "ยืนยัน", wxMapSaveHint: "ยืนยันจะเติมในช่องเท่านั้น ยังต้องกดบันทึกการแจ้งเตือนอากาศเพื่อบันทึก",
     wxPrimary: "หลัก",
     wxVisible: "แสดง",
     wxHidden: "ซ่อน",
@@ -4003,6 +4041,10 @@ const I18N = {
     wxLocations: "Mga Lokasyon",
     wxLocationName: "Pangalan ng Lokasyon",
     wxAddLocation: "＋ Magdagdag ng Lokasyon",
+    wxPickOnMap: "Piliin sa Mapa", wxMapTitle: "Piliin sa Mapa: {name}",
+    wxMapHint: "I-tap ang mapa o i-drag ang marker para pumili ng lokasyon. I-drag para mag-pan; i-pinch o gamitin ang buttons para mag-zoom.",
+    wxMapFailed: "Hindi na-load ang mapa. Suriin ang koneksyon o kanselahin at manu-manong ilagay ang coordinates.",
+    wxMapConfirm: "Kumpirmahin", wxMapSaveHint: "Ang kumpirmahin ay pupuno lang sa fields; pindutin pa rin ang I-save ang Weather Alerts para ma-save.",
     wxPrimary: "Pangunahin",
     wxVisible: "Ipinapakita",
     wxHidden: "Nakatago",
@@ -7011,6 +7053,8 @@ function renderWxLocations() {
       (loc.primary ? ' disabled' : '') + ' /><span>' +
       escapeHtml(t('wxShowLocation')) + '</span></label>' +
       '<div class="wx-loc-actions">' +
+      '<button type="button" class="secondary" data-wx-loc-map="' + i +
+      '">' + escapeHtml(t('wxPickOnMap')) + '</button>' +
       '<button type="button" class="secondary" data-wx-loc-delete="' + i +
       '">' + escapeHtml(t('wxDeleteLocation')) + '</button>' +
       '</div></div></div>';
@@ -7050,6 +7094,12 @@ function renderWxLocations() {
       renderWxLocations();
     });
   });
+  list.querySelectorAll('[data-wx-loc-map]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      wxSyncDraftFromDom();
+      openWxMapPicker(Number(btn.dataset.wxLocMap));
+    });
+  });
   wxLocationsDraft.forEach((loc, i) => {
     const primaryEl = $('wxLocPrimary-' + i);
     if (primaryEl) primaryEl.addEventListener('change', () => {
@@ -7082,6 +7132,269 @@ function renderWxLocations() {
         });
       });
   });
+}
+// 地圖點選經緯度（2026-12-25 使用者要求）：OpenStreetMap 圖磚，
+// 免費無金鑰不綁卡；自行實作輕量地圖（不載 Leaflet CDN，不擴大
+// script CSP，img-src 只加 tile.openstreetmap.org）。不要求定位權限、
+// 不自動定位；確定只填表單，仍按儲存天氣警示才落庫。
+function wxMapClampLat(lat) {
+  return Math.max(-85.05112878, Math.min(85.05112878, lat));
+}
+function wxMapWrapLng(lng) {
+  return ((lng + 540) % 360) - 180;
+}
+function wxMapLatLngToWorld(lat, lng, zoom) {
+  const size = 256 * Math.pow(2, zoom);
+  const sin = Math.sin(wxMapClampLat(lat) * Math.PI / 180);
+  return {
+    x: (wxMapWrapLng(lng) + 180) / 360 * size,
+    y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size
+  };
+}
+function wxMapWorldToLatLng(x, y, zoom) {
+  const size = 256 * Math.pow(2, zoom);
+  const lng = wxMapWrapLng(x / size * 360 - 180);
+  const n = Math.PI - 2 * Math.PI * y / size;
+  const lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  return { lat: wxMapClampLat(lat), lng: lng };
+}
+// 地圖上某像素點（相對地圖左上）換算經緯度：中心＋縮放＋視窗大小
+function wxMapPointToLatLng(center, zoom, width, height, px, py) {
+  const c = wxMapLatLngToWorld(center.lat, center.lng, zoom);
+  return wxMapWorldToLatLng(c.x - width / 2 + px, c.y - height / 2 + py, zoom);
+}
+function wxMapValidCoords(lat, lng) {
+  return isFinite(lat) && isFinite(lng) &&
+    lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 &&
+    !(lat === 0 && lng === 0);
+}
+function openWxMapPicker(index) {
+  if (!wxLocationsDraft || !wxLocationsDraft[index]) return;
+  const loc = wxLocationsDraft[index];
+  const name = String(loc.name || '').trim() || t('wxLocationName');
+  let lat = Number(loc.lat), lng = Number(loc.lng);
+  let zoom = 16;
+  if (!wxMapValidCoords(lat, lng)) {
+    const primary = wxLocationsDraft.find(l => l.primary &&
+      wxMapValidCoords(Number(l.lat), Number(l.lng)));
+    if (primary) { lat = Number(primary.lat); lng = Number(primary.lng); }
+    else { lat = 23.7; lng = 120.9; zoom = 8; }
+  }
+  const state = {
+    center: { lat: lat, lng: lng },
+    marker: { lat: lat, lng: lng },
+    zoom: zoom, index: index
+  };
+  const savedScrollY = window.scrollY || 0;
+  const prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  const overlay = document.createElement('div');
+  overlay.className = 'wx-map-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.innerHTML =
+    '<div class="wx-map-head"><h2>' +
+    escapeHtml(t('wxMapTitle', { name: name })) + '</h2></div>' +
+    '<div class="wx-map-hint">' + escapeHtml(t('wxMapHint')) + '</div>' +
+    '<div class="wx-map-box" id="wxMapBox">' +
+    '<div class="wx-map-zoom">' +
+    '<button type="button" id="wxMapZoomIn" aria-label="+">+</button>' +
+    '<button type="button" id="wxMapZoomOut" aria-label="−">−</button></div>' +
+    '<div class="wx-map-attr">© OpenStreetMap contributors</div>' +
+    '</div>' +
+    '<div class="wx-map-coords" id="wxMapCoords"></div>' +
+    '<div class="wx-map-savehint">' + escapeHtml(t('wxMapSaveHint')) +
+    '</div>' +
+    '<div class="wx-map-actions">' +
+    '<button type="button" class="secondary" id="wxMapCancel">' +
+    escapeHtml(t('cancel')) + '</button>' +
+    '<button type="button" class="primary" id="wxMapConfirm">' +
+    escapeHtml(t('wxMapConfirm')) + '</button></div>';
+  document.body.appendChild(overlay);
+  const box = overlay.querySelector('#wxMapBox');
+  const coordsEl = overlay.querySelector('#wxMapCoords');
+  let tileLoaded = 0, tileErrors = 0, failShown = false;
+  const failTimer = setTimeout(() => {
+    if (!tileLoaded) showFail();
+  }, 8000);
+  function showFail() {
+    if (failShown) return;
+    failShown = true;
+    const fail = document.createElement('div');
+    fail.className = 'wx-map-fail';
+    fail.textContent = t('wxMapFailed');
+    box.appendChild(fail);
+  }
+  function fmtCoord(v) { return Number(v).toFixed(7); }
+  function renderMap() {
+    const w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    box.querySelectorAll('.wx-map-tile,.wx-map-marker').forEach(el => el.remove());
+    const c = wxMapLatLngToWorld(state.center.lat, state.center.lng, state.zoom);
+    const left = c.x - w / 2, top = c.y - h / 2;
+    const n = Math.pow(2, state.zoom);
+    const x0 = Math.floor(left / 256), x1 = Math.floor((left + w) / 256);
+    const y0 = Math.floor(top / 256), y1 = Math.floor((top + h) / 256);
+    for (let tx = x0; tx <= x1; tx++) {
+      for (let ty = y0; ty <= y1; ty++) {
+        if (ty < 0 || ty >= n) continue;
+        const img = document.createElement('img');
+        img.className = 'wx-map-tile';
+        img.alt = '';
+        img.draggable = false;
+        img.style.left = (tx * 256 - left) + 'px';
+        img.style.top = (ty * 256 - top) + 'px';
+        img.onload = () => { tileLoaded++; };
+        img.onerror = () => {
+          tileErrors++;
+          if (!tileLoaded && tileErrors >= 3) showFail();
+        };
+        img.src = 'https://tile.openstreetmap.org/' + state.zoom + '/' +
+          (((tx % n) + n) % n) + '/' + ty + '.png';
+        box.insertBefore(img, box.firstChild);
+      }
+    }
+    const m = wxMapLatLngToWorld(state.marker.lat, state.marker.lng, state.zoom);
+    const marker = document.createElement('div');
+    marker.className = 'wx-map-marker';
+    marker.style.left = (m.x - left) + 'px';
+    marker.style.top = (m.y - top) + 'px';
+    box.appendChild(marker);
+    coordsEl.innerHTML =
+      '<span>' + escapeHtml(t('wxLat')) + '：' +
+      escapeHtml(fmtCoord(state.marker.lat)) + '</span>' +
+      '<span>' + escapeHtml(t('wxLng')) + '：' +
+      escapeHtml(fmtCoord(state.marker.lng)) + '</span>';
+  }
+  function setZoom(z, px, py) {
+    const nz = Math.max(3, Math.min(19, z));
+    if (nz === state.zoom) return;
+    const w = box.clientWidth, h = box.clientHeight;
+    // 以指定像素點（預設中心）為錨縮放，該點經緯度不動
+    const anchor = wxMapPointToLatLng(state.center, state.zoom, w, h,
+      px === undefined ? w / 2 : px, py === undefined ? h / 2 : py);
+    state.zoom = nz;
+    const aw = wxMapLatLngToWorld(anchor.lat, anchor.lng, nz);
+    const c = wxMapWorldToLatLng(
+      aw.x - ((px === undefined ? w / 2 : px) - w / 2),
+      aw.y - ((py === undefined ? h / 2 : py) - h / 2), nz);
+    state.center = c;
+    renderMap();
+  }
+  overlay.querySelector('#wxMapZoomIn').addEventListener('click',
+    () => setZoom(state.zoom + 1));
+  overlay.querySelector('#wxMapZoomOut').addEventListener('click',
+    () => setZoom(state.zoom - 1));
+  box.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = box.getBoundingClientRect();
+    setZoom(state.zoom + (e.deltaY < 0 ? 1 : -1),
+      e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  const pointers = new Map();
+  let drag = null, pinchDist = 0;
+  function relPos(e) {
+    const r = box.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function markerPos() {
+    const w = box.clientWidth, h = box.clientHeight;
+    const c = wxMapLatLngToWorld(state.center.lat, state.center.lng, state.zoom);
+    const m = wxMapLatLngToWorld(state.marker.lat, state.marker.lng, state.zoom);
+    return { x: m.x - (c.x - w / 2), y: m.y - (c.y - h / 2) };
+  }
+  box.addEventListener('pointerdown', e => {
+    if (e.target.closest('.wx-map-zoom')) return;
+    box.setPointerCapture(e.pointerId);
+    const pos = relPos(e);
+    pointers.set(e.pointerId, pos);
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      drag = null;
+      return;
+    }
+    const mp = markerPos();
+    const nearMarker = Math.hypot(pos.x - mp.x, pos.y - mp.y) <= 44;
+    drag = { mode: nearMarker ? 'marker' : 'pan', start: pos, last: pos,
+      moved: 0, time: Date.now() };
+  });
+  box.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    const pos = relPos(e);
+    pointers.set(e.pointerId, pos);
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      if (pinchDist > 0 && dist / pinchDist > 1.3) {
+        setZoom(state.zoom + 1, mid.x, mid.y);
+        pinchDist = dist;
+      } else if (pinchDist > 0 && dist / pinchDist < 0.77) {
+        setZoom(state.zoom - 1, mid.x, mid.y);
+        pinchDist = dist;
+      }
+      return;
+    }
+    if (!drag) return;
+    const dx = pos.x - drag.last.x, dy = pos.y - drag.last.y;
+    drag.moved += Math.abs(pos.x - drag.start.x) + Math.abs(pos.y - drag.start.y);
+    drag.last = pos;
+    if (drag.mode === 'marker') {
+      state.marker = wxMapPointToLatLng(state.center, state.zoom,
+        box.clientWidth, box.clientHeight, pos.x, pos.y);
+      renderMap();
+    } else if (drag.moved > 8) {
+      const c = wxMapLatLngToWorld(state.center.lat, state.center.lng, state.zoom);
+      state.center = wxMapWorldToLatLng(c.x - dx, c.y - dy, state.zoom);
+      renderMap();
+    }
+  });
+  function endPointer(e) {
+    const wasPinch = pointers.size >= 2;
+    pointers.delete(e.pointerId);
+    if (wasPinch) { drag = null; pinchDist = 0; return; }
+    if (!drag) return;
+    const pos = relPos(e);
+    // 輕點（移動小、時間短、非拖標記）：標記移到點選處
+    if (drag.mode === 'pan' && drag.moved <= 8 &&
+        Date.now() - drag.time < 600) {
+      state.marker = wxMapPointToLatLng(state.center, state.zoom,
+        box.clientWidth, box.clientHeight, pos.x, pos.y);
+      renderMap();
+    }
+    drag = null;
+  }
+  box.addEventListener('pointerup', endPointer);
+  box.addEventListener('pointercancel', e => {
+    pointers.delete(e.pointerId);
+    drag = null; pinchDist = 0;
+  });
+  function closePicker() {
+    clearTimeout(failTimer);
+    overlay.remove();
+    document.body.style.overflow = prevOverflow;
+    window.scrollTo(0, savedScrollY);
+    document.removeEventListener('keydown', onKey);
+  }
+  function onKey(e) { if (e.key === 'Escape') closePicker(); }
+  document.addEventListener('keydown', onKey);
+  overlay.querySelector('#wxMapCancel').addEventListener('click', closePicker);
+  overlay.querySelector('#wxMapConfirm').addEventListener('click', () => {
+    const target = wxLocationsDraft[state.index];
+    if (target) {
+      target.lat = fmtCoord(state.marker.lat);
+      target.lng = fmtCoord(state.marker.lng);
+      wxLocationsDirty = true;
+    }
+    closePicker();
+    renderWxLocations();
+    window.scrollTo(0, savedScrollY);
+    showBanner('ok', t('wxMapSaveHint'));
+  });
+  renderMap();
+  // 面板尺寸在 append 後才確定，下一幀再畫一次確保圖磚鋪滿
+  requestAnimationFrame(renderMap);
 }
 function fillWeatherParamsForm(w) {
   const p = normalizeWeatherParams(w);
