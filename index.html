@@ -2348,7 +2348,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v336';
+const APP_VERSION = 'v337';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v56-weather-locations';
 let apiBuildSeen = '';
 
@@ -2558,7 +2558,7 @@ const I18N = {
     wxApparent: "體感溫度",
     wxHumidity: "相對濕度",
     wxWind: "平均風",
-    wxWindDir: "風向",
+    wxWindDir: "風向", wxPeakWind: "高峰平均風",
     wxMainWindDir: "主要風向",
     wxBeaufort: "{n}級",
     wxDir0: "北風",
@@ -2868,7 +2868,7 @@ const I18N = {
     wxApparent: "Nhiệt độ cảm nhận",
     wxHumidity: "Độ ẩm tương đối",
     wxWind: "Gió trung bình",
-    wxWindDir: "Hướng gió",
+    wxWindDir: "Hướng gió", wxPeakWind: "Gió trung bình lúc cao điểm",
     wxMainWindDir: "Hướng gió chính",
     wxBeaufort: "cấp {n}",
     wxDir0: "Gió bắc",
@@ -3179,7 +3179,7 @@ const I18N = {
     wxApparent: "Suhu terasa",
     wxHumidity: "Kelembapan relatif",
     wxWind: "Angin rata-rata",
-    wxWindDir: "Arah angin",
+    wxWindDir: "Arah angin", wxPeakWind: "Angin rata-rata saat puncak",
     wxMainWindDir: "Arah angin utama",
     wxBeaufort: "skala {n}",
     wxDir0: "Angin utara",
@@ -3490,7 +3490,7 @@ const I18N = {
     wxApparent: "Feels like",
     wxHumidity: "Relative humidity",
     wxWind: "Average wind",
-    wxWindDir: "Wind direction",
+    wxWindDir: "Wind direction", wxPeakWind: "Average wind at peak",
     wxMainWindDir: "Main wind direction",
     wxBeaufort: "Beaufort {n}",
     wxDir0: "North wind",
@@ -3800,7 +3800,7 @@ const I18N = {
     wxApparent: "อุณหภูมิที่รู้สึก",
     wxHumidity: "ความชื้นสัมพัทธ์",
     wxWind: "ลมเฉลี่ย",
-    wxWindDir: "ทิศทางลม",
+    wxWindDir: "ทิศทางลม", wxPeakWind: "ลมเฉลี่ยช่วงสูงสุด",
     wxMainWindDir: "ทิศทางลมหลัก",
     wxBeaufort: "ระดับ {n}",
     wxDir0: "ลมเหนือ",
@@ -4111,7 +4111,7 @@ const I18N = {
     wxApparent: "Nararamdamang temperatura",
     wxHumidity: "Relatibong halumigmig",
     wxWind: "Karaniwang hangin",
-    wxWindDir: "Direksyon ng hangin",
+    wxWindDir: "Direksyon ng hangin", wxPeakWind: "Karaniwang hangin sa pinakamataas",
     wxMainWindDir: "Pangunahing direksyon ng hangin",
     wxBeaufort: "antas {n}",
     wxDir0: "Hangin hilaga",
@@ -6743,7 +6743,7 @@ function wxAlertLine(a) {
   }
   if (a.type === 'gust') {
     html += row(escapeHtml(t('wxMaxGust') + ' ' + wxWindShow(a.value)));
-    html += row(escapeHtml(t('wxWind') + ' ' +
+    html += row(escapeHtml(t('wxPeakWind') + ' ' +
       (a.avgWind === null || a.avgWind === undefined
         ? '—' : wxWindShow(a.avgWind))));
     html += row(escapeHtml(t('wxWindDir') + ' ' + wxDirText(a.dir, true)));
@@ -6814,8 +6814,10 @@ function renderWeather() {
           escapeHtml(primaryEntry.loc.name + ' ' +
             wxShow(cur.temperature_2m, 1, '°C') + ' ' +
             t(wxCodeKey(cur.weather_code))), 'wx-sum-main');
-        sumHtml += row(escapeHtml(wxDirText(cur.wind_direction_10m, false) +
-          ' ' + t('wxWind') + ' ' + wxWindShow(cur.wind_speed_10m)));
+        sumHtml += row(escapeHtml(t('wxWindDir') + ' ' +
+          wxDirText(cur.wind_direction_10m, false)));
+        sumHtml += row(escapeHtml(t('wxWind') + ' ' +
+          wxWindShow(cur.wind_speed_10m)));
         sumHtml += row(escapeHtml(t('wxGust') + ' ' +
           wxWindShow(cur.wind_gusts_10m)));
       } else {
@@ -7040,7 +7042,8 @@ async function wxFetchLocation(loc) {
     current: 'temperature_2m,apparent_temperature,' +
       'relative_humidity_2m,wind_speed_10m,wind_gusts_10m,' +
       'wind_direction_10m,precipitation,weather_code',
-    hourly: 'temperature_2m,wind_gusts_10m,wind_direction_10m,' +
+    hourly: 'temperature_2m,wind_speed_10m,wind_gusts_10m,' +
+      'wind_direction_10m,' +
       'precipitation_probability,precipitation',
     daily: 'temperature_2m_max,temperature_2m_min,' +
       'wind_gusts_10m_max,wind_direction_10m_dominant,' +
