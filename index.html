@@ -826,6 +826,16 @@
   .wx-loc-section { border-top:2px solid var(--border); padding-top:12px; margin-top:14px; }
   .wx-loc-section:first-of-type { border-top:none; padding-top:0; margin-top:0; }
   .wx-loc-title { font-size:20px; font-weight:800; color:var(--green-dark); display:flex; gap:8px; align-items:center; flex-wrap:wrap; overflow-wrap:anywhere; }
+  .wx-loc-title .wx-loc-name-text { min-width:0; overflow-wrap:anywhere; word-break:keep-all; }
+  .wx-loc-title .collapse-toggle { margin-left:auto; }
+  .wx-loc-summary { margin-top:8px; padding:9px 11px; border-radius:10px; background:#f4f9f4; border:1px solid var(--border); font-size:16px; line-height:1.5; }
+  .wx-loc-summary.warn { background:var(--warn-bg); color:var(--warn-text); border-color:#f59e0b; }
+  .wx-loc-summary.bad { background:var(--error-bg); color:var(--error-text); border-color:#dc2626; }
+  .wx-loc-summary span { display:block; overflow-wrap:anywhere; }
+  .wx-loc-summary .wx-loc-sum-temp { font-size:18px; font-weight:800; color:var(--green-dark); }
+  .wx-loc-summary.warn .wx-loc-sum-temp, .wx-loc-summary.bad .wx-loc-sum-temp { color:inherit; }
+  .wx-loc-summary .wx-loc-sum-alert { font-weight:800; }
+  .wx-loc-detail { margin-top:10px; }
   .wx-head {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
@@ -2209,7 +2219,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v325';
+const APP_VERSION = 'v326';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v56-weather-locations';
 let apiBuildSeen = '';
 
@@ -4115,6 +4125,7 @@ let weatherLastAttemptAt = 0;
 let weatherStale = false;
 let weatherLoadFailed = false;
 let weatherHourlyOpen = false;
+let weatherLocOpenState = {}; // 總覽天氣每地點展開狀態，鍵=name|lat|lng，預設收合
 let weatherCollapsed = true; // 預設收合；使用者展開後記住（存 '0'）
 weatherCollapsed = (lsGet(apiKey('zx_weather_collapsed:' + currentUsername)) ?? lsGet('zx_weather_collapsed:' + currentUsername)) !== '0'; // 分帳號+後端偏好：新帳號預設收合
 let weatherLoading = false;
@@ -4711,6 +4722,11 @@ document.addEventListener('click', e => {
     if (btn.dataset.collapse.indexOf('batchCardBody-') === 0 &&
         typeof batchCardOpenState !== 'undefined') {
       batchCardOpenState[btn.dataset.collapse.slice(14)] = open;
+    }
+    // 總覽天氣每地點收合狀態跨重繪/切語言保留（2026-12-25 使用者要求）
+    if (btn.dataset.collapse.indexOf('wxLocBody-') === 0) {
+      const wxKey = btn.getAttribute('data-wx-loc-key');
+      if (wxKey) weatherLocOpenState[wxKey] = open;
     }
   }
 });
@@ -6455,6 +6471,7 @@ function clearWeather(removeCache) {
   weatherStale = false;
   weatherLoadFailed = false;
   weatherHourlyOpen = false;
+  weatherLocOpenState = {};
   if (removeCache) {
     lsRemove(WEATHER_CACHE_KEY);
   }
@@ -6626,19 +6643,49 @@ function renderWeather() {
     html += '<div class="wx-offline">' +
       escapeHtml(t('wxOfflineHint')) + '</div>';
   }
-  withAlerts.forEach(entry => {
+  withAlerts.forEach((entry, locIdx) => {
     const loc = entry.loc;
+    // 每地點可收合（2026-12-25 使用者要求）：預設收合，收合仍看得到
+    // 名稱/主要標籤/目前溫度狀況/警示摘要，警示不藏起來
+    const locKey = wxLocKey(loc);
+    const locOpen = !!weatherLocOpenState[locKey];
+    const hasRed = entry.alerts.some(a => a.level === 'red');
+    let sumCls = '', sumHtml = '';
+    if (!entry.data) {
+      sumCls = ' bad';
+      sumHtml = '<span class="wx-loc-sum-alert">' +
+        escapeHtml(t('wxLocationFailed')) + '</span>';
+    } else {
+      const cur0 = entry.data.current || {};
+      sumCls = hasRed ? ' bad' : entry.alerts.length ? ' warn' : '';
+      sumHtml = '<span class="wx-loc-sum-temp">' +
+        escapeHtml(wxShow(cur0.temperature_2m, 1, '°C')) + ' ' +
+        escapeHtml(t(wxCodeKey(cur0.weather_code))) + '</span>' +
+        '<span class="wx-loc-sum-alert">' +
+        escapeHtml(entry.alerts.length
+          ? t(hasRed ? 'wxLevelRed' : 'wxLevelWarn') + '：' +
+            t('wxSummaryAlerts', { n: entry.alerts.length })
+          : t('wxSummaryNoAlert')) + '</span>';
+    }
     html += '<div class="wx-loc-section"><div class="wx-loc-title">' +
-      '<span>' + escapeHtml(loc.name) + '</span>' +
+      '<span class="wx-loc-name-text">' + escapeHtml(loc.name) + '</span>' +
       (loc.primary
         ? '<span class="wx-loc-chip primary">★ ' +
           escapeHtml(t('wxPrimary')) + '</span>' : '') +
-      '</div><div class="wx-meta"><span>' +
+      '<button type="button" class="collapse-toggle" data-collapse="wxLocBody-' +
+      locIdx + '" data-wx-loc-key="' + escapeHtml(locKey) +
+      '" aria-expanded="' + (locOpen ? 'true' : 'false') + '">' +
+      (locOpen ? '▾ ' + escapeHtml(t('wxCollapse'))
+        : '▸ ' + escapeHtml(t('wxExpand'))) + '</button>' +
+      '</div><div class="wx-loc-summary' + sumCls + '">' + sumHtml +
+      '</div><div class="collapse-body wx-loc-detail' +
+      (locOpen ? '' : ' hidden') + '" id="wxLocBody-' + locIdx +
+      '"><div class="wx-meta"><span>' +
       escapeHtml(t('wxLocation', { lat: loc.lat, lng: loc.lng })) +
       '</span></div>';
     if (!entry.data) {
       html += '<div class="alert-item bad"><span>' +
-        escapeHtml(t('wxLocationFailed')) + '</span></div></div>';
+        escapeHtml(t('wxLocationFailed')) + '</span></div></div></div>';
       return;
     }
     const data = entry.data;
@@ -6735,7 +6782,7 @@ function renderWeather() {
           escapeHtml(t('noData')) + '</div>';
       }
     }
-    html += '</div>';
+    html += '</div></div>';
   });
   html += '<button class="secondary" id="weatherHourlyToggle">' +
     escapeHtml(t(weatherHourlyOpen ? 'wxHideHourly' : 'wxShowHourly')) +
