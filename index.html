@@ -16,6 +16,7 @@
      已有 'unsafe-inline'，邊際風險有限，防線仍靠全頁 escapeHtml。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<script>try{var _th=localStorage.getItem("zx_theme")||"auto";var _dark=_th==="dark"||(_th==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=_dark?"dark":"light";document.documentElement.dataset.themePref=_th;}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1058,6 +1059,81 @@
      後端白名單另行封鎖所有寫入（前端攔截見 api()） */
   body.role-viewer button.primary:not(#savePwBtn):not(#loginBtn):not(#refreshUsageBtn) { display: none !important; }
   body.role-viewer .doc-actions { display: none !important; }
+
+  /* ===== v334 全面美化＋深色模式 ===== */
+  :root { --surface:#ffffff; --surface2:#f4f9f4; --input-bg:#ffffff; --shadow:0 2px 10px rgba(26,43,30,.08),0 1px 3px rgba(26,43,30,.06); --accent-blue:#2563eb; --accent-orange:#ea580c; --accent-red:#dc2626; }
+  .card { box-shadow: var(--shadow); border-radius: 18px; }
+  .card h2 { display:flex; align-items:center; gap:8px; }
+  button.primary { border-radius: 14px; transition: transform .08s ease, filter .15s ease; }
+  button.primary:hover { filter: brightness(1.06); }
+  button.ghost, button.secondary, .collapse-toggle { transition: background .15s ease, border-color .15s ease; }
+  :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .tabbar button svg, .seg button svg { width:20px; height:20px; }
+  .wx-cond-ic { vertical-align:-6px; margin-right:4px; flex:none; }
+  .wx-alert-ic { flex:none; margin-right:6px; vertical-align:-5px; }
+  .alert-item { display:flex; align-items:flex-start; gap:4px; }
+  .empty-state::before { content:"○"; display:block; font-size:26px; line-height:1.2; color:var(--muted); opacity:.65; }
+  .stat .value, .uvalue { font-variant-numeric: tabular-nums; }
+  #themeBtn { min-height:44px; padding:10px 12px; white-space:nowrap; flex:none; }
+  section:not(.hidden) { animation: zxFade .18s ease; }
+  @keyframes zxFade { from { opacity:.55; } to { opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { section:not(.hidden) { animation:none; } }
+  /* 深色模式 */
+  html[data-theme="dark"] {
+    --green:#2f9e5f; --green-dark:#7fd6a4; --green-light:#1d3a28;
+    --bg:#101711; --card:#1a241c; --surface:#1a241c; --surface2:#212e23; --input-bg:#141d16;
+    --text:#e8f2e9; --muted:#a9bda9; --border:#33463a;
+    --warn-bg:#3a2f10; --warn-text:#fcd34d; --error-bg:#3d1717; --error-text:#fca5a5;
+    --ok-bg:#173a26; --ok-text:#86efac; --shadow:0 2px 12px rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] body { background: linear-gradient(180deg,#16211a 0,var(--bg) 220px); }
+  html[data-theme="dark"] header { background: linear-gradient(135deg,#14532d,#0c2e1a); }
+  html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea {
+    background: var(--input-bg) !important; color: var(--text) !important; border-color: var(--border) !important; color-scheme: dark;
+  }
+  html[data-theme="dark"] #langSelect { background: rgba(255,255,255,.16) !important; color:#fff !important; }
+  html[data-theme="dark"] #langSelect option { color:#111; background:#fff; }
+  html[data-theme="dark"] button.ghost, html[data-theme="dark"] button.secondary,
+  html[data-theme="dark"] .collapse-toggle, html[data-theme="dark"] .seg button,
+  html[data-theme="dark"] .chip, html[data-theme="dark"] .perm-chip {
+    background: var(--surface2) !important; color: var(--text) !important; border-color: var(--border) !important;
+  }
+  html[data-theme="dark"] header button.ghost { background: rgba(255,255,255,.16) !important; color:#fff !important; }
+  html[data-theme="dark"] .tabbar { background:#1e2b21 !important; }
+  html[data-theme="dark"] .tabbar button { color: var(--muted) !important; }
+  html[data-theme="dark"] .tabbar button.active { background:#2c4a34 !important; color:#e8f2e9 !important; }
+  html[data-theme="dark"] .house, html[data-theme="dark"] .usage-group, html[data-theme="dark"] .stat,
+  html[data-theme="dark"] .usage-metric, html[data-theme="dark"] .bcell, html[data-theme="dark"] .deposit-entry {
+    background: linear-gradient(180deg,#1e2b21,#1a241c) !important; border-color: var(--border) !important;
+  }
+  html[data-theme="dark"] .empty-state { background:#1c2a1f !important; }
+  html[data-theme="dark"] [style*="background:#fff"], html[data-theme="dark"] [style*="background: #fff"],
+  html[data-theme="dark"] [style*="background:#ffffff"], html[data-theme="dark"] [style*="background: #ffffff"],
+  html[data-theme="dark"] [style*="background:#f4f9f4"], html[data-theme="dark"] [style*="background:#f0fdf4"] {
+    background: var(--surface2) !important;
+  }
+  html[data-theme="dark"] .banner { box-shadow: 0 6px 22px rgba(0,0,0,.55); }
+  html[data-theme="dark"] .modal, html[data-theme="dark"] .dialog, html[data-theme="dark"] .sheet,
+  html[data-theme="dark"] .doc-panel, html[data-theme="dark"] .map-panel { background: var(--card) !important; color: var(--text) !important; }
+  html[data-theme="dark"] img { filter: none; }
+  html[data-theme="dark"] .add-check-btn, html[data-theme="dark"] .code-group-head,
+  html[data-theme="dark"] .code-group-body, html[data-theme="dark"] .code-pick-btn,
+  html[data-theme="dark"] .wx-loc-card, html[data-theme="dark"] .wx-loc-summary,
+  html[data-theme="dark"] .wx-summary, html[data-theme="dark"] .check-card,
+  html[data-theme="dark"] .adjust-card, html[data-theme="dark"] .adjust-target,
+  html[data-theme="dark"] .doc-thumb, html[data-theme="dark"] .doc-ocr,
+  html[data-theme="dark"] .doc-actions button, html[data-theme="dark"] .doc-panel-actions button,
+  html[data-theme="dark"] .seg select, html[data-theme="dark"] select.field-input {
+    background: var(--surface2) !important; color: var(--text) !important; border-color: var(--border) !important;
+  }
+  html[data-theme="dark"] .wx-map-zoom button, html[data-theme="dark"] .wx-map-layer,
+  html[data-theme="dark"] .wx-map-layer button { background: rgba(26,36,28,.94) !important; color: var(--text) !important; }
+  html[data-theme="dark"] .code-group-head .code-group-current { background:#2c4a34 !important; color:#e8f2e9 !important; }
+  html[data-theme="dark"] .usage-stale { background:#3a2f10 !important; color:#fcd34d !important; }
+  html[data-theme="dark"] .up { color:#4ade80; } html[data-theme="dark"] .down { color:#f87171; }
+  html[data-theme="dark"] a { color:#7fd6a4; }
+
 </style>
 </head>
 <body>
@@ -1071,6 +1147,7 @@
     <button class="ghost" id="logoutBtn" data-i18n="logout">登出</button>
   </div>
   <div class="header-sub" id="headerSub">
+    <button class="ghost" id="themeBtn" type="button" aria-label="theme"></button>
     <button class="ghost hidden" id="changePwBtn" type="button" data-i18n="changePassword">變更密碼</button>
     <select id="langSelect" aria-label="語言">
       <option value="zh-TW">繁體中文</option>
@@ -2251,7 +2328,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v333';
+const APP_VERSION = 'v334';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v56-weather-locations';
 let apiBuildSeen = '';
 
@@ -2259,6 +2336,7 @@ const I18N = {
   'zh-TW': {
     docDocuments: "單據", docCount: "單據 {n} 張", docTakePhoto: "拍照", docPickAlbum: "從相簿選", docSelected: "已選 {n} / {max} 張", docHint: "每筆最多 {max} 張，儲存紀錄後自動上傳。選圖後按圖下「OCR辨識」可帶入欄位", docAddHint: "可拍照或從相簿多選補傳", docRemove: "移除", docRecognize: "OCR辨識", docRecognizing: "OCR辨識中…", docOcrTitle: "辨識結果確認", docOcrHint: "請逐欄確認後勾選帶入，不會自動覆寫，也不會自動儲存", docOcrValue: "辨識值", docCurrentValue: "目前表單值", docApplyChecked: "帶入勾選欄位", docOcrRaw: "辨識原文", docOcrFailed: "辨識失敗，可手動填寫", docOcrNoFields: "未辨識到可帶入欄位，可查看原文或手動填寫", docOcrApplied: "已帶入勾選欄位，請確認後再儲存", docOcrNoneChecked: "未勾選任何欄位", docTooMany: "最多 {max} 張，已忽略超出部分", docHeicUnsupported: "此圖片格式無法讀取（可能為 HEIC），請改用 JPG 再選", docImageUnreadable: "此圖片無法讀取，請改用 JPG 再選", docCompressFailed: "圖片處理失敗，請改用較小的 JPG", docTooLarge: "圖片壓縮後仍超過上限，請改用較小的圖片", docUploading: "上傳單據中…", docUploaded: "單據已上傳 {n} 張", docUploadFailed: "紀錄已儲存，但單據上傳失敗（剩 {n} 張），請按重試上傳，勿重複儲存紀錄", docRetryUpload: "重試上傳單據", docQueuedOffline: "紀錄已存在手機待送出；單據需連線、紀錄送出後再補傳。單據圖只保留在目前頁面，重新整理會遺失", docPendingUpload: "待上傳單據 {n} 張", docNoDocuments: "尚無單據", docLoading: "載入單據中…", docLoadFailed: "單據載入失敗，請稍後再試", docDeleteReason: "刪除單據原因（管理者）", docDeleted: "單據已刪除", docDeleteFailed: "單據刪除失敗", docClose: "關閉", docUploadNow: "上傳單據", docUploadPanelFailed: "單據上傳失敗（剩 {n} 張），請按重試上傳",
     capacityWarning: '容量維護提醒：', errBrokenDeductionMissing: '破蛋扣款參數缺失或不正確，請管理者至設定頁參數重新設定', errCapacityOrRange: '寫入失敗（容量或範圍錯誤），請聯絡管理者檢查工作表容量', errIdempotencyPending: '前次相同登錄可能已寫入但回應中斷，請先確認最近紀錄是否已有該筆，勿直接重送', errIdempotencyUnavailable: '登錄尚未寫入，請稍後以相同內容再試', errInvalidChecks: '支票清單格式不正確，請確認支票號碼、到期日與金額後再試', auditLoadOlder: '載入更早紀錄', auditTotalCount: '共 {n} 筆紀錄', actCapacityExtend: '容量自動延伸', actCapacitySlot: '槽位自動擴充', actCapacityExtendFailed: '容量延伸失敗', actSheetPermanent: '試算表永久化',
+    themeAuto: '跟隨系統', themeLight: '淺色', themeDark: '深色', themeLabel: '外觀',
     appTitle: '振馨畜牧場管理系統', languageLabel: '語言', personalSettings: '個人設定',
     manualInput: '手動輸入', feedGroupInfo: '進貨資料', feedGroupSpecial: '特配', feedGroupAmount: '金額', opsParams: '營運參數', systemUsage: '系統用量', hrEmployeeSettings: '員工設定',
     loginSlowHint: '登入處理中，可能需要較久（首次登入可能約 2 分鐘），請勿重複點按或重新整理',
@@ -2564,6 +2642,7 @@ const I18N = {
   'vi': {
     docDocuments: "Chứng từ", docCount: "Chứng từ {n} ảnh", docTakePhoto: "Chụp ảnh", docPickAlbum: "Chọn từ album", docSelected: "Đã chọn {n} / {max} ảnh", docHint: "Mỗi bản ghi tối đa {max} ảnh, tự tải lên sau khi lưu bản ghi. Sau khi chọn ảnh, bấm Nhận dạng OCR dưới ảnh để điền", docAddHint: "Có thể chụp hoặc chọn nhiều ảnh từ album để bổ sung", docRemove: "Xóa", docRecognize: "Nhận dạng OCR", docRecognizing: "Đang nhận dạng OCR…", docOcrTitle: "Xác nhận kết quả nhận dạng", docOcrHint: "Hãy kiểm tra từng mục và đánh dấu để điền, không tự ghi đè, không tự lưu", docOcrValue: "Giá trị nhận dạng", docCurrentValue: "Giá trị hiện tại trong biểu mẫu", docApplyChecked: "Điền các mục đã chọn", docOcrRaw: "Văn bản gốc nhận dạng", docOcrFailed: "Nhận dạng thất bại, có thể nhập tay", docOcrNoFields: "Không nhận dạng được mục nào để điền, hãy xem văn bản gốc hoặc nhập tay", docOcrApplied: "Đã điền các mục đã chọn, hãy kiểm tra rồi lưu", docOcrNoneChecked: "Chưa chọn mục nào", docTooMany: "Tối đa {max} ảnh, phần vượt đã bị bỏ qua", docHeicUnsupported: "Không đọc được định dạng ảnh này (có thể là HEIC), hãy dùng JPG", docImageUnreadable: "Không đọc được ảnh này, hãy dùng JPG", docCompressFailed: "Xử lý ảnh thất bại, hãy dùng JPG nhỏ hơn", docTooLarge: "Ảnh sau khi nén vẫn vượt giới hạn, hãy dùng ảnh nhỏ hơn", docUploading: "Đang tải chứng từ…", docUploaded: "Đã tải lên {n} ảnh chứng từ", docUploadFailed: "Bản ghi đã lưu nhưng tải chứng từ thất bại (còn {n} ảnh), hãy bấm thử lại, đừng lưu lại bản ghi", docRetryUpload: "Thử tải chứng từ lại", docQueuedOffline: "Bản ghi đã lưu trên điện thoại chờ gửi; chứng từ cần mạng và sẽ bổ sung sau khi bản ghi được gửi. Ảnh chỉ giữ ở trang hiện tại, tải lại trang sẽ mất", docPendingUpload: "Chứng từ chờ tải {n} ảnh", docNoDocuments: "Chưa có chứng từ", docLoading: "Đang tải chứng từ…", docLoadFailed: "Tải chứng từ thất bại, hãy thử lại sau", docDeleteReason: "Lý do xóa chứng từ (quản trị viên)", docDeleted: "Đã xóa chứng từ", docDeleteFailed: "Xóa chứng từ thất bại", docClose: "Đóng", docUploadNow: "Tải chứng từ", docUploadPanelFailed: "Tải chứng từ thất bại (còn {n} ảnh), hãy bấm thử lại",
     capacityWarning: 'Cảnh báo bảo trì dung lượng: ', errBrokenDeductionMissing: 'Tham số khấu trừ trứng vỡ bị thiếu hoặc không đúng; quản trị viên vui lòng đặt lại trong Cài đặt', errCapacityOrRange: 'Ghi thất bại (lỗi dung lượng hoặc phạm vi); vui lòng liên hệ quản trị viên', errIdempotencyPending: 'Lần đăng ký giống trước có thể đã được ghi nhưng phản hồi bị gián đoạn. Hãy kiểm tra hồ sơ gần đây xem đã có mục này chưa; đừng gửi lại ngay', errIdempotencyUnavailable: 'Đăng ký chưa được ghi. Vui lòng thử lại sau với cùng nội dung', errInvalidChecks: 'Danh sách séc không đúng định dạng. Kiểm tra số séc, ngày đến hạn và số tiền rồi thử lại', auditLoadOlder: 'Tải bản ghi cũ hơn', auditTotalCount: 'Tổng {n} bản ghi', actCapacityExtend: 'Tự động mở rộng dung lượng', actCapacitySlot: 'Tự động thêm vị trí thống kê', actCapacityExtendFailed: 'Mở rộng dung lượng thất bại', actSheetPermanent: 'Bảo trì bảng tính lâu dài',
+    themeAuto: 'Theo hệ thống', themeLight: 'Sáng', themeDark: 'Tối', themeLabel: 'Giao diện',
     appTitle: 'Hệ thống quản lý trang trại chăn nuôi Zhenxin', languageLabel: 'Ngôn ngữ', personalSettings: 'Cài đặt cá nhân',
     manualInput: 'Nhập thủ công', feedGroupInfo: 'Thông tin nhập hàng', feedGroupSpecial: 'Đặc biệt', feedGroupAmount: 'Số tiền', opsParams: 'Thông số vận hành', systemUsage: 'Mức dùng hệ thống', hrEmployeeSettings: 'Cài đặt nhân viên',
     loginSlowHint: 'Đang đăng nhập, có thể mất nhiều thời gian (lần đầu có thể khoảng 2 phút). Vui lòng không nhấn lại hoặc tải lại trang',
@@ -2872,6 +2951,7 @@ const I18N = {
   'id': {
     docDocuments: "Dokumen", docCount: "Dokumen {n} foto", docTakePhoto: "Ambil foto", docPickAlbum: "Pilih dari album", docSelected: "Terpilih {n} / {max} foto", docHint: "Maksimal {max} foto per catatan, otomatis diunggah setelah catatan disimpan. Setelah memilih foto, tekan Kenali OCR di bawah foto untuk mengisi", docAddHint: "Ambil foto atau pilih banyak dari album untuk melengkapi", docRemove: "Hapus", docRecognize: "Kenali OCR", docRecognizing: "Mengenali OCR…", docOcrTitle: "Konfirmasi hasil pengenalan", docOcrHint: "Periksa tiap kolom dan centang untuk mengisi, tidak menimpa otomatis dan tidak menyimpan otomatis", docOcrValue: "Nilai hasil kenali", docCurrentValue: "Nilai formulir saat ini", docApplyChecked: "Isi kolom tercentang", docOcrRaw: "Teks asli hasil kenali", docOcrFailed: "Pengenalan gagal, dapat diisi manual", docOcrNoFields: "Tidak ada kolom yang dikenali untuk diisi, lihat teks asli atau isi manual", docOcrApplied: "Kolom tercentang telah diisi, periksa lalu simpan", docOcrNoneChecked: "Belum ada kolom tercentang", docTooMany: "Maksimal {max} foto, kelebihan diabaikan", docHeicUnsupported: "Format gambar ini tidak dapat dibaca (mungkin HEIC), gunakan JPG", docImageUnreadable: "Gambar ini tidak dapat dibaca, gunakan JPG", docCompressFailed: "Pemrosesan gambar gagal, gunakan JPG yang lebih kecil", docTooLarge: "Gambar setelah dikompresi masih melebihi batas, gunakan gambar lebih kecil", docUploading: "Mengunggah dokumen…", docUploaded: "{n} foto dokumen terunggah", docUploadFailed: "Catatan tersimpan, tetapi unggah dokumen gagal (sisa {n} foto), tekan coba lagi, jangan simpan catatan lagi", docRetryUpload: "Coba unggah dokumen lagi", docQueuedOffline: "Catatan tersimpan di ponsel menunggu kirim; dokumen perlu koneksi dan dilengkapi setelah catatan terkirim. Foto hanya disimpan di halaman ini, memuat ulang akan hilang", docPendingUpload: "Dokumen menunggu unggah {n} foto", docNoDocuments: "Belum ada dokumen", docLoading: "Memuat dokumen…", docLoadFailed: "Gagal memuat dokumen, coba lagi nanti", docDeleteReason: "Alasan menghapus dokumen (admin)", docDeleted: "Dokumen dihapus", docDeleteFailed: "Gagal menghapus dokumen", docClose: "Tutup", docUploadNow: "Unggah dokumen", docUploadPanelFailed: "Unggah dokumen gagal (sisa {n} foto), tekan coba lagi",
     capacityWarning: 'Peringatan pemeliharaan kapasitas: ', errBrokenDeductionMissing: 'Parameter potongan telur pecah hilang atau tidak benar; admin harus mengatur ulang di Pengaturan', errCapacityOrRange: 'Penulisan gagal (kesalahan kapasitas atau rentang); hubungi admin', errIdempotencyPending: 'Pendaftaran yang sama sebelumnya mungkin sudah tercatat tetapi respons terputus. Periksa catatan terbaru apakah sudah ada; jangan langsung kirim ulang', errIdempotencyUnavailable: 'Pendaftaran belum tercatat. Coba lagi nanti dengan isi yang sama', errInvalidChecks: 'Format daftar cek tidak benar. Periksa nomor cek, tanggal jatuh tempo, dan jumlahnya lalu coba lagi', auditLoadOlder: 'Muat catatan lebih lama', auditTotalCount: 'Total {n} catatan', actCapacityExtend: 'Perluasan kapasitas otomatis', actCapacitySlot: 'Penambahan slot statistik otomatis', actCapacityExtendFailed: 'Perluasan kapasitas gagal', actSheetPermanent: 'Pemeliharaan spreadsheet jangka panjang',
+    themeAuto: 'Ikuti sistem', themeLight: 'Terang', themeDark: 'Gelap', themeLabel: 'Tampilan',
     appTitle: 'Sistem Manajemen Peternakan Zhenxin', languageLabel: 'Bahasa', personalSettings: 'Pengaturan Pribadi',
     manualInput: 'Input manual', feedGroupInfo: 'Data penerimaan', feedGroupSpecial: 'Khusus', feedGroupAmount: 'Jumlah', opsParams: 'Parameter operasional', systemUsage: 'Penggunaan sistem', hrEmployeeSettings: 'Pengaturan karyawan',
     loginSlowHint: 'Sedang masuk, mungkin perlu waktu lebih lama (masuk pertama bisa sekitar 2 menit). Jangan menekan lagi atau memuat ulang halaman',
@@ -3181,6 +3261,7 @@ const I18N = {
   'en': {
     docDocuments: "Documents", docCount: "Documents: {n}", docTakePhoto: "Take photo", docPickAlbum: "Choose from album", docSelected: "Selected {n} / {max}", docHint: "Up to {max} photos per record; uploaded automatically after the record is saved. After choosing a photo, tap OCR recognize under it to fill fields", docAddHint: "Take photos or choose multiple from the album to add", docRemove: "Remove", docRecognize: "OCR recognize", docRecognizing: "OCR recognizing…", docOcrTitle: "Confirm recognition result", docOcrHint: "Check each field and tick to fill it in. Nothing is overwritten or saved automatically", docOcrValue: "Recognized value", docCurrentValue: "Current form value", docApplyChecked: "Fill ticked fields", docOcrRaw: "Recognized text", docOcrFailed: "Recognition failed; you can enter values manually", docOcrNoFields: "No fillable fields recognized; view the text or enter manually", docOcrApplied: "Ticked fields filled in; please check before saving", docOcrNoneChecked: "No fields ticked", docTooMany: "Maximum {max} photos; extras were ignored", docHeicUnsupported: "This image format cannot be read (it may be HEIC); please use JPG", docImageUnreadable: "This image cannot be read; please use JPG", docCompressFailed: "Image processing failed; please use a smaller JPG", docTooLarge: "Image is still over the limit after compression; please use a smaller image", docUploading: "Uploading documents…", docUploaded: "Uploaded {n} document photos", docUploadFailed: "Record saved, but document upload failed ({n} remaining). Tap retry; do not save the record again", docRetryUpload: "Retry document upload", docQueuedOffline: "Record is saved on this phone awaiting sending; documents need a connection and will be added after the record is sent. Photos are kept only on this page and will be lost on refresh", docPendingUpload: "{n} document photos pending upload", docNoDocuments: "No documents yet", docLoading: "Loading documents…", docLoadFailed: "Failed to load documents; please try again later", docDeleteReason: "Reason for deleting document (admin)", docDeleted: "Document deleted", docDeleteFailed: "Failed to delete document", docClose: "Close", docUploadNow: "Upload documents", docUploadPanelFailed: "Document upload failed ({n} remaining); tap retry",
     capacityWarning: 'Capacity maintenance warning: ', errBrokenDeductionMissing: 'The broken-egg deduction parameter is missing or invalid. An admin must reset it in Settings.', errCapacityOrRange: 'Write failed (capacity or range error). Contact an admin to check sheet capacity.', errIdempotencyPending: 'The previous identical entry may already have been saved, but the response was interrupted. Check recent records first; do not resend yet.', errIdempotencyUnavailable: 'The entry has not been saved yet. Please retry later with the same details.', errInvalidChecks: 'The check list is invalid. Check each check number, due date, and amount, then try again.', auditLoadOlder: 'Load older records', auditTotalCount: '{n} records in total', actCapacityExtend: 'Automatic capacity extension', actCapacitySlot: 'Automatic statistics slot expansion', actCapacityExtendFailed: 'Capacity extension failed', actSheetPermanent: 'Spreadsheet permanence maintenance',
+    themeAuto: 'System', themeLight: 'Light', themeDark: 'Dark', themeLabel: 'Appearance',
     appTitle: 'Zhenxin Livestock Farm Management System', languageLabel: 'Language', personalSettings: 'Personal Settings',
     manualInput: 'Manual entry', feedGroupInfo: 'Delivery details', feedGroupSpecial: 'Special mix', feedGroupAmount: 'Amount', opsParams: 'Operations parameters', systemUsage: 'System usage', hrEmployeeSettings: 'Employee settings',
     loginSlowHint: 'Signing in may take a while (the first sign-in can take about 2 minutes). Please do not tap again or refresh',
@@ -3490,6 +3571,7 @@ const I18N = {
   'th': {
     docDocuments: "เอกสาร", docCount: "เอกสาร {n} รูป", docTakePhoto: "ถ่ายรูป", docPickAlbum: "เลือกจากอัลบั้ม", docSelected: "เลือกแล้ว {n} / {max} รูป", docHint: "แต่ละรายการสูงสุด {max} รูป อัปโหลดอัตโนมัติหลังบันทึกรายการ เลือกรูปแล้วกดรู้จำ OCR ใต้รูปเพื่อเติมช่อง", docAddHint: "ถ่ายรูปหรือเลือกหลายรูปจากอัลบั้มเพื่อเพิ่ม", docRemove: "ลบออก", docRecognize: "รู้จำ OCR", docRecognizing: "กำลังรู้จำ OCR…", docOcrTitle: "ยืนยันผลการรู้จำ", docOcrHint: "โปรดตรวจทีละช่องและติ๊กเพื่อเติม จะไม่เขียนทับหรือบันทึกอัตโนมัติ", docOcrValue: "ค่าที่รู้จำ", docCurrentValue: "ค่าในแบบฟอร์มปัจจุบัน", docApplyChecked: "เติมช่องที่ติ๊ก", docOcrRaw: "ข้อความต้นฉบับที่รู้จำ", docOcrFailed: "รู้จำไม่สำเร็จ สามารถกรอกเองได้", docOcrNoFields: "ไม่พบช่องที่เติมได้ โปรดดูข้อความต้นฉบับหรือกรอกเอง", docOcrApplied: "เติมช่องที่ติ๊กแล้ว โปรดตรวจก่อนบันทึก", docOcrNoneChecked: "ยังไม่ได้ติ๊กช่องใด", docTooMany: "สูงสุด {max} รูป ส่วนเกินถูกข้าม", docHeicUnsupported: "อ่านรูปแบบภาพนี้ไม่ได้ (อาจเป็น HEIC) โปรดใช้ JPG", docImageUnreadable: "อ่านภาพนี้ไม่ได้ โปรดใช้ JPG", docCompressFailed: "ประมวลผลภาพไม่สำเร็จ โปรดใช้ JPG ที่เล็กลง", docTooLarge: "ภาพหลังบีบอัดยังเกินขีดจำกัด โปรดใช้ภาพที่เล็กลง", docUploading: "กำลังอัปโหลดเอกสาร…", docUploaded: "อัปโหลดเอกสารแล้ว {n} รูป", docUploadFailed: "บันทึกรายการแล้ว แต่อัปโหลดเอกสารไม่สำเร็จ (เหลือ {n} รูป) โปรดกดลองอีกครั้ง อย่าบันทึกรายการซ้ำ", docRetryUpload: "ลองอัปโหลดเอกสารอีกครั้ง", docQueuedOffline: "รายการบันทึกในโทรศัพท์รอส่ง เอกสารต้องใช้เครือข่ายและจะเพิ่มหลังส่งรายการ รูปเก็บเฉพาะหน้านี้ รีเฟรชจะหาย", docPendingUpload: "เอกสารรออัปโหลด {n} รูป", docNoDocuments: "ยังไม่มีเอกสาร", docLoading: "กำลังโหลดเอกสาร…", docLoadFailed: "โหลดเอกสารไม่สำเร็จ โปรดลองภายหลัง", docDeleteReason: "เหตุผลลบเอกสาร (ผู้ดูแล)", docDeleted: "ลบเอกสารแล้ว", docDeleteFailed: "ลบเอกสารไม่สำเร็จ", docClose: "ปิด", docUploadNow: "อัปโหลดเอกสาร", docUploadPanelFailed: "อัปโหลดเอกสารไม่สำเร็จ (เหลือ {n} รูป) โปรดกดลองอีกครั้ง",
     capacityWarning: 'คำเตือนการบำรุงรักษาความจุ: ', errBrokenDeductionMissing: 'พารามิเตอร์หักไข่แตกขาดหายหรือไม่ถูกต้อง ผู้ดูแลต้องตั้งค่าใหม่ในหน้าตั้งค่า', errCapacityOrRange: 'เขียนข้อมูลไม่สำเร็จ (ข้อผิดพลาดด้านความจุหรือช่วง) โปรดติดต่อผู้ดูแล', errIdempotencyPending: 'รายการเดียวกันก่อนหน้านี้อาจถูกบันทึกแล้ว แต่การตอบกลับขาดหาย โปรดตรวจสอบรายการล่าสุดก่อน อย่าส่งซ้ำทันที', errIdempotencyUnavailable: 'รายการยังไม่ถูกบันทึก โปรดลองอีกครั้งภายหลังด้วยข้อมูลเดิม', errInvalidChecks: 'รูปแบบรายการเช็คไม่ถูกต้อง โปรดตรวจสอบเลขเช็ค วันครบกำหนด และจำนวนเงิน แล้วลองอีกครั้ง', auditLoadOlder: 'โหลดบันทึกที่เก่ากว่า', auditTotalCount: 'ทั้งหมด {n} รายการ', actCapacityExtend: 'ขยายความจุอัตโนมัติ', actCapacitySlot: 'เพิ่มช่องสถิติอัตโนมัติ', actCapacityExtendFailed: 'ขยายความจุไม่สำเร็จ', actSheetPermanent: 'บำรุงรักษาตารางระยะยาว',
+    themeAuto: 'ตามระบบ', themeLight: 'สว่าง', themeDark: 'มืด', themeLabel: 'ลักษณะ',
     appTitle: 'ระบบจัดการฟาร์มปศุสัตว์ Zhenxin', languageLabel: 'ภาษา', personalSettings: 'การตั้งค่าส่วนตัว',
     manualInput: 'กรอกเอง', feedGroupInfo: 'ข้อมูลการรับสินค้า', feedGroupSpecial: 'สูตรพิเศษ', feedGroupAmount: 'จำนวนเงิน', opsParams: 'พารามิเตอร์การดำเนินงาน', systemUsage: 'การใช้ระบบ', hrEmployeeSettings: 'ตั้งค่าพนักงาน',
     loginSlowHint: 'กำลังเข้าสู่ระบบ อาจใช้เวลานาน (ครั้งแรกอาจประมาณ 2 นาที) กรุณาอย่ากดซ้ำหรือโหลดหน้าใหม่',
@@ -3798,6 +3880,7 @@ const I18N = {
   'fil': {
     docDocuments: "Mga dokumento", docCount: "Mga dokumento: {n}", docTakePhoto: "Kumuha ng larawan", docPickAlbum: "Pumili mula sa album", docSelected: "Napili {n} / {max}", docHint: "Hanggang {max} larawan bawat record; awtomatikong ia-upload pagkatapos i-save ang record. Pagkapili ng larawan, i-tap ang Kilalanin OCR sa ilalim nito upang punan", docAddHint: "Kumuha ng larawan o pumili ng marami mula sa album upang idagdag", docRemove: "Alisin", docRecognize: "Kilalanin OCR", docRecognizing: "Kinikilala OCR…", docOcrTitle: "Kumpirmahin ang resulta ng pagkilala", docOcrHint: "Suriin ang bawat field at lagyan ng tsek upang punan; walang awtomatikong mapapatungan o mase-save", docOcrValue: "Nakilalang halaga", docCurrentValue: "Kasalukuyang halaga sa form", docApplyChecked: "Punan ang mga naka-tsek na field", docOcrRaw: "Orihinal na tekstong nakilala", docOcrFailed: "Nabigo ang pagkilala; maaari mong ilagay nang manu-mano", docOcrNoFields: "Walang nakilalang field na mapupunan; tingnan ang teksto o ilagay nang manu-mano", docOcrApplied: "Napunan ang mga naka-tsek na field; suriin bago i-save", docOcrNoneChecked: "Walang naka-tsek na field", docTooMany: "Maximum {max} larawan; binalewala ang sobra", docHeicUnsupported: "Hindi mabasa ang format ng larawang ito (maaaring HEIC); gumamit ng JPG", docImageUnreadable: "Hindi mabasa ang larawang ito; gumamit ng JPG", docCompressFailed: "Nabigo ang pagproseso ng larawan; gumamit ng mas maliit na JPG", docTooLarge: "Lampas pa rin sa limitasyon ang larawan pagkatapos i-compress; gumamit ng mas maliit na larawan", docUploading: "Ina-upload ang mga dokumento…", docUploaded: "Na-upload ang {n} larawan ng dokumento", docUploadFailed: "Na-save ang record, ngunit nabigo ang pag-upload ng dokumento ({n} natitira). I-tap ang subukang muli; huwag i-save muli ang record", docRetryUpload: "Subukang i-upload muli ang dokumento", docQueuedOffline: "Naka-save ang record sa teleponong ito na naghihintay ipadala; kailangan ng koneksyon ang mga dokumento at idaragdag pagkatapos maipadala ang record. Ang mga larawan ay nasa pahinang ito lamang at mawawala kapag ni-refresh", docPendingUpload: "{n} larawan ng dokumento ang naghihintay i-upload", docNoDocuments: "Wala pang dokumento", docLoading: "Nilo-load ang mga dokumento…", docLoadFailed: "Nabigong i-load ang mga dokumento; subukan muli mamaya", docDeleteReason: "Dahilan ng pagbura ng dokumento (admin)", docDeleted: "Nabura ang dokumento", docDeleteFailed: "Nabigong burahin ang dokumento", docClose: "Isara", docUploadNow: "I-upload ang mga dokumento", docUploadPanelFailed: "Nabigo ang pag-upload ng dokumento ({n} natitira); i-tap ang subukang muli",
     capacityWarning: 'Babala sa pagpapanatili ng kapasidad: ', errBrokenDeductionMissing: 'Nawawala o mali ang parameter ng bawas sa basag na itlog; kailangang i-reset ito ng admin sa Settings', errCapacityOrRange: 'Nabigo ang pagsulat (error sa kapasidad o saklaw); makipag-ugnayan sa admin', errIdempotencyPending: 'Maaaring na-save na ang naunang kaparehong entry ngunit naputol ang tugon. Suriin muna ang mga kamakailang record; huwag munang ipadala ulit', errIdempotencyUnavailable: 'Hindi pa na-save ang entry. Subukan ulit mamaya gamit ang parehong detalye', errInvalidChecks: 'Hindi wasto ang listahan ng tseke. Suriin ang numero, due date, at halaga ng bawat tseke, pagkatapos ay subukan ulit', auditLoadOlder: 'I-load ang mas lumang records', auditTotalCount: 'Kabuuang {n} records', actCapacityExtend: 'Awtomatikong pagpapalawak ng kapasidad', actCapacitySlot: 'Awtomatikong pagdagdag ng statistics slot', actCapacityExtendFailed: 'Nabigo ang pagpapalawak ng kapasidad', actSheetPermanent: 'Pangmatagalang pagpapanatili ng spreadsheet',
+    themeAuto: 'System', themeLight: 'Maliwanag', themeDark: 'Madilim', themeLabel: 'Hitsura',
     appTitle: 'Sistema ng Pamamahala ng Zhenxin Livestock Farm', languageLabel: 'Wika', personalSettings: 'Personal na Settings',
     manualInput: 'Manual na input', feedGroupInfo: 'Detalye ng delivery', feedGroupSpecial: 'Special mix', feedGroupAmount: 'Halaga', opsParams: 'Mga parameter ng operasyon', systemUsage: 'Paggamit ng sistema', hrEmployeeSettings: 'Settings ng empleyado',
     loginSlowHint: 'Nagla-login, maaaring magtagal (ang unang login ay maaaring umabot ng mga 2 minuto). Huwag pindutin ulit o i-refresh ang page',
@@ -4254,11 +4337,15 @@ const ICONS = {
   codes: svgIcon('<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>'),
   discount: svgIcon('<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>'),
   params: svgIcon('<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>'),
+  settle: svgIcon('<path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'),
+  deposit: svgIcon('<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M16 12h.01"/><path d="M3 7l9 6 9-6"/>'),
+  hr: svgIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  overview: svgIcon('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'),
   logs: svgIcon('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>')
 };
 // 按鈕 id -> [圖示, i18n key 或固定文字]
 const TAB_ICONS = {
-  tabOverview: ['dashboard', 'dashOverview'],
+  tabOverview: ['overview', 'dashOverview'],
   tabReport: ['report', 'tabReport'], tabEntry: ['entry', 'tabEntry'],
   tabDashboard: ['dashboard', 'tabDashboard'], tabFinance: ['sales', 'tabFinance'], tabSettings: ['settings', 'tabSettings'],
   subTabReportEgg: ['egg', 'tabStats'], subTabReportLoss: ['loss', 'tabLoss'],
@@ -4271,7 +4358,7 @@ const TAB_ICONS = {
   modeExpense: ['expense', 'expenseLabel'], modeIncome: ['sales', 'incomeLabel'],
   setTabAccounts: ['account', 'setAccounts'], setTabCodes: ['codes', 'setCodes'],
   setTabParams: ['params', 'setParams'],
-  setTabLogs: ['logs', 'setLogs'], finTabSettle: ['sales', 'finSettle'], finTabDeposit: ['sales', 'finDeposit'], finTabHR: ['sales', 'finHR']
+  setTabLogs: ['logs', 'setLogs'], finTabSettle: ['settle', 'finSettle'], finTabDeposit: ['deposit', 'finDeposit'], finTabHR: ['hr', 'finHR']
 };
 const DATA_VALUE_KEYS = {
   '待對帳': 'valPendingRecon', '已支票結清': 'valCheckSettled',
@@ -4807,6 +4894,7 @@ function applyI18n() {
     el.textContent = t(el.dataset.busyKey);
   });
   applyTabIcons();
+  if (typeof zxApplyTheme === 'function') zxApplyTheme();
   document.querySelectorAll('[data-house]').forEach(el => {
     el.textContent = t('house', { n: el.dataset.house });
   });
@@ -6580,6 +6668,27 @@ function wxLocationsSig(params) {
 function wxLocKey(loc) {
   return loc.name + '|' + loc.lat + '|' + loc.lng;
 }
+function wxCondIcon(code) {
+  const c = Number(code);
+  let inner, cls;
+  if (c === 0) { cls='wx-ic-sun'; inner='<circle cx="12" cy="12" r="4" fill="#f59e0b" stroke="none"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="#f59e0b"/>'; }
+  else if (c === 1 || c === 2) { cls='wx-ic-partly'; inner='<circle cx="8" cy="8" r="3" fill="#f59e0b" stroke="none"/><path d="M8 2v1.5M2 8h1.5M4 4l1 1" stroke="#f59e0b"/><path d="M10 20h8a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 8.2 13 3.5 3.5 0 0 0 10 20Z" fill="#cbd5e1" stroke="#94a3b8"/>'; }
+  else if (c === 3) { cls='wx-ic-cloud'; inner='<path d="M7 18h10a4.5 4.5 0 0 0 .7-8.93A6 6 0 0 0 6.2 10 4 4 0 0 0 7 18Z" fill="#cbd5e1" stroke="#94a3b8"/>'; }
+  else if (c === 45 || c === 48) { cls='wx-ic-fog'; inner='<path d="M7 15h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.2 8 3.5 3.5 0 0 0 7 15Z" fill="#e2e8f0" stroke="#94a3b8"/><path d="M5 19h14M7 22h10" stroke="#94a3b8"/>'; }
+  else if (c >= 95) { cls='wx-ic-storm'; inner='<path d="M7 15h10a4.5 4.5 0 0 0 .7-8.93A6 6 0 0 0 6.2 7 4 4 0 0 0 7 15Z" fill="#cbd5e1" stroke="#94a3b8"/><path d="M12 15l-2 4h3l-2 4" fill="#f59e0b" stroke="#d97706"/>'; }
+  else if ((c >= 71 && c <= 77) || c === 85 || c === 86) { cls='wx-ic-snow'; inner='<path d="M7 15h10a4.5 4.5 0 0 0 .7-8.93A6 6 0 0 0 6.2 7 4 4 0 0 0 7 15Z" fill="#e0f2fe" stroke="#7dd3fc"/><path d="M8 19h.01M12 20h.01M16 19h.01M10 22h.01M14 22h.01" stroke="#38bdf8" stroke-width="2.4"/>'; }
+  else { cls='wx-ic-rain'; inner='<path d="M7 15h10a4.5 4.5 0 0 0 .7-8.93A6 6 0 0 0 6.2 7 4 4 0 0 0 7 15Z" fill="#cbd5e1" stroke="#94a3b8"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="#2563eb"/>'; }
+  return '<svg class="wx-cond-ic ' + cls + '" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+}
+function wxAlertIcon(type) {
+  const paths = {
+    gust: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+    rain: '<path d="M7 15h10a4.5 4.5 0 0 0 .7-8.93A6 6 0 0 0 6.2 7 4 4 0 0 0 7 15Z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+    heat: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
+    cold: '<path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-2 3M12 2l2 3M12 22l-2-3M12 22l2-3"/>'
+  };
+  return '<svg class="wx-alert-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[type] || paths.gust) + '</svg>';
+}
 function wxAlertLine(a) {
   let line;
   if (a.type === 'rain') {
@@ -6598,7 +6707,7 @@ function wxAlertLine(a) {
   const actionKey = { gust: 'wxActionGust', rain: 'wxActionRain',
     heat: 'wxActionHeat', cold: 'wxActionCold' }[a.type];
   return '<div class="alert-item' + (a.level === 'red' ? ' bad' : '') +
-    '"><span>' + escapeHtml(t(a.level === 'red'
+    '">' + wxAlertIcon(a.type) + '<span>' + escapeHtml(t(a.level === 'red'
       ? 'wxLevelRed' : 'wxLevelWarn')) + '</span>' +
     '<span>' + escapeHtml(line) + '</span>' +
     '<span>' + escapeHtml(t(actionKey)) + '</span></div>';
@@ -6661,7 +6770,7 @@ function renderWeather() {
       let sumHtml = '';
       if (primaryEntry.data) {
         const cur = primaryEntry.data.current || {};
-        sumHtml += item(primaryEntry.loc.name + ' ' +
+        sumHtml += '<span class="wx-sum-ic">' + wxCondIcon(cur.weather_code) + '</span>' + item(primaryEntry.loc.name + ' ' +
           wxShow(cur.temperature_2m, 1, '°C') + ' ' +
           t(wxCodeKey(cur.weather_code))) + sep +
           item(wxDirText(cur.wind_direction_10m, false) + ' ' +
@@ -6720,7 +6829,7 @@ function renderWeather() {
     } else {
       const cur0 = entry.data.current || {};
       sumCls = hasRed ? ' bad' : entry.alerts.length ? ' warn' : '';
-      sumHtml = '<span class="wx-loc-sum-temp">' +
+      sumHtml = wxCondIcon(cur0.weather_code) + '<span class="wx-loc-sum-temp">' +
         escapeHtml(wxShow(cur0.temperature_2m, 1, '°C')) + ' ' +
         escapeHtml(t(wxCodeKey(cur0.weather_code))) + '</span>' +
         '<span class="wx-loc-sum-alert">' +
@@ -18294,6 +18403,40 @@ function renderPayroll() {
     }
   };
 }
+
+// ===== v334 深色模式（淺色/深色/跟隨系統）=====
+function zxThemePref() { try { return localStorage.getItem('zx_theme') || 'auto'; } catch (e) { return 'auto'; } }
+function zxApplyTheme() {
+  const pref = zxThemePref();
+  const dark = pref === 'dark' || (pref === 'auto' && window.matchMedia &&
+    matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.themePref = pref;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', dark ? '#0c2e1a' : '#166534');
+  const btn = $('themeBtn');
+  if (btn) {
+    const icon = pref === 'dark' ? '☾' : pref === 'light' ? '☀' : '◐';
+    const key = pref === 'dark' ? 'themeDark' : pref === 'light' ? 'themeLight' : 'themeAuto';
+    btn.textContent = icon + ' ' + t(key);
+    btn.setAttribute('aria-label', t('themeLabel') + '：' + t(key));
+    btn.title = t('themeLabel');
+  }
+}
+(function initTheme() {
+  const btn = $('themeBtn');
+  if (btn) btn.addEventListener('click', () => {
+    const order = ['auto', 'light', 'dark'];
+    const next = order[(order.indexOf(zxThemePref()) + 1) % 3];
+    try { localStorage.setItem('zx_theme', next); } catch (e) {}
+    zxApplyTheme();
+  });
+  if (window.matchMedia) {
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', zxApplyTheme);
+  }
+  zxApplyTheme();
+})();
 </script>
 </body>
 </html>
