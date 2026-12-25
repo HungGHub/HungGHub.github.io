@@ -1158,12 +1158,12 @@
   /* 報表 */
   .rpt-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .rpt-head h2{margin:0;word-break:keep-all;flex:1 1 auto;min-width:0}
-  /* 展開鈕比照 .collapse-toggle：固定內容寬度，覆寫全站 secondary 的 width:100%/margin-top，避免 flex 內溢出 */
-  .rpt-toggle{flex:none;width:auto;margin-top:0;min-height:48px;padding:8px 18px;border-radius:999px;white-space:nowrap}
+  /* 報表展開鈕直接用 .collapse-toggle（勿加 secondary：button.secondary 的 width:100% 優先級高於單一 class，會蓋住標題） */
+  .rpt-head .collapse-toggle{flex:0 0 auto;min-height:48px}
   .rpt-controls{display:grid;gap:10px;margin:12px 0}
   .rpt-controls .field input,.rpt-controls .field select{width:100%;min-height:56px;font-size:17px;box-sizing:border-box}
   .rpt-actions{display:flex;gap:10px;margin:10px 0}
-  .rpt-actions button{flex:1 1 0;min-width:0;width:auto;margin-top:0;min-height:52px;white-space:normal;overflow-wrap:anywhere}
+  .rpt-actions button.secondary{flex:1 1 0;min-width:0;width:auto;margin-top:0;min-height:52px;white-space:normal;overflow-wrap:anywhere}
   .rpt-line{display:flex;justify-content:space-between;gap:14px;padding:5px 0;font-size:16px}
   .rpt-line span{word-break:keep-all;color:var(--muted)}
   .rpt-line strong{text-align:right;overflow-wrap:anywhere}
@@ -2378,7 +2378,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v340';
+const APP_VERSION = 'v341';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v57-reports';
 let apiBuildSeen = '';
 
@@ -18614,7 +18614,7 @@ function renderReports() {
   box.innerHTML = REPORT_DEFS.filter(d => reportAllowed(d.type)).map(d => {
     const st = rptState(d.type);
     return '<div class="card rpt-card"><div class="rpt-head"><h2>' +
-      escapeHtml(t(d.titleKey)) + '</h2><button type="button" class="secondary rpt-toggle" data-rpt-toggle="' +
+      escapeHtml(t(d.titleKey)) + '</h2><button type="button" class="collapse-toggle" data-rpt-toggle="' +
       d.type + '">' + (st.open ? '▾ ' + escapeHtml(t('wxCollapse')) : '▸ ' + escapeHtml(t('wxExpand'))) +
       '</button></div>' +
       (st.open ? '<div class="rpt-controls">' + rptControls(d.type, st.vals) +
