@@ -783,7 +783,8 @@
     gap: 10px; margin-top: 5px; min-width: 0;
   }
   .wx-wind-row .wx-wind-label {
-    font-size: 15px; color: var(--muted); min-width: 0; overflow-wrap: anywhere;
+    font-size: 15px; color: var(--muted); min-width: 0;
+    overflow-wrap: break-word; word-break: keep-all; flex: 0 1 auto;
   }
   .wx-wind-row .wx-wind-value {
     font-size: clamp(18px, 5vw, 22px); font-weight: 800;
@@ -888,7 +889,7 @@
   .wx-summary .wx-sum-item {
     font-weight: 700;
     min-width: 0; max-width: 100%; overflow-wrap: anywhere;
-    word-break: break-word;
+    word-break: keep-all;
   }
   .wx-summary .wx-sum-sep { color: var(--muted); margin: 0 6px; }
   /* 收合摘要第二列：更新時間／離線提示各占一列，不與摘要擠同一行 */
@@ -2250,7 +2251,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v332';
+const APP_VERSION = 'v333';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v56-weather-locations';
 let apiBuildSeen = '';
 
@@ -2458,7 +2459,7 @@ const I18N = {
     wxTemp: "目前溫度",
     wxApparent: "體感溫度",
     wxHumidity: "相對濕度",
-    wxWind: "風速",
+    wxWind: "平均風",
     wxWindDir: "風向",
     wxMainWindDir: "主要風向",
     wxBeaufort: "{n}級",
@@ -2766,7 +2767,7 @@ const I18N = {
     wxTemp: "Nhiệt độ hiện tại",
     wxApparent: "Nhiệt độ cảm nhận",
     wxHumidity: "Độ ẩm tương đối",
-    wxWind: "Tốc độ gió",
+    wxWind: "Gió trung bình",
     wxWindDir: "Hướng gió",
     wxMainWindDir: "Hướng gió chính",
     wxBeaufort: "cấp {n}",
@@ -3075,7 +3076,7 @@ const I18N = {
     wxTemp: "Suhu saat ini",
     wxApparent: "Suhu terasa",
     wxHumidity: "Kelembapan relatif",
-    wxWind: "Kecepatan angin",
+    wxWind: "Angin rata-rata",
     wxWindDir: "Arah angin",
     wxMainWindDir: "Arah angin utama",
     wxBeaufort: "skala {n}",
@@ -3384,7 +3385,7 @@ const I18N = {
     wxTemp: "Temperature",
     wxApparent: "Feels like",
     wxHumidity: "Relative humidity",
-    wxWind: "Wind speed",
+    wxWind: "Average wind",
     wxWindDir: "Wind direction",
     wxMainWindDir: "Main wind direction",
     wxBeaufort: "Beaufort {n}",
@@ -3692,7 +3693,7 @@ const I18N = {
     wxTemp: "อุณหภูมิปัจจุบัน",
     wxApparent: "อุณหภูมิที่รู้สึก",
     wxHumidity: "ความชื้นสัมพัทธ์",
-    wxWind: "ความเร็วลม",
+    wxWind: "ลมเฉลี่ย",
     wxWindDir: "ทิศทางลม",
     wxMainWindDir: "ทิศทางลมหลัก",
     wxBeaufort: "ระดับ {n}",
@@ -4001,7 +4002,7 @@ const I18N = {
     wxTemp: "Temperatura ngayon",
     wxApparent: "Nararamdamang temperatura",
     wxHumidity: "Relatibong halumigmig",
-    wxWind: "Bilis ng hangin",
+    wxWind: "Karaniwang hangin",
     wxWindDir: "Direksyon ng hangin",
     wxMainWindDir: "Pangunahing direksyon ng hangin",
     wxBeaufort: "antas {n}",
@@ -6664,7 +6665,7 @@ function renderWeather() {
           wxShow(cur.temperature_2m, 1, '°C') + ' ' +
           t(wxCodeKey(cur.weather_code))) + sep +
           item(wxDirText(cur.wind_direction_10m, false) + ' ' +
-            wxWindShow(cur.wind_speed_10m)) + sep +
+            t('wxWind') + ' ' + wxWindShow(cur.wind_speed_10m)) + sep +
           item(t('wxGust') + ' ' + wxWindShow(cur.wind_gusts_10m)) + sep;
       } else {
         sumHtml += item(primaryEntry.loc.name + ' ' +
