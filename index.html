@@ -2377,7 +2377,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v338';
+const APP_VERSION = 'v339';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v57-reports';
 let apiBuildSeen = '';
 
@@ -6352,6 +6352,30 @@ async function doDeleteTransfer(id, btn) {
     syncTransferFormUi();
   }
 }
+
+// ---------- 報表定義（須在統計/權限判斷之前宣告：初始化 showReport
+// 即呼叫 tabAllowed/applyStatPermissions，const 若宣告在檔尾會 TDZ
+// ReferenceError 中斷初始化造成空白頁，v338 事故） ----------
+const REPORT_DEFS = [
+  { type: 'monthly', titleKey: 'rptMonthly', noteKey: 'rptNoteMonthly' },
+  { type: 'egg', titleKey: 'rptEgg', noteKey: 'rptNoteEgg' },
+  { type: 'sales', titleKey: 'rptSales', noteKey: 'rptNoteSales' },
+  { type: 'feed', titleKey: 'rptFeed', noteKey: 'rptNoteFeed' },
+  { type: 'misc', titleKey: 'rptMisc', noteKey: 'rptNoteMisc' },
+  { type: 'hr', titleKey: 'rptHr', noteKey: 'rptNoteHr' },
+  { type: 'batch', titleKey: 'rptBatch', noteKey: 'rptNoteBatch' }
+];
+const reportState = {};
+function reportAllowed(type) {
+  if (type === 'monthly' || type === 'egg') return can('dashboard', 'stats');
+  if (type === 'sales') return can('finance', 'settle') || can('dashboard', 'salesStats');
+  if (type === 'feed') return can('dashboard', 'feedStats');
+  if (type === 'misc') return can('dashboard', 'expenseStats');
+  if (type === 'hr') return can('finance', 'hr');
+  if (type === 'batch') return can('entry', 'batch') || can('dashboard', 'stats');
+  return false;
+}
+function reportsAllowed() { return REPORT_DEFS.some(d => reportAllowed(d.type)); }
 
 // ---------- 綜合統計 ----------
 const STAT_PAGES = [
@@ -18529,26 +18553,6 @@ function zxApplyTheme() {
   }
 }
 // ---------- 報表（統計子頁；資料由 getReport 依權限回傳） ----------
-const REPORT_DEFS = [
-  { type: 'monthly', titleKey: 'rptMonthly', noteKey: 'rptNoteMonthly' },
-  { type: 'egg', titleKey: 'rptEgg', noteKey: 'rptNoteEgg' },
-  { type: 'sales', titleKey: 'rptSales', noteKey: 'rptNoteSales' },
-  { type: 'feed', titleKey: 'rptFeed', noteKey: 'rptNoteFeed' },
-  { type: 'misc', titleKey: 'rptMisc', noteKey: 'rptNoteMisc' },
-  { type: 'hr', titleKey: 'rptHr', noteKey: 'rptNoteHr' },
-  { type: 'batch', titleKey: 'rptBatch', noteKey: 'rptNoteBatch' }
-];
-const reportState = {};
-function reportAllowed(type) {
-  if (type === 'monthly' || type === 'egg') return can('dashboard', 'stats');
-  if (type === 'sales') return can('finance', 'settle') || can('dashboard', 'salesStats');
-  if (type === 'feed') return can('dashboard', 'feedStats');
-  if (type === 'misc') return can('dashboard', 'expenseStats');
-  if (type === 'hr') return can('finance', 'hr');
-  if (type === 'batch') return can('entry', 'batch') || can('dashboard', 'stats');
-  return false;
-}
-function reportsAllowed() { return REPORT_DEFS.some(d => reportAllowed(d.type)); }
 function rptToday() {
   const d = new Date();
   return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') +
