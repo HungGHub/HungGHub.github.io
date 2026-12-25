@@ -1,19 +1,37 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v346，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v347，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v346';
+const CACHE_NAME = 'zx-farm-v347';
 const CACHE_PREFIX = 'zx-farm-v';
-// 自架 OCR（v346）：./ocr/ 下 SDK/wasm/模型共約 76MB，不進
-// CORE_SHELL（首次安裝不下載大檔，維持省流量不預載邏輯）；
-// 首次使用時 runtime cache-first 存入獨立快取，app 換版
-// （CACHE_NAME 變更）不清它，離線辨識與省流量不受換版影響。
-// 更新 ocr/ 檔案時必須同步 bump OCR_CACHE_NAME，舊快取於
-// activate 清除、首次使用重新下載（見 ocr/README.md）。
+// 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
+// （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
+// 的 ./ocr/ 檔案手機不會去抓。資產本體存 Neon 物件儲存
+// zx-documents bucket 的 ocr-v1/ 前綴，由自家 Worker
+// GET /ocr/* 白名單逐檔供應；前端以 API origin 載入
+// （index.html 的 DOC_OCR_BASE = new URL(API_URL).origin + '/ocr/'）。
+// SDK/wasm/模型共約 76MB，不進 CORE_SHELL（首次安裝不下載
+// 大檔，維持省流量不預載邏輯）；首次使用時 runtime cache-first
+// 存入獨立快取，app 換版（CACHE_NAME 變更）不清它，離線辨識
+// 與省流量不受換版影響。
+// 更新資產時三件事必須同步（見 ocr/README.md「更新方式」）：
+// (1) 新資產上傳 Neon 新前綴版號（如 ocr-v2/），不要原地覆寫
+//     ocr-v1/（回應為 immutable 長快取，覆寫會讓非 SW 路徑的
+//     瀏覽器續用舊 HTTP 快取）；
+// (2) Worker /ocr/* 白名單同步改指新前綴；
+// (3) bump 下方 OCR_CACHE_NAME，舊快取於 activate 清除、首次
+//     使用重新下載。只改 repo ocr/ 母本不會更新手機上的資產。
 // 前綴 zx-farm-ocr- 不被 CACHE_PREFIX（zx-farm-v）命中。
 const OCR_CACHE_NAME = 'zx-farm-ocr-v1';
 const OCR_CACHE_PREFIX = 'zx-farm-ocr-';
+// 已知 API host 清單：OCR 資產與 API 都由自家 Worker 供應，
+// 以「hostname 在清單內 + pathname 以 /ocr/ 開頭」判定 OCR
+// 資產（不只看 pathname，避免同路徑的其他來源被誤快取）。
+// 日後更換 API 網域時必須同步：本清單、index.html 的 API_URL
+// 與 CSP 放行的 Worker origin；漏改本清單的後果是 OCR 不再
+// 進 SW 快取（功能仍可用，但每次重下載、離線不可辨識）。
+const API_HOSTS = ['zx-farm-api.h-kuofeng.workers.dev'];
 // 核心 shell 缺一不可；圖示等非核心資源失敗不讓 install 整體失敗（F-05）
 const CORE_SHELL = ['./', './index.html', './i18n.js', './manifest.json'];
 const OPTIONAL_SHELL = ['./icon.svg', './icon-192.png', './icon-512.png'];
@@ -48,10 +66,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   // API（Apps Script / Workers）與天氣（Open-Meteo）不快取：一律走網路
   // （network-only），天氣不顯示上一輪快取卻標示剛更新
-  const isOcrAsset = url.hostname === 'zx-farm-api.h-kuofeng.workers.dev' &&
+  const isOcrAsset = API_HOSTS.includes(url.hostname) &&
     url.pathname.startsWith('/ocr/');
   if (!isOcrAsset && (url.hostname.endsWith('script.google.com') ||
-      url.hostname === 'zx-farm-api.h-kuofeng.workers.dev' ||
+      API_HOSTS.includes(url.hostname) ||
       url.hostname === 'api.open-meteo.com' ||
       event.request.method !== 'GET')) {
     return;
