@@ -7,7 +7,7 @@
      style-src 需 'unsafe-inline'（殘餘風險：若已有 XSS 注入點，inline
      仍可執行；防線靠全頁 escapeHtml）。connect-src 含 Apps Script 的
      zx-farm-api.h-kuofeng.workers.dev（Neon 後端）與天氣
-     api.open-meteo.com，img-src 另含 tile.openstreetmap.org 供地圖點選圖磚（免費無金鑰）；script.google.com 與其 302 轉址
+     api.open-meteo.com，img-src 另含 tile.openstreetmap.org（街道圖）與 server.arcgisonline.com（Esri 衛星影像）供地圖點選圖磚（免費無金鑰）；script.google.com 與其 302 轉址
      script.googleusercontent.com 僅供 ?api=old 緊急回退，穩定後移除。frame-ancestors 在 meta CSP 無效
      （僅 HTTP 標頭有效），GitHub Pages 無法設標頭，故不列；
      改以下方 frame-busting script 防 iframe 嵌入（clickjacking）。
@@ -15,7 +15,7 @@
      會以字串求值初始化（v269 實機錯誤確認），缺了 OCR 必失敗；
      已有 'unsafe-inline'，邊際風險有限，防線仍靠全頁 escapeHtml。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -834,6 +834,10 @@
   .wx-map-marker::before { content:''; position:absolute; left:50%; top:0; width:24px; height:24px; margin-left:-13px; background:#dc2626; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.4); }
   .wx-map-zoom { position:absolute; right:12px; top:12px; z-index:4; display:flex; flex-direction:column; gap:8px; }
   .wx-map-zoom button { width:48px; height:48px; min-height:48px; max-height:48px; box-sizing:border-box; padding:0; margin:0; line-height:1; font-size:22px; font-weight:800; border-radius:12px; border:1.5px solid var(--border); background:#fff; color:var(--green-dark); }
+  .wx-map-layer { position:absolute; left:12px; top:12px; z-index:4; display:flex; border-radius:12px; overflow:hidden; border:1.5px solid var(--border); background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.18); }
+  .wx-map-layer button { min-width:64px; height:48px; min-height:48px; max-height:48px; box-sizing:border-box; padding:0 12px; margin:0; line-height:1.2; font-size:16px; font-weight:800; border:none; border-radius:0; background:#fff; color:var(--green-dark); white-space:nowrap; }
+  .wx-map-layer button + button { border-left:1.5px solid var(--border); }
+  .wx-map-layer button.active { background:var(--green); color:#fff; }
   .wx-map-attr { position:absolute; right:8px; bottom:6px; z-index:4; font-size:12px; background:rgba(255,255,255,.85); padding:2px 6px; border-radius:6px; color:#374151; }
   .wx-map-fail { position:absolute; left:14px; right:14px; top:14px; z-index:5; background:var(--error-bg); color:var(--error-text); border:1.5px solid #dc2626; border-radius:12px; padding:12px; font-size:16px; font-weight:700; }
   .wx-map-coords { padding:12px 14px 0; font-size:18px; font-weight:800; color:var(--green-dark); overflow-wrap:anywhere; }
@@ -2244,7 +2248,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v329';
+const APP_VERSION = 'v330';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v56-weather-locations';
 let apiBuildSeen = '';
 
@@ -2513,6 +2517,7 @@ const I18N = {
     wxPickOnMap: "用地圖點選", wxMapTitle: "地圖點選「{name}」",
     wxMapHint: "點地圖或拖曳標記選位置，可拖曳平移、雙指或按鈕縮放。",
     wxMapFailed: "地圖載入失敗，請檢查連線，或取消後手動輸入經緯度。",
+    wxMapStreet: "街道", wxMapSatellite: "衛星", wxMapSatFailed: "衛星影像載入失敗，請切回街道圖或檢查連線。",
     wxMapConfirm: "確定", wxMapSaveHint: "確定後只填入欄位，仍需按「儲存天氣警示」才會儲存。",
     wxPrimary: "主要",
     wxVisible: "顯示",
@@ -2820,6 +2825,7 @@ const I18N = {
     wxPickOnMap: "Chọn trên bản đồ", wxMapTitle: "Chọn trên bản đồ: {name}",
     wxMapHint: "Chạm bản đồ hoặc kéo dấu để chọn vị trí. Kéo để di chuyển, chụm hoặc dùng nút để thu phóng.",
     wxMapFailed: "Không tải được bản đồ. Kiểm tra kết nối hoặc hủy và nhập tọa độ thủ công.",
+    wxMapStreet: "Đường phố", wxMapSatellite: "Vệ tinh", wxMapSatFailed: "Không tải được ảnh vệ tinh. Hãy chuyển về bản đồ đường phố hoặc kiểm tra kết nối.",
     wxMapConfirm: "Xác nhận", wxMapSaveHint: "Xác nhận chỉ điền vào ô; vẫn cần nhấn Lưu cảnh báo thời tiết để lưu.",
     wxPrimary: "Chính",
     wxVisible: "Hiển thị",
@@ -3128,6 +3134,7 @@ const I18N = {
     wxPickOnMap: "Pilih di Peta", wxMapTitle: "Pilih di Peta: {name}",
     wxMapHint: "Ketuk peta atau seret penanda untuk memilih lokasi. Seret untuk menggeser, cubit atau tombol untuk zoom.",
     wxMapFailed: "Peta gagal dimuat. Periksa koneksi atau batalkan dan isi koordinat manual.",
+    wxMapStreet: "Jalan", wxMapSatellite: "Satelit", wxMapSatFailed: "Citra satelit gagal dimuat. Beralih ke peta jalan atau periksa koneksi.",
     wxMapConfirm: "Konfirmasi", wxMapSaveHint: "Konfirmasi hanya mengisi kolom; tetap tekan Simpan Peringatan Cuaca untuk menyimpan.",
     wxPrimary: "Utama",
     wxVisible: "Tampil",
@@ -3436,6 +3443,7 @@ const I18N = {
     wxPickOnMap: "Pick on Map", wxMapTitle: "Pick on Map: {name}",
     wxMapHint: "Tap the map or drag the marker to choose a location. Drag to pan; pinch or use buttons to zoom.",
     wxMapFailed: "Map failed to load. Check your connection, or cancel and enter coordinates manually.",
+    wxMapStreet: "Streets", wxMapSatellite: "Satellite", wxMapSatFailed: "Satellite imagery failed to load. Switch back to streets or check your connection.",
     wxMapConfirm: "Confirm", wxMapSaveHint: "Confirm only fills the fields; still tap Save Weather Alerts to save.",
     wxPrimary: "Primary",
     wxVisible: "Shown",
@@ -3743,6 +3751,7 @@ const I18N = {
     wxPickOnMap: "เลือกบนแผนที่", wxMapTitle: "เลือกบนแผนที่: {name}",
     wxMapHint: "แตะแผนที่หรือลากหมุดเพื่อเลือกตำแหน่ง ลากเพื่อเลื่อน บีบนิ้วหรือใช้ปุ่มเพื่อซูม",
     wxMapFailed: "โหลดแผนที่ไม่สำเร็จ ตรวจสอบการเชื่อมต่อ หรือยกเลิกแล้วกรอกพิกัดเอง",
+    wxMapStreet: "ถนน", wxMapSatellite: "ดาวเทียม", wxMapSatFailed: "โหลดภาพดาวเทียมไม่สำเร็จ โปรดสลับกลับไปแผนที่ถนนหรือตรวจสอบการเชื่อมต่อ",
     wxMapConfirm: "ยืนยัน", wxMapSaveHint: "ยืนยันจะเติมในช่องเท่านั้น ยังต้องกดบันทึกการแจ้งเตือนอากาศเพื่อบันทึก",
     wxPrimary: "หลัก",
     wxVisible: "แสดง",
@@ -4051,6 +4060,7 @@ const I18N = {
     wxPickOnMap: "Piliin sa Mapa", wxMapTitle: "Piliin sa Mapa: {name}",
     wxMapHint: "I-tap ang mapa o i-drag ang marker para pumili ng lokasyon. I-drag para mag-pan; i-pinch o gamitin ang buttons para mag-zoom.",
     wxMapFailed: "Hindi na-load ang mapa. Suriin ang koneksyon o kanselahin at manu-manong ilagay ang coordinates.",
+    wxMapStreet: "Kalye", wxMapSatellite: "Satellite", wxMapSatFailed: "Hindi na-load ang satellite imagery. Bumalik sa mapa ng kalye o suriin ang koneksyon.",
     wxMapConfirm: "Kumpirmahin", wxMapSaveHint: "Ang kumpirmahin ay pupuno lang sa fields; pindutin pa rin ang I-save ang Weather Alerts para ma-save.",
     wxPrimary: "Pangunahin",
     wxVisible: "Ipinapakita",
@@ -7175,6 +7185,19 @@ function wxMapValidCoords(lat, lng) {
     lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 &&
     !(lat === 0 && lng === 0);
 }
+// 圖磚 URL：街道 OSM 為 z/x/y；衛星 Esri World Imagery 為 z/y/x（順序相反，勿混）
+function wxMapTileUrl(layer, zoom, tx, ty) {
+  if (layer === 'satellite') {
+    return 'https://server.arcgisonline.com/ArcGIS/rest/services/' +
+      'World_Imagery/MapServer/tile/' + zoom + '/' + ty + '/' + tx;
+  }
+  return 'https://tile.openstreetmap.org/' + zoom + '/' + tx + '/' + ty + '.png';
+}
+function wxMapAttribution(layer) {
+  return layer === 'satellite'
+    ? 'Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community'
+    : '© OpenStreetMap contributors';
+}
 function openWxMapPicker(index) {
   if (!wxLocationsDraft || !wxLocationsDraft[index]) return;
   const loc = wxLocationsDraft[index];
@@ -7187,10 +7210,16 @@ function openWxMapPicker(index) {
     if (primary) { lat = Number(primary.lat); lng = Number(primary.lng); }
     else { lat = 23.7; lng = 120.9; zoom = 8; }
   }
+  let savedLayer = 'street';
+  try {
+    if (localStorage.getItem('wxMapLayer') === 'satellite') {
+      savedLayer = 'satellite';
+    }
+  } catch (e) { /* localStorage 不可用時預設街道圖 */ }
   const state = {
     center: { lat: lat, lng: lng },
     marker: { lat: lat, lng: lng },
-    zoom: zoom, index: index
+    zoom: zoom, index: index, layer: savedLayer
   };
   const savedScrollY = window.scrollY || 0;
   const prevOverflow = document.body.style.overflow;
@@ -7204,10 +7233,15 @@ function openWxMapPicker(index) {
     escapeHtml(t('wxMapTitle', { name: name })) + '</h2></div>' +
     '<div class="wx-map-hint">' + escapeHtml(t('wxMapHint')) + '</div>' +
     '<div class="wx-map-box" id="wxMapBox">' +
+    '<div class="wx-map-layer" role="group">' +
+    '<button type="button" id="wxMapLayerStreet">' +
+    escapeHtml(t('wxMapStreet')) + '</button>' +
+    '<button type="button" id="wxMapLayerSatellite">' +
+    escapeHtml(t('wxMapSatellite')) + '</button></div>' +
     '<div class="wx-map-zoom">' +
     '<button type="button" id="wxMapZoomIn" aria-label="+">+</button>' +
     '<button type="button" id="wxMapZoomOut" aria-label="−">−</button></div>' +
-    '<div class="wx-map-attr">© OpenStreetMap contributors</div>' +
+    '<div class="wx-map-attr" id="wxMapAttr"></div>' +
     '</div>' +
     '<div class="wx-map-coords" id="wxMapCoords"></div>' +
     '<div class="wx-map-savehint">' + escapeHtml(t('wxMapSaveHint')) +
@@ -7220,18 +7254,50 @@ function openWxMapPicker(index) {
   document.body.appendChild(overlay);
   const box = overlay.querySelector('#wxMapBox');
   const coordsEl = overlay.querySelector('#wxMapCoords');
-  let tileLoaded = 0, tileErrors = 0, failShown = false;
-  const failTimer = setTimeout(() => {
-    if (!tileLoaded) showFail();
-  }, 8000);
+  let tileLoaded = 0, tileErrors = 0, failShown = false, failTimer = null;
+  function armFailTimer() {
+    clearTimeout(failTimer);
+    failTimer = setTimeout(() => { if (!tileLoaded) showFail(); }, 8000);
+  }
   function showFail() {
     if (failShown) return;
     failShown = true;
     const fail = document.createElement('div');
     fail.className = 'wx-map-fail';
-    fail.textContent = t('wxMapFailed');
+    fail.textContent = state.layer === 'satellite'
+      ? t('wxMapSatFailed') : t('wxMapFailed');
     box.appendChild(fail);
   }
+  function syncLayerUi() {
+    const streetBtn = overlay.querySelector('#wxMapLayerStreet');
+    const satBtn = overlay.querySelector('#wxMapLayerSatellite');
+    const isSat = state.layer === 'satellite';
+    streetBtn.classList.toggle('active', !isSat);
+    satBtn.classList.toggle('active', isSat);
+    streetBtn.setAttribute('aria-pressed', String(!isSat));
+    satBtn.setAttribute('aria-pressed', String(isSat));
+    streetBtn.textContent = (isSat ? '' : '✓ ') + t('wxMapStreet');
+    satBtn.textContent = (isSat ? '✓ ' : '') + t('wxMapSatellite');
+    overlay.querySelector('#wxMapAttr').textContent =
+      wxMapAttribution(state.layer);
+  }
+  function setLayer(layer) {
+    if (layer === state.layer) return;
+    // 只換圖磚來源：中心、縮放、標記與已選座標全部不動
+    state.layer = layer;
+    try { localStorage.setItem('wxMapLayer', layer); } catch (e) {}
+    tileLoaded = 0; tileErrors = 0; failShown = false;
+    box.querySelectorAll('.wx-map-fail').forEach(el => el.remove());
+    syncLayerUi();
+    armFailTimer();
+    renderMap();
+  }
+  overlay.querySelector('#wxMapLayerStreet').addEventListener('click',
+    () => setLayer('street'));
+  overlay.querySelector('#wxMapLayerSatellite').addEventListener('click',
+    () => setLayer('satellite'));
+  syncLayerUi();
+  armFailTimer();
   function fmtCoord(v) { return Number(v).toFixed(7); }
   function renderMap() {
     const w = box.clientWidth, h = box.clientHeight;
@@ -7256,8 +7322,8 @@ function openWxMapPicker(index) {
           tileErrors++;
           if (!tileLoaded && tileErrors >= 3) showFail();
         };
-        img.src = 'https://tile.openstreetmap.org/' + state.zoom + '/' +
-          (((tx % n) + n) % n) + '/' + ty + '.png';
+        img.src = wxMapTileUrl(state.layer, state.zoom,
+          ((tx % n) + n) % n, ty);
         box.insertBefore(img, box.firstChild);
       }
     }
@@ -7311,7 +7377,7 @@ function openWxMapPicker(index) {
     return { x: m.x - (c.x - w / 2), y: m.y - (c.y - h / 2) };
   }
   box.addEventListener('pointerdown', e => {
-    if (e.target.closest('.wx-map-zoom')) return;
+    if (e.target.closest('.wx-map-zoom,.wx-map-layer')) return;
     box.setPointerCapture(e.pointerId);
     const pos = relPos(e);
     pointers.set(e.pointerId, pos);
