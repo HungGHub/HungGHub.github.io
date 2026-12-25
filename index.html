@@ -7,7 +7,7 @@
      style-src 需 'unsafe-inline'（殘餘風險：若已有 XSS 注入點，inline
      仍可執行；防線靠全頁 escapeHtml）。connect-src 含 Apps Script 的
      zx-farm-api.h-kuofeng.workers.dev（Neon 後端）與天氣
-     api.open-meteo.com，img-src 另含 tile.openstreetmap.org（街道圖）與 server.arcgisonline.com（Esri 衛星影像）供地圖點選圖磚（免費無金鑰）；script.google.com 與其 302 轉址
+     api.open-meteo.com，img-src 另含 tile.openstreetmap.org（街道圖）、wmts.nlsc.gov.tw（國土測繪正射影像，台灣衛星圖）與 server.arcgisonline.com（Esri 衛星影像，台灣以外備援）供地圖點選圖磚（免費無金鑰）；script.google.com 與其 302 轉址
      script.googleusercontent.com 僅供 ?api=old 緊急回退，穩定後移除。frame-ancestors 在 meta CSP 無效
      （僅 HTTP 標頭有效），GitHub Pages 無法設標頭，故不列；
      改以下方 frame-busting script 防 iframe 嵌入（clickjacking）。
@@ -15,7 +15,7 @@
      會以字串求值初始化（v269 實機錯誤確認），缺了 OCR 必失敗；
      已有 'unsafe-inline'，邊際風險有限，防線仍靠全頁 escapeHtml。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com https://cdn.jsdelivr.net https://paddle-model-ecology.bj.bcebos.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -833,6 +833,8 @@
   .wx-map-marker { position:absolute; width:34px; height:34px; margin:-32px 0 0 -17px; pointer-events:none; z-index:3; }
   .wx-map-marker::before { content:''; position:absolute; left:50%; top:0; width:24px; height:24px; margin-left:-13px; background:#dc2626; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.4); }
   .wx-map-zoom { position:absolute; right:12px; top:12px; z-index:4; display:flex; flex-direction:column; gap:8px; }
+  .wx-map-zoom button:disabled { opacity:.45; }
+  .wx-map-maxzoom { position:absolute; right:12px; top:116px; z-index:4; font-size:13px; font-weight:700; background:rgba(255,255,255,.9); color:var(--green-dark); border:1.5px solid var(--border); border-radius:8px; padding:3px 8px; }
   .wx-map-zoom button { width:48px; height:48px; min-height:48px; max-height:48px; box-sizing:border-box; padding:0; margin:0; line-height:1; font-size:22px; font-weight:800; border-radius:12px; border:1.5px solid var(--border); background:#fff; color:var(--green-dark); }
   .wx-map-layer { position:absolute; left:12px; top:12px; z-index:4; display:flex; border-radius:12px; overflow:hidden; border:1.5px solid var(--border); background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.18); }
   .wx-map-layer button { min-width:64px; height:48px; min-height:48px; max-height:48px; box-sizing:border-box; padding:0 12px; margin:0; line-height:1.2; font-size:16px; font-weight:800; border:none; border-radius:0; background:#fff; color:var(--green-dark); white-space:nowrap; }
@@ -2248,7 +2250,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v330';
+const APP_VERSION = 'v331';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v56-weather-locations';
 let apiBuildSeen = '';
 
@@ -2517,7 +2519,7 @@ const I18N = {
     wxPickOnMap: "用地圖點選", wxMapTitle: "地圖點選「{name}」",
     wxMapHint: "點地圖或拖曳標記選位置，可拖曳平移、雙指或按鈕縮放。",
     wxMapFailed: "地圖載入失敗，請檢查連線，或取消後手動輸入經緯度。",
-    wxMapStreet: "街道", wxMapSatellite: "衛星", wxMapSatFailed: "衛星影像載入失敗，請切回街道圖或檢查連線。",
+    wxMapStreet: "街道", wxMapSatellite: "衛星", wxMapSatFailed: "衛星影像載入失敗，請切回街道圖或檢查連線。", wxMapMaxZoom: "已放到最大",
     wxMapConfirm: "確定", wxMapSaveHint: "確定後只填入欄位，仍需按「儲存天氣警示」才會儲存。",
     wxPrimary: "主要",
     wxVisible: "顯示",
@@ -2825,7 +2827,7 @@ const I18N = {
     wxPickOnMap: "Chọn trên bản đồ", wxMapTitle: "Chọn trên bản đồ: {name}",
     wxMapHint: "Chạm bản đồ hoặc kéo dấu để chọn vị trí. Kéo để di chuyển, chụm hoặc dùng nút để thu phóng.",
     wxMapFailed: "Không tải được bản đồ. Kiểm tra kết nối hoặc hủy và nhập tọa độ thủ công.",
-    wxMapStreet: "Đường phố", wxMapSatellite: "Vệ tinh", wxMapSatFailed: "Không tải được ảnh vệ tinh. Hãy chuyển về bản đồ đường phố hoặc kiểm tra kết nối.",
+    wxMapStreet: "Đường phố", wxMapSatellite: "Vệ tinh", wxMapSatFailed: "Không tải được ảnh vệ tinh. Hãy chuyển về bản đồ đường phố hoặc kiểm tra kết nối.", wxMapMaxZoom: "Đã phóng tối đa",
     wxMapConfirm: "Xác nhận", wxMapSaveHint: "Xác nhận chỉ điền vào ô; vẫn cần nhấn Lưu cảnh báo thời tiết để lưu.",
     wxPrimary: "Chính",
     wxVisible: "Hiển thị",
@@ -3134,7 +3136,7 @@ const I18N = {
     wxPickOnMap: "Pilih di Peta", wxMapTitle: "Pilih di Peta: {name}",
     wxMapHint: "Ketuk peta atau seret penanda untuk memilih lokasi. Seret untuk menggeser, cubit atau tombol untuk zoom.",
     wxMapFailed: "Peta gagal dimuat. Periksa koneksi atau batalkan dan isi koordinat manual.",
-    wxMapStreet: "Jalan", wxMapSatellite: "Satelit", wxMapSatFailed: "Citra satelit gagal dimuat. Beralih ke peta jalan atau periksa koneksi.",
+    wxMapStreet: "Jalan", wxMapSatellite: "Satelit", wxMapSatFailed: "Citra satelit gagal dimuat. Beralih ke peta jalan atau periksa koneksi.", wxMapMaxZoom: "Zoom maksimum",
     wxMapConfirm: "Konfirmasi", wxMapSaveHint: "Konfirmasi hanya mengisi kolom; tetap tekan Simpan Peringatan Cuaca untuk menyimpan.",
     wxPrimary: "Utama",
     wxVisible: "Tampil",
@@ -3443,7 +3445,7 @@ const I18N = {
     wxPickOnMap: "Pick on Map", wxMapTitle: "Pick on Map: {name}",
     wxMapHint: "Tap the map or drag the marker to choose a location. Drag to pan; pinch or use buttons to zoom.",
     wxMapFailed: "Map failed to load. Check your connection, or cancel and enter coordinates manually.",
-    wxMapStreet: "Streets", wxMapSatellite: "Satellite", wxMapSatFailed: "Satellite imagery failed to load. Switch back to streets or check your connection.",
+    wxMapStreet: "Streets", wxMapSatellite: "Satellite", wxMapSatFailed: "Satellite imagery failed to load. Switch back to streets or check your connection.", wxMapMaxZoom: "Max zoom",
     wxMapConfirm: "Confirm", wxMapSaveHint: "Confirm only fills the fields; still tap Save Weather Alerts to save.",
     wxPrimary: "Primary",
     wxVisible: "Shown",
@@ -3751,7 +3753,7 @@ const I18N = {
     wxPickOnMap: "เลือกบนแผนที่", wxMapTitle: "เลือกบนแผนที่: {name}",
     wxMapHint: "แตะแผนที่หรือลากหมุดเพื่อเลือกตำแหน่ง ลากเพื่อเลื่อน บีบนิ้วหรือใช้ปุ่มเพื่อซูม",
     wxMapFailed: "โหลดแผนที่ไม่สำเร็จ ตรวจสอบการเชื่อมต่อ หรือยกเลิกแล้วกรอกพิกัดเอง",
-    wxMapStreet: "ถนน", wxMapSatellite: "ดาวเทียม", wxMapSatFailed: "โหลดภาพดาวเทียมไม่สำเร็จ โปรดสลับกลับไปแผนที่ถนนหรือตรวจสอบการเชื่อมต่อ",
+    wxMapStreet: "ถนน", wxMapSatellite: "ดาวเทียม", wxMapSatFailed: "โหลดภาพดาวเทียมไม่สำเร็จ โปรดสลับกลับไปแผนที่ถนนหรือตรวจสอบการเชื่อมต่อ", wxMapMaxZoom: "ซูมสูงสุดแล้ว",
     wxMapConfirm: "ยืนยัน", wxMapSaveHint: "ยืนยันจะเติมในช่องเท่านั้น ยังต้องกดบันทึกการแจ้งเตือนอากาศเพื่อบันทึก",
     wxPrimary: "หลัก",
     wxVisible: "แสดง",
@@ -4060,7 +4062,7 @@ const I18N = {
     wxPickOnMap: "Piliin sa Mapa", wxMapTitle: "Piliin sa Mapa: {name}",
     wxMapHint: "I-tap ang mapa o i-drag ang marker para pumili ng lokasyon. I-drag para mag-pan; i-pinch o gamitin ang buttons para mag-zoom.",
     wxMapFailed: "Hindi na-load ang mapa. Suriin ang koneksyon o kanselahin at manu-manong ilagay ang coordinates.",
-    wxMapStreet: "Kalye", wxMapSatellite: "Satellite", wxMapSatFailed: "Hindi na-load ang satellite imagery. Bumalik sa mapa ng kalye o suriin ang koneksyon.",
+    wxMapStreet: "Kalye", wxMapSatellite: "Satellite", wxMapSatFailed: "Hindi na-load ang satellite imagery. Bumalik sa mapa ng kalye o suriin ang koneksyon.", wxMapMaxZoom: "Pinakamalaking zoom",
     wxMapConfirm: "Kumpirmahin", wxMapSaveHint: "Ang kumpirmahin ay pupuno lang sa fields; pindutin pa rin ang I-save ang Weather Alerts para ma-save.",
     wxPrimary: "Pangunahin",
     wxVisible: "Ipinapakita",
@@ -7185,18 +7187,40 @@ function wxMapValidCoords(lat, lng) {
     lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 &&
     !(lat === 0 && lng === 0);
 }
-// 圖磚 URL：街道 OSM 為 z/x/y；衛星 Esri World Imagery 為 z/y/x（順序相反，勿混）
-function wxMapTileUrl(layer, zoom, tx, ty) {
+// 圖磚來源與縮放上限（2026-12-25 實測牧場/二林消防隊座標 z15–z21）：
+// 衛星 Esri World Imagery 在二林原生只到 z18，z19 起回 HTTP 200 灰磚
+// 「Map data not yet available」；內政部國土測繪中心 PHOTO_MIX 正射影像
+// （混合）原生到 z20 且最清晰，台灣範圍內優先用它，台灣以外退回 Esri。
+// 街道 OSM 原生到 z19（z20 回 400）。顯示上限 = 原生上限 + 1 級 overzoom：
+// 超過原生層級時把原生圖磚放大顯示（略糊但不出現灰磚），座標換算不變。
+function wxMapInTaiwan(center) {
+  return center && center.lat >= 21.5 && center.lat <= 25.5 &&
+    center.lng >= 119 && center.lng <= 122.5;
+}
+function wxMapNativeMaxZoom(layer, center) {
+  if (layer === 'satellite') return wxMapInTaiwan(center) ? 20 : 18;
+  return 19;
+}
+function wxMapMaxZoom(layer, center) {
+  return wxMapNativeMaxZoom(layer, center) + 1;
+}
+// 圖磚 URL：街道 OSM 為 z/x/y；國土測繪 WMTS 與 Esri 皆為 z/y/x（勿混）
+function wxMapTileUrl(layer, zoom, tx, ty, center) {
   if (layer === 'satellite') {
+    if (wxMapInTaiwan(center)) {
+      return 'https://wmts.nlsc.gov.tw/wmts/PHOTO_MIX/default/' +
+        'GoogleMapsCompatible/' + zoom + '/' + ty + '/' + tx;
+    }
     return 'https://server.arcgisonline.com/ArcGIS/rest/services/' +
       'World_Imagery/MapServer/tile/' + zoom + '/' + ty + '/' + tx;
   }
   return 'https://tile.openstreetmap.org/' + zoom + '/' + tx + '/' + ty + '.png';
 }
-function wxMapAttribution(layer) {
-  return layer === 'satellite'
-    ? 'Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community'
-    : '© OpenStreetMap contributors';
+function wxMapAttribution(layer, center) {
+  if (layer !== 'satellite') return '© OpenStreetMap contributors';
+  return wxMapInTaiwan(center)
+    ? '內政部國土測繪中心'
+    : 'Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community';
 }
 function openWxMapPicker(index) {
   if (!wxLocationsDraft || !wxLocationsDraft[index]) return;
@@ -7241,6 +7265,8 @@ function openWxMapPicker(index) {
     '<div class="wx-map-zoom">' +
     '<button type="button" id="wxMapZoomIn" aria-label="+">+</button>' +
     '<button type="button" id="wxMapZoomOut" aria-label="−">−</button></div>' +
+    '<div class="wx-map-maxzoom" id="wxMapMaxZoom" hidden>' +
+    escapeHtml(t('wxMapMaxZoom')) + '</div>' +
     '<div class="wx-map-attr" id="wxMapAttr"></div>' +
     '</div>' +
     '<div class="wx-map-coords" id="wxMapCoords"></div>' +
@@ -7279,12 +7305,13 @@ function openWxMapPicker(index) {
     streetBtn.textContent = (isSat ? '' : '✓ ') + t('wxMapStreet');
     satBtn.textContent = (isSat ? '✓ ' : '') + t('wxMapSatellite');
     overlay.querySelector('#wxMapAttr').textContent =
-      wxMapAttribution(state.layer);
+      wxMapAttribution(state.layer, state.center);
   }
   function setLayer(layer) {
     if (layer === state.layer) return;
-    // 只換圖磚來源：中心、縮放、標記與已選座標全部不動
     state.layer = layer;
+    // 切圖層若超過該圖層顯示上限，自動退回上限；中心/標記/座標不動
+    state.zoom = Math.min(state.zoom, wxMapMaxZoom(layer, state.center));
     try { localStorage.setItem('wxMapLayer', layer); } catch (e) {}
     tileLoaded = 0; tileErrors = 0; failShown = false;
     box.querySelectorAll('.wx-map-fail').forEach(el => el.remove());
@@ -7303,11 +7330,16 @@ function openWxMapPicker(index) {
     const w = box.clientWidth, h = box.clientHeight;
     if (!w || !h) return;
     box.querySelectorAll('.wx-map-tile,.wx-map-marker').forEach(el => el.remove());
-    const c = wxMapLatLngToWorld(state.center.lat, state.center.lng, state.zoom);
-    const left = c.x - w / 2, top = c.y - h / 2;
-    const n = Math.pow(2, state.zoom);
-    const x0 = Math.floor(left / 256), x1 = Math.floor((left + w) / 256);
-    const y0 = Math.floor(top / 256), y1 = Math.floor((top + h) / 256);
+    // overzoom：顯示縮放超過原生上限時，抓原生層級圖磚放大 scale 倍顯示
+    const tileZoom = Math.min(state.zoom,
+      wxMapNativeMaxZoom(state.layer, state.center));
+    const scale = Math.pow(2, state.zoom - tileZoom);
+    const tilePx = 256 * scale;
+    const c = wxMapLatLngToWorld(state.center.lat, state.center.lng, tileZoom);
+    const left = c.x - w / scale / 2, top = c.y - h / scale / 2;
+    const n = Math.pow(2, tileZoom);
+    const x0 = Math.floor(left / 256), x1 = Math.floor((left + w / scale) / 256);
+    const y0 = Math.floor(top / 256), y1 = Math.floor((top + h / scale) / 256);
     for (let tx = x0; tx <= x1; tx++) {
       for (let ty = y0; ty <= y1; ty++) {
         if (ty < 0 || ty >= n) continue;
@@ -7315,18 +7347,21 @@ function openWxMapPicker(index) {
         img.className = 'wx-map-tile';
         img.alt = '';
         img.draggable = false;
-        img.style.left = (tx * 256 - left) + 'px';
-        img.style.top = (ty * 256 - top) + 'px';
+        img.style.width = tilePx + 'px';
+        img.style.height = tilePx + 'px';
+        img.style.left = ((tx * 256 - left) * scale) + 'px';
+        img.style.top = ((ty * 256 - top) * scale) + 'px';
         img.onload = () => { tileLoaded++; };
         img.onerror = () => {
           tileErrors++;
           if (!tileLoaded && tileErrors >= 3) showFail();
         };
-        img.src = wxMapTileUrl(state.layer, state.zoom,
-          ((tx % n) + n) % n, ty);
+        img.src = wxMapTileUrl(state.layer, tileZoom,
+          ((tx % n) + n) % n, ty, state.center);
         box.insertBefore(img, box.firstChild);
       }
     }
+    syncZoomUi();
     const m = wxMapLatLngToWorld(state.marker.lat, state.marker.lng, state.zoom);
     const marker = document.createElement('div');
     marker.className = 'wx-map-marker';
@@ -7339,8 +7374,18 @@ function openWxMapPicker(index) {
       '<span>' + escapeHtml(t('wxLng')) + '：' +
       escapeHtml(fmtCoord(state.marker.lng)) + '</span>';
   }
+  function syncZoomUi() {
+    const maxZ = wxMapMaxZoom(state.layer, state.center);
+    const inBtn = overlay.querySelector('#wxMapZoomIn');
+    const outBtn = overlay.querySelector('#wxMapZoomOut');
+    if (inBtn) inBtn.disabled = state.zoom >= maxZ;
+    if (outBtn) outBtn.disabled = state.zoom <= 3;
+    const badge = overlay.querySelector('#wxMapMaxZoom');
+    if (badge) badge.hidden = state.zoom < maxZ;
+  }
   function setZoom(z, px, py) {
-    const nz = Math.max(3, Math.min(19, z));
+    const nz = Math.max(3,
+      Math.min(wxMapMaxZoom(state.layer, state.center), z));
     if (nz === state.zoom) return;
     const w = box.clientWidth, h = box.clientHeight;
     // 以指定像素點（預設中心）為錨縮放，該點經緯度不動
