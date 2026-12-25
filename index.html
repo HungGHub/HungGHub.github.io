@@ -823,7 +823,9 @@
     .wx-day .wx-day-value { letter-spacing: -0.3px; }
   }
   .wx-hour .sv > span { display: block; overflow-wrap: break-word; word-break: normal; }
-  .wx-hourly-toggle { margin-top: 10px; width: 100%; min-height: 52px; overflow-wrap: anywhere; word-break: keep-all; }
+  /* 特異性須高於 button.secondary（margin-top:14px/width:auto），
+     否則此列的 10px/整寬被全域值蓋掉（B-L4 檢查） */
+  button.secondary.wx-hourly-toggle { margin-top: 10px; width: 100%; min-height: 52px; overflow-wrap: anywhere; word-break: keep-all; }
   #weatherBody { margin-top: 8px; }
   .wx-loc-card { border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px; background:#fff; }
   .wx-loc-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -2425,8 +2427,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v344';
-const EXPECTED_API_BUILD = '2026-12-26-worker-v60-full-fix';
+const APP_VERSION = 'v345';
+const EXPECTED_API_BUILD = '2026-12-26-worker-v61-residual-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -3523,12 +3525,22 @@ const MODULE_ACTIONS = { egg: 'getEggStats', sales: 'getSalesStats',
   feed: 'getFeedStats', expense: 'getExpenseStats', income: 'getIncomeStats',
   hr: 'getHR' };
 // B-H4：統計/報表請求一律傳放大上限（後端 limitParam 封頂），
-// 不讓前端預設值成為永久化硬上限（產蛋約 5 年、明細 5000 筆、
-// 月統計 240 個月＝20 年）；仍截斷時後端回 truncated 旗標提示
+// 不讓前端預設值成為永久化硬上限（後端預設產蛋約 5 年、明細
+// 5000 筆、月統計 240 個月＝20 年、天氣 5000 天）；仍截斷時
+// 後端回 truncated 旗標提示，不靜默假裝全期。batches/transfers/
+// deduct 明確傳值，不靠後端預設（5000/5000/max(finance,5000)）。
+// N4 取捨（統計頁全歷史抓取）：統計模組刻意不帶 from/to 期間——
+// 月/週統計、封存結算、產蛋率鳥日回推（需全歷史批次/移入/損耗）
+// 口徑皆為全歷史，前端帶期間會靜默改變總計與回推分母，風險高
+// 於傳輸成本，故不改；成本控制靠既有機制：只抓目前子頁模組、
+// 缺漏/dirty 才抓、同模組請求去重。報表則已依期間下推（見
+// generateReport）。長期若資料量成長，改後端月/週聚合（GROUP
+// BY）再評估，不以截斷期間冒充全期。
 const MODULE_LIMITS = {
-  egg: { eggStatsDays: 36500 },
+  egg: { eggStatsDays: 36500, batchesLimit: 20000,
+    transfersLimit: 20000 },
   sales: { statsLimit: 20000, financeLimit: 20000, pricesLimit: 20000,
-    monthsLimit: 1200 },
+    monthsLimit: 1200, deductItemsLimit: 20000 },
   feed: { statsLimit: 20000, discountsLimit: 20000,
     feedMonthsLimit: 7200 },
   expense: { statsLimit: 20000, monthsLimit: 1200, categoryLimit: 20000 },
@@ -3538,7 +3550,8 @@ const MODULE_LIMITS = {
 const REPORT_LIMITS = { eggStatsDays: 36500, statsLimit: 20000,
   financeLimit: 20000, pricesLimit: 20000, monthsLimit: 1200,
   discountsLimit: 20000, feedMonthsLimit: 7200, categoryLimit: 20000,
-  hrLimit: 100000 };
+  hrLimit: 100000, weatherLimit: 36500, batchesLimit: 20000,
+  transfersLimit: 20000, deductItemsLimit: 20000 };
 // 同模組同時只送一個請求（切頁與背景刷新共用），避免重複抓取與舊回應覆蓋
 function fetchModule(m) {
   if (moduleLoading[m]) return moduleLoading[m];
@@ -3679,6 +3692,7 @@ function clearCachedData() {
   hrAttClearNext = false;
   editingTransferId = '';
   dirtyModules.clear();
+  knownHouseNumbers = null; // 棟別清單隨資料清除重建，不跨帳號殘留
   clearSettingsCache();
   Object.keys(moduleLoading).forEach(k => delete moduleLoading[k]);
   Object.keys(codeDirtyKeys).forEach(k => delete codeDirtyKeys[k]);
@@ -3686,10 +3700,18 @@ function clearCachedData() {
 }
 
 // ---------- 棟別清單（B-L2：後端 barns/houses 資料驅動） ----------
-// 來源：getStatus remainingBirds、getEggStats houses/batches、
-// getBatchContext batches、產蛋日資料棟別鍵。取得後記住清單；
-// 尚未取得時後備第 1–7 棟並顯示 houseListFallback 說明，
-// 不靜默假裝清單已確認。新增第 8 棟只需後端 barns 加列。
+// 全歷史清單來源：getStatus remainingBirds、getEggStats
+// houses/batches、getBatchContext batches、產蛋日資料棟別鍵。
+// 每次依目前後端回傳重建（只增不減修正）：來源資料被清除/
+// 換帳號後舊棟不殘留；尚未取得時後備第 1–7 棟並顯示
+// houseListFallback 說明，不靜默假裝清單已確認。
+// 啟用清單（is_active）與全歷史分開：後端 remainingBirds/houses
+// 含全部棟（含停用，歷史統計需要），無法由此分辨啟用；
+// getBatchContext.houses 才是 barnsList(is_active) 啟用清單。
+// 未取得啟用清單時保守以全歷史清單填報（後端 submitReport
+// 仍以啟用清單驗證、停用棟明確拒絕，不會誤寫）；取得後
+// 填報格/棟別下拉只列啟用棟，統計/報表仍用全歷史清單，
+// 停用棟歷史產蛋/損耗不消失。新增第 8 棟只需後端 barns 加列。
 let knownHouseNumbers = null;
 function collectHouseNumbers() {
   const found = new Set();
@@ -3725,13 +3747,55 @@ function collectHouseNumbers() {
         .forEach(b => b && addNum(b.house != null ? b.house : b.code));
     }
   } catch (e) { /* 宣告未就緒時走後備清單 */ }
-  if (found.size) {
-    knownHouseNumbers = [...found].sort((a, b) => a - b);
-  }
+  // 依目前回傳重建：來源已無此棟即移除，不只增不減
+  knownHouseNumbers = found.size
+    ? [...found].sort((a, b) => a - b) : null;
   return knownHouseNumbers;
 }
 function houseNumbers() {
   return collectHouseNumbers() || [1, 2, 3, 4, 5, 6, 7]; // 後備清單（勿改 houseNumbers()，會遞迴）
+}
+// 啟用棟清單：batchContext.houses（後端 is_active 棟別碼）為準；
+// 若後端日後在 status/stats 附 barns 陣列且帶 is_active 旗標，
+// 亦採之。皆無時回 null（未知，保守處理見上方說明）。
+function activeHouseNumbers() {
+  const parse = v => {
+    const m = String(v == null ? '' : v).match(/\d+/);
+    return m && Number(m[0]) > 0 ? Number(m[0]) : 0;
+  };
+  try {
+    if (typeof batchContext !== 'undefined' && batchContext &&
+        Array.isArray(batchContext.houses) &&
+        batchContext.houses.length) {
+      const nums = [...new Set(batchContext.houses.map(h =>
+        parse(h && typeof h === 'object'
+          ? (h.house != null ? h.house : h.code) : h)).filter(Boolean))]
+        .sort((a, b) => a - b);
+      if (nums.length) return nums;
+    }
+    for (const src of [typeof statusData !== 'undefined' ? statusData : null,
+        typeof statsData !== 'undefined' ? statsData : null]) {
+      const barns = src && Array.isArray(src.barns) ? src.barns : null;
+      if (!barns || !barns.length) continue;
+      const flagged = barns.filter(b => b && typeof b === 'object' &&
+        (b.is_active !== undefined || b.isActive !== undefined ||
+         b.active !== undefined));
+      if (!flagged.length) continue;
+      const nums = [...new Set(flagged.filter(b =>
+        b.is_active !== undefined ? !!b.is_active
+          : b.isActive !== undefined ? !!b.isActive : !!b.active)
+        .map(b => parse(b.house != null ? b.house : b.code))
+        .filter(Boolean))].sort((a, b) => a - b);
+      if (nums.length) return nums;
+    }
+  } catch (e) { /* 宣告未就緒時視為未知 */ }
+  return null;
+}
+// 填報/登錄下拉用棟別：啟用清單已知時只列啟用棟（停用棟不
+// 顯示填報格、送出不帶停用棟 key，免被後端拒絕）；未知時
+// 保守用全歷史清單。統計/報表/總覽加總一律用 houseNumbers()。
+function reportHouseNumbers() {
+  return activeHouseNumbers() || houseNumbers();
 }
 function houseNumbersKnown() { return !!collectHouseNumbers(); }
 function houseListFallbackHtml() {
@@ -3745,7 +3809,14 @@ function syncHouseSelects() {
     const sel = $(id);
     if (!sel) return;
     const cur = sel.value;
-    sel.innerHTML = houseNumbers().map(n =>
+    let nums = reportHouseNumbers();
+    // 編輯既有批次/移入時目前棟別即使已停用也保留選項，
+    // 避免下拉值被清掉、儲存時誤改棟別
+    const curNum = Number((String(cur).match(/\d+/) || [])[0]) || 0;
+    if (curNum && nums.indexOf(curNum) < 0) {
+      nums = nums.concat(curNum).sort((a, b) => a - b);
+    }
+    sel.innerHTML = nums.map(n =>
       '<option value="第' + n + '棟" data-house="' + n + '">' +
       escapeHtml(t('house', { n: n })) + '</option>').join('');
     if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
@@ -3766,7 +3837,7 @@ function houseCell(id, name, refText, unitKey, integerOnly) {
 
 function currentValues() {
   const v = { eggs: {}, loss: {} };
-  for (const i of houseNumbers()) {
+  for (const i of reportHouseNumbers()) {
     const e = $('egg' + i), l = $('loss' + i);
     v.eggs[i] = e ? e.value : 0;
     v.loss[i] = l ? l.value : 0;
@@ -3786,7 +3857,7 @@ function buildGrids() {
 
   if (eggAllowed) {
     let eggHtml = houseListFallbackHtml();
-    for (const i of houseNumbers()) {
+    for (const i of reportHouseNumbers()) {
       const ref = y ? t('yesterday') + ': ' + escapeHtml((y.eggs || {})[i] || 0) : '';
       eggHtml += houseCell('egg' + i, t('house', { n: i }), ref, 'boxes');
     }
@@ -3794,7 +3865,7 @@ function buildGrids() {
     $('washBrokenGrid').innerHTML =
       houseCell('washEggs', t('washEggs'), y ? t('yesterday') + ': ' + escapeHtml(y.washEggs || 0) : '', 'boxes') +
       houseCell('brokenEggs', t('brokenEggs'), y ? t('yesterday') + ': ' + escapeHtml(y.brokenEggs || 0) : '', 'boxes');
-    for (const i of houseNumbers()) $('egg' + i).value = prev.eggs[i];
+    for (const i of reportHouseNumbers()) $('egg' + i).value = prev.eggs[i];
     $('washEggs').value = prev.washEggs;
     $('brokenEggs').value = prev.brokenEggs;
   } else {
@@ -3805,7 +3876,7 @@ function buildGrids() {
 
   if (lossAllowed) {
     let lossHtml = houseListFallbackHtml();
-    for (const i of houseNumbers()) {
+    for (const i of reportHouseNumbers()) {
       const refParts = [];
       refParts.push(t('birdsOnHand') + ': ' + escapeHtml(remaining[i] != null ? remaining[i] : 0));
       if (y) refParts.push(t('yesterday') + ': ' + escapeHtml((y.loss || {})[i] || 0));
@@ -3813,7 +3884,7 @@ function buildGrids() {
         refParts.map(p => '<span>' + p + '</span>').join(''), 'birds', true);
     }
     $('lossGrid').innerHTML = lossHtml;
-    for (const i of houseNumbers()) $('loss' + i).value = prev.loss[i];
+    for (const i of reportHouseNumbers()) $('loss' + i).value = prev.loss[i];
   } else {
     $('lossGrid').innerHTML = '';
     if ($('lossTotal')) $('lossTotal').textContent = '0';
@@ -3834,7 +3905,7 @@ function num(id) {
 
 function updateTotals() {
   let eggTotal = 0, lossTotal = 0;
-  for (const i of houseNumbers()) {
+  for (const i of reportHouseNumbers()) {
     eggTotal += num('egg' + i);
     lossTotal += num('loss' + i);
   }
@@ -3875,7 +3946,7 @@ function prefillFromToday(part) {
   if (!statusData || !statusData.today) return;
   if (part && $('reportDate').value !==
       inputDateStr(statusData.serverDate)) return;
-  for (const i of houseNumbers()) {
+  for (const i of reportHouseNumbers()) {
     if (part !== 'loss' && $('egg' + i)) {
       $('egg' + i).value = (statusData.today.eggs || {})[i] || 0;
     }
@@ -4125,6 +4196,9 @@ async function loadBatchContext() {
   try {
     batchContext = await fetchContextOnce('batch', 'getBatchContext');
     buildBatchView();
+    // 啟用棟清單已取得：填報格依啟用棟重建（保留已輸入值），
+    // 停用棟不再顯示填報格；歷史統計仍用全歷史清單
+    buildGrids(); updateTotals();
   } catch (err) {
     setContextLoading('batchCards', false);
     if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
@@ -4708,7 +4782,8 @@ function switchStatTab(key) {
 }
 
 // ---------- 天氣（總覽卡，前端直連 Open-Meteo） ----------
-// 參數來自後端 getWeatherParams（已登入即可查）；預設芳苑座標與門檻
+// 參數來自後端 getWeatherParams（需 dashboard 或 report 大項權限，
+// B-L5；無權限走快取/失敗顯示不崩潰）；預設芳苑座標與門檻
 // 僅作後端缺值時的 fallback，正式值以管理者在設定/參數儲存者為準。
 const WEATHER_DEFAULTS = {
   lat: 23.925, lng: 120.3158,
@@ -7772,7 +7847,7 @@ async function doSubmit() {
   const part = currentReportPart;
   // 只驗證目前分項（損耗整數、產蛋非負；另一分項無權限時格子已清，
   // payload 帶 0，後端以當日最新列沿用該分項，不會覆蓋成 0）
-  for (const i of houseNumbers()) {
+  for (const i of reportHouseNumbers()) {
     const el = $(part === 'loss' ? 'loss' + i : 'egg' + i);
     const v = el ? el.value : '';
     if (String(v).trim() === '' || !isFinite(Number(v)) || Number(v) < 0 ||
@@ -7805,7 +7880,7 @@ async function doSubmit() {
     return;
   }
   if (part === 'loss' && statusData && statusData.remainingBirds) {
-    for (const i of houseNumbers()) {
+    for (const i of reportHouseNumbers()) {
       const remaining = statusData.remainingBirds[i] || 0;
       const loss = num('loss' + i);
       if (remaining > 0 && loss > remaining) {
@@ -7824,7 +7899,9 @@ async function doSubmit() {
     washEggs: num('washEggs'),
     brokenEggs: num('brokenEggs')
   };
-  for (const i of houseNumbers()) {
+  // payload 只帶填報棟別（啟用清單已知時不含停用棟，
+  // 後端以啟用清單驗證、含停用棟 key 會整筆拒絕）
+  for (const i of reportHouseNumbers()) {
     payload.eggs[i] = num('egg' + i);
     payload.loss[i] = num('loss' + i);
   }
@@ -7839,7 +7916,7 @@ async function doSubmit() {
     if (serverDate && reportDate === serverDate && statusData.yesterday) {
       const y = statusData.yesterday;
       prevTotal = (y.washEggs || 0) + (y.brokenEggs || 0);
-      for (const i of houseNumbers()) prevTotal += y.eggs[i] || 0;
+      for (const i of reportHouseNumbers()) prevTotal += y.eggs[i] || 0;
     } else {
       // 不為本地警告額外抓統計（尖峰減負）：未載入時略過，
       // 後端產量變化確認（EGG_CHANGE_CONFIRM）仍會擋下提示
@@ -8532,7 +8609,7 @@ function renderHouseBars(ref) {
       '" style="width:' + width + '%"></div><div class="bar-mark" style="left:70%"></div></div>' +
       '<div class="house-detail"><span>' + t('todayEggs') + ' ' + fmt(ref.eggs[i] || 0) + ' ' + t('boxes') +
       '</span><span>' + t('birdsOnHand') + ' ' + fmt(birds) + ' ' + t('birds') +
-      '</span><span>' + fmt(info.ageWeeks || 0, 1) + ' ' + t('ageWeeks') + '</span></div></div>';
+      '</span><span>' + (info.ageWeeks == null ? '—' : fmt(info.ageWeeks, 1)) + ' ' + t('ageWeeks') + '</span></div></div>';
   }
   $('houseBars').innerHTML = html;
 }
@@ -9306,9 +9383,9 @@ function calcWeeklySettlement(range, list, customer) {
     oldBoxes = Math.round(totalBoxes / 7 * 3);
     newBoxes = totalBoxes - oldBoxes;
   }
-  let eggDeductions = ((salesStatsData && salesStatsData.expenses) || [])
+  let eggDeductions = eggDeductionRows()
     .filter(e => e.date >= range.start && e.date <= range.end &&
-      isEggDeductExpense(e) && (!customer || e.customer === customer));
+      isEggDeductExpense(e) && (!customer || !e.customer || e.customer === customer));
   let eggDeductTotal = eggDeductions.reduce((sum, e) => sum + (e.amount || 0), 0);
   const scopeSettlements = ((salesStatsData &&
       salesStatsData.settlements) || [])
@@ -9486,15 +9563,24 @@ function settlementDetailLines(st) {
   return lines;
 }
 
+function eggDeductionRows() {
+  const rows = ((salesStatsData && salesStatsData.expenses) || []).slice();
+  // salesStats-only：後端只回依日期/狀態彙總（無項目/客戶明細），
+  // 轉為彙總列供試算總額勾稽，畫面只顯示蛋款扣除總額列。
+  ((salesStatsData && salesStatsData.eggDeductionSummary) || [])
+    .forEach(r => rows.push({ date: r.date, status: r.status,
+      payment: '蛋款扣除', amount: r.totalAmount, customer: '', item: '' }));
+  return rows;
+}
 function isEggDeductExpense(e) {
   return e && (e.payment === '蛋款扣除' || e.status === '已蛋款扣除');
 }
 function settlementWeekStarts(sales, customer) {
   const starts = new Set((sales || [])
     .map(s => saleWeekRange(s && s.date).start).filter(Boolean));
-  ((salesStatsData && salesStatsData.expenses) || [])
+  eggDeductionRows()
     .filter(e => isEggDeductExpense(e) &&
-      (!customer || e.customer === customer))
+      (!customer || !e.customer || e.customer === customer))
     .forEach(e => {
       const ws = e.date ? saleWeekRange(e.date).start : '';
       if (ws) starts.add(ws);
@@ -12658,7 +12744,10 @@ const SHEET_NAME_KEYS = {
   '月雜項收入統計': 'sheetMonthlyIncomeStats',
   '月雜項支出統計': 'sheetMonthlyExpenseStats',
   'schema_migrations': 'sheetSchemaMigrations',
-  'audit_logs': 'sheetAuditLog', 'database': 'sheetDatabase'
+  'audit_logs': 'sheetAuditLog', 'database': 'sheetDatabase',
+  // A-N1：後端 AUDIT_SHEET_LABEL 的 weather_daily/document_files
+  '天氣每日紀錄': 'actSaveWeatherDaily',
+  '單據圖檔': 'logDocumentFiles'
 };
 function dispSheetName(name) {
   const s = String(name == null ? '' : name);
@@ -12877,7 +12966,52 @@ const SUMMARY_TERM_KEYS = [
   ['天氣每日紀錄', 'actSaveWeatherDaily'],
   ['每日天氣紀錄', 'actSaveWeatherDaily'],
   ['到期日', 'checkDue'], ['到期', 'logDue'],
-  ['公斤', 'kgUnit'], ['回補', 'logBackfill']
+  ['公斤', 'kgUnit'], ['回補', 'logBackfill'],
+  // A-N1：Worker 真實摘要格式逐一掃描補詞（長詞在前由排序保證；
+  // 專名/自填原文不列入，如客戶/廠商/品名值、更正理由內容）
+  ['密碼雜湊升級待認證函數修復，未以弱雜湊寫入',
+    'logHashUpgradePending'],
+  ['上傳單據圖檔', 'logUploadDocument'],
+  ['刪除單據圖檔', 'logDeleteDocument'],
+  ['單據圖檔', 'logDocumentFiles'],
+  ['月度飼料付款', 'logMonthlyFeedPayment'],
+  ['月度飼料', 'monthlyFeed'], ['週結算', 'weeklySettlement'],
+  ['預存總額同步調整', 'logDepositTotalAdjusted'],
+  ['新增特配紀錄', 'logSpecialRecordAdded'],
+  ['移除特配紀錄', 'logSpecialRecordRemoved'],
+  ['扣藥重金額', 'logSpecialDeductionAmount'],
+  ['特配內容', 'logSpecialContent'],
+  ['收付款方式', 'logPayReceiveMethod'],
+  ['廠商/對象', 'codeMiscVendor'],
+  ['結算客戶', 'logSettleCustomer'],
+  ['支票到期日', 'checkDue'], ['支票號碼', 'checkNo'],
+  ['支票金額', 'checkAmount'],
+  ['預計淘汰日期', 'logExpectedCullDate'],
+  ['入雞日期', 'entryDate'], ['初產日期', 'firstEggDate'],
+  ['淘汰日期', 'cullDate'], ['淘汰隻數', 'cullCount'],
+  ['到職日期', 'hrHire'], ['離職日期', 'hrLeaveDate'],
+  ['保障底薪', 'logFloorPay'], ['年資獎金', 'logSeniorityBonus'],
+  ['出勤狀態', 'logAttendanceStatus'],
+  ['現領金額', 'logDailyPayAmount'],
+  ['管理者覆寫', 'logAdminOverride'],
+  ['後端重算', 'logBackendRecalc'], ['後端計算', 'logBackendCalc'],
+  ['連動修正', 'logLinkedFix'], ['鎖定單價', 'logLockedUnitPrice'],
+  ['天氣地點', 'wxaLocation'],
+  ['更正理由', 'correctionReason'],
+  ['正常箱', 'logNormalBoxesField'],
+  ['待付款', 'logPendingPayment'], ['已付款', 'logPaid'],
+  ['已收款', 'logReceived'], ['現金', 'logCash'],
+  ['司機', 'driver'], ['品名', 'logProductName'],
+  ['重量', 'logWeight'], ['類別', 'logCategory'],
+  ['項目', 'rptItem'], ['棟別', 'rptHouseSel'],
+  ['隻數', 'logBirdCount'], ['來源', 'transferSource'],
+  ['時數', 'hrHours'], ['箱數', 'hrBoxes'],
+  ['事件', 'logEvent'], ['號碼', 'logNumber'],
+  ['實際寫入', 'logActuallyWritten'], ['更新', 'logUpdated'],
+  ['銷售', 'tabSales'], ['飼料', 'tabFeed'],
+  ['主要', 'wxPrimary'], ['顯示', 'wxVisible'],
+  ['隱藏', 'wxHidden'], ['不記錄', 'wxNoRecord'],
+  ['記錄', 'wxRecord'], ['（無）', 'logNone']
 ];
 function dispSummary(summary) {
   let out = String(summary == null ? '' : summary);
@@ -12888,8 +13022,10 @@ function dispSummary(summary) {
   const fileExt = '(?:md|xlsx|xls|csv|zip|txt|pdf|json|gs|html|png|jpe?g)';
   out = out.replace(new RegExp('備份\\s*[\\w.-]+\\.' + fileExt + '\\b', 'gi'),
     t('logBackupFile'));
+  // 單據圖檔檔名是識別資料保留原文；其餘檔名（備份包等）
+  // 才以備份檔案標籤顯示，避免上傳紀錄變成「備份檔案」
   out = out.replace(new RegExp('[\\w.-]+\\.' + fileExt + '\\b', 'gi'),
-    t('logBackupFile'));
+    m => /\.(?:png|jpe?g)$/i.test(m) ? m : t('logBackupFile'));
   out = out.replace(/\bKPI\b/g, t('logIndicator'));
   const word = (name, label) => {
     out = out.replace(
@@ -12955,8 +13091,8 @@ function dispSummary(summary) {
   const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   terms.forEach(([term, key]) => {
     const re = new RegExp(
-      '(^|[\\s、，；：(（/+→])' + esc(term) +
-      '(?=$|[\\s、，；：()（）/+]|→|\\d|\\$)', 'g');
+      '(^|[\\s、，；：(（/+＋→\\[])' + esc(term) +
+      '(?=$|[\\s、，；：()（）/+＋\\]]|→|\\d|\\$)', 'g');
     // 譯名後緊接數字/$ 時加空格，避免「洗蛋10」譯後黏連
     out = out.replace(re, (m, pre, offset, str) =>
       pre + t(key) + (/[\d$]/.test(str[offset + m.length] || '') ? ' ' : ''));
@@ -12971,8 +13107,11 @@ function dispSummary(summary) {
   out = out.replace(/(\d[\d,]*)\s*張/g, '$1 ' + t('checksUnit'));
   // A-M1：數字後公斤/天（25 天、1000 公斤）單位六語，數字不動
   out = out.replace(/(\d[\d,.]*)\s*公斤/g, '$1 ' + t('kgUnit'));
-  out = out.replace(/(\d[\d,]*)\s*天(?=$|[\s、，；：)）])/g,
+  out = out.replace(/(\d[\d,]*)\s*天(?=$|[\s、，；：)）（])/g,
     '$1 ' + t('daysUnit'));
+  // N 列（實際寫入 25 列）：列單位六語；「第N列」已於上方處理
+  out = out.replace(/(\d[\d,]*)\s*列(?=$|[\s、，；：)）])/g,
+    '$1 ' + t('rowsUnit'));
   return out;
 }
 function renderAuditLogs() {
@@ -16059,15 +16198,20 @@ document.addEventListener('visibilitychange', () => {
     if (token) refreshPermissions(true);
   }
 });
-// B-H2 前景定時刷新權限（單一定時器）：無任何權限帳號每 3 分鐘
-// 查開通，已有權限帳號每 4 分鐘查開通/收回（原 30/60 秒心跳使
-// Neon 幾乎永不休眠、耗 CU 額度）；回前景由 visibilitychange
-// 立即刷新（見上），在線判定窗同步為最近 5 分鐘（onlineRuleNote）
+// B-H2 前景定時刷新權限（單一定時器）：已有/無任何權限帳號一律
+// 每 6 分鐘查開通/收回（間隔須大於 Neon 約 5 分鐘休眠窗，否則
+// 前景常開仍使 DB 永不休眠、耗 CU 額度；原 30/60 秒、3/4 分鐘
+// 心跳皆在此窗內）。取捨：停留同一頁不操作時，權限開通/收回
+// 最長約 6 分鐘才反映到畫面（已載入資料亦同）；回前景
+// （visibilitychange，見上）、切頁（switchTab）皆立即刷新，
+// 且所有寫入操作後端仍逐次驗權限——權限已被收回者即使畫面
+// 尚未更新也寫不進去，不因降頻放寬實際權限。在線判定窗協調
+// 後端改為最近 10 分鐘（心跳 6 分鐘＋touch 節流＋延遲仍判
+// 在線），帳號列表說明 onlineRuleNote 六語同步此口徑。
+const PERM_HEARTBEAT_MS = 6 * 60 * 1000;
 setInterval(() => {
   if (!token || document.hidden) return;
-  const intervalMs = TAB_PAGES.some(p => tabAllowed(p.key))
-    ? 4 * 60 * 1000 : 3 * 60 * 1000;
-  if (Date.now() - lastPermRefreshAt >= intervalMs - 5000) {
+  if (Date.now() - lastPermRefreshAt >= PERM_HEARTBEAT_MS - 5000) {
     refreshPermissions(true);
   }
 }, 30000);
@@ -16132,7 +16276,7 @@ if (token) {
     });
   } else if (!TAB_PAGES.some(p => tabAllowed(p.key))) {
     // 無任何頁面：立即查一次權限（離線期間已開通則自動進入），
-    // 之後由 30 秒定時刷新接手
+    // 之後由前景 6 分鐘定時刷新接手（回前景亦立即刷新）
     refreshPermissions(true);
   }
 } else {
@@ -17819,8 +17963,19 @@ function buildSales(v, show) {
   let ws = saleWeekRange(from).start;
   while (ws && ws <= to) { starts.add(ws); ws = shiftDate(ws, 7); }
   const weeks = [...starts].filter(x => x <= to && shiftDate(x, 6) >= from).sort();
-  const rows = [[t('rptWeek'), t('rptSalesBoxes'), t('oldPriceBoxes'), t('newPriceBoxes'),
-    t('brokenDeductLine'), t('eggDeductLine'), t('receivable'), t('statusGeneric')]];
+  // A-N2：CSV 與畫面/列印同口徑——蛋款類型欄明示無變價週為
+  // 「當週蛋款」（箱數/單價填當週欄、舊/新價欄留空，不再輸出
+  // 100/0 式原始分箱誤讀為舊價週）；有變價週填舊/新價箱數與
+  // 單價、當週欄留空。金額欄不變。
+  const rows = [[t('rptWeek'), t('rptSalesBoxes'), t('rptEggAmountType'),
+    t('oldPriceBoxes') + ' ' + t('hrBoxes'),
+    t('oldPriceBoxes') + ' ' + t('logUnitPrice'),
+    t('newPriceBoxes') + ' ' + t('hrBoxes'),
+    t('newPriceBoxes') + ' ' + t('logUnitPrice'),
+    t('weekEggAmount') + ' ' + t('hrBoxes'),
+    t('weekEggAmount') + ' ' + t('logUnitPrice'),
+    t('brokenDeductLine'), t('eggDeductLine'), t('receivable'),
+    t('statusGeneric')]];
   const items = [];
   let totalAmt = 0, totalBoxes = 0;
   weeks.forEach(start => {
@@ -17831,8 +17986,17 @@ function buildSales(v, show) {
     totalAmt += st.amount || 0; totalBoxes += st.totalBoxes || 0;
     const status = st.saved ? t('rptArchived') + '／' + dispVal(st.status || '已結清')
       : t('rptTrial');
-    rows.push([start + ' ~ ' + shiftDate(start, 6), st.totalBoxes, st.oldBoxes,
-      st.newBoxes, st.brokenDeductTotal, st.eggDeductTotal, st.amount, status]);
+    const priceChanged = st.newBoxes > 0 &&
+      Number(st.oldPrice) !== Number(st.newPrice);
+    rows.push([start + ' ~ ' + shiftDate(start, 6), st.totalBoxes,
+      priceChanged ? t('rptOldNewPrice') : t('weekEggAmount'),
+      priceChanged ? st.oldBoxes : '',
+      priceChanged ? st.oldPrice : '',
+      priceChanged ? st.newBoxes : '',
+      priceChanged ? st.newPrice : '',
+      priceChanged ? '' : (st.oldBoxes || 0) + (st.newBoxes || 0),
+      priceChanged ? '' : st.oldPrice,
+      st.brokenDeductTotal, st.eggDeductTotal, st.amount, status]);
     items.push('<div class="rpt-item"><div class="rpt-item-title">' +
       escapeHtml(start + ' ~ ' + shiftDate(start, 6)) + '</div>' +
       rptLine(t('rptSalesBoxes'), fmt(st.totalBoxes) + ' ' + t('boxesUnit')) +
@@ -17852,7 +18016,8 @@ function buildSales(v, show) {
   if (salesStatsData && salesStatsData.depositBalance !== null &&
       salesStatsData.depositBalance !== undefined) {
     html += rptLine(t('depositBalance'), rptMoney(salesStatsData.depositBalance));
-    rows.push([t('depositBalance'), '', '', '', '', '', salesStatsData.depositBalance, '']);
+    rows.push([t('depositBalance'), '', '', '', '', '', '', '', '', '', '',
+      salesStatsData.depositBalance, '']);
   }
   html += items.slice(0, show).join('');
   const checks = ((salesStatsData && salesStatsData.checks) || [])
@@ -17864,7 +18029,8 @@ function buildSales(v, show) {
       rptLine(t('checkAmount'), rptMoney(c.amount)) +
       rptLine(t('statusGeneric'), dispVal(c.statusLabel || c.status || '')) + '</div>').join(''));
     checks.forEach(c => rows.push([t('rptChecksDue'), c.checkNumber || c.no || '',
-      c.dueDate || c.due || '', '', '', '', c.amount, c.statusLabel || c.status || '']));
+      c.dueDate || c.due || '', '', '', '', '', '', '', '', '', c.amount,
+      c.statusLabel || c.status || '']));
   }
   if (!items.length) html += '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>';
   return { html: html, rows: rows, period: from + ' ~ ' + to,
