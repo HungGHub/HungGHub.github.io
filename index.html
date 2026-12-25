@@ -824,7 +824,7 @@
   .wx-loc-head .collapse-toggle { margin-left:auto; }
   .wx-loc-body { margin-top:10px; }
   .wx-loc-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
-  .wx-loc-actions button { min-height:48px; }
+  .wx-loc-actions button { min-height:48px; margin-top:0; }
   .wx-map-overlay { position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; flex-direction:column; }
   .wx-map-head { padding:14px; background:linear-gradient(135deg,#1a7a3c,var(--green-dark)); color:#fff; }
   .wx-map-head h2 { color:#fff; margin:0; font-size:20px; overflow-wrap:anywhere; word-break:keep-all; }
@@ -1157,12 +1157,13 @@
 
   /* 報表 */
   .rpt-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .rpt-head h2{margin:0;word-break:keep-all}
-  .rpt-toggle{flex:0 0 auto;min-height:48px}
+  .rpt-head h2{margin:0;word-break:keep-all;flex:1 1 auto;min-width:0}
+  /* 展開鈕比照 .collapse-toggle：固定內容寬度，覆寫全站 secondary 的 width:100%/margin-top，避免 flex 內溢出 */
+  .rpt-toggle{flex:none;width:auto;margin-top:0;min-height:48px;padding:8px 18px;border-radius:999px;white-space:nowrap}
   .rpt-controls{display:grid;gap:10px;margin:12px 0}
-  .rpt-controls .field input,.rpt-controls .field select{width:100%;min-height:56px;font-size:17px}
+  .rpt-controls .field input,.rpt-controls .field select{width:100%;min-height:56px;font-size:17px;box-sizing:border-box}
   .rpt-actions{display:flex;gap:10px;margin:10px 0}
-  .rpt-actions button{flex:1;min-height:52px}
+  .rpt-actions button{flex:1 1 0;min-width:0;width:auto;margin-top:0;min-height:52px;white-space:normal;overflow-wrap:anywhere}
   .rpt-line{display:flex;justify-content:space-between;gap:14px;padding:5px 0;font-size:16px}
   .rpt-line span{word-break:keep-all;color:var(--muted)}
   .rpt-line strong{text-align:right;overflow-wrap:anywhere}
@@ -2377,7 +2378,7 @@ function apiKey(base) {
 // 前後端版本對照（2026-12-22 v253）：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v339';
+const APP_VERSION = 'v340';
 const EXPECTED_API_BUILD = '2026-12-25-worker-v57-reports';
 let apiBuildSeen = '';
 
