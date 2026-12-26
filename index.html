@@ -2526,8 +2526,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v352';
-const EXPECTED_API_BUILD = '2026-12-26-worker-v67-lowfix';
+const APP_VERSION = 'v353';
+const EXPECTED_API_BUILD = '2026-12-26-worker-v68-lowfix2';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -15152,7 +15152,10 @@ function docReconcileChecks(fields) {
     '/' + String(p.d).padStart(2, '0');
   let list = out.checks.map(c => ({
     number: String(c.number || '').toUpperCase(),
-    due: parseDue(c.dueDate), amount: Math.round(Number(c.amount) || 0)
+    due: parseDue(c.dueDate), amount: Math.round(Number(c.amount) || 0),
+    // 殘差推定標記須穿過正規化（OCR6-1）：投票/後端已標記者
+    // 不可在重組 list 時丟棄，否則面板推定警示消失
+    ...(c.amountInferred ? { amountInferred: true } : {})
   })).filter(c => c.number && c.due && c.amount > 0);
   if (!list.length) return out;
   // AS/AG 前綴校正（v280 使用者指正估價單實為 AS，非 AG）：
@@ -15199,8 +15202,16 @@ function docReconcileChecks(fields) {
     if (c.amount >= 10000) s += 1;
     return s;
   };
-  list = clusters.map(cl => cl.slice().sort((a, b) =>
-    score(b) - score(a) || b.amount - a.amount)[0]);
+  list = clusters.map(cl => {
+    const rep = cl.slice().sort((a, b) =>
+      score(b) - score(a) || b.amount - a.amount)[0];
+    // 同額變體曾以殘差推定者，代表值仍須標推定（OCR6-1）
+    if (!rep.amountInferred && cl.some(x =>
+        x.amountInferred && x.amount === rep.amount)) {
+      rep.amountInferred = true;
+    }
+    return rep;
+  });
   // 連號推定校正（v279 手機實測）：正確變體未出現、只剩誤讀
   // 號碼（AS5052416 應為 AS0524161、QJ5092594 應為 QJ0925947）
   // 時，以同前綴連號缺號推定。條件嚴格：號碼數值遠離同前綴
@@ -15318,13 +15329,20 @@ function docReconcileChecks(fields) {
     if (dfs(0, 0)) break;
   }
   if (solved) {
-    list.forEach((c, i) => { c.amount = solved.chosen[i]; });
+    list.forEach((c, i) => {
+      // 截斷殘差補齊當下標推定（OCR6-1，與 Worker 一致）
+      if (c.amount < 10000 && solved.chosen[i] !== c.amount) {
+        c.amountInferred = true;
+      }
+      c.amount = solved.chosen[i];
+    });
     out.amount = solved.total;
     out.estimateTotal = solved.total;
     out.receivable = solved.total;
   }
   out.checks = list.map(c => ({ number: c.number,
-    dueDate: fmtDue(c.due), amount: c.amount }));
+    dueDate: fmtDue(c.due), amount: c.amount,
+    ...(c.amountInferred ? { amountInferred: true } : {}) }));
   out.checkTotal = list.reduce((a, c) => a + c.amount, 0);
   if (list.length > 1) delete out.checkNo;
   else if (list.length === 1 && !out.checkNo) out.checkNo = list[0].number;
@@ -15682,15 +15700,31 @@ function docOcrRows(state, fields, prevRows) {
       amount: pay && pay.amount !== null && pay.amount !== undefined
         ? String(pay.amount) : ''
     };
+    // 金額靠合計殘差推定時金額列標「推定金額，請核對」
+    // （A5-N2）：顯示值 ocrVal 帶標示，applyVal 保持純數字，
+    // 帶入付款表單時只用 applyVal，不污染存入欄位
+    const checksSum = hasChecks ? fields.checks.reduce((a, c) =>
+      a + (Number(c.amount) || 0), 0) : 0;
+    const amountInferred = !!(hasChecks &&
+      fields.checks.some(c => c.amountInferred) &&
+      ((one && one.amountInferred) ||
+       Number(vals.amount) ===
+         Number(fields.checkTotal || checksSum)));
     docOcrFieldMap('feed_month').forEach(spec => {
       const applyVal = docOcrApplyValue(spec.kind, vals[spec.field]);
       if (applyVal === null) return;
+      const inferred = spec.field === 'amount' && amountInferred;
+      const displayVal = inferred
+        ? applyVal + '（' + t('docOcrInferredAmount') + '）'
+        : applyVal;
       const old = prev[spec.field];
       rows.push({
         field: spec.field, elId: null, labelKey: spec.labelKey,
-        kind: spec.kind, ocrVal: applyVal,
+        kind: spec.kind, ocrVal: displayVal, applyVal: applyVal,
+        ...(inferred ? { amountInferred: true } : {}),
         currentVal: cur[spec.field],
-        checked: old && old.ocrVal === applyVal ? old.checked
+        checked: old && (old.ocrVal === displayVal ||
+            old.applyVal === applyVal) ? old.checked
           : docCurrentIsEmpty(spec.kind, cur[spec.field])
       });
     });
@@ -16045,7 +16079,10 @@ function docApplyOcr(state, rerender) {
   if (state.formKey === 'feed_month' && state.feedMonth) {
     const month = state.feedMonth;
     const picked = {};
-    chosen.forEach(r => { picked[r.field] = r.ocrVal; });
+    // 顯示值可能帶推定標示（A5-N2），帶入只用純值 applyVal
+    chosen.forEach(r => {
+      picked[r.field] = r.applyVal !== undefined ? r.applyVal : r.ocrVal;
+    });
     closeDocPanel();
     feedMonthPayEdit = month;
     renderFeedStats();
@@ -16101,7 +16138,7 @@ function docApplyOcr(state, rerender) {
     }
     const el = $(r.elId);
     if (!el) return;
-    el.value = r.ocrVal;
+    el.value = r.applyVal !== undefined ? r.applyVal : r.ocrVal;
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
   });
@@ -16317,7 +16354,9 @@ function docOcrPanel(state, rerender) {
       line.className = 'doc-ocr-row';
       line.textContent = t(DOC_OCR_LABELS[k] || k) + '：' +
         (k === 'checks' && Array.isArray(v)
-          ? v.map(c => c.number + ' ' + c.dueDate + ' $' + c.amount)
+          ? v.map(c => c.number + ' ' + c.dueDate + ' $' + c.amount +
+              (c.amountInferred
+                ? '（' + t('docOcrInferredAmount') + '）' : ''))
               .join('\n')
           : v);
       line.style.whiteSpace = 'pre-line';
@@ -18161,18 +18200,11 @@ function renderReports() {
     }));
   box.querySelectorAll('[data-rpt-gen]').forEach(b =>
     b.addEventListener('click', () => generateReport(b.dataset.rptGen, b)));
-  box.querySelectorAll('[data-rpt-print]').forEach(b =>
-    b.addEventListener('click', () => printReport(b.dataset.rptPrint)));
-  box.querySelectorAll('[data-rpt-csv]').forEach(b =>
-    b.addEventListener('click', () => exportReportCsv(b.dataset.rptCsv)));
-  box.querySelectorAll('[data-rpt-more]').forEach(b =>
-    b.addEventListener('click', () => {
-      const st = rptState(b.dataset.rptMore); st.show += 30;
-      const def = REPORT_DEFS.find(d => d.type === b.dataset.rptMore);
-      const out = $('rptOut-' + b.dataset.rptMore);
-      if (out && st.result) { out.innerHTML = rptResultHtml(def, st); bindReportOutButtons(); }
-    }));
-  bindReportMetricButtons();
+  // 列印/CSV/顯示更多/天氣趨勢一律 onclick 單一綁定（A5-N1）：
+  // 不可再 addEventListener，否則趨勢或顯示更多重建後
+  // bindReportOutButtons 全文件設 onclick，其他報表按鈕
+  // 兩種綁定並存、一次點擊觸發兩次（more 一次 +60）
+  bindReportOutButtons();
 }
 function bindReportMetricButtons() {
   document.querySelectorAll('[data-rpt-metric]').forEach(b => {
