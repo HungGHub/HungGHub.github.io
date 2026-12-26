@@ -941,14 +941,21 @@
   .cr-meta-line { margin-bottom: 8px; }
   .cr-note { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
   /* v350 分收款/支付：組標題大字逐行，收款綠/支付棕明顯區別 */
-  .cr-group { margin-bottom: 14px; min-width: 0; }
+  .cr-group { margin-bottom: 14px; min-width: 0; border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; background: var(--surface); }
   .cr-group-head {
     border-left: 8px solid var(--green); border-radius: 10px;
     background: var(--surface2); border-top: 1px solid var(--border);
     border-right: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
-    padding: 9px 11px; margin-bottom: 10px; min-width: 0;
+    padding: 9px 11px; margin-bottom: 0; min-width: 0;
   }
+  .cr-group-top { display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 10px; min-width: 0; }
+  .cr-group-top .cr-group-title { flex: 1 1 auto; min-width: 0; }
+  .cr-group-body { margin-top: 10px; min-width: 0; }
+  .cr-group-meta.cr-overdue-text { color: #b91c1c; font-weight: 900; }
+  .cr-group-meta.cr-today-text { color: #c2410c; font-weight: 900; }
   .cr-group-pay .cr-group-head { border-left-color: #d97706; }
   .cr-group-title { display: block; font-size: 20px; font-weight: 900;
     color: var(--green-dark); overflow-wrap: anywhere;
@@ -2519,7 +2526,7 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v350';
+const APP_VERSION = 'v351';
 const EXPECTED_API_BUILD = '2026-12-26-worker-v66-check-reminder-direction';
 let apiBuildSeen = '';
 
@@ -2632,6 +2639,16 @@ let checkReminderCollapsed = true;
 checkReminderCollapsed =
   (lsGet(apiKey('zx_check_reminder_collapsed:' + currentUsername)) ??
     lsGet('zx_check_reminder_collapsed:' + currentUsername)) !== '0';
+// 收款/支付各一小卡片各自收合（v351）：預設收合，展開記 localStorage 分帳號
+let checkReminderGroupCollapsed = { receive: true, pay: true };
+function loadCheckReminderGroupPrefs() {
+  ['receive', 'pay'].forEach(dir => {
+    const k = 'zx_check_reminder_group_' + dir + ':' + currentUsername;
+    checkReminderGroupCollapsed[dir] =
+      (lsGet(apiKey(k)) ?? lsGet(k)) !== '0';
+  });
+}
+loadCheckReminderGroupPrefs();
 let transferBusy = false;
 
 const $ = id => document.getElementById(id);
@@ -3240,6 +3257,14 @@ document.addEventListener('click', e => {
       lsSet(apiKey('zx_check_reminder_collapsed:' + currentUsername),
         checkReminderCollapsed ? '1' : '0');
     }
+    if (btn.dataset.collapse === 'checkReminderReceiveBody' ||
+        btn.dataset.collapse === 'checkReminderPayBody') {
+      const dir = btn.dataset.collapse === 'checkReminderReceiveBody'
+        ? 'receive' : 'pay';
+      checkReminderGroupCollapsed[dir] = !open;
+      lsSet(apiKey('zx_check_reminder_group_' + dir + ':' +
+        currentUsername), checkReminderGroupCollapsed[dir] ? '1' : '0');
+    }
   }
 });
 function applyI18n() {
@@ -3573,6 +3598,7 @@ function loadUserPrefs() {
   checkReminderCollapsed =
     (lsGet(apiKey('zx_check_reminder_collapsed:' + currentUsername)) ??
       lsGet('zx_check_reminder_collapsed:' + currentUsername)) !== '0';
+  loadCheckReminderGroupPrefs();
   const savedEntry = lsGet(apiKey('zx_entry_module:' + currentUsername)) ||
     lsGet('zx_entry_module:' + currentUsername);
   currentEntryTab = ['sales', 'feed', 'expense', 'price', 'batch']
@@ -3581,6 +3607,7 @@ function loadUserPrefs() {
 function resetUserPrefs() {
   weatherCollapsed = true;
   checkReminderCollapsed = true;
+  checkReminderGroupCollapsed = { receive: true, pay: true };
   currentEntryTab = 'sales';
 }
 
@@ -6028,17 +6055,38 @@ function renderCheckReminders() {
   ];
   groups.forEach(g => {
     const items = d.checks.filter(c => c.direction === g.dir);
+    const bodyId = g.dir === 'receive'
+      ? 'checkReminderReceiveBody' : 'checkReminderPayBody';
+    const collapsed = checkReminderGroupCollapsed[g.dir] !== false;
     html += '<div class="cr-group cr-group-' + g.dir + '">' +
-      '<div class="cr-group-head">' +
+      '<div class="cr-group-head"><div class="cr-group-top">' +
       '<span class="cr-group-title">' + escapeHtml(t(g.title)) +
       '</span>' +
+      '<button type="button" class="collapse-toggle" data-collapse="' +
+      bodyId + '" aria-expanded="' + (collapsed ? 'false' : 'true') +
+      '">' + (collapsed ? '▸ ' + t('wxExpand')
+        : '▾ ' + t('wxCollapse')) + '</button></div>' +
       '<span class="cr-group-meta">' +
       escapeHtml(t('checkReminderCount', { n: fmt(g.agg.count) })) +
       '</span>' +
       '<span class="cr-group-meta">' +
       escapeHtml(t('checkReminderTotal',
         { amount: crMoney(g.agg.totalAmount) })) +
-      '</span></div>';
+      '</span>';
+    if (g.agg.overdueCount) {
+      html += '<span class="cr-group-meta cr-overdue-text">' +
+        escapeHtml(t(g.dir === 'receive'
+          ? 'checkReminderReceiveOverdue' : 'checkReminderPayOverdue',
+          { n: fmt(g.agg.overdueCount) })) + '</span>';
+    }
+    if (g.agg.todayCount) {
+      html += '<span class="cr-group-meta cr-today-text">' +
+        escapeHtml(t(g.dir === 'receive'
+          ? 'checkReminderReceiveToday' : 'checkReminderPayToday',
+          { n: fmt(g.agg.todayCount) })) + '</span>';
+    }
+    html += '</div><div class="cr-group-body' +
+      (collapsed ? ' hidden' : '') + '" id="' + bodyId + '">';
     if (items.length) {
       html += items.map(crItemHtml).join('');
       if (items.length < g.agg.count) {
@@ -6054,7 +6102,7 @@ function renderCheckReminders() {
       html += '<div class="empty-state">' +
         escapeHtml(t(g.none, { days: fmt(d.windowDays) })) + '</div>';
     }
-    html += '</div>';
+    html += '</div></div>';
   });
   body.innerHTML = html;
 }
