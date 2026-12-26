@@ -18,12 +18,12 @@
      初始化需要），移除即 OCR 失效；替代防線為全頁 escapeHtml、
      object/base/form/frame 全鎖、connect-src 白名單。OCR 已自架
      （v346，使用者核准）：paddleocr-js@0.4.2＋onnxruntime-web
-     @1.26.0＋相依與 PP-OCRv6 模型全放同源 ./ocr/（來源/授權/
+     @1.26.0＋相依與 PP-OCRv6 模型由自家 Worker /ocr/ 供應（來源/授權/
      hash/更新方式見 ocr/README.md），script-src/connect-src/
      worker-src 不再放行 jsdelivr 與 bcebos，CDN 竄改面移除。
      自架後殘餘：'unsafe-eval'/'wasm-unsafe-eval' 仍為
      onnxruntime-web/OpenCV.js 初始化必需（同 v269 實機結論），
-     且自架檔案本身即同源 script，完整性靠 repo 版控與
+     且自架檔案由自家 Worker 白名單供應，完整性靠 repo 版控與
      README 記錄的 sha256 核對。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://zx-farm-api.h-kuofeng.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
@@ -2526,8 +2526,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v351';
-const EXPECTED_API_BUILD = '2026-12-26-worker-v66-check-reminder-direction';
+const APP_VERSION = 'v352';
+const EXPECTED_API_BUILD = '2026-12-26-worker-v67-lowfix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -5784,7 +5784,9 @@ function crMoney(v) {
   if (v === null || v === undefined || v === '' ||
       !isFinite(Number(v))) return '—';
   const n = Number(v);
-  return '$' + fmt(n, Number.isInteger(n) ? 0 : 2);
+  // 負數慣例 -$1,234（v352 低問題 T4），不寫 $-1,234
+  return (n < 0 ? '-$' : '$') +
+    fmt(Math.abs(n), Number.isInteger(n) ? 0 : 2);
 }
 function normalizeCheckReminders(d) {
   d = d && typeof d === 'object' ? d : {};
@@ -5866,9 +5868,13 @@ function normalizeCheckReminders(d) {
       d.count !== '' && isFinite(countNum)
       ? Math.trunc(countNum) : 0,
     summary.receive.count + summary.pay.count, checks.length);
-  const totalNum = Number(d.totalAmount);
-  const totalAmount = d.totalAmount !== null &&
-      d.totalAmount !== undefined && d.totalAmount !== '' &&
+  // grossAmount＝收款＋支付毛額（v352 改名，原 totalAmount 易誤讀
+  // 為淨額）；舊後端 totalAmount 後備相容
+  const grossRaw = d.grossAmount !== undefined
+    ? d.grossAmount : d.totalAmount;
+  const totalNum = Number(grossRaw);
+  const totalAmount = grossRaw !== null &&
+      grossRaw !== undefined && grossRaw !== '' &&
       isFinite(totalNum)
     ? totalNum
     : summary.receive.totalAmount + summary.pay.totalAmount;
@@ -5880,7 +5886,7 @@ function normalizeCheckReminders(d) {
     windowDays: isFinite(windowNum) && windowNum > 0
       ? Math.trunc(windowNum) : 7,
     checks: checks,
-    totalAmount: totalAmount,
+    grossAmount: totalAmount,
     count: count,
     summary: summary,
     truncated: !!d.truncated || count > checks.length
@@ -5983,6 +5989,10 @@ function renderCheckReminders() {
   if (!d.count && !d.checks.length) {
     sum += row(t('checkReminderNone', { days: fmt(d.windowDays) }),
       'cr-none');
+    // 部分權限且無支票也要標可見範圍（v352 T3），避免誤認全場無支票
+    if (partialScope) {
+      sum += row(t('checkReminderVisibleScopeNone'));
+    }
   } else {
     sum += row(t('checkReminderReceiveSummary',
       { n: fmt(recv.count), amount: crMoney(recv.totalAmount) }),
@@ -6032,7 +6042,7 @@ function renderCheckReminders() {
   }
   html += '<div class="cr-meta-line">' +
     escapeHtml(t('checkReminderFeedWindowNote')) + '</div>';
-  if (partialScope && d.count) {
+  if (partialScope) {
     html += '<div class="cr-meta-line">' +
       escapeHtml(t('checkReminderVisibleScope')) + '</div>';
   }
@@ -6092,12 +6102,11 @@ function renderCheckReminders() {
       if (items.length < g.agg.count) {
         html += '<div class="trunc-note">' +
           escapeHtml(t('checkReminderGroupTruncated',
-            { n: fmt(d.checks.length) })) + '</div>';
+            { n: fmt(items.length) })) + '</div>';
       }
     } else if (g.agg.count > 0) {
       html += '<div class="trunc-note">' +
-        escapeHtml(t('checkReminderGroupTruncated',
-          { n: fmt(d.checks.length) })) + '</div>';
+        escapeHtml(t('checkReminderGroupTruncatedNone')) + '</div>';
     } else {
       html += '<div class="empty-state">' +
         escapeHtml(t(g.none, { days: fmt(d.windowDays) })) + '</div>';
@@ -14969,7 +14978,7 @@ function docPreloadOcr(size, opts) {
       textRecognitionBatchSize: 16,
       ortOptions: {
         backend: 'auto', // 有 WebGPU 用 GPU，否則 WASM
-        // 同源 wasm（v346 自架）；ort 以 new URL(檔名, wasmPaths)
+        // 自家 Worker wasm（v346 自架）；ort 以 new URL(檔名, wasmPaths)
         // 解析，必須是絕對 URL，故以頁面 URL 換算
         wasmPaths: DOC_OCR_BASE + 'ort/',
         numThreads: 1, simd: true
@@ -15526,7 +15535,7 @@ function docOcrBestChecks(ledger) {
             String(residual).startsWith(String(chosen[i].value))) {
           const adj = chosen.slice();
           adj[i] = { value: residual, weight: chosen[i].weight,
-            order: chosen[i].order };
+            order: chosen[i].order, inferred: true };
           const score = -weight * bonusUnit -
             tc.weight * bonusUnit * 0.05;
           if (!best || score < best.score - 1e-9) {
@@ -15567,7 +15576,9 @@ function docOcrBestChecks(ledger) {
   }
   const checks = perCheck.map((c, i) => ({
     number: c.number, dueDate: c.dueDate,
-    amount: best.chosen[i].value
+    amount: best.chosen[i].value,
+    // 殘差推定補齊標記（v352）：面板標「推定，請核對」
+    ...(best.chosen[i].inferred ? { amountInferred: true } : {})
   })).sort((a, b) =>
     String(a.dueDate).localeCompare(String(b.dueDate)) ||
     a.number.localeCompare(b.number));
@@ -15693,7 +15704,9 @@ function docOcrRows(state, fields, prevRows) {
       if (!hasChecks) return;
       const fmtChecks = list => list.map((c, i) =>
         (i + 1) + '. ' + c.number + ' ' + c.dueDate + ' $' +
-        Number(c.amount).toLocaleString('en-US')).join('\n') +
+        Number(c.amount).toLocaleString('en-US') +
+        (c.amountInferred
+          ? '（' + t('docOcrInferredAmount') + '）' : '')).join('\n') +
         '\n' + t('checksTotal') + '：$' + list.reduce((a, c) =>
           a + (Number(c.amount) || 0), 0).toLocaleString('en-US');
       const curRows = Array.from(
