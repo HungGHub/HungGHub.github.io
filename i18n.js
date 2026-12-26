@@ -334,7 +334,8 @@ window.I18N = {
     checkDueInDays: "剩 {n} 天",
     checkReminderParty: "對象",
     checkReminderDetail: "明細",
-    checkReminderFeedMonth: "飼料月份"
+    checkReminderFeedMonth: "飼料月份",
+    checkReminderFeedWindowNote: "飼料支票到期後 7 天內提醒，之後不再顯示。"
   },
   'vi': {
     logCash: "Tiền mặt", logPendingPayment: "Chờ thanh toán", logPaid: "Đã thanh toán", logReceived: "Đã thu tiền", logMonthlyFeedPayment: "Thanh toán thức ăn tháng", logPayReceiveMethod: "Cách thu/chi", logEvent: "Sự kiện", logBackendRecalc: "Tính lại ở máy chủ", logUploadDocument: "Tải lên ảnh chứng từ", logDeleteDocument: "Xóa ảnh chứng từ", logDocumentFiles: "Ảnh chứng từ", logHashUpgradePending: "Nâng cấp băm mật khẩu chờ sửa hàm xác thực, không ghi bằng băm yếu", logNormalBoxesField: "Thùng trứng thường", logNumber: "Số", logDepositTotalAdjusted: "Tổng cọc được điều chỉnh đồng bộ", logProductName: "Tên sản phẩm", logWeight: "Khối lượng", logSpecialDeductionAmount: "Số tiền trừ trọng lượng thuốc", logSpecialContent: "Nội dung đặc biệt", logSpecialRecordAdded: "Đã thêm hồ sơ đặc biệt", logSpecialRecordRemoved: "Đã xóa hồ sơ đặc biệt", logCategory: "Loại", logSettleCustomer: "Khách hàng quyết toán", logExpectedCullDate: "Ngày loại dự kiến", logBirdCount: "Số con", logAttendanceStatus: "Trạng thái chấm công", logDailyPayAmount: "Số tiền nhận trong ngày", logAdminOverride: "Quản trị viên ghi đè", logBackendCalc: "Máy chủ tính", logUpdated: "Cập nhật", logActuallyWritten: "Đã ghi thực tế", rowsUnit: "dòng", logLinkedFix: "Sửa liên động", logLockedUnitPrice: "Đơn giá khóa", logNone: "(không có)", rptEggAmountType: "Loại tiền trứng", rptOldNewPrice: "Giá cũ/mới",
@@ -669,7 +670,8 @@ window.I18N = {
     checkDueInDays: "Còn {n} ngày",
     checkReminderParty: "Đối tượng",
     checkReminderDetail: "Chi tiết",
-    checkReminderFeedMonth: "Tháng thức ăn"
+    checkReminderFeedMonth: "Tháng thức ăn",
+    checkReminderFeedWindowNote: "Séc thức ăn được nhắc trong vòng 7 ngày sau khi đến hạn, sau đó không hiển thị nữa."
   },
   'id': {
     logCash: "Tunai", logPendingPayment: "Menunggu pembayaran", logPaid: "Sudah dibayar", logReceived: "Sudah diterima", logMonthlyFeedPayment: "Pembayaran pakan bulanan", logPayReceiveMethod: "Cara bayar/terima", logEvent: "Peristiwa", logBackendRecalc: "Dihitung ulang server", logUploadDocument: "Unggah gambar dokumen", logDeleteDocument: "Hapus gambar dokumen", logDocumentFiles: "Gambar dokumen", logHashUpgradePending: "Peningkatan hash kata sandi menunggu perbaikan fungsi autentikasi, tidak ditulis dengan hash lemah", logNormalBoxesField: "Kotak normal", logNumber: "Nomor", logDepositTotalAdjusted: "Total deposit disesuaikan bersamaan", logProductName: "Nama produk", logWeight: "Berat", logSpecialDeductionAmount: "Jumlah potongan berat obat", logSpecialContent: "Isi campuran khusus", logSpecialRecordAdded: "Catatan campuran khusus ditambah", logSpecialRecordRemoved: "Catatan campuran khusus dihapus", logCategory: "Kategori", logSettleCustomer: "Pelanggan penyelesaian", logExpectedCullDate: "Tanggal afkir perkiraan", logBirdCount: "Jumlah ekor", logAttendanceStatus: "Status kehadiran", logDailyPayAmount: "Jumlah bayar harian", logAdminOverride: "Ditimpa admin", logBackendCalc: "Dihitung server", logUpdated: "Diperbarui", logActuallyWritten: "Benar-benar ditulis", rowsUnit: "baris", logLinkedFix: "Koreksi terkait", logLockedUnitPrice: "Harga satuan terkunci", logNone: "(tidak ada)", rptEggAmountType: "Jenis pembayaran telur", rptOldNewPrice: "Harga lama/baru",
@@ -1005,7 +1007,8 @@ window.I18N = {
     checkDueInDays: "Sisa {n} hari",
     checkReminderParty: "Pihak",
     checkReminderDetail: "Rincian",
-    checkReminderFeedMonth: "Bulan pakan"
+    checkReminderFeedMonth: "Bulan pakan",
+    checkReminderFeedWindowNote: "Cek pakan diingatkan dalam 7 hari setelah jatuh tempo, setelah itu tidak ditampilkan lagi."
   },
   'en': {
     logCash: "Cash", logPendingPayment: "Pending payment", logPaid: "Paid", logReceived: "Received", logMonthlyFeedPayment: "Monthly feed payment", logPayReceiveMethod: "Payment/receipt method", logEvent: "Event", logBackendRecalc: "Recalculated by server", logUploadDocument: "Upload document image", logDeleteDocument: "Delete document image", logDocumentFiles: "Document images", logHashUpgradePending: "Password hash upgrade pending auth function repair; not written with a weak hash", logNormalBoxesField: "Normal boxes", logNumber: "Number", logDepositTotalAdjusted: "Deposit total adjusted accordingly", logProductName: "Product name", logWeight: "Weight", logSpecialDeductionAmount: "Medication weight deduction amount", logSpecialContent: "Special mix contents", logSpecialRecordAdded: "Special mix record added", logSpecialRecordRemoved: "Special mix record removed", logCategory: "Category", logSettleCustomer: "Settlement customer", logExpectedCullDate: "Expected cull date", logBirdCount: "Bird count", logAttendanceStatus: "Attendance status", logDailyPayAmount: "Same-day pay amount", logAdminOverride: "Admin override", logBackendCalc: "Calculated by server", logUpdated: "Updated", logActuallyWritten: "Actually written", rowsUnit: "rows", logLinkedFix: "Linked records corrected", logLockedUnitPrice: "Locked unit price", logNone: "(none)", rptEggAmountType: "Egg payment type", rptOldNewPrice: "Old/new price",
@@ -1341,7 +1344,8 @@ window.I18N = {
     checkDueInDays: "{n} days left",
     checkReminderParty: "Party",
     checkReminderDetail: "Detail",
-    checkReminderFeedMonth: "Feed month"
+    checkReminderFeedMonth: "Feed month",
+    checkReminderFeedWindowNote: "Feed checks are shown for 7 days after their due date, then no longer displayed."
   },
   'th': {
     logCash: "เงินสด", logPendingPayment: "รอชำระ", logPaid: "ชำระแล้ว", logReceived: "รับเงินแล้ว", logMonthlyFeedPayment: "ชำระค่าอาหารรายเดือน", logPayReceiveMethod: "วิธีรับ/จ่าย", logEvent: "เหตุการณ์", logBackendRecalc: "คำนวณใหม่โดยเซิร์ฟเวอร์", logUploadDocument: "อัปโหลดภาพเอกสาร", logDeleteDocument: "ลบภาพเอกสาร", logDocumentFiles: "ภาพเอกสาร", logHashUpgradePending: "การอัปเกรดแฮชรหัสผ่านรอซ่อมฟังก์ชันยืนยันตัวตน ไม่ได้เขียนด้วยแฮชอ่อน", logNormalBoxesField: "ลังปกติ", logNumber: "เลขที่", logDepositTotalAdjusted: "ยอดเงินฝากรวมปรับตาม", logProductName: "ชื่อสินค้า", logWeight: "น้ำหนัก", logSpecialDeductionAmount: "จำนวนหักน้ำหนักยา", logSpecialContent: "เนื้อหาสูตรพิเศษ", logSpecialRecordAdded: "เพิ่มบันทึกสูตรพิเศษ", logSpecialRecordRemoved: "ลบบันทึกสูตรพิเศษ", logCategory: "ประเภท", logSettleCustomer: "ลูกค้าตัดยอด", logExpectedCullDate: "วันปลดที่คาดไว้", logBirdCount: "จำนวนตัว", logAttendanceStatus: "สถานะการเข้างาน", logDailyPayAmount: "จำนวนรับเงินรายวัน", logAdminOverride: "ผู้ดูแลเขียนทับ", logBackendCalc: "คำนวณโดยเซิร์ฟเวอร์", logUpdated: "อัปเดต", logActuallyWritten: "เขียนจริง", rowsUnit: "แถว", logLinkedFix: "แก้ไขรายการที่เชื่อมโยง", logLockedUnitPrice: "ราคาต่อหน่วยที่ล็อก", logNone: "(ไม่มี)", rptEggAmountType: "ประเภทค่าไข่", rptOldNewPrice: "ราคาเก่า/ใหม่",
@@ -1676,7 +1680,8 @@ window.I18N = {
     checkDueInDays: "เหลือ {n} วัน",
     checkReminderParty: "คู่กรณี",
     checkReminderDetail: "รายละเอียด",
-    checkReminderFeedMonth: "เดือนอาหารสัตว์"
+    checkReminderFeedMonth: "เดือนอาหารสัตว์",
+    checkReminderFeedWindowNote: "เช็คอาหารสัตว์จะแสดงภายใน 7 วันหลังครบกำหนด หลังจากนั้นจะไม่แสดงอีก"
   },
   'fil': {
     logCash: "Cash", logPendingPayment: "Naghihintay ng bayad", logPaid: "Nabayaran na", logReceived: "Natanggap na", logMonthlyFeedPayment: "Bayad sa feed buwanan", logPayReceiveMethod: "Paraan ng bayad/tanggap", logEvent: "Event", logBackendRecalc: "Muling kinuwenta ng server", logUploadDocument: "Mag-upload ng larawan ng dokumento", logDeleteDocument: "Burahin ang larawan ng dokumento", logDocumentFiles: "Mga larawan ng dokumento", logHashUpgradePending: "Naghihintay ng pag-ayos ng auth function ang pag-upgrade ng password hash; hindi isinulat gamit ang mahinang hash", logNormalBoxesField: "Normal na kahon", logNumber: "Numero", logDepositTotalAdjusted: "Inayos din ang kabuuang deposito", logProductName: "Pangalan ng produkto", logWeight: "Timbang", logSpecialDeductionAmount: "Halaga ng bawas sa timbang ng gamot", logSpecialContent: "Nilalaman ng special mix", logSpecialRecordAdded: "Nagdagdag ng special mix record", logSpecialRecordRemoved: "Inalis ang special mix record", logCategory: "Kategorya", logSettleCustomer: "Customer sa settlement", logExpectedCullDate: "Inaasahang petsa ng cull", logBirdCount: "Bilang ng manok", logAttendanceStatus: "Status ng attendance", logDailyPayAmount: "Halaga ng bayad sa araw", logAdminOverride: "Admin override", logBackendCalc: "Kinuwenta ng server", logUpdated: "Na-update", logActuallyWritten: "Aktuwal na naisulat", rowsUnit: "linya", logLinkedFix: "Naayos ang magkakaugnay", logLockedUnitPrice: "Naka-lock na presyo bawat yunit", logNone: "(wala)", rptEggAmountType: "Uri ng bayad sa itlog", rptOldNewPrice: "Luma/bagong presyo",
@@ -2012,6 +2017,7 @@ window.I18N = {
     checkDueInDays: "{n} araw na lang",
     checkReminderParty: "Partido",
     checkReminderDetail: "Detalye",
-    checkReminderFeedMonth: "Buwan ng feed"
+    checkReminderFeedMonth: "Buwan ng feed",
+    checkReminderFeedWindowNote: "Ipinapakita ang tseke ng feed sa loob ng 7 araw pagkatapos ng due date, pagkatapos ay hindi na ipapakita."
   }
 };

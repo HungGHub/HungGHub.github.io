@@ -2501,8 +2501,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v348';
-const EXPECTED_API_BUILD = '2026-12-26-worker-v64-check-reminder';
+const APP_VERSION = 'v349';
+const EXPECTED_API_BUILD = '2026-12-26-worker-v65-check-reminder-feed-window';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -5928,6 +5928,8 @@ function renderCheckReminders() {
       escapeHtml(t('checkReminderUpdated',
         { time: d.generatedAt })) + '</div>';
   }
+  html += '<div class="cr-meta-line">' +
+    escapeHtml(t('checkReminderFeedWindowNote')) + '</div>';
   if (d.truncated) {
     html += '<div class="trunc-note">' +
       escapeHtml(t('checkReminderTruncated',
