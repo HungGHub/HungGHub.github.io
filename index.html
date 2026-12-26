@@ -916,6 +916,68 @@
   .wx-summary .wx-sum-loc .wx-sum-loc-count { white-space: nowrap; }
   .wx-summary.warn { background: var(--warn-bg); color: var(--warn-text); border-color: #f59e0b; }
   .wx-summary.bad { background: var(--error-bg); color: var(--error-text); border-color: #dc2626; }
+  /* 支票到期提醒卡（v348）：收合摘要逐行、展開逐張小卡；
+     逾期紅/今天到期橙明顯區別，大字逐行不串分隔符、無橫捲 */
+  #checkReminderCard { padding: var(--card-pad); }
+  .cr-summary {
+    margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+    background: var(--surface2); border: 1px solid var(--border);
+    font-size: 17px; line-height: 1.55; color: var(--text);
+  }
+  .cr-summary.warn { background: var(--warn-bg); color: var(--warn-text); border-color: #f59e0b; }
+  .cr-summary.bad { background: var(--error-bg); color: var(--error-text); border-color: #dc2626; }
+  .cr-row { display: block; font-weight: 700; min-width: 0; max-width: 100%;
+    overflow-wrap: anywhere; word-break: keep-all; }
+  .cr-row.cr-main { font-size: 19px; font-weight: 800; }
+  .cr-row.cr-overdue-text { color: #b91c1c; font-size: 19px; font-weight: 900; }
+  .cr-row.cr-today-text { color: #c2410c; font-size: 19px; font-weight: 900; }
+  .cr-summary.bad .cr-row.cr-today-text { color: #9a3412; }
+  .cr-row.cr-failed { color: #b91c1c; font-weight: 900; }
+  .cr-row.cr-meta, .cr-meta-line {
+    font-size: 15px; font-weight: 400; color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .cr-summary.warn .cr-row.cr-meta, .cr-summary.bad .cr-row.cr-meta { color: inherit; }
+  .cr-meta-line { margin-bottom: 8px; }
+  .cr-note { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
+  .cr-item {
+    border: 1.5px solid var(--border); border-left: 6px solid var(--green);
+    border-radius: 14px; background: var(--surface2);
+    padding: 11px 12px; margin-bottom: 10px; min-width: 0;
+  }
+  .cr-item.cr-item-overdue { border-color: #dc2626; border-left: 10px solid #dc2626; background: var(--error-bg); }
+  .cr-item.cr-item-today { border-color: #ea580c; border-left: 10px solid #ea580c; background: var(--warn-bg); }
+  .cr-item-head {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 6px; min-width: 0;
+  }
+  .cr-source { font-size: 18px; font-weight: 800; color: var(--green-dark);
+    overflow-wrap: anywhere; word-break: keep-all; min-width: 0; }
+  .cr-item-overdue .cr-source { color: #991b1b; }
+  .cr-item-today .cr-source { color: #9a3412; }
+  .cr-badge {
+    display: inline-flex; align-items: center; max-width: 100%;
+    font-size: 16px; font-weight: 900; line-height: 1.35;
+    padding: 4px 12px; border-radius: 999px; overflow-wrap: anywhere;
+    margin-left: auto; flex: none;
+  }
+  .cr-badge-overdue { background: #dc2626; color: #fff; border: 2px solid #991b1b; }
+  .cr-badge-today { background: #ffedd5; color: #9a3412; border: 2px solid #ea580c; }
+  .cr-badge-soon { background: #ede9fe; color: #4c1d95; border: 2px solid #7c3aed; }
+  .cr-line { display: block; font-size: 17px; line-height: 1.55;
+    min-width: 0; overflow-wrap: anywhere; }
+  .cr-line .cr-label { color: var(--muted); font-weight: 600; }
+  .cr-item-overdue .cr-line .cr-label, .cr-item-today .cr-line .cr-label { color: inherit; opacity: .8; }
+  .cr-line .cr-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cr-line.cr-amount .cr-value { font-size: 20px; font-weight: 900; }
+  html[data-theme="dark"] .cr-row.cr-overdue-text,
+  html[data-theme="dark"] .cr-row.cr-failed { color: #fca5a5; }
+  html[data-theme="dark"] .cr-row.cr-today-text { color: #fdba74; }
+  html[data-theme="dark"] .cr-summary.bad .cr-row.cr-today-text { color: #fdba74; }
+  html[data-theme="dark"] .cr-item-overdue .cr-source { color: #fca5a5; }
+  html[data-theme="dark"] .cr-item-today .cr-source { color: #fdba74; }
+  html[data-theme="dark"] .cr-badge-today { background: #431407; color: #fdba74; border-color: #ea580c; }
+  html[data-theme="dark"] .cr-badge-soon { background: #2e1065; color: #c4b5fd; border-color: #7c3aed; }
   /* 收合摘要第二列：更新時間／離線提示各占一列，不與摘要擠同一行 */
   .wx-summary .wx-sum-meta {
     white-space: normal; overflow-wrap: break-word;
@@ -1344,6 +1406,15 @@
       </div>
       <div id="weatherSummary"></div>
       <div id="weatherBody"></div>
+    </div>
+    <div class="card hidden" id="checkReminderCard">
+      <div class="collapse-head">
+        <h2 data-i18n="checkReminderTitle">支票到期提醒</h2>
+        <button class="collapse-toggle" id="checkReminderToggle" type="button"
+          data-collapse="checkReminderBody" aria-expanded="false">▸ 展開</button>
+      </div>
+      <div id="checkReminderSummary"></div>
+      <div class="collapse-body hidden" id="checkReminderBody"></div>
     </div>
     <div class="card">
       <div id="dashOverviewDate" style="font-size:15px;color:var(--muted);margin-bottom:10px"></div>
@@ -2430,8 +2501,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v347';
-const EXPECTED_API_BUILD = '2026-12-26-worker-v63-ocr-fix';
+const APP_VERSION = 'v348';
+const EXPECTED_API_BUILD = '2026-12-26-worker-v64-check-reminder';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -2531,6 +2602,18 @@ let weatherCollapsed = true; // 預設收合；使用者展開後記住（存 '0
 weatherCollapsed = (lsGet(apiKey('zx_weather_collapsed:' + currentUsername)) ?? lsGet('zx_weather_collapsed:' + currentUsername)) !== '0'; // 分帳號+後端偏好：新帳號預設收合
 let weatherLoading = false;
 let weatherGen = 0;
+// 支票到期提醒卡狀態（v348，宣告提前：啟動 applyPermissions/
+// clearCachedData/markDirty 即需存取）；預設收合、展開記 localStorage
+let checkReminderData = null;
+let checkReminderLoading = false;
+let checkReminderFailed = false;
+let checkReminderDirty = true;
+let checkReminderGen = 0;
+let checkReminderTimer = null;
+let checkReminderCollapsed = true;
+checkReminderCollapsed =
+  (lsGet(apiKey('zx_check_reminder_collapsed:' + currentUsername)) ??
+    lsGet('zx_check_reminder_collapsed:' + currentUsername)) !== '0';
 let transferBusy = false;
 
 const $ = id => document.getElementById(id);
@@ -3133,6 +3216,12 @@ document.addEventListener('click', e => {
       const wxKey = btn.getAttribute('data-wx-loc-key');
       if (wxKey) weatherLocOpenState[wxKey] = open;
     }
+    // 支票到期提醒展開狀態跨重繪/切語言保留（v348，比照天氣）
+    if (btn.dataset.collapse === 'checkReminderBody') {
+      checkReminderCollapsed = !open;
+      lsSet(apiKey('zx_check_reminder_collapsed:' + currentUsername),
+        checkReminderCollapsed ? '1' : '0');
+    }
   }
 });
 function applyI18n() {
@@ -3463,6 +3552,9 @@ function loadUserPrefs() {
   weatherCollapsed =
     (lsGet(apiKey('zx_weather_collapsed:' + currentUsername)) ??
       lsGet('zx_weather_collapsed:' + currentUsername)) !== '0';
+  checkReminderCollapsed =
+    (lsGet(apiKey('zx_check_reminder_collapsed:' + currentUsername)) ??
+      lsGet('zx_check_reminder_collapsed:' + currentUsername)) !== '0';
   const savedEntry = lsGet(apiKey('zx_entry_module:' + currentUsername)) ||
     lsGet('zx_entry_module:' + currentUsername);
   currentEntryTab = ['sales', 'feed', 'expense', 'price', 'batch']
@@ -3470,6 +3562,7 @@ function loadUserPrefs() {
 }
 function resetUserPrefs() {
   weatherCollapsed = true;
+  checkReminderCollapsed = true;
   currentEntryTab = 'sales';
 }
 
@@ -3496,6 +3589,14 @@ function markDirty() {
     dirtyModules.add(m);
     moduleGen[m] = (moduleGen[m] || 0) + 1;
   });
+  // 支票相關寫入（預存走 sales、飼料 feed、雜項 expense/income）
+  // 後刷新到期提醒（v348）：合併短時間多次 markDirty 只抓一次；
+  // 抓取進行中則由 loadCheckReminders 完成後依 dirty 再抓
+  if (Array.prototype.some.call(arguments, m =>
+      ['sales', 'feed', 'expense', 'income'].indexOf(m) >= 0)) {
+    checkReminderDirty = true;
+    scheduleCheckReminderRefresh();
+  }
 }
 function moduleAllowed(m) {
   if (m === 'egg') return can('dashboard', 'stats') || can('dashboard', 'lossStats');
@@ -3678,6 +3779,7 @@ async function refreshSalesStats() {
 }
 function clearCachedData() {
   clearWeather(true);
+  clearCheckReminders();
   statusData = null; statsData = null;
   saleContext = null; salesStatsData = null;
   feedContext = null; feedStatsData = null;
@@ -5595,6 +5697,293 @@ async function loadWeather(force) {
     if (gen === weatherGen) weatherLoading = false;
   }
 }
+// ---------- 支票到期提醒卡（v348，總覽天氣卡之後） ----------
+// 後端 getCheckReminders 依權限分段回傳（預存/飼料/雜項支出/
+// 雜項收入），前端顯示與抓取權限與後端分段一致；即時查詢、
+// 不快取，loadOverview 與相關模組 dirty 時重抓，不阻塞總覽。
+function checkReminderAllowed() {
+  return !!token && tabAllowed('overview') &&
+    (can('finance', 'deposit') || can('dashboard', 'feedStats') ||
+     can('dashboard', 'expenseStats') || can('entry', 'feed') ||
+     can('entry', 'expense'));
+}
+// 權限收回/登出：清資料與 DOM 並作廢進行中請求，不回填
+function clearCheckReminders() {
+  checkReminderGen++;
+  if (checkReminderTimer) {
+    clearTimeout(checkReminderTimer);
+    checkReminderTimer = null;
+  }
+  checkReminderData = null;
+  checkReminderLoading = false;
+  checkReminderFailed = false;
+  checkReminderDirty = true;
+  clearEls(['checkReminderSummary', 'checkReminderBody']);
+  if ($('checkReminderCard')) {
+    $('checkReminderCard').classList.add('hidden');
+  }
+}
+function scheduleCheckReminderRefresh() {
+  if (checkReminderTimer) return;
+  checkReminderTimer = setTimeout(() => {
+    checkReminderTimer = null;
+    if (checkReminderAllowed() && API_MODE !== 'old') {
+      loadCheckReminders();
+    }
+  }, 800);
+}
+function crMoney(v) {
+  if (v === null || v === undefined || v === '' ||
+      !isFinite(Number(v))) return '—';
+  const n = Number(v);
+  return '$' + fmt(n, Number.isInteger(n) ? 0 : 2);
+}
+function normalizeCheckReminders(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const parseDay = v => {
+    if (!validDateStr(v)) return null;
+    const q = v.trim().split('/').map(Number);
+    return Date.UTC(q[0], q[1] - 1, q[2]);
+  };
+  const serverMs = parseDay(d.serverDate);
+  const checks = (Array.isArray(d.checks) ? d.checks : [])
+    .filter(c => c && typeof c === 'object').map(c => {
+      let days = Number(c.daysToDue);
+      if (c.daysToDue === null || c.daysToDue === undefined ||
+          c.daysToDue === '' || !isFinite(days)) {
+        const dueMs = parseDay(c.dueDate);
+        days = dueMs !== null && serverMs !== null
+          ? Math.round((dueMs - serverMs) / 86400000) : null;
+      } else {
+        days = Math.trunc(days);
+      }
+      return {
+        source: String(c.source || ''),
+        number: c.number === null || c.number === undefined
+          ? '' : String(c.number),
+        dueDate: validDateStr(c.dueDate) ? safeDateStr(c.dueDate)
+          : String(c.dueDate || ''),
+        amount: c.amount,
+        daysToDue: days,
+        party: c.party === null || c.party === undefined
+          ? '' : String(c.party),
+        detail: c.detail === null || c.detail === undefined
+          ? '' : String(c.detail)
+      };
+    });
+  checks.sort((a, b) => {
+    const da = a.daysToDue === null ? Infinity : a.daysToDue;
+    const db = b.daysToDue === null ? Infinity : b.daysToDue;
+    if (da !== db) return da - db;
+    if (a.dueDate !== b.dueDate) return a.dueDate < b.dueDate ? -1 : 1;
+    if (a.source !== b.source) return a.source < b.source ? -1 : 1;
+    return a.number < b.number ? -1 : a.number > b.number ? 1 : 0;
+  });
+  const countNum = Number(d.count);
+  const count = d.count !== null && d.count !== undefined &&
+      d.count !== '' && isFinite(countNum)
+    ? Math.max(Math.trunc(countNum), checks.length) : checks.length;
+  const totalNum = Number(d.totalAmount);
+  const totalAmount = d.totalAmount !== null &&
+      d.totalAmount !== undefined && d.totalAmount !== '' &&
+      isFinite(totalNum)
+    ? totalNum
+    : checks.reduce((sum, c) => sum +
+        (isFinite(Number(c.amount)) ? Number(c.amount) : 0), 0);
+  const windowNum = Number(d.windowDays);
+  return {
+    serverDate: String(d.serverDate || ''),
+    generatedAt: d.generatedAt === null ||
+        d.generatedAt === undefined ? '' : String(d.generatedAt),
+    windowDays: isFinite(windowNum) && windowNum > 0
+      ? Math.trunc(windowNum) : 7,
+    checks: checks,
+    totalAmount: totalAmount,
+    count: count,
+    truncated: !!d.truncated || count > checks.length
+  };
+}
+function crItemHtml(c) {
+  const srcKey = { deposit: 'checkSrcDeposit', feed: 'checkSrcFeed',
+    miscExpense: 'checkSrcMiscExpense',
+    miscIncome: 'checkSrcMiscIncome' }[c.source];
+  const srcLabel = srcKey ? t(srcKey) : dispText(c.source);
+  const days = c.daysToDue;
+  const kind = days !== null && days < 0 ? 'overdue'
+    : days === 0 ? 'today' : 'soon';
+  const badge = days === null ? t('checkDue')
+    : days < 0 ? '✕ ' + t('checkDueOverdue', { n: fmt(-days) })
+    : days === 0 ? '! ' + t('checkDueToday')
+    : t('checkDueInDays', { n: fmt(days) });
+  const line = (label, value, cls) =>
+    '<span class="cr-line' + (cls ? ' ' + cls : '') + '">' +
+    '<span class="cr-label">' + escapeHtml(label) + '：</span>' +
+    '<span class="cr-value">' + escapeHtml(value) + '</span></span>';
+  let html = '<div class="cr-item cr-item-' + kind + '">' +
+    '<div class="cr-item-head"><span class="cr-source">' +
+    escapeHtml(srcLabel) + '</span>' +
+    '<span class="cr-badge cr-badge-' + kind + '">' +
+    escapeHtml(badge) + '</span></div>';
+  html += line(t('checkNo'), dispText(c.number));
+  html += line(t('checkDue'), dispText(c.dueDate));
+  html += line(t('amount'), crMoney(c.amount), 'cr-amount');
+  // party 顯示原文（專有名稱不翻譯）
+  if (c.party.trim()) html += line(t('checkReminderParty'), c.party);
+  const detail = c.detail.trim();
+  if (detail && detail !== c.party.trim() &&
+      !(c.source === 'deposit' && detail === '預存')) {
+    if (c.source === 'feed') {
+      html += line(t('checkReminderFeedMonth'), detail);
+    } else {
+      // 雜項 detail 為「類別／內容」：類別走代碼值翻譯，
+      // 內容為自訂文字顯示原文
+      const sep = detail.indexOf('／');
+      const shown = sep > 0
+        ? dispVal(detail.slice(0, sep)) + '／' + detail.slice(sep + 1)
+        : dispVal(detail);
+      html += line(t('checkReminderDetail'), shown);
+    }
+  }
+  return html + '</div>';
+}
+function renderCheckReminders() {
+  const card = $('checkReminderCard');
+  const summary = $('checkReminderSummary');
+  const body = $('checkReminderBody');
+  if (!card || !summary || !body) return;
+  if (!checkReminderAllowed()) {
+    summary.innerHTML = '';
+    body.innerHTML = '';
+    card.classList.add('hidden');
+    return;
+  }
+  card.classList.remove('hidden');
+  body.classList.toggle('hidden', checkReminderCollapsed);
+  const btn = $('checkReminderToggle');
+  if (btn) {
+    btn.textContent = (checkReminderCollapsed ? '▸ ' : '▾ ') +
+      t(checkReminderCollapsed ? 'wxExpand' : 'wxCollapse');
+    btn.setAttribute('aria-expanded',
+      checkReminderCollapsed ? 'false' : 'true');
+  }
+  const row = (text, cls) => '<div class="cr-row' +
+    (cls ? ' ' + cls : '') + '">' + escapeHtml(text) + '</div>';
+  // ?api=old 唯讀對照：不抓取、明示不支援，不報錯
+  if (API_MODE === 'old') {
+    summary.innerHTML = '<div class="cr-summary">' +
+      row(t('checkReminderUnsupported')) + '</div>';
+    body.innerHTML = '<div class="cr-note">' +
+      escapeHtml(t('checkReminderUnsupported')) + '</div>';
+    return;
+  }
+  const d = checkReminderData;
+  if (!d) {
+    const msg = t(checkReminderFailed
+      ? 'checkReminderFailed' : 'checkReminderLoading');
+    summary.innerHTML = '<div class="cr-summary' +
+      (checkReminderFailed ? ' bad' : '') + '">' +
+      row(msg, checkReminderFailed ? 'cr-failed' : '') + '</div>';
+    body.innerHTML = '<div class="' +
+      (checkReminderFailed ? 'alert-item bad' : 'empty-state') + '">' +
+      escapeHtml(msg) + '</div>';
+    return;
+  }
+  const overdue = d.checks.filter(c =>
+    c.daysToDue !== null && c.daysToDue < 0).length;
+  const today = d.checks.filter(c => c.daysToDue === 0).length;
+  let sum = '';
+  if (!d.count && !d.checks.length) {
+    sum += row(t('checkReminderNone', { days: fmt(d.windowDays) }),
+      'cr-none');
+  } else {
+    sum += row(t('checkReminderCount', { n: fmt(d.count) }), 'cr-main');
+    sum += row(t('checkReminderTotal',
+      { amount: crMoney(d.totalAmount) }), 'cr-main');
+    if (overdue) {
+      sum += row(t('checkReminderOverdueCount', { n: fmt(overdue) }),
+        'cr-overdue-text');
+    }
+    if (today) {
+      sum += row(t('checkReminderTodayCount', { n: fmt(today) }),
+        'cr-today-text');
+    }
+  }
+  if (d.truncated) {
+    sum += row(t('checkReminderTruncated',
+      { n: fmt(d.checks.length) }));
+  }
+  if (checkReminderLoading) sum += row(t('checkReminderLoading'));
+  if (checkReminderFailed) {
+    sum += row(t('checkReminderFailed'), 'cr-failed');
+  }
+  if (d.generatedAt) {
+    sum += row(t('checkReminderUpdated', { time: d.generatedAt }),
+      'cr-meta');
+  }
+  summary.innerHTML = '<div class="cr-summary' +
+    (overdue ? ' bad' : today ? ' warn' : '') + '">' + sum + '</div>';
+  let html = '';
+  if (d.generatedAt) {
+    html += '<div class="cr-meta-line">' +
+      escapeHtml(t('checkReminderUpdated',
+        { time: d.generatedAt })) + '</div>';
+  }
+  if (d.truncated) {
+    html += '<div class="trunc-note">' +
+      escapeHtml(t('checkReminderTruncated',
+        { n: fmt(d.checks.length) })) + '</div>';
+  }
+  if (checkReminderFailed) {
+    html += '<div class="alert-item bad">' +
+      escapeHtml(t('checkReminderFailed')) + '</div>';
+  }
+  if (!d.checks.length) {
+    html += '<div class="empty-state">' +
+      escapeHtml(t('checkReminderNone',
+        { days: fmt(d.windowDays) })) + '</div>';
+  } else {
+    html += d.checks.map(crItemHtml).join('');
+  }
+  body.innerHTML = html;
+}
+async function loadCheckReminders() {
+  if (!checkReminderAllowed()) { clearCheckReminders(); return; }
+  if (API_MODE === 'old') { renderCheckReminders(); return; }
+  if (checkReminderLoading) return; // dirty 保留，完成後再抓
+  if (checkReminderTimer) {
+    clearTimeout(checkReminderTimer);
+    checkReminderTimer = null;
+  }
+  checkReminderLoading = true;
+  checkReminderDirty = false;
+  renderCheckReminders();
+  const gen = ++checkReminderGen;
+  try {
+    const d = await api('getCheckReminders', {});
+    if (gen !== checkReminderGen || !checkReminderAllowed()) return;
+    checkReminderData = normalizeCheckReminders(d);
+    checkReminderFailed = false;
+  } catch (err) {
+    if (gen !== checkReminderGen) return;
+    if (err && err.code === 'AUTH_REQUIRED') {
+      handleSessionExpired();
+      return;
+    }
+    // 失敗明示，不假裝無支票；舊資料保留並標示失敗
+    checkReminderFailed = true;
+    if (err && err.code === 'FORBIDDEN') refreshPermissions(true);
+  } finally {
+    if (gen === checkReminderGen) {
+      checkReminderLoading = false;
+      renderCheckReminders();
+      // 抓取途中又有相關寫入：再抓一次確保為登錄後資料
+      if (checkReminderDirty && checkReminderAllowed() &&
+          API_MODE !== 'old') {
+        loadCheckReminders();
+      }
+    }
+  }
+}
 // 設定/參數：天氣欄位填入與讀取驗證（地點清單多組）
 const WX_PARAM_FIELDS = [
   ['paramWeatherGustWarn', 'gustWarn', 'wxGustWarn'],
@@ -6220,9 +6609,11 @@ function readWeatherParamsForm() {
 
 async function loadOverview() {
   if (!tabAllowed('overview')) {
-    renderDashboardOverview(); renderWeather(); return;
+    renderDashboardOverview(); renderWeather();
+    renderCheckReminders(); return;
   }
   loadWeather(); // 天氣獨立載入，不阻塞總覽統計
+  loadCheckReminders(); // 支票到期提醒即時查詢，不阻塞總覽統計
   // stale-while-revalidate：有快取先渲染，dirty/缺漏模組背景平行重抓後再更新
   if (statsData || salesStatsData || feedStatsData || expenseStatsData) {
     renderDashboardOverview();
@@ -6256,7 +6647,7 @@ async function fetchStatsData(mods) {
 
 function renderDashboardOverview() {
   if (guardClear(tabAllowed('overview'), ['dashOverview', 'dashOverviewDate'])) {
-    clearWeather(true); return;
+    clearWeather(true); clearCheckReminders(); return;
   }
   const stat = (label, value, sub, wide) =>
     '<div class="stat' + (wide ? ' wide' : '') + '"><div class="label">' + escapeHtml(label) + '</div>' +
@@ -7236,6 +7627,9 @@ function clearUnauthorizedCaches() {
     if ($('accountListCard')) $('accountListCard').classList.remove('hidden');
     if ($('accountCreateCard')) $('accountCreateCard').classList.remove('hidden');
   }
+  if (!checkReminderAllowed()) {
+    clearCheckReminders(); // 支票提醒權限收回：資料與 DOM 一併清除
+  }
   if (!tabAllowed('overview')) {
     clearEls(['dashOverview']);
     clearTextEls(['dashOverviewDate']);
@@ -7246,7 +7640,8 @@ function clearUnauthorizedCaches() {
 // 下一位使用者登入前不留前一位的財務/人事/設定資料在頁面中
 function clearSessionDom() {
   if ($('resetPwView')) $('resetPwView').classList.add('hidden');
-  clearEls(['dashOverview', 'weatherBody', 'eggGrid', 'washBrokenGrid', 'lossGrid',
+  clearEls(['dashOverview', 'weatherBody', 'weatherSummary',
+    'checkReminderSummary', 'checkReminderBody', 'eggGrid', 'washBrokenGrid', 'lossGrid',
     'recentSales', 'recentFeeds', 'recentExpenses', 'recentPrices',
     'salesRecentFilter', 'feedsRecentFilter', 'expensesRecentFilter',
     'pricesRecentFilter', 'saleEditView', 'feedEditView', 'expenseEditView',
@@ -7263,6 +7658,9 @@ function clearSessionDom() {
     'hrEmployeeForm', 'hrAttendanceForm', 'hrAttendanceList',
     'hrPayrollList', 'accountList', 'permToggles', 'codeItems',
     'auditLogList']);
+  if ($('checkReminderCard')) {
+    $('checkReminderCard').classList.add('hidden');
+  }
   ['dashOverviewDate', 'eggSubmitInfo', 'lossSubmitInfo', 'eggTotal',
    'lossTotal', 'saleEst', 'salePriceInfo', 'feedEst', 'discountHint',
    'codeItemsTitle', 'operatorName'].forEach(id => {
@@ -7351,6 +7749,15 @@ function applyPermissions() {
   }
   if (tabAllowed('overview') && (weatherData || weatherLoadFailed)) {
     renderWeather();
+  }
+  // 支票提醒依新權限顯示/隱藏；停留總覽且權限新開通時補抓
+  // （失敗過不自動重試，避免 FORBIDDEN 競態迴圈，切回總覽再抓）
+  if (checkReminderAllowed()) {
+    renderCheckReminders();
+    if (currentTab === 'overview' && !checkReminderData &&
+        !checkReminderLoading && !checkReminderFailed) {
+      loadCheckReminders();
+    }
   }
   mountDocPickers(); // 單據元件依權限顯示/隱藏（v256）
 }
@@ -16243,7 +16650,10 @@ function onLangChange(e) {
   if (expenseStatsData && can('dashboard', 'expenseStats')) {
     renderExpenseStats();
   }
-  if (tabAllowed('overview')) { renderDashboardOverview(); renderWeather(); }
+  if (tabAllowed('overview')) {
+    renderDashboardOverview(); renderWeather();
+    renderCheckReminders();
+  }
   if (priceContext && can('entry', 'price')) buildPriceForm();
   if (batchContext && can('entry', 'batch')) buildBatchView(true);
   if (codeLists && userRole === 'admin') {
@@ -16601,7 +17011,10 @@ $('reportDate').addEventListener('change', () => {
 window.addEventListener('online', flushQueue);
 window.addEventListener('online', () => {
   if (!token || !tabAllowed('overview')) return;
-  if (currentTab === 'overview') loadWeather(true);
+  if (currentTab === 'overview') {
+    loadWeather(true);
+    loadCheckReminders();
+  }
   else weatherLastAttemptAt = 0; // 下次進總覽立即重試
 });
 document.addEventListener('visibilitychange', () => {
