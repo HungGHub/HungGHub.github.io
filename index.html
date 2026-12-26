@@ -940,6 +940,24 @@
   .cr-summary.warn .cr-row.cr-meta, .cr-summary.bad .cr-row.cr-meta { color: inherit; }
   .cr-meta-line { margin-bottom: 8px; }
   .cr-note { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
+  /* v350 分收款/支付：組標題大字逐行，收款綠/支付棕明顯區別 */
+  .cr-group { margin-bottom: 14px; min-width: 0; }
+  .cr-group-head {
+    border-left: 8px solid var(--green); border-radius: 10px;
+    background: var(--surface2); border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 11px; margin-bottom: 10px; min-width: 0;
+  }
+  .cr-group-pay .cr-group-head { border-left-color: #d97706; }
+  .cr-group-title { display: block; font-size: 20px; font-weight: 900;
+    color: var(--green-dark); overflow-wrap: anywhere;
+    word-break: keep-all; }
+  .cr-group-pay .cr-group-title { color: #b45309; }
+  .cr-group-meta { display: block; font-size: 17px; font-weight: 700;
+    line-height: 1.55; overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums; }
+  html[data-theme="dark"] .cr-group-pay .cr-group-title { color: #fbbf24; }
   .cr-item {
     border: 1.5px solid var(--border); border-left: 6px solid var(--green);
     border-radius: 14px; background: var(--surface2);
@@ -2501,8 +2519,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v349';
-const EXPECTED_API_BUILD = '2026-12-26-worker-v65-check-reminder-feed-window';
+const APP_VERSION = 'v350';
+const EXPECTED_API_BUILD = '2026-12-26-worker-v66-check-reminder-direction';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -5699,8 +5717,11 @@ async function loadWeather(force) {
 }
 // ---------- 支票到期提醒卡（v348，總覽天氣卡之後） ----------
 // 後端 getCheckReminders 依權限分段回傳（預存/飼料/雜項支出/
-// 雜項收入），前端顯示與抓取權限與後端分段一致；即時查詢、
-// 不快取，loadOverview 與相關模組 dirty 時重抓，不阻塞總覽。
+// 雜項收入），v350 起分收款（預存+雜項收入）/支付（飼料+
+// 雜項支出）兩組，彙總與淨額以後端全量 summary 為準（截斷
+// 不以顯示筆數計算；舊後端無 summary 時由明細後備計算）。
+// 前端顯示與抓取權限與後端分段一致；即時查詢、不快取，
+// loadOverview 與相關模組 dirty 時重抓，不阻塞總覽。
 function checkReminderAllowed() {
   return !!token && tabAllowed('overview') &&
     (can('finance', 'deposit') || can('dashboard', 'feedStats') ||
@@ -5757,8 +5778,14 @@ function normalizeCheckReminders(d) {
       } else {
         days = Math.trunc(days);
       }
+      const source = String(c.source || '');
       return {
-        source: String(c.source || ''),
+        source: source,
+        // direction 以後端為準；缺漏（舊後端）依來源後備分類
+        direction: c.direction === 'pay' || c.direction === 'receive'
+          ? c.direction
+          : (source === 'feed' || source === 'miscExpense'
+            ? 'pay' : 'receive'),
         number: c.number === null || c.number === undefined
           ? '' : String(c.number),
         dueDate: validDateStr(c.dueDate) ? safeDateStr(c.dueDate)
@@ -5779,17 +5806,45 @@ function normalizeCheckReminders(d) {
     if (a.source !== b.source) return a.source < b.source ? -1 : 1;
     return a.number < b.number ? -1 : a.number > b.number ? 1 : 0;
   });
+  // 分組彙總：後端 summary 為全量（截斷亦準）；無 summary
+  // （舊後端）才由明細計算。淨額一律收款減支付，與分組合計
+  // 同口徑（只含可見來源，權限不全時 render 標明）。
+  const dirSummary = (raw, dir) => {
+    const num = v => v !== null && v !== undefined && v !== '' &&
+      isFinite(Number(v)) ? Number(v) : null;
+    if (raw && typeof raw === 'object' &&
+        num(raw.count) !== null && num(raw.totalAmount) !== null) {
+      return { count: Math.max(0, Math.trunc(num(raw.count))),
+        totalAmount: num(raw.totalAmount),
+        overdueCount: Math.max(0, Math.trunc(num(raw.overdueCount) || 0)),
+        todayCount: Math.max(0, Math.trunc(num(raw.todayCount) || 0)) };
+    }
+    const mine = checks.filter(c => c.direction === dir);
+    return { count: mine.length,
+      totalAmount: mine.reduce((sum, c) => sum +
+        (isFinite(Number(c.amount)) ? Number(c.amount) : 0), 0),
+      overdueCount: mine.filter(c =>
+        c.daysToDue !== null && c.daysToDue < 0).length,
+      todayCount: mine.filter(c => c.daysToDue === 0).length };
+  };
+  const rawSummary = d.summary && typeof d.summary === 'object'
+    ? d.summary : {};
+  const summary = { receive: dirSummary(rawSummary.receive, 'receive'),
+    pay: dirSummary(rawSummary.pay, 'pay') };
+  summary.netAmount = summary.receive.totalAmount -
+    summary.pay.totalAmount;
   const countNum = Number(d.count);
-  const count = d.count !== null && d.count !== undefined &&
+  const count = Math.max(
+    d.count !== null && d.count !== undefined &&
       d.count !== '' && isFinite(countNum)
-    ? Math.max(Math.trunc(countNum), checks.length) : checks.length;
+      ? Math.trunc(countNum) : 0,
+    summary.receive.count + summary.pay.count, checks.length);
   const totalNum = Number(d.totalAmount);
   const totalAmount = d.totalAmount !== null &&
       d.totalAmount !== undefined && d.totalAmount !== '' &&
       isFinite(totalNum)
     ? totalNum
-    : checks.reduce((sum, c) => sum +
-        (isFinite(Number(c.amount)) ? Number(c.amount) : 0), 0);
+    : summary.receive.totalAmount + summary.pay.totalAmount;
   const windowNum = Number(d.windowDays);
   return {
     serverDate: String(d.serverDate || ''),
@@ -5800,6 +5855,7 @@ function normalizeCheckReminders(d) {
     checks: checks,
     totalAmount: totalAmount,
     count: count,
+    summary: summary,
     truncated: !!d.truncated || count > checks.length
   };
 }
@@ -5888,24 +5944,43 @@ function renderCheckReminders() {
       escapeHtml(msg) + '</div>';
     return;
   }
-  const overdue = d.checks.filter(c =>
-    c.daysToDue !== null && c.daysToDue < 0).length;
-  const today = d.checks.filter(c => c.daysToDue === 0).length;
+  const recv = d.summary.receive;
+  const pay = d.summary.pay;
+  const overdue = recv.overdueCount + pay.overdueCount;
+  const today = recv.todayCount + pay.todayCount;
+  // 淨額口徑：只含可見來源；權限不全時明示，不讓使用者誤認全場
+  const partialScope = !(can('finance', 'deposit') &&
+    (can('dashboard', 'feedStats') || can('entry', 'feed')) &&
+    (can('dashboard', 'expenseStats') || can('entry', 'expense')));
   let sum = '';
   if (!d.count && !d.checks.length) {
     sum += row(t('checkReminderNone', { days: fmt(d.windowDays) }),
       'cr-none');
   } else {
-    sum += row(t('checkReminderCount', { n: fmt(d.count) }), 'cr-main');
-    sum += row(t('checkReminderTotal',
-      { amount: crMoney(d.totalAmount) }), 'cr-main');
-    if (overdue) {
-      sum += row(t('checkReminderOverdueCount', { n: fmt(overdue) }),
-        'cr-overdue-text');
+    sum += row(t('checkReminderReceiveSummary',
+      { n: fmt(recv.count), amount: crMoney(recv.totalAmount) }),
+      'cr-main');
+    sum += row(t('checkReminderPaySummary',
+      { n: fmt(pay.count), amount: crMoney(pay.totalAmount) }),
+      'cr-main');
+    sum += row(t('checkReminderNet',
+      { amount: crMoney(d.summary.netAmount) }), 'cr-main');
+    if (partialScope) sum += row(t('checkReminderVisibleScope'));
+    if (recv.overdueCount) {
+      sum += row(t('checkReminderReceiveOverdue',
+        { n: fmt(recv.overdueCount) }), 'cr-overdue-text');
     }
-    if (today) {
-      sum += row(t('checkReminderTodayCount', { n: fmt(today) }),
-        'cr-today-text');
+    if (pay.overdueCount) {
+      sum += row(t('checkReminderPayOverdue',
+        { n: fmt(pay.overdueCount) }), 'cr-overdue-text');
+    }
+    if (recv.todayCount) {
+      sum += row(t('checkReminderReceiveToday',
+        { n: fmt(recv.todayCount) }), 'cr-today-text');
+    }
+    if (pay.todayCount) {
+      sum += row(t('checkReminderPayToday',
+        { n: fmt(pay.todayCount) }), 'cr-today-text');
     }
   }
   if (d.truncated) {
@@ -5930,6 +6005,10 @@ function renderCheckReminders() {
   }
   html += '<div class="cr-meta-line">' +
     escapeHtml(t('checkReminderFeedWindowNote')) + '</div>';
+  if (partialScope && d.count) {
+    html += '<div class="cr-meta-line">' +
+      escapeHtml(t('checkReminderVisibleScope')) + '</div>';
+  }
   if (d.truncated) {
     html += '<div class="trunc-note">' +
       escapeHtml(t('checkReminderTruncated',
@@ -5939,13 +6018,44 @@ function renderCheckReminders() {
     html += '<div class="alert-item bad">' +
       escapeHtml(t('checkReminderFailed')) + '</div>';
   }
-  if (!d.checks.length) {
-    html += '<div class="empty-state">' +
-      escapeHtml(t('checkReminderNone',
-        { days: fmt(d.windowDays) })) + '</div>';
-  } else {
-    html += d.checks.map(crItemHtml).join('');
-  }
+  // 展開：先收款組、再支付組；組標題張數/合計為全量彙總，
+  // 組內無明細時分「無到期」與「截斷未列出」，不誤報無支票
+  const groups = [
+    { dir: 'receive', title: 'checkReminderReceiveGroup',
+      none: 'checkReminderReceiveNone', agg: recv },
+    { dir: 'pay', title: 'checkReminderPayGroup',
+      none: 'checkReminderPayNone', agg: pay }
+  ];
+  groups.forEach(g => {
+    const items = d.checks.filter(c => c.direction === g.dir);
+    html += '<div class="cr-group cr-group-' + g.dir + '">' +
+      '<div class="cr-group-head">' +
+      '<span class="cr-group-title">' + escapeHtml(t(g.title)) +
+      '</span>' +
+      '<span class="cr-group-meta">' +
+      escapeHtml(t('checkReminderCount', { n: fmt(g.agg.count) })) +
+      '</span>' +
+      '<span class="cr-group-meta">' +
+      escapeHtml(t('checkReminderTotal',
+        { amount: crMoney(g.agg.totalAmount) })) +
+      '</span></div>';
+    if (items.length) {
+      html += items.map(crItemHtml).join('');
+      if (items.length < g.agg.count) {
+        html += '<div class="trunc-note">' +
+          escapeHtml(t('checkReminderGroupTruncated',
+            { n: fmt(d.checks.length) })) + '</div>';
+      }
+    } else if (g.agg.count > 0) {
+      html += '<div class="trunc-note">' +
+        escapeHtml(t('checkReminderGroupTruncated',
+          { n: fmt(d.checks.length) })) + '</div>';
+    } else {
+      html += '<div class="empty-state">' +
+        escapeHtml(t(g.none, { days: fmt(d.windowDays) })) + '</div>';
+    }
+    html += '</div>';
+  });
   body.innerHTML = html;
 }
 async function loadCheckReminders() {
