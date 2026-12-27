@@ -2526,8 +2526,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v354';
-const EXPECTED_API_BUILD = '2026-12-27-worker-v69-doc-upload-retry';
+const APP_VERSION = 'v355';
+const EXPECTED_API_BUILD = '2026-12-27-worker-v70-doc-error-detail';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -16470,8 +16470,19 @@ function docErrText(err) {
   };
   let text = t(map[kind] || 'docErrGeneric');
   const code = kind || (err && err.code);
-  if (code) text += '（' + code +
-    (err && err.httpStatus ? '/' + err.httpStatus : '') + '）';
+  // v355：儲存失敗顯示儲存端狀態/原因（語言中立代碼，六語不新增鍵）；
+  // 有儲存資訊時取代 API 的 httpStatus（API 以 200 回 ok:false，
+  // 顯示 /200 會誤導為成功）；無儲存資訊時也不顯示 200。
+  const detail = (err && err.detail) || {};
+  const storageStatus = Number(detail.storageStatus) || null;
+  const storageReason = String(detail.storageReason || '')
+    .replace(/[^A-Za-z0-9._-]/g, '').slice(0, 80);
+  const storageInfo = [storageStatus, storageReason]
+    .filter(Boolean).join('/');
+  const httpInfo = err && err.httpStatus && err.httpStatus !== 200
+    ? String(err.httpStatus) : '';
+  const suffix = storageInfo || httpInfo;
+  if (code) text += '（' + code + (suffix ? '/' + suffix : '') + '）';
   return text;
 }
 function docErrRetryable(err) {
