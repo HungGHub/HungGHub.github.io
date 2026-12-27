@@ -2526,8 +2526,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v355';
-const EXPECTED_API_BUILD = '2026-12-27-worker-v70-doc-error-detail';
+const APP_VERSION = 'v356';
+const EXPECTED_API_BUILD = '2026-12-27-worker-v71-feed-ocr-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -15122,8 +15122,9 @@ async function docPaddleOcr(state, blob, size) {
     { noQueue: true, timeoutMs: 30000 });
 }
 
-// 配方品名誤辨正規化（真圖實測：钙粒→鈣粒、蛔/坷殼碎片→蚵殼碎片）；
-// 後端 parseOcrFields 亦同步修正，此處涵蓋 AI 備援回傳的欄位
+// 配方品名誤辨正規化（真圖實測：钙粒→鈣粒、蛔/坷/婀殼碎片→
+// 蚵殼碎片、級牛油/1級牛油→一級牛油）；後端 parseOcrFields
+// 亦同步修正，此處涵蓋多圖聯集與備援回傳的欄位
 // 支票去重校正＋合計勾稽（v278）：多道 OCR 備援聯集會產生同一張
 // 支票的誤讀變體（如 QJ5092594/QJ0925947 金額同為截斷的 2764、
 // AS5052416/AS0524161 同日同額），且金額有截斷（2764 應為
@@ -15357,8 +15358,27 @@ function docNormalizeOcrFields(fields) {
   if (typeof out.recipe === 'string') {
     out.recipe = out.recipe
       .replace(/钙/g, '鈣')
-      .replace(/[蛔坷柯何阿訶苛舸蚵][殼壳殻]/g, '蚵殼')
-      .replace(/壳/g, '殼');
+      .replace(/[蛔坷柯何阿訶苛舸婀蚵][殼壳殻]/g, '蚵殼')
+      .replace(/壳/g, '殼')
+      .replace(/1級牛油/g, '一級牛油')
+      .replace(/(^|[^一])級牛油/g, '$1一級牛油');
+  }
+  // 特配三金額勾稽（2026-12-25 真圖：總價7579-扣藥重2462=
+  // 特配金額5117；多圖聯集後亦然）：任一缺失以另兩者推定
+  // 補齊並標記，面板列標「推定金額，請核對」、帶入純數字；
+  // 總價<扣藥重（不可能）視為總價誤讀截斷，以推定校正。
+  // 後端 parseOcrFields 同步邏輯，此處涵蓋跨圖聯集補齊
+  const spT = Number(out.specialTotal) || 0;
+  const spD = Number(out.specialDeduction) || 0;
+  const spA = Number(out.specialAmount) || 0;
+  if (spD && spA && (!spT || spT < spD)) {
+    out.specialTotal = spD + spA;
+    out.specialTotalInferred = true;
+  } else if (!spD && spT && spA && spT > spA) {
+    out.specialDeduction = spT - spA;
+    out.specialDeductionInferred = true;
+  } else if (!spA && spT && spD && spT >= spD) {
+    out.specialAmount = spT - spD;
   }
   return out;
 }
@@ -15616,7 +15636,11 @@ function docOcrAllowedFields(state) {
   if (formKey === 'feed' || entityType === 'feed') {
     return ['date', 'productName', 'deliveryNo', 'specialNo',
       'unitPrice', 'weightKg', 'specialTotal',
-      'specialDeduction', 'recipe'];
+      'specialDeduction', 'recipe',
+      // 特配金額為勾稽輔助（總價-扣藥重），推定標記須穿過
+      // 收斂到面板列；三者皆非表單欄位直接帶入對象
+      'specialAmount', 'specialTotalInferred',
+      'specialDeductionInferred'];
   }
   if (formKey === 'sale' || entityType === 'sale') {
     return ['date', 'normalBoxes', 'brokenBoxes'];
@@ -15772,10 +15796,21 @@ function docOcrRows(state, fields, prevRows) {
     if (applyVal === null) return;
     const current = el.value;
     const old = prev[spec.field];
+    // 特配總價/扣藥重靠三金額勾稽推定時，顯示值標「推定
+    // 金額，請核對」，applyVal 保持純數字帶入表單（同支票推定）
+    const inferred =
+      (spec.field === 'specialTotal' && fields.specialTotalInferred) ||
+      (spec.field === 'specialDeduction' &&
+        fields.specialDeductionInferred);
+    const displayVal = inferred
+      ? applyVal + '（' + t('docOcrInferredAmount') + '）' : applyVal;
     rows.push({
       field: spec.field, elId: spec.elId, labelKey: spec.labelKey,
-      kind: spec.kind, ocrVal: applyVal, currentVal: current,
-      checked: old && old.ocrVal === applyVal ? old.checked
+      kind: spec.kind, ocrVal: displayVal, applyVal: applyVal,
+      ...(inferred ? { amountInferred: true } : {}),
+      currentVal: current,
+      checked: old && (old.ocrVal === displayVal ||
+          old.applyVal === applyVal) ? old.checked
         : (spec.field === 'amount' && fields.estimateTotal &&
            !hasChecks) ? false // 估價單合計非現金，預設不勾
         : docCurrentIsEmpty(spec.kind, current)
@@ -15803,9 +15838,12 @@ function docBuildMergedOcr(state, sources, prevRows) {
     });
   const text = itemOrder.map(uid => sources[uid].text || '')
     .filter(Boolean).join('\n---\n');
-  // 聯集後再依表單收斂（OCR-5）：提貨單誤 amount/
-  // paymentMethod 不進面板欄位，特配欄位保留
-  const filtered = docOcrFilterFields(state, fields);
+  // 聯集後先正規化（配方詞彙、特配三金額跨圖勾稽推定：
+  // 總價在一張、扣藥重/特配金額在另一張時聯集後補齊），
+  // 再依表單收斂（OCR-5）：提貨單誤 amount/paymentMethod
+  // 不進面板欄位，特配欄位保留
+  const filtered = docOcrFilterFields(state,
+    docNormalizeOcrFields(fields));
   return {
     uid: itemOrder[itemOrder.length - 1], uids: itemOrder,
     sources: sources, fields: filtered, text: text,
@@ -16357,6 +16395,10 @@ function docOcrPanel(state, rerender) {
           .includes(k)) return;
       if (k === 'amount' && ocr.fields.receivable &&
           Number(v) === Number(ocr.fields.receivable)) return;
+      // 特配金額為勾稽輔助、推定標記為旗標，唯讀面板不列
+      // （無表單欄位、無對應標籤，列出只會出現英文鍵名）
+      if (['specialAmount', 'specialTotalInferred',
+          'specialDeductionInferred'].includes(k)) return;
       if (v === null || v === undefined || v === '') return;
       const line = document.createElement('div');
       line.className = 'doc-ocr-row';
@@ -16366,7 +16408,11 @@ function docOcrPanel(state, rerender) {
               (c.amountInferred
                 ? '（' + t('docOcrInferredAmount') + '）' : ''))
               .join('\n')
-          : v);
+          : v + (((k === 'specialTotal' &&
+                ocr.fields.specialTotalInferred) ||
+              (k === 'specialDeduction' &&
+                ocr.fields.specialDeductionInferred))
+            ? '（' + t('docOcrInferredAmount') + '）' : ''));
       line.style.whiteSpace = 'pre-line';
       panel.appendChild(line);
     });
