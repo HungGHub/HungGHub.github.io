@@ -2526,8 +2526,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v353';
-const EXPECTED_API_BUILD = '2026-12-26-worker-v68-lowfix2';
+const APP_VERSION = 'v354';
+const EXPECTED_API_BUILD = '2026-12-27-worker-v69-doc-upload-retry';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -16278,6 +16278,11 @@ function renderDocPicker(container, state, opts) {
     line.textContent = t(state.key === 'panel'
       ? 'docUploadPanelFailed' : 'docUploadFailed',
       { n: fmt(state.items.length) });
+    if (state.lastDocError) {
+      line.textContent += '\n' + t('docErrReason',
+        { reason: docErrText(state.lastDocError) });
+      line.style.whiteSpace = 'pre-line';
+    }
     const retryBtn = document.createElement('button');
     retryBtn.type = 'button';
     retryBtn.textContent = state.busy ? t('docUploading') : t('docRetryUpload');
@@ -16286,7 +16291,10 @@ function renderDocPicker(container, state, opts) {
       const res = await docUploadPickerItems(state, state.pendingEntityId, 0);
       rerender();
       if (res.failed) {
-        showBanner('error', t('docUploadFailed', { n: fmt(res.failed) }));
+        showBanner('error', t('docUploadFailed', { n: fmt(res.failed) }) +
+          (state.lastDocError ? '\n' + t('docErrReason',
+            { reason: docErrText(state.lastDocError) }) : ''),
+          { persistent: true });
       } else if (res.uploaded) {
         showBanner('ok', t('docUploaded', { n: fmt(res.uploaded) }));
         docRefreshCountsIn(document);
@@ -16407,7 +16415,7 @@ async function docUploadOne(entityType, entityId, item, sortOrder) {
   form.append('entityId', String(entityId));
   form.append('file', item.blob, item.name);
   form.append('sortOrder', String(sortOrder));
-  form.append('ocrText', item.ocrText || '');
+  form.append('ocrText', String(item.ocrText || '').slice(0, 20000));
   // 存入前最後收斂（OCR-5）：依單據類型過濾非表單欄位
   const ocrFields = item.ocrFields
     ? docOcrFilterFields({ entityType: entityType }, item.ocrFields)
@@ -16415,21 +16423,86 @@ async function docUploadOne(entityType, entityId, item, sortOrder) {
   form.append('ocrFields',
     ocrFields && Object.keys(ocrFields).length
       ? JSON.stringify(ocrFields) : '');
-  const res = await fetch(docApiOrigin() + '/api/documents/upload', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + token },
-    body: form,
-    signal: AbortSignal.timeout(60000)
-  });
+  let res;
+  try {
+    res = await fetch(docApiOrigin() + '/api/documents/upload', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+      body: form,
+      signal: AbortSignal.timeout(90000)
+    });
+  } catch (e) {
+    // 逾時與斷網分開標示，供自動重試與原因顯示（2026-12-27 查修）
+    const err = new Error('DOC_UPLOAD_NETWORK');
+    err.code = (e && (e.name === 'TimeoutError' ||
+      e.name === 'AbortError')) ? 'TIMEOUT' : 'NETWORK';
+    err.detail = { kind: err.code === 'TIMEOUT'
+      ? 'docTimeout' : 'docNetwork', retryable: true };
+    throw err;
+  }
   let data = null;
   try { data = JSON.parse(await res.text()); } catch (e) { data = null; }
   if (!res.ok || !data || data.ok !== true ||
       !(data.data && data.data.document)) {
-    const err = new Error('DOC_UPLOAD_FAILED');
+    const err = new Error((data && data.error) || 'DOC_UPLOAD_FAILED');
     err.code = (data && data.code) || 'DOC_UPLOAD_FAILED';
+    // 保留後端 kind/retryable/儲存狀態，勿再吞掉失敗原因
+    err.detail = (data && data.detail) ||
+      { kind: 'serverError', retryable: res.status >= 500,
+        httpStatus: res.status };
+    err.httpStatus = res.status;
     throw err;
   }
   return data;
+}
+// 上傳失敗原因六語（kind 對照；附語言中立代碼方便回報查修）
+function docErrText(err) {
+  const kind = err && err.detail && err.detail.kind;
+  const map = {
+    documentTooLarge: 'docErrTooLarge', documentLimit: 'docErrLimit',
+    documentTypeInvalid: 'docErrType', notFound: 'docErrNotFound',
+    documentStorageError: 'docErrStorage',
+    documentNotConfigured: 'docErrNotConfigured',
+    dbUnavailable: 'docErrDb', dbError: 'docErrDb',
+    serverError: 'docErrDb', docNetwork: 'docErrNetwork',
+    docTimeout: 'docErrTimeout', forbidden: 'docErrPermission',
+    readOnly: 'readOnlyAccount', badFormData: 'docErrNetwork'
+  };
+  let text = t(map[kind] || 'docErrGeneric');
+  const code = kind || (err && err.code);
+  if (code) text += '（' + code +
+    (err && err.httpStatus ? '/' + err.httpStatus : '') + '）';
+  return text;
+}
+function docErrRetryable(err) {
+  if (!err) return false;
+  if (err.code === 'NETWORK' || err.code === 'TIMEOUT') return true;
+  const d = err.detail || {};
+  if (d.retryable) return true;
+  return ['documentStorageError', 'dbUnavailable', 'dbError',
+    'serverError', 'badFormData'].includes(d.kind);
+}
+// 暫時性失敗自動重試（共 3 次）；sha256 去重保證不重複入庫，
+// 逾時後伺服器其實成功時重試回 duplicate 視為成功
+async function docUploadWithRetry(state, entityId, item) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) {
+      state.retryNote = t('docRetrying', { n: fmt(attempt + 1) });
+      await new Promise(r => setTimeout(r, attempt * 3000));
+    }
+    try {
+      const data = await docUploadOne(state.entityType, entityId,
+        item, item.sortOrder);
+      state.retryNote = null;
+      return data;
+    } catch (err) {
+      lastErr = err;
+      if (!docErrRetryable(err)) break;
+    }
+  }
+  state.retryNote = null;
+  throw lastErr;
 }
 // 逐張上傳；成功者移除，失敗者保留待重試（sortOrder 固定不重編）
 async function docUploadPickerItems(state, entityId, sortBase) {
@@ -16450,12 +16523,13 @@ async function docUploadPickerItems(state, entityId, sortBase) {
     const item = snapshot[i];
     if (item.sortOrder === null) item.sortOrder = (sortBase || 0) + i;
     try {
-      await docUploadOne(state.entityType, entityId, item, item.sortOrder);
+      await docUploadWithRetry(state, entityId, item);
       URL.revokeObjectURL(item.url);
       state.items = state.items.filter(x => x.uid !== item.uid);
       docOcrRemoveSource(state, item.uid);
       uploaded++;
     } catch (err) {
+      state.lastDocError = err;
       if (err && err.code === 'AUTH_REQUIRED') handleSessionExpired();
       // 其餘失敗保留該張，繼續試其餘張數
     }
@@ -16463,6 +16537,7 @@ async function docUploadPickerItems(state, entityId, sortBase) {
   state.busy = false;
   state.uploading = false;
   const failed = state.items.length;
+  if (!failed) state.lastDocError = null;
   if (!failed) {
     state.pendingEntityId = null;
     state.queuedClientId = null;
@@ -16492,7 +16567,8 @@ async function docAfterFormSave(key, entityId) {
   showBanner('warn', t('docUploading'), { persistent: true });
   const res = await docUploadPickerItems(state, entityId, 0);
   mountDocPickers();
-  return { had: true, uploaded: res.uploaded, failed: res.failed };
+  return { had: true, uploaded: res.uploaded, failed: res.failed,
+    error: state.lastDocError || null };
 }
 function docSaveResultBanner(docRes) {
   // 回傳 true 表示已顯示單據失敗/待傳提示，呼叫端不再覆蓋成功提示
@@ -16503,7 +16579,9 @@ function docSaveResultBanner(docRes) {
   }
   if (docRes.failed) {
     showBanner('error',
-      t('docUploadFailed', { n: fmt(docRes.failed) }),
+      t('docUploadFailed', { n: fmt(docRes.failed) }) +
+      (docRes.error ? '\n' + t('docErrReason',
+        { reason: docErrText(docRes.error) }) : ''),
       { persistent: true });
     return true;
   }
@@ -16796,8 +16874,8 @@ function renderDocPanel() {
     box.appendChild(thumbs);
   }
 
-  // 補傳區（結算已封存週與其他既有紀錄皆可查看/上傳）
-  if (!panel.loading && !panel.loadFailed) {
+  // 補傳區（結算已封存週與其他既有紀錄皆可查看/上傳；唯讀不顯示）
+  if (!panel.loading && !panel.loadFailed && userRole !== 'viewer') {
     const mount = document.createElement('div');
     box.appendChild(mount);
     renderDocPicker(mount, panel.picker, {
@@ -16808,7 +16886,10 @@ function renderDocPanel() {
           panel.picker, panel.entityId, panel.docs.length);
         if (res.failed) {
           showBanner('error',
-            t('docUploadPanelFailed', { n: fmt(res.failed) }));
+            t('docUploadPanelFailed', { n: fmt(res.failed) }) +
+            (panel.picker.lastDocError ? '\n' + t('docErrReason',
+              { reason: docErrText(panel.picker.lastDocError) }) : ''),
+            { persistent: true });
           renderDocPanel();
         } else if (res.uploaded) {
           showBanner('ok', t('docUploaded', { n: fmt(res.uploaded) }));
