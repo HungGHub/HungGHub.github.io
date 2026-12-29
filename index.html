@@ -998,6 +998,20 @@
   html[data-theme="dark"] .cr-row.cr-overdue-text,
   html[data-theme="dark"] .cr-row.cr-failed { color: #fca5a5; }
   html[data-theme="dark"] .cr-row.cr-today-text { color: #fdba74; }
+  /* 財務／支票頁（v357）：摘要逐行、篩選大欄位、逐張收合小卡 */
+  .checks-filters { display: grid; gap: 10px; margin: 12px 0; }
+  .checks-filters .field { min-width: 0; }
+  .checks-filters select, .checks-filters input {
+    width: 100%; min-height: 48px; font-size: 17px; box-sizing: border-box;
+  }
+  .checks-summary-group { margin-top: 10px; }
+  .chk-actions { margin-top: 10px; display: grid; gap: 8px; }
+  .chk-actions select, .chk-actions input {
+    width: 100%; min-height: 48px; font-size: 17px; box-sizing: border-box;
+  }
+  .chk-note { font-size: 16px; line-height: 1.55; color: var(--muted);
+    overflow-wrap: anywhere; }
+  .cr-item .collapse-toggle { margin-left: auto; flex: none; }
   html[data-theme="dark"] .cr-summary.bad .cr-row.cr-today-text { color: #fdba74; }
   html[data-theme="dark"] .cr-item-overdue .cr-source { color: #fca5a5; }
   html[data-theme="dark"] .cr-item-today .cr-source { color: #fdba74; }
@@ -2136,6 +2150,7 @@
     <nav class="tabbar" id="financeTabbar">
       <button id="finTabSettle" data-i18n="finSettle">結算</button>
       <button id="finTabDeposit" data-i18n="finDeposit">預存</button>
+      <button id="finTabChecks" data-i18n="finChecks">支票</button>
       <button id="finTabHR" data-i18n="finHR">人事</button>
     </nav>
     <div id="finSettleView" class="hidden">
@@ -2150,6 +2165,32 @@
         <h2 data-i18n="eggDeposit">蛋款預存</h2>
         <div id="depositTruncNote"></div>
         <div id="eggDepositSection"></div>
+      </div>
+    </div>
+    <div id="finChecksView" class="hidden">
+      <div class="card">
+        <h2 data-i18n="checksTitle">全部支票</h2>
+        <div id="checksSummary"></div>
+        <div class="checks-filters">
+          <label class="field"><span data-i18n="checksDirection">方向</span>
+            <select class="field-input" id="checksDirectionFilter">
+              <option value="all" data-i18n="checksAllDirections">全部方向</option>
+              <option value="receive" data-i18n="checkReminderReceiveGroup">收款支票</option>
+              <option value="pay" data-i18n="checkReminderPayGroup">支付支票</option>
+            </select></label>
+          <label class="field"><span data-i18n="checkStatus">支票狀態</span>
+            <select class="field-input" id="checksStatusFilter">
+              <option value="all" data-i18n="checksAllStatuses">全部狀態</option>
+              <option value="pending" data-i18n="checkPending">待兌現</option>
+              <option value="cleared" data-i18n="checkCleared">已兌現</option>
+              <option value="bounced" data-i18n="checkBounced">已退票</option>
+            </select></label>
+          <label class="field"><span data-i18n="checksSearch">搜尋支票號碼</span>
+            <input id="checksSearchInput" type="search" maxlength="50"
+              data-i18n-placeholder="checksSearchPlaceholder"
+              placeholder="輸入號碼關鍵字"></label>
+        </div>
+        <div id="checksList"></div>
       </div>
     </div>
     <div id="finHRView" class="hidden">
@@ -2526,8 +2567,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v356';
-const EXPECTED_API_BUILD = '2026-12-27-worker-v71-feed-ocr-fix';
+const APP_VERSION = 'v357';
+const EXPECTED_API_BUILD = '2026-12-29-worker-v72-finance-checks';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -2591,7 +2632,7 @@ function requireAdmin() {
   refreshPermissions(true);
   return false;
 }
-let permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
+let permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, checks: false, hr: false };
 try { permissions = Object.assign({}, permissions, JSON.parse(lsGet(apiKey('zx_perms')) || '{}')); } catch (e) {}
 let statusData = null;
 let statsData = null;
@@ -2649,6 +2690,18 @@ function loadCheckReminderGroupPrefs() {
   });
 }
 loadCheckReminderGroupPrefs();
+// 財務／支票頁狀態（v357，宣告提前：applyPermissions/clear 需存取）；
+// 篩選/搜尋保留跨重繪，收款/支付組與逐張卡預設收合
+let checksData = null;
+let checksLoading = false;
+let checksFailed = false;
+let checksDirty = true;
+let checksGen = 0;
+let checksFilter = { direction: 'all', status: 'all', search: '' };
+let checksGroupOpen = { receive: false, pay: false };
+let checksOpenIds = new Set();
+let checksShowCount = 50;
+let checksSearchTimer = null;
 let transferBusy = false;
 
 const $ = id => document.getElementById(id);
@@ -2713,6 +2766,7 @@ const ICONS = {
   params: svgIcon('<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>'),
   settle: svgIcon('<path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'),
   deposit: svgIcon('<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M16 12h.01"/><path d="M3 7l9 6 9-6"/>'),
+  checks: svgIcon('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>'),
   hr: svgIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
   overview: svgIcon('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'),
   logs: svgIcon('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>')
@@ -2732,7 +2786,7 @@ const TAB_ICONS = {
   modeExpense: ['expense', 'expenseLabel'], modeIncome: ['sales', 'incomeLabel'],
   setTabAccounts: ['account', 'setAccounts'], setTabCodes: ['codes', 'setCodes'],
   setTabParams: ['params', 'setParams'],
-  setTabLogs: ['logs', 'setLogs'], finTabSettle: ['settle', 'finSettle'], finTabDeposit: ['deposit', 'finDeposit'], finTabHR: ['hr', 'finHR']
+  setTabLogs: ['logs', 'setLogs'], finTabSettle: ['settle', 'finSettle'], finTabDeposit: ['deposit', 'finDeposit'], finTabChecks: ['checks', 'finChecks'], finTabHR: ['hr', 'finHR']
 };
 const DATA_VALUE_KEYS = {
   '待對帳': 'valPendingRecon', '已支票結清': 'valCheckSettled',
@@ -3257,6 +3311,15 @@ document.addEventListener('click', e => {
       lsSet(apiKey('zx_check_reminder_collapsed:' + currentUsername),
         checkReminderCollapsed ? '1' : '0');
     }
+    if (btn.dataset.collapse === 'checksReceiveBody' ||
+        btn.dataset.collapse === 'checksPayBody') {
+      checksGroupOpen[btn.dataset.collapse === 'checksReceiveBody'
+        ? 'receive' : 'pay'] = open;
+    }
+    if (btn.dataset.chkId) {
+      if (open) checksOpenIds.add(btn.dataset.chkId);
+      else checksOpenIds.delete(btn.dataset.chkId);
+    }
     if (btn.dataset.collapse === 'checkReminderReceiveBody' ||
         btn.dataset.collapse === 'checkReminderPayBody') {
       const dir = btn.dataset.collapse === 'checkReminderReceiveBody'
@@ -3385,7 +3448,8 @@ const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   'createAccount', 'deleteAccount', 'resetAccountPassword',
   'saveCodeList', 'saveDiscount', 'saveParams',
   'voidWeeklySettlement', 'adjustDeposit', 'transferDeposit', 'updateCheckStatus',
-  'correctDepositCheck', 'saveFeedMonthPayment',
+  'correctDepositCheck', 'correctMiscCheck', 'correctFeedCheck',
+  'saveFeedMonthPayment',
   'deleteDocument', 'parseOcrText',
   // 天氣每日紀錄寫入 action（saveWeatherDaily，含回補）與
   // 單據上傳偽 action（C-L2 old 模式攔截）
@@ -3411,7 +3475,7 @@ async function api(action, payload, opts) {
   payload = payload || {};
   // B-M3：所有寫入 action 統一帶 clientId 冪等鍵（逾時重送去重）；
   // submitReport 自帶 clientId（佇列確認重送），一併列入不重複產生
-  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
+  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
   if (IDEMPOTENT_ACTIONS.indexOf(action) >= 0 && !payload.clientId) {
     payload = Object.assign({}, payload, { clientId: clientIdFor(action, payload) });
   }
@@ -3483,7 +3547,8 @@ async function api(action, payload, opts) {
         const retryPayload = Object.assign({}, payload,
           { correctionReason: reason.trim().slice(0, 500) });
         if (['voidWeeklySettlement', 'adjustDeposit', 'transferDeposit',
-             'updateCheckStatus', 'correctDepositCheck'].indexOf(action) >= 0) {
+             'updateCheckStatus', 'correctDepositCheck',
+             'correctMiscCheck', 'correctFeedCheck'].indexOf(action) >= 0) {
           retryPayload.reason = retryPayload.correctionReason;
         }
         return api(action, retryPayload,
@@ -3640,6 +3705,7 @@ function markDirty() {
   if (Array.prototype.some.call(arguments, m =>
       ['sales', 'feed', 'expense', 'income'].indexOf(m) >= 0)) {
     checkReminderDirty = true;
+    checksDirty = true;
     scheduleCheckReminderRefresh();
   }
 }
@@ -5751,7 +5817,8 @@ async function loadWeather(force) {
 // loadOverview 與相關模組 dirty 時重抓，不阻塞總覽。
 function checkReminderAllowed() {
   return !!token && tabAllowed('overview') &&
-    (can('finance', 'deposit') || can('dashboard', 'feedStats') ||
+    (can('finance', 'checks') || can('finance', 'deposit') ||
+     can('dashboard', 'feedStats') ||
      can('dashboard', 'expenseStats') || can('entry', 'feed') ||
      can('entry', 'expense'));
 }
@@ -5982,7 +6049,8 @@ function renderCheckReminders() {
   const overdue = recv.overdueCount + pay.overdueCount;
   const today = recv.todayCount + pay.todayCount;
   // 淨額口徑：只含可見來源；權限不全時明示，不讓使用者誤認全場
-  const partialScope = !(can('finance', 'deposit') &&
+  const partialScope = !can('finance', 'checks') &&
+    !(can('finance', 'deposit') &&
     (can('dashboard', 'feedStats') || can('entry', 'feed')) &&
     (can('dashboard', 'expenseStats') || can('entry', 'expense')));
   let sum = '';
@@ -6033,7 +6101,11 @@ function renderCheckReminders() {
       'cr-meta');
   }
   summary.innerHTML = '<div class="cr-summary' +
-    (overdue ? ' bad' : today ? ' warn' : '') + '">' + sum + '</div>';
+    (overdue ? ' bad' : today ? ' warn' : '') + '">' + sum + '</div>' +
+    (can('finance', 'checks')
+      ? '<button type="button" class="secondary block" ' +
+        'style="margin-top:10px" data-goto-checks="1">' +
+        escapeHtml(t('checksGoto')) + '</button>' : '');
   let html = '';
   if (d.generatedAt) {
     html += '<div class="cr-meta-line">' +
@@ -6153,6 +6225,421 @@ async function loadCheckReminders() {
     }
   }
 }
+
+// ---------- 財務／支票集中頁（v357） ----------
+// 四來源全部支票（後端 getChecks，權限 finance+checks）：
+// 收款（預存/雜項收入）與支付（飼料/雜項支出）分組、預設收合；
+// 飼料無兌現狀態欄，明示不假造、不可改狀態（僅管理者更正）。
+function checksAllowed() {
+  return !!token && can('finance', 'checks');
+}
+function clearChecksPage() {
+  checksGen++;
+  if (checksSearchTimer) {
+    clearTimeout(checksSearchTimer);
+    checksSearchTimer = null;
+  }
+  checksData = null;
+  checksLoading = false;
+  checksFailed = false;
+  checksDirty = true;
+  checksOpenIds = new Set();
+  clearEls(['checksSummary', 'checksList']);
+  if ($('checksSearchInput')) $('checksSearchInput').value = '';
+  checksFilter = { direction: 'all', status: 'all', search: '' };
+}
+function chkStatusLabel(status) {
+  return status === 'cleared' ? t('checkCleared')
+    : status === 'bounced' ? t('checkBounced') : t('checkPending');
+}
+function chkItemHtml(c) {
+  const srcKey = { deposit: 'checkSrcDeposit', feed: 'checkSrcFeed',
+    miscExpense: 'checkSrcMiscExpense',
+    miscIncome: 'checkSrcMiscIncome' }[c.source];
+  const srcLabel = srcKey ? t(srcKey) : dispText(c.source);
+  const open = checksOpenIds.has(c.id);
+  const bodyId = 'chkBody-' + String(c.id).replace(/[^A-Za-z0-9_-]/g, '-');
+  const line = (label, value, cls) =>
+    '<span class="cr-line' + (cls ? ' ' + cls : '') + '">' +
+    '<span class="cr-label">' + escapeHtml(label) + '：</span>' +
+    '<span class="cr-value">' + escapeHtml(value) + '</span></span>';
+  const statusText = c.source === 'feed'
+    ? t('checksFeedNoStatus') : chkStatusLabel(c.status);
+  let html = '<div class="cr-item"><div class="cr-item-head">' +
+    '<span class="cr-source">' + escapeHtml(srcLabel) + '</span>' +
+    '<button type="button" class="collapse-toggle" data-collapse="' +
+    bodyId + '" data-chk-id="' + escapeHtml(c.id) +
+    '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    (open ? '▾ ' + t('wxCollapse') : '▸ ' + t('wxExpand')) +
+    '</button></div>';
+  html += line(t('checkNo'), dispText(c.number));
+  html += line(t('checkDue'), dispText(c.dueDate));
+  html += line(t('amount'), crMoney(c.amount), 'cr-amount');
+  html += '<span class="cr-line">' + statusChipHtml(
+    c.source === 'feed' ? '待兌現'
+      : c.status === 'cleared' ? '已兌現'
+      : c.status === 'bounced' ? '已退票' : '待兌現',
+    statusText, true) + '</span>';
+  html += '<div class="collapse-body' + (open ? '' : ' hidden') +
+    '" id="' + bodyId + '">';
+  if (c.party && c.party.trim()) {
+    html += line(t('checkReminderParty'), c.party);
+  }
+  const detail = (c.detail || '').trim();
+  if (detail && !(c.source === 'deposit' && detail === '預存')) {
+    if (c.source === 'feed') {
+      html += line(t('checkReminderFeedMonth'), detail);
+    } else {
+      const sep = detail.indexOf('／');
+      const shown = sep > 0
+        ? dispVal(detail.slice(0, sep)) + '／' + detail.slice(sep + 1)
+        : dispVal(detail);
+      html += line(t('checkReminderDetail'), shown);
+    }
+  }
+  if (c.recordDate) html += line(t('date'), c.recordDate);
+  if (c.note) html += line(t('note'), c.note);
+  const readOnly = userRole === 'viewer';
+  if (readOnly) {
+    html += '<div class="chk-note">' + escapeHtml(t('readOnlyAccount')) +
+      '</div>';
+  } else if (c.source === 'feed') {
+    html += '<div class="chk-note">' +
+      escapeHtml(t('checksFeedNoStatusNote')) + '</div>';
+  } else {
+    html += '<div class="chk-actions"><label class="field"><span>' +
+      escapeHtml(t('checkStatus')) + '</span>' +
+      '<select class="field-input" data-chk-status="' +
+      escapeHtml(c.id) + '" data-prev-status="' +
+      escapeHtml(c.status || 'pending') + '" data-check-no="' +
+      escapeHtml(c.number || '') + '">' +
+      [['pending', 'checkPending'], ['cleared', 'checkCleared'],
+       ['bounced', 'checkBounced']]
+        .map(o => '<option value="' + o[0] + '"' +
+          ((c.status || 'pending') === o[0] ? ' selected' : '') +
+          '>' + escapeHtml(t(o[1])) + '</option>').join('') +
+      '</select></label></div>';
+  }
+  // 更正（管理者）：預存沿用 correctDepositCheck、雜項
+  // correctMiscCheck（已兌現/退票不可改）、飼料 correctFeedCheck
+  const correctable = userRole === 'admin' &&
+    (c.source === 'deposit' || c.source === 'feed' ||
+     (c.status || 'pending') === 'pending');
+  if (correctable) {
+    const formId = 'chkCorrect-' +
+      String(c.id).replace(/[^A-Za-z0-9_-]/g, '-');
+    html += '<div class="chk-actions">' +
+      '<button type="button" class="secondary block" ' +
+      'data-chk-correct-toggle="' + escapeHtml(c.id) + '">' +
+      escapeHtml(t('correctCheck')) + '</button>' +
+      '<div class="hidden" id="' + formId + '">' +
+      '<label class="field"><span>' + escapeHtml(t('checkNo')) +
+      '</span><input type="text" maxlength="50" data-chk-cc-number ' +
+      'value="' + escapeHtml(c.number || '') + '"></label>' +
+      '<label class="field"><span>' + escapeHtml(t('checkDue')) +
+      '</span><input type="date" data-chk-cc-due value="' +
+      escapeHtml(String(c.dueDate || '').replace(/\//g, '-')) +
+      '"></label>' +
+      '<label class="field"><span>' + escapeHtml(t('checkAmount')) +
+      '</span><input type="number" min="1" step="any" ' +
+      'inputmode="decimal" data-chk-cc-amount value="' +
+      escapeHtml(c.amount == null ? '' : c.amount) + '"></label>' +
+      '<label class="field"><span>' +
+      escapeHtml(t('correctionReason')) + '</span>' +
+      '<input type="text" maxlength="500" data-chk-cc-reason ' +
+      'value=""></label>' +
+      '<button type="button" class="primary" data-chk-correct-save="' +
+      escapeHtml(c.id) + '" data-chk-source="' +
+      escapeHtml(c.source) + '">' +
+      escapeHtml(t('correctCheckSave')) + '</button></div></div>';
+  } else if (userRole === 'admin' && c.source !== 'feed' &&
+      (c.status === 'cleared' || c.status === 'bounced')) {
+    html += '<div class="chk-note">' +
+      escapeHtml(t('checksImmutableNote')) + '</div>';
+  }
+  return html + '</div></div>';
+}
+function renderChecksPage() {
+  const summaryEl = $('checksSummary');
+  const listEl = $('checksList');
+  if (!summaryEl || !listEl) return;
+  if (!checksAllowed()) {
+    summaryEl.innerHTML = '';
+    listEl.innerHTML = '';
+    return;
+  }
+  const dirSel = $('checksDirectionFilter');
+  const stSel = $('checksStatusFilter');
+  const searchInput = $('checksSearchInput');
+  if (dirSel) dirSel.value = checksFilter.direction;
+  if (stSel) stSel.value = checksFilter.status;
+  if (searchInput) {
+    searchInput.placeholder = t('checksSearchPlaceholder');
+    if (document.activeElement !== searchInput) {
+      searchInput.value = checksFilter.search;
+    }
+  }
+  if (API_MODE === 'old') {
+    summaryEl.innerHTML = '<div class="cr-summary"><div class="cr-row">' +
+      escapeHtml(t('checksUnsupported')) + '</div></div>';
+    listEl.innerHTML = '';
+    return;
+  }
+  const d = checksData;
+  if (!d) {
+    const msg = t(checksFailed ? 'checksLoadFailed' : 'checksLoading');
+    summaryEl.innerHTML = '<div class="cr-summary' +
+      (checksFailed ? ' bad' : '') + '"><div class="cr-row' +
+      (checksFailed ? ' cr-failed' : '') + '">' + escapeHtml(msg) +
+      '</div></div>';
+    listEl.innerHTML = '';
+    return;
+  }
+  const sm = d.summary || {};
+  const recv = sm.receive || {};
+  const pay = sm.pay || {};
+  const feed = sm.feedNoStatus || {};
+  const row = (text, cls) => '<div class="cr-row' +
+    (cls ? ' ' + cls : '') + '">' + escapeHtml(text) + '</div>';
+  const groupSummary = (titleKey, g) =>
+    '<div class="checks-summary-group">' +
+    row(t(titleKey), 'cr-main') +
+    row(t('checksPendingSummary',
+      { n: fmt(g.pendingCount || 0),
+        amount: crMoney(g.pendingTotal || 0) })) +
+    row(t('checksDueSoonSummary',
+      { n: fmt(g.dueSoonCount || 0),
+        amount: crMoney(g.dueSoonTotal || 0) })) +
+    row(t('checksOverdueSummary',
+      { n: fmt(g.overdueCount || 0),
+        amount: crMoney(g.overdueTotal || 0) }),
+      g.overdueCount ? 'cr-overdue-text' : '') + '</div>';
+  let sum = groupSummary('checkReminderReceiveGroup', recv) +
+    groupSummary('checkReminderPayGroup', pay) +
+    '<div class="checks-summary-group">' +
+    row(t('checksFeedSummary',
+      { n: fmt(feed.count || 0), amount: crMoney(feed.total || 0) })) +
+    row(t('checksFeedNoStatusNote')) + '</div>';
+  if (d.truncated) {
+    sum += row(t('checkReminderTruncated',
+      { n: fmt((d.checks || []).length) }));
+  }
+  if (checksLoading) sum += row(t('checksLoading'));
+  if (checksFailed) sum += row(t('checksLoadFailed'), 'cr-failed');
+  summaryEl.innerHTML = '<div class="cr-summary">' + sum + '</div>';
+  const all = Array.isArray(d.checks) ? d.checks : [];
+  const shown = all.slice(0, checksShowCount);
+  let html = '';
+  ['receive', 'pay'].forEach(dir => {
+    const items = shown.filter(c => c.direction === dir);
+    const totalInFilter = all.filter(c => c.direction === dir).length;
+    if (checksFilter.direction !== 'all' &&
+        checksFilter.direction !== dir) return;
+    const bodyId = dir === 'receive' ? 'checksReceiveBody'
+      : 'checksPayBody';
+    const open = checksGroupOpen[dir] === true;
+    html += '<div class="cr-group cr-group-' + dir + '">' +
+      '<div class="cr-group-head"><div class="cr-group-top">' +
+      '<span class="cr-group-title">' +
+      escapeHtml(t(dir === 'receive' ? 'checkReminderReceiveGroup'
+        : 'checkReminderPayGroup')) + '</span>' +
+      '<button type="button" class="collapse-toggle" data-collapse="' +
+      bodyId + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      (open ? '▾ ' + t('wxCollapse') : '▸ ' + t('wxExpand')) +
+      '</button></div>' +
+      '<span class="cr-group-meta">' +
+      escapeHtml(t('checkReminderCount', { n: fmt(totalInFilter) })) +
+      '</span></div>' +
+      '<div class="cr-group-body' + (open ? '' : ' hidden') +
+      '" id="' + bodyId + '">' +
+      (items.length ? items.map(chkItemHtml).join('')
+        : '<div class="empty-state">' +
+          escapeHtml(t('checksNone')) + '</div>') +
+      '</div></div>';
+  });
+  if (all.length > checksShowCount) {
+    html += '<button type="button" class="secondary block" ' +
+      'id="checksMoreBtn">' + escapeHtml(t('showMore')) + '（' +
+      fmt(checksShowCount) + ' / ' + fmt(all.length) + '）</button>';
+  }
+  listEl.innerHTML = html;
+  const moreBtn = $('checksMoreBtn');
+  if (moreBtn) {
+    moreBtn.addEventListener('click', () => {
+      checksShowCount += 50;
+      renderChecksPage();
+    });
+  }
+}
+async function loadChecksPage() {
+  if (!checksAllowed()) { clearChecksPage(); return; }
+  if (API_MODE === 'old') { renderChecksPage(); return; }
+  if (checksLoading) return;
+  checksLoading = true;
+  checksDirty = false;
+  renderChecksPage();
+  const gen = ++checksGen;
+  try {
+    const d = await api('getChecks', {
+      direction: checksFilter.direction,
+      status: checksFilter.status,
+      search: checksFilter.search });
+    if (gen !== checksGen || !checksAllowed()) return;
+    checksData = d;
+    checksFailed = false;
+  } catch (err) {
+    if (gen !== checksGen) return;
+    if (err && err.code === 'AUTH_REQUIRED') {
+      handleSessionExpired();
+      return;
+    }
+    checksFailed = true;
+    if (err && err.code === 'FORBIDDEN') refreshPermissions(true);
+  } finally {
+    if (gen === checksGen) {
+      checksLoading = false;
+      renderChecksPage();
+      if (checksDirty && checksAllowed() && API_MODE !== 'old') {
+        loadChecksPage();
+      }
+    }
+  }
+}
+function refreshChecksAfterWrite() {
+  checksDirty = true;
+  checkReminderDirty = true;
+  scheduleCheckReminderRefresh();
+  if (currentTab === 'finance' && currentFinanceTab === 'checks') {
+    loadChecksPage();
+  }
+  // 預存支票狀態/更正連動預存餘額：財務結算/預存一併刷新
+  if (typeof markDirty === 'function') markDirty('sales');
+}
+document.addEventListener('change', async e => {
+  const sel = e.target.closest && e.target.closest('[data-chk-status]');
+  if (!sel) return;
+  if (!checksAllowed()) {
+    showBanner('error', t('noPermissionPage'));
+    return;
+  }
+  const prevStatus = sel.dataset.prevStatus || sel.value;
+  if (sel.value === prevStatus) return;
+  let reason = '';
+  if (sel.value === 'bounced') {
+    reason = prompt(t('checkBounceReason'), '');
+    if (!reason || !reason.trim()) {
+      sel.value = prevStatus;
+      if (reason !== null) {
+        showBanner('error', t('errCorrectionReasonRequired'));
+      }
+      return;
+    }
+    reason = reason.trim().slice(0, 500);
+  }
+  const statusLabel = chkStatusLabel(sel.value);
+  if (!confirm(t('confirmCheckStatus',
+      { no: sel.dataset.checkNo || '', status: statusLabel }))) {
+    sel.value = prevStatus;
+    return;
+  }
+  sel.disabled = true;
+  try {
+    await api('updateCheckStatus',
+      { id: sel.dataset.chkStatus, status: sel.value, reason: reason });
+    showBanner('ok', t('checkStatusSaved') + '（' + statusLabel + '）');
+    refreshChecksAfterWrite();
+  } catch (err) {
+    sel.value = prevStatus;
+    sel.disabled = false;
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') {
+      showBanner('error', t('noPermissionPage'));
+    } else if (err.code === 'VALIDATION') {
+      showBanner('error', localizeValidation(err));
+    } else showBanner('error', errText(err));
+  }
+});
+document.addEventListener('click', async e => {
+  const gotoBtn = e.target.closest && e.target.closest('[data-goto-checks]');
+  if (gotoBtn) {
+    if (!can('finance', 'checks')) {
+      showBanner('error', t('noPermissionPage'));
+      return;
+    }
+    currentFinanceTab = 'checks';
+    switchTab('finance');
+    return;
+  }
+  const toggle = e.target.closest &&
+    e.target.closest('[data-chk-correct-toggle]');
+  if (toggle) {
+    const form = $('chkCorrect-' +
+      String(toggle.dataset.chkCorrectToggle)
+        .replace(/[^A-Za-z0-9_-]/g, '-'));
+    if (form) form.classList.toggle('hidden');
+    return;
+  }
+  const saveBtn = e.target.closest &&
+    e.target.closest('[data-chk-correct-save]');
+  if (!saveBtn) return;
+  if (!checksAllowed()) {
+    showBanner('error', t('noPermissionPage'));
+    return;
+  }
+  if (!requireAdmin()) return;
+  const form = $('chkCorrect-' +
+    String(saveBtn.dataset.chkCorrectSave)
+      .replace(/[^A-Za-z0-9_-]/g, '-'));
+  if (!form) return;
+  const number = form.querySelector('[data-chk-cc-number]').value.trim();
+  const due = form.querySelector('[data-chk-cc-due]').value;
+  const amount = Number(form.querySelector('[data-chk-cc-amount]').value);
+  const reason = form.querySelector('[data-chk-cc-reason]').value.trim();
+  if (!number) {
+    showBanner('error', t('fieldRequired', { field: t('checkNo') }));
+    form.querySelector('[data-chk-cc-number]').focus();
+    return;
+  }
+  if (!due) {
+    showBanner('error', t('fieldRequired', { field: t('checkDue') }));
+    form.querySelector('[data-chk-cc-due]').focus();
+    return;
+  }
+  if (!isFinite(amount) || amount <= 0) {
+    showBanner('error', t('fieldRequired', { field: t('checkAmount') }));
+    form.querySelector('[data-chk-cc-amount]').focus();
+    return;
+  }
+  if (!reason) {
+    showBanner('error', t('errCorrectionReasonRequired'));
+    form.querySelector('[data-chk-cc-reason]').focus();
+    return;
+  }
+  if (!confirm(t('correctCheck') + ' ' + number + '\n' +
+      due.replace(/-/g, '/') + ' $' + fmt(amount) + '\n' + reason)) {
+    return;
+  }
+  const action = saveBtn.dataset.chkSource === 'deposit'
+    ? 'correctDepositCheck'
+    : saveBtn.dataset.chkSource === 'feed'
+      ? 'correctFeedCheck' : 'correctMiscCheck';
+  saveBtn.disabled = true;
+  try {
+    await api(action, { id: saveBtn.dataset.chkCorrectSave,
+      number: number, dueDate: due.replace(/-/g, '/'),
+      amount: amount, reason: reason.slice(0, 500) });
+    showBanner('ok', t('checkCorrected') + ' ' + number);
+    refreshChecksAfterWrite();
+  } catch (err) {
+    saveBtn.disabled = false;
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') {
+      showBanner('error', t('noPermissionPage'));
+    } else if (err.code === 'VALIDATION') {
+      showBanner('error', localizeValidation(err));
+    } else showBanner('error', errText(err));
+  }
+});
 // 設定/參數：天氣欄位填入與讀取驗證（地點清單多組）
 const WX_PARAM_FIELDS = [
   ['paramWeatherGustWarn', 'gustWarn', 'wxGustWarn'],
@@ -7551,7 +8038,7 @@ const TAB_PAGES = [
 function tabAllowed(key) {
   if (key === 'settings') return !!token && userRole === 'admin'; // 設定限管理者
   if (key === 'overview') return !!permissions.dashboard && hasAnyStats();
-  if (key === 'finance') return can('finance', 'settle') || can('finance', 'deposit') || can('finance', 'hr');
+  if (key === 'finance') return can('finance', 'settle') || can('finance', 'deposit') || can('finance', 'checks') || can('finance', 'hr');
   if (key === 'dashboard' && typeof reportsAllowed === 'function' && reportsAllowed()) return true;
   if (!permissions[key]) return false;
   if (key === 'dashboard') return hasAnyStats() || (typeof reportsAllowed === 'function' && reportsAllowed());
@@ -7747,6 +8234,9 @@ function clearUnauthorizedCaches() {
     settlementShowCount = 12;
     settleCustomer = null;
   }
+  if (!can('finance', 'checks')) {
+    clearChecksPage();
+  }
   if (!can('finance', 'deposit')) {
     clearEls(['eggDepositSection']);
     depositFormState = null;
@@ -7823,7 +8313,8 @@ function clearSessionDom() {
     'vendorDonut', 'feedStatusBars', 'feedMonthlyCards', 'expenseOverview',
     'expenseTrendChart', 'expenseTrendNote', 'categoryDonut', 'incomeDonut',
     'expenseStatusBars', 'incomeStatusBars', 'expenseMonthlyCards',
-    'weeklySettlementCards', 'eggDepositSection', 'hrEmployeeList',
+    'weeklySettlementCards', 'eggDepositSection', 'checksSummary',
+    'checksList', 'hrEmployeeList',
     'hrEmployeeForm', 'hrAttendanceForm', 'hrAttendanceList',
     'hrPayrollList', 'accountList', 'permToggles', 'codeItems',
     'auditLogList']);
@@ -7864,6 +8355,7 @@ function applyPermissions() {
   if ($('finTabSettle')) {
     $('finTabSettle').classList.toggle('hidden', !can('finance', 'settle'));
     $('finTabDeposit').classList.toggle('hidden', !can('finance', 'deposit'));
+    $('finTabChecks').classList.toggle('hidden', !can('finance', 'checks'));
     $('finTabHR').classList.toggle('hidden', !can('finance', 'hr'));
     // 子頁容器一併同步：權限收回/未開通者不留結算等容器可見
     // （僅切頁籤按鈕會留下 finSettleView 預設可見的空殼）
@@ -7871,6 +8363,8 @@ function applyPermissions() {
       !(currentFinanceTab === 'settle' && can('finance', 'settle')));
     $('finDepositView').classList.toggle('hidden',
       !(currentFinanceTab === 'deposit' && can('finance', 'deposit')));
+    $('finChecksView').classList.toggle('hidden',
+      !(currentFinanceTab === 'checks' && can('finance', 'checks')));
     $('finHRView').classList.toggle('hidden',
       !(currentFinanceTab === 'hr' && can('finance', 'hr')));
   }
@@ -7956,7 +8450,7 @@ function updateSubtitle() {
     expense: 'tabExpense', price: 'tabPrice', batch: 'tabBatch' }[currentEntryTab];
   if (currentTab === 'dashboard') subKey = { stats: 'tabStats', salesStats: 'tabSalesStats',
     feedStats: 'tabFeedStats', loss: 'tabLoss', expenseStats: 'tabExpenseStats', reports: 'tabReports' }[currentStatTab];
-  if (currentTab === 'finance') subKey = currentFinanceTab === 'settle' ? 'finSettle' : currentFinanceTab === 'hr' ? 'finHR' : 'finDeposit';
+  if (currentTab === 'finance') subKey = { settle: 'finSettle', deposit: 'finDeposit', checks: 'finChecks', hr: 'finHR' }[currentFinanceTab] || 'finSettle';
   if (currentTab === 'settings' && userRole === 'admin') subKey = { accounts: 'setAccounts', codes: 'setCodes', logs: 'setLogs',
     params: 'setParams' }[currentSettingTab];
   let text = t(page.subtitle) + (subKey ? '／' + t(subKey) : '');
@@ -8211,7 +8705,7 @@ function clearSessionStorage() {
     .forEach(k => lsRemove(k));
 }
 function handleSessionExpired() {
-  permissions = { report: false, reportEgg: false, reportLoss: false, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
+  permissions = { report: false, reportEgg: false, reportLoss: false, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, checks: false, hr: false };
   $('operatorName').textContent = '';
   token = '';
   operatorName = '';
@@ -8310,7 +8804,7 @@ async function doLogin() {
     lsSet(apiKey('zx_role'), userRole);
     syncRoleClass();
     currentUsername = data.username;
-    permissions = data.permissions || { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
+    permissions = data.permissions || { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, checks: false, hr: false };
     docResetAll();
     clearCachedData();
     lsSet(apiKey('zx_token'), token);
@@ -11258,6 +11752,7 @@ document.addEventListener('change', async e => {
       renderFinanceSections();
       if (tabAllowed('overview')) renderDashboardOverview();
     }
+    checksDirty = true;
     showBanner('ok', t('checkStatusSaved') + '（' + statusLabel + '）');
   } catch (err) {
     sel.value = prevStatus;
@@ -11324,6 +11819,7 @@ document.addEventListener('click', async e => {
       renderFinanceSections();
       if (tabAllowed('overview')) renderDashboardOverview();
     }
+    checksDirty = true;
     showBanner('ok', t('checkCorrected') + ' ' + number);
   } catch (err) {
     saveBtn.disabled = false;
@@ -13171,7 +13667,7 @@ const PERM_GROUPS = [
   { title: 'permReport', items: [['report', 'permReportMain'], ['reportEgg', 'permReportEgg'], ['reportLoss', 'permReportLoss']] },
   { title: 'permEntry', items: [['entry', 'permEntryMain'], ['sales', 'permSales'], ['price', 'permPrice'], ['feed', 'permFeed'], ['expense', 'permExpense'], ['batch', 'permBatch']] },
   { title: 'permDash', items: [['dashboard', 'permDashMain'], ['stats', 'permStatsEgg'], ['salesStats', 'permStatsSales'], ['feedStats', 'permStatsFeed'], ['lossStats', 'permStatsLoss'], ['expenseStats', 'permStatsExpense']] },
-  { title: 'permFinance', items: [['finance', 'permFinanceMain'], ['settle', 'permSettle'], ['deposit', 'permDeposit'], ['hr', 'permHR']] }
+  { title: 'permFinance', items: [['finance', 'permFinanceMain'], ['settle', 'permSettle'], ['deposit', 'permDeposit'], ['checks', 'permChecks'], ['hr', 'permHR']] }
 ];
 
 const CODE_LIST_LABELS = {
@@ -13530,6 +14026,10 @@ const SUMMARY_TERM_KEYS = [
   ['預存轉移', 'actTransferDeposit'],
   ['蛋款預存轉移', 'actTransferDeposit'],
   ['預存支票更正', 'actCorrectDepositCheck'],
+  ['雜項支出支票更正', 'actCorrectMiscCheck'],
+  ['雜項收入支票更正', 'actCorrectMiscCheck'],
+  ['飼料支票更正', 'actCorrectFeedCheck'],
+  ['雜項金額同步調整', 'logDepositTotalAdjusted'],
   ['支票退票取消沖回', 'actUpdateCheckStatus'],
   ['支票退票扣回', 'logCheckBounced'],
   ['支票退票', 'logCheckBounced'],
@@ -17011,6 +17511,7 @@ function onLangChange(e) {
   }
   refreshSettingsLabels();
   if (hrData && can('finance', 'hr')) renderHR();
+  if (can('finance', 'checks')) renderChecksPage();
   if (can('finance', 'hr')) restoreEmployeeForm(savedEmployee);
   if (statsData && can('dashboard', 'stats')) renderStats();
   if (statsData && can('dashboard', 'lossStats')) renderLossStats();
@@ -17028,10 +17529,10 @@ function switchFinanceTab(key) {
   // 財務子頁權限驗證：目標無權限時 fallback 第一個可用子頁；
   // 全部無權限時不顯示任何財務容器（人事出勤卡含在內）、不載入資料，
   // 保留目標子頁，權限恢復後 switchTab/刷新會再呼叫本函數顯示
-  const allowedTabs = ['settle', 'deposit', 'hr']
+  const allowedTabs = ['settle', 'deposit', 'checks', 'hr']
     .filter(k => can('finance', k));
   if (allowedTabs.indexOf(key) < 0) {
-    if (['settle', 'deposit', 'hr'].indexOf(key) >= 0 &&
+    if (['settle', 'deposit', 'checks', 'hr'].indexOf(key) >= 0 &&
         !allowedTabs.length) {
       currentFinanceTab = key;
     }
@@ -17039,13 +17540,16 @@ function switchFinanceTab(key) {
   }
   $('finTabSettle').classList.toggle('hidden', !can('finance', 'settle'));
   $('finTabDeposit').classList.toggle('hidden', !can('finance', 'deposit'));
+  $('finTabChecks').classList.toggle('hidden', !can('finance', 'checks'));
   $('finTabHR').classList.toggle('hidden', !can('finance', 'hr'));
   if (key) currentFinanceTab = key;
   $('finTabSettle').classList.toggle('active', key === 'settle');
   $('finTabDeposit').classList.toggle('active', key === 'deposit');
+  $('finTabChecks').classList.toggle('active', key === 'checks');
   $('finTabHR').classList.toggle('active', key === 'hr');
   $('finSettleView').classList.toggle('hidden', key !== 'settle');
   $('finDepositView').classList.toggle('hidden', key !== 'deposit');
+  $('finChecksView').classList.toggle('hidden', key !== 'checks');
   $('finHRView').classList.toggle('hidden', key !== 'hr');
   const hrAllowed = can('finance', 'hr');
   $('hrEmployeeCard').classList.toggle('hidden', !hrAllowed);
@@ -17055,6 +17559,10 @@ function switchFinanceTab(key) {
   if (typeof currentTab !== 'undefined' && currentTab === 'finance' &&
       typeof applyPageScroll === 'function') applyPageScroll('finance:' + key);
   if (key === 'hr') loadHR();
+  if (key === 'checks') {
+    renderChecksPage();
+    if (!checksData || checksDirty) loadChecksPage();
+  }
   if ((key === 'settle' && can('finance', 'settle')) ||
       (key === 'deposit' && can('finance', 'deposit'))) {
     if (salesStatsData) renderFinanceSections(); // 快取先渲染不空白
@@ -17072,7 +17580,27 @@ function switchFinanceTab(key) {
 }
 $('finTabSettle').addEventListener('click', () => switchFinanceTab('settle'));
 $('finTabDeposit').addEventListener('click', () => switchFinanceTab('deposit'));
+$('finTabChecks').addEventListener('click', () => switchFinanceTab('checks'));
 $('finTabHR').addEventListener('click', () => switchFinanceTab('hr'));
+$('checksDirectionFilter').addEventListener('change', e => {
+  checksFilter.direction = e.target.value;
+  checksShowCount = 50;
+  loadChecksPage();
+});
+$('checksStatusFilter').addEventListener('change', e => {
+  checksFilter.status = e.target.value;
+  checksShowCount = 50;
+  loadChecksPage();
+});
+$('checksSearchInput').addEventListener('input', e => {
+  checksFilter.search = e.target.value.trim();
+  checksShowCount = 50;
+  if (checksSearchTimer) clearTimeout(checksSearchTimer);
+  checksSearchTimer = setTimeout(() => {
+    checksSearchTimer = null;
+    loadChecksPage();
+  }, 400);
+});
 $('payrollMonth').addEventListener('change', () => { if (hrData) renderPayroll(); });
 $('tabSettings').addEventListener('click', () => switchTab('settings'));
 SETTING_PAGES.forEach(p =>
@@ -17256,7 +17784,7 @@ $('logoutBtn').addEventListener('click', () => {
   operatorName = '';
   userRole = '';
   syncRoleClass();
-  permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, hr: false };
+  permissions = { report: true, reportEgg: true, reportLoss: true, entry: false, sales: false, feed: false, expense: false, price: false, batch: false, dashboard: false, stats: false, salesStats: false, feedStats: false, lossStats: false, expenseStats: false, finance: false, settle: false, deposit: false, checks: false, hr: false };
   resetUserPrefs();
   clearCachedData();
   clearSessionStorage();
