@@ -1304,12 +1304,15 @@
   .rpt-conclusion{font-size:17px;line-height:1.65;margin:6px 0}
   .rpt-alert{border:1px solid #b45309;background:#fffbeb;color:#92400e;border-radius:4px;padding:10px 12px;font-size:15px;line-height:1.6;margin:10px 0}
   html[data-theme="dark"] .rpt-alert{background:#3a2f10;color:#fcd34d}
-  .rpt-table-wrap{overflow-x:auto;margin:8px 0}
+  .rpt-table-wrap{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}
   .rpt-table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-  .rpt-table th{background:var(--surface2,var(--surface));font-weight:700;text-align:left;padding:8px 8px;border-top:2px solid #2f6b3f;border-bottom:1px solid var(--border);word-break:keep-all;white-space:normal}
+  .rpt-table th{background:var(--surface2,var(--surface));font-weight:700;text-align:left;padding:8px;border-top:2px solid #2f6b3f;border-bottom:1px solid var(--border);word-break:keep-all;white-space:normal}
   .rpt-table td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
-  .rpt-table th.num,.rpt-table td.num{text-align:right}
-  .rpt-table tr.rpt-total td{font-weight:800;border-top:2px solid var(--border);border-bottom:none}
+  .rpt-table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--surface2,var(--surface)) 45%,transparent)}
+  .rpt-table th.num,.rpt-table td.num{text-align:right;white-space:nowrap}
+  .rpt-table td.nowrap{white-space:nowrap}
+  .rpt-table tr.rpt-total td{font-weight:800;border-top:2px solid #2f6b3f;border-bottom:3px double var(--border);background:var(--surface2,var(--surface))}
+  .rpt-grid2{display:grid;grid-template-columns:1fr;gap:0 18px}
   .rpt-chart{color:var(--text)}
   .rpt-chart svg{width:100%;height:auto;display:block}
   .rpt-chart-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin:4px 0}
@@ -1320,18 +1323,45 @@
   .rpt-chart-title{font-size:16px;font-weight:800;margin:14px 0 4px;word-break:keep-all}
   #reportPrintArea{display:none}
   @media print{
-    @page{size:A4;margin:14mm}
+    @page{size:A4 portrait;margin:13mm 11mm 15mm;
+      @bottom-center{content:counter(page) " / " counter(pages);font-size:9pt;color:#555}
+      @top-right{content:string(rptTitle);font-size:8.5pt;color:#666}}
     body.printing-report>*{display:none!important}
-    body.printing-report>#reportPrintArea{display:block!important;background:#fff;color:#000;font-size:12pt}
-    #reportPrintArea .rpt-doc{border:none;padding:0;background:#fff;color:#000}
+    body.printing-report>#reportPrintArea{display:block!important;background:#fff;color:#111;font-size:10.5pt;line-height:1.45}
+    #reportPrintArea .rpt-doc{border:none;padding:0;margin:0;background:#fff;color:#111}
+    #reportPrintArea .rpt-doc-head{border-bottom:2.5px solid #2f6b3f;padding-bottom:8px;margin-bottom:10px}
+    #reportPrintArea .rpt-doc-org{font-size:9pt;color:#444}
+    #reportPrintArea .rpt-doc-title{font-size:17pt;string-set:rptTitle content()}
+    #reportPrintArea .rpt-doc-meta{font-size:9.5pt;color:#333}
+    #reportPrintArea .rpt-doc-foot{font-size:8.5pt;color:#444;border-top:1px solid #999}
+    #reportPrintArea .rpt-sec{font-size:12pt;margin:13px 0 5px;border-bottom:1.5px solid #2f6b3f;padding-bottom:4px;break-after:avoid;page-break-after:avoid}
+    #reportPrintArea .rpt-summary{grid-template-columns:repeat(4,1fr);border-color:#999;break-inside:avoid}
+    #reportPrintArea .rpt-metric{padding:6px 8px;border-color:#bbb}
+    #reportPrintArea .rpt-metric:nth-child(odd){border-right:1px solid #bbb}
+    #reportPrintArea .rpt-metric:not(:nth-child(4n)){border-right:1px solid #bbb}
+    #reportPrintArea .rpt-metric span{font-size:8.5pt;color:#444}
+    #reportPrintArea .rpt-metric strong{font-size:12pt}
+    #reportPrintArea .rpt-line{font-size:10pt;padding:4px 2px;border-color:#ccc}
+    #reportPrintArea .rpt-line span,#reportPrintArea .rpt-doc-meta{color:#333}
+    #reportPrintArea .rpt-table-wrap{overflow:visible;margin:4px 0 10px}
+    #reportPrintArea .rpt-table{font-size:9.5pt;width:100%}
+    #reportPrintArea .rpt-table thead{display:table-header-group}
+    #reportPrintArea .rpt-table tfoot{display:table-row-group}
+    #reportPrintArea .rpt-table tr{break-inside:avoid;page-break-inside:avoid}
+    #reportPrintArea .rpt-table th{background:#e7efe9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-top:2px solid #2f6b3f;border-bottom:1px solid #888;padding:5px 6px;font-size:9pt}
+    #reportPrintArea .rpt-table td{padding:3.5px 6px;border-bottom:1px solid #ccc}
+    #reportPrintArea .rpt-table tbody tr:nth-child(even) td{background:#f4f7f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #reportPrintArea .rpt-table tr.rpt-total td{background:#e7efe9!important;border-top:2px solid #2f6b3f;border-bottom:3px double #555;font-weight:800}
     #reportPrintArea .rpt-item{border:1px solid #999;background:#fff;break-inside:avoid}
     #reportPrintArea .rpt-item-title{background:#eee}
-    #reportPrintArea .rpt-line span,#reportPrintArea .rpt-doc-meta,
-    #reportPrintArea .rpt-doc-foot,#reportPrintArea .rpt-metric span{color:#333}
-    #reportPrintArea .rpt-table th{background:#eee}
     #reportPrintArea .rpt-metric-row{display:none}
-    #reportPrintArea .rpt-alert{background:#fff;color:#000;border-color:#999}
-    #reportPrintArea .rpt-chart-block{break-inside:avoid;page-break-inside:avoid}
+    #reportPrintArea .rpt-alert{background:#fff;color:#000;border-color:#999;font-size:9.5pt}
+    #reportPrintArea .rpt-conclusion{font-size:10.5pt}
+    #reportPrintArea .rpt-chart-block{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}
+    #reportPrintArea .rpt-chart svg{max-height:62mm}
+    #reportPrintArea .rpt-chart-title{font-size:11pt;margin:10px 0 2px;break-after:avoid}
+    #reportPrintArea .rpt-grid2{grid-template-columns:1fr 1fr}
+    #reportPrintArea .de-detail,#reportPrintArea .sub{font-size:9pt;color:#444}
   }
 </style>
 </head>
@@ -2567,7 +2597,7 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v358';
+const APP_VERSION = 'v359';
 const EXPECTED_API_BUILD = '2026-12-29-worker-v72-finance-checks';
 let apiBuildSeen = '';
 
@@ -19078,6 +19108,25 @@ function rptSection(title, inner) {
   return '<h3 class="rpt-sec">' + escapeHtml(title) + '</h3>' + inner;
 }
 function rptMoney(n) { return n === null || n === undefined ? '—' : '$' + fmt(n); }
+// 專業表格：headers=[{label,num,nowrap}] 或字串；rows/total 為儲存格字串陣列
+function rptTable(headers, rows, total) {
+  const hs = headers.map(h => typeof h === 'string' ? { label: h } : h);
+  const cell = (c, i) => '<td class="' +
+    [hs[i] && hs[i].num ? 'num' : '', hs[i] && hs[i].nowrap ? 'nowrap' : '']
+      .filter(Boolean).join(' ') + '">' + escapeHtml(String(c)) + '</td>';
+  return '<div class="rpt-table-wrap"><table class="rpt-table"><thead><tr>' +
+    hs.map(h => '<th' + (h.num ? ' class="num"' : '') + '>' +
+      escapeHtml(h.label) + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + r.map(cell).join('') + '</tr>').join('') +
+    (total ? '<tr class="rpt-total">' + total.map(cell).join('') + '</tr>' : '') +
+    '</tbody></table></div>';
+}
+function rptSummary(metrics) {
+  return rptSection(t('rptSummary'), '<div class="rpt-summary">' +
+    metrics.map(m => '<div class="rpt-metric"><span>' + escapeHtml(m[0]) +
+      '</span><strong>' + escapeHtml(String(m[1])) + '</strong></div>').join('') +
+    '</div>');
+}
 function rptPrevMonth(prefix) {
   const p = prefix.split('/').map(Number);
   const d = new Date(p[0], p[1] - 2, 1);
@@ -19541,10 +19590,18 @@ function buildWeather(v, data, show, forPrint) {
     fmt(d.wx.tempMax, 1) + ' / ' + fmt(d.wx.tempMin, 1) + ' °C',
     fmt(d.wx.windMean, 1), fmt(d.wx.gustMax, 1),
     fmt(d.wx.rainMm, 1), fmt(d.rate, 1) + '%', fmt(d.loss)])).join('');
-  html += rptSection(t('date'),
+  const detailTotal = wxaRow([t('rptTotal') + '／' + t('wxaAvgRate'),
+    fmt(wxaAvg(sample.map(d => d.wx.tempMax)), 1) + ' / ' +
+      fmt(wxaAvg(sample.map(d => d.wx.tempMin)), 1) + ' °C',
+    fmt(wxaAvg(sample.map(d => d.wx.windMean)), 1),
+    fmt(Math.max.apply(null, sample.map(d => d.wx.gustMax || 0)), 1),
+    fmt(sample.reduce((x, d) => x + (d.wx.rainMm || 0), 0), 1),
+    fmt(wxaAvg(rates), 1) + '%',
+    fmt(sample.reduce((x, d) => x + (d.loss || 0), 0))], 'rpt-total');
+  html += rptSection(t('rptDetail'),
     wxaTable([t('date'), t('wxaTempMax') + ' / ' + t('wxaTempMin'),
       t('wxaWindMean'), t('wxaGustMax'), t('wxaRainMm'), t('eggRate'),
-      t('rptLoss')], detailRows));
+      t('rptLoss')], detailRows, detailTotal));
   return { html: html, rows: rows, period: from + ' ~ ' + to,
     hasMore: sample.length > show };
 }
@@ -19568,20 +19625,28 @@ function buildMonthly(v, mods) {
   const rows = [[t('rptItem'), prefix, prev, t('rptChange')]];
   const startNote = eggRateStartNote(prefix + '/01', prefix + '/31');
   if (startNote) rows.push([startNote, '', '', '']);
-  const html = (startNote
-    ? '<div class="de-detail" style="margin-bottom:8px">' +
-      escapeHtml(startNote) + '</div>' : '') + metrics.map(m => {
+  const tableRows = metrics.map(m => {
     const c = cur[m[1]], o = old[m[1]];
     const diff = (o === undefined || o === null) ? null : c - o;
     rows.push([t(m[0]), c, o === undefined ? '' : o, diff === null ? '' : Math.round(diff * 10) / 10]);
-    return '<div class="rpt-item"><div class="rpt-item-title">' + escapeHtml(t(m[0])) + '</div>' +
-      rptLine(prefix, m[2](c)) +
-      rptLine(t('rptPrevMonth') + ' ' + prev, (o === undefined || o === null) ? '—' : m[2](o)) +
-      rptLine(t('rptChange'), diff === null ? '—' :
-        (diff > 0 ? '+' : '') + (m[1] === 'rate' ? fmt(diff, 1) + '%' : m[2](diff))) +
-      '</div>';
-  }).join('');
-  return { html: html || '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>',
+    return [t(m[0]), m[2](c),
+      (o === undefined || o === null) ? '—' : m[2](o),
+      diff === null ? '—' : (diff > 0 ? '+' : '') +
+        (m[1] === 'rate' ? fmt(diff, 1) + '%' : m[2](diff))];
+  });
+  const keyMetrics = metrics.filter(m =>
+    ['rate', 'salesAmount', 'feed', 'balance'].indexOf(m[1]) >= 0)
+    .map(m => [t(m[0]), m[2](cur[m[1]])]);
+  const html = (startNote
+    ? '<div class="de-detail" style="margin-bottom:8px">' +
+      escapeHtml(startNote) + '</div>' : '') +
+    (keyMetrics.length ? rptSummary(keyMetrics) : '') +
+    rptSection(t('rptDetail'), rptTable(
+      [t('rptItem'), { label: prefix, num: true },
+       { label: t('rptPrevMonth') + ' ' + prev, num: true },
+       { label: t('rptChange'), num: true }], tableRows));
+  return { html: metrics.length ? html
+      : '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>',
     rows: rows, period: prefix, hasMore: false };
 }
 function buildEgg(v, show) {
@@ -19606,30 +19671,45 @@ function buildEgg(v, show) {
       rate === null ? '' : Math.round(rate * 10) / 10,
       total ? Math.round(broken / total * 1000) / 10 : '', loss]);
     return { date: d.date, normal: normal, wash: wash, broken: broken,
-      loss: loss, rate: rate, total: total };
+      loss: loss, rate: rate, total: total,
+      brokenRate: total ? broken / total * 100 : null };
   });
   const totalAll = tn + tw + tb;
   const avgRate = bd > 0 ? totalAll * 200 / bd * 100 : null;
   const startNote = eggRateStartNote(from, to);
   if (startNote) rows.push([startNote, '', '', '', '', '', '']);
+  if (!days.length) return { html: '<div class="empty-state">' +
+      escapeHtml(t('noData')) + '</div>', rows: rows,
+    period: from + ' ~ ' + to, hasMore: false };
   let html = (startNote
     ? '<div class="de-detail" style="margin-bottom:8px">' +
       escapeHtml(startNote) + '</div>' : '') +
-    rptLine(t('rptTotal') + ' ' + t('normalEggs'), fmt(tn) + ' ' + t('boxesUnit')) +
-    rptLine(t('washEggs'), fmt(tw) + ' ' + t('boxesUnit')) +
-    rptLine(t('brokenEggs'), fmt(tb) + ' ' + t('boxesUnit')) +
-    rptLine(t('eggRate'), avgRate === null ? '—' : fmt(avgRate, 1) + '%') +
-    rptLine(t('brokenRate'), totalAll ? fmt(tb / totalAll * 100, 1) + '%' : '—') +
-    rptLine(t('rptLoss'), fmt(tl) + ' ' + t('birdsUnit')) +
-    rptLine(t('rptDailyAvg'), days.length ? fmt(totalAll / days.length, 1) + ' ' + t('boxesUnit') : '—');
-  html += rptEggChart(daily);
-  html += daily.slice(0, show).map(d =>
-    '<div class="rpt-item"><div class="rpt-item-title">' + escapeHtml(d.date) + '</div>' +
-    rptLine(t('normalEggs'), fmt(d.normal)) + rptLine(t('washEggs'), fmt(d.wash)) +
-    rptLine(t('brokenEggs'), fmt(d.broken)) +
-    rptLine(t('eggRate'), d.rate === null ? '—' : fmt(d.rate, 1) + '%') +
-    rptLine(t('rptLoss'), fmt(d.loss)) + '</div>').join('');
-  if (!days.length) html = '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>';
+    rptSummary([
+      [t('rptTotal') + ' ' + t('normalEggs'), fmt(tn) + ' ' + t('boxesUnit')],
+      [t('washEggs'), fmt(tw) + ' ' + t('boxesUnit')],
+      [t('brokenEggs'), fmt(tb) + ' ' + t('boxesUnit')],
+      [t('eggRate'), avgRate === null ? '—' : fmt(avgRate, 1) + '%'],
+      [t('brokenRate'), totalAll ? fmt(tb / totalAll * 100, 1) + '%' : '—'],
+      [t('rptLoss'), fmt(tl) + ' ' + t('birdsUnit')],
+      [t('rptDailyAvg'), fmt(totalAll / days.length, 1) + ' ' + t('boxesUnit')],
+      [t('wxaDays'), fmt(days.length)]
+    ]);
+  html += rptSection(t('trend'),
+    '<div class="rpt-chart-block">' + rptEggChart(daily) + '</div>');
+  html += rptSection(t('rptDetail'), rptTable(
+    [{ label: t('date'), nowrap: true },
+     { label: t('normalEggs'), num: true },
+     { label: t('washEggs'), num: true },
+     { label: t('brokenEggs'), num: true },
+     { label: t('eggRate'), num: true },
+     { label: t('brokenRate'), num: true },
+     { label: t('rptLoss'), num: true }],
+    daily.slice(0, show).map(d => [d.date, fmt(d.normal), fmt(d.wash),
+      fmt(d.broken), d.rate === null ? '—' : fmt(d.rate, 1) + '%',
+      d.brokenRate === null ? '—' : fmt(d.brokenRate, 1) + '%', fmt(d.loss)]),
+    [t('rptTotal'), fmt(tn), fmt(tw), fmt(tb),
+     avgRate === null ? '—' : fmt(avgRate, 1) + '%',
+     totalAll ? fmt(tb / totalAll * 100, 1) + '%' : '—', fmt(tl)]));
   return { html: html, rows: rows, period: from + ' ~ ' + to,
     hasMore: daily.length > show };
 }
@@ -19646,13 +19726,22 @@ function rptEggChart(daily) {
   const bars = daily.map((d, i) => '<rect x="' + (x(i) - bw / 2) + '" y="' + yB(d.total) +
     '" width="' + bw + '" height="' + (h - pad - yB(d.total)) + '" fill="#2f6b3f" opacity="0.45"/>').join('');
   const line = daily.map((d, i) => (i ? 'L' : 'M') + x(i) + ' ' + yR(d.rate || 0)).join(' ');
-  return '<div class="rpt-chart"><svg viewBox="0 0 ' + w + ' ' + h +
+  return '<div class="rpt-chart"><div class="rpt-chart-legend">' +
+    '<span class="rpt-legend"><i style="background:#2f6b3f"></i>' +
+    escapeHtml(t('boxesUnit')) + '</span>' +
+    '<span class="rpt-legend"><i style="background:#9a3412"></i>' +
+    escapeHtml(t('eggRate')) + '</span></div>' +
+    '<svg viewBox="0 0 ' + w + ' ' + h +
     '" role="img" aria-label="' + escapeHtml(t('trend')) + '">' + bars +
     '<path d="' + line + '" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-dasharray="7 4"/>' +
     '<text x="' + pad + '" y="18" font-size="15" fill="currentColor" opacity="0.8">' + escapeHtml(t('boxesUnit')) +
     ' ' + fmt(maxBox) + '</text><text x="' + (w - pad) + '" y="18" font-size="15" ' +
     'text-anchor="end" fill="currentColor" opacity="0.8">' + escapeHtml(t('eggRate')) + ' ' +
-    fmt(maxRate) + '%</text></svg></div>';
+    fmt(maxRate) + '%</text>' +
+    '<text x="' + pad + '" y="' + (h - 6) + '" font-size="13" fill="currentColor" opacity="0.75">' +
+    escapeHtml(daily[0].date) + '</text>' +
+    '<text x="' + (w - pad) + '" y="' + (h - 6) + '" font-size="13" text-anchor="end" fill="currentColor" opacity="0.75">' +
+    escapeHtml(daily[daily.length - 1].date) + '</text></svg></div>';
 }
 function buildSales(v, show) {
   const from = (v.from || '').replace(/-/g, '/'), to = (v.to || '').replace(/-/g, '/');
@@ -19663,10 +19752,6 @@ function buildSales(v, show) {
   let ws = saleWeekRange(from).start;
   while (ws && ws <= to) { starts.add(ws); ws = shiftDate(ws, 7); }
   const weeks = [...starts].filter(x => x <= to && shiftDate(x, 6) >= from).sort();
-  // A-N2：CSV 與畫面/列印同口徑——蛋款類型欄明示無變價週為
-  // 「當週蛋款」（箱數/單價填當週欄、舊/新價欄留空，不再輸出
-  // 100/0 式原始分箱誤讀為舊價週）；有變價週填舊/新價箱數與
-  // 單價、當週欄留空。金額欄不變。
   const rows = [[t('rptWeek'), t('rptSalesBoxes'), t('rptEggAmountType'),
     t('oldPriceBoxes') + ' ' + t('hrBoxes'),
     t('oldPriceBoxes') + ' ' + t('logUnitPrice'),
@@ -19677,13 +19762,15 @@ function buildSales(v, show) {
     t('brokenDeductLine'), t('eggDeductLine'), t('receivable'),
     t('statusGeneric')]];
   const items = [];
-  let totalAmt = 0, totalBoxes = 0;
+  let totalAmt = 0, totalBoxes = 0, totalBroken = 0, totalDeduct = 0;
   weeks.forEach(start => {
     const list = sales.filter(s => saleWeekRange(s.date).start === start);
     const st = calcWeeklySettlement({ start: start, end: shiftDate(start, 6) },
       list, customer || undefined);
     if (!st.totalBoxes && !st.eggDeductTotal && !st.saved) return;
     totalAmt += st.amount || 0; totalBoxes += st.totalBoxes || 0;
+    totalBroken += st.brokenDeductTotal || 0;
+    totalDeduct += st.eggDeductTotal || 0;
     const status = st.saved ? t('rptArchived') + '／' + dispVal(st.status || '已結清')
       : t('rptTrial');
     const priceChanged = st.newBoxes > 0 &&
@@ -19697,42 +19784,51 @@ function buildSales(v, show) {
       priceChanged ? '' : (st.oldBoxes || 0) + (st.newBoxes || 0),
       priceChanged ? '' : st.oldPrice,
       st.brokenDeductTotal, st.eggDeductTotal, st.amount, status]);
-    items.push('<div class="rpt-item"><div class="rpt-item-title">' +
-      escapeHtml(start + ' ~ ' + shiftDate(start, 6)) + '</div>' +
-      rptLine(t('rptSalesBoxes'), fmt(st.totalBoxes) + ' ' + t('boxesUnit')) +
-      (st.newBoxes > 0 && Number(st.oldPrice) !== Number(st.newPrice)
-        ? rptLine(t('oldPriceBoxes'), fmt(st.oldBoxes) + ' × ' + fmtPrice(st.oldPrice)) +
-          rptLine(t('newPriceBoxes'), fmt(st.newBoxes) + ' × ' + fmtPrice(st.newPrice))
-        : rptLine(t('weekEggAmount'),
-            fmt((st.oldBoxes || 0) + (st.newBoxes || 0)) + ' × ' +
-            fmtPrice(st.oldPrice))) +
-      rptLine(t('brokenDeductLine'), '-$' + fmt(st.brokenDeductTotal || 0)) +
-      rptLine(t('eggDeductLine'), '-$' + fmt(st.eggDeductTotal || 0)) +
-      rptLine(t('receivable'), rptMoney(st.amount)) +
-      rptLine(t('statusGeneric'), status) + '</div>');
+    items.push([start + ' ~ ' + shiftDate(start, 6), fmt(st.totalBoxes),
+      priceChanged
+        ? t('oldPriceBoxes') + ' ' + fmt(st.oldBoxes) + ' × ' + fmtPrice(st.oldPrice) +
+          '；' + t('newPriceBoxes') + ' ' + fmt(st.newBoxes) + ' × ' + fmtPrice(st.newPrice)
+        : t('weekEggAmount') + ' ' +
+          fmt((st.oldBoxes || 0) + (st.newBoxes || 0)) + ' × ' + fmtPrice(st.oldPrice),
+      '-$' + fmt(st.brokenDeductTotal || 0),
+      '-$' + fmt(st.eggDeductTotal || 0), rptMoney(st.amount), status]);
   });
-  let html = rptLine(t('rptTotal') + ' ' + t('rptSalesBoxes'), fmt(totalBoxes)) +
-    rptLine(t('rptTotal') + ' ' + t('receivable'), rptMoney(totalAmt));
+  const summary = [
+    [t('rptTotal') + ' ' + t('rptSalesBoxes'), fmt(totalBoxes) + ' ' + t('boxesUnit')],
+    [t('rptTotal') + ' ' + t('receivable'), rptMoney(totalAmt)],
+    [t('brokenDeductLine'), '-$' + fmt(totalBroken)],
+    [t('eggDeductLine'), '-$' + fmt(totalDeduct)]
+  ];
   if (salesStatsData && salesStatsData.depositBalance !== null &&
       salesStatsData.depositBalance !== undefined) {
-    html += rptLine(t('depositBalance'), rptMoney(salesStatsData.depositBalance));
+    summary.push([t('depositBalance'), rptMoney(salesStatsData.depositBalance)]);
     rows.push([t('depositBalance'), '', '', '', '', '', '', '', '', '', '',
       salesStatsData.depositBalance, '']);
   }
-  html += items.slice(0, show).join('');
+  let html = rptSummary(summary);
+  html += rptSection(t('rptDetail'), items.length ? rptTable(
+    [{ label: t('rptWeek'), nowrap: true },
+     { label: t('rptSalesBoxes'), num: true }, t('rptEggAmountType'),
+     { label: t('brokenDeductLine'), num: true },
+     { label: t('eggDeductLine'), num: true },
+     { label: t('receivable'), num: true }, t('statusGeneric')],
+    items.slice(0, show),
+    [t('rptTotal'), fmt(totalBoxes), '', '-$' + fmt(totalBroken),
+     '-$' + fmt(totalDeduct), rptMoney(totalAmt), ''])
+    : '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>');
   const checks = ((salesStatsData && salesStatsData.checks) || [])
     .slice().sort((a, b) => String(a.dueDate) < String(b.dueDate) ? -1 : 1);
   if (checks.length) {
-    html += rptSection(t('rptChecksDue'), checks.map(c =>
-      '<div class="rpt-item">' + rptLine(t('checkNo'), c.checkNumber || c.no || '') +
-      rptLine(t('checkDue'), c.dueDate || c.due || '') +
-      rptLine(t('checkAmount'), rptMoney(c.amount)) +
-      rptLine(t('statusGeneric'), dispVal(c.statusLabel || c.status || '')) + '</div>').join(''));
+    html += rptSection(t('rptChecksDue'), rptTable(
+      [t('checkNo'), { label: t('checkDue'), nowrap: true },
+       { label: t('checkAmount'), num: true }, t('statusGeneric')],
+      checks.map(c => [c.checkNumber || c.no || '', c.dueDate || c.due || '',
+        rptMoney(c.amount), dispVal(c.statusLabel || c.status || '')]),
+      [t('rptTotal'), '', rptMoney(checks.reduce((s, c) => s + (c.amount || 0), 0)), '']));
     checks.forEach(c => rows.push([t('rptChecksDue'), c.checkNumber || c.no || '',
       c.dueDate || c.due || '', '', '', '', '', '', '', '', '', c.amount,
       c.statusLabel || c.status || '']));
   }
-  if (!items.length) html += '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>';
   return { html: html, rows: rows, period: from + ' ~ ' + to,
     hasMore: items.length > show };
 }
@@ -19751,7 +19847,8 @@ function buildFeed(v) {
     t('feedPaidLine'), t('vendorMiscLine'), t('feedTailLine'),
     t('rptNetAmount'), t('feedEggRatio'), t('feedCostPerBox')]];
   const vendorAgg = {};
-  let html = '';
+  const tableRows = [];
+  let tKg = 0, tList = 0, tPaid = 0, tMisc = 0, tTail = 0, tNet = 0;
   months.forEach(m => {
     const list = ((feedStatsData && feedStatsData.feeds) || [])
       .filter(f => f.date.startsWith(m));
@@ -19766,6 +19863,8 @@ function buildFeed(v) {
     const eggBoxes = eggDays.reduce((s, d) => s + dayTotal(d), 0);
     const ratio = eggBoxes > 0 && kg > 0 ? kg / (eggBoxes * 12) : null;
     const cost = eggBoxes > 0 ? net / eggBoxes : null;
+    tKg += kg; tList += listAmt; tPaid += beforeTail;
+    tMisc += misc; tTail += tail; tNet += net;
     list.forEach(f => {
       if (!vendorAgg[f.vendor]) vendorAgg[f.vendor] = { kg: 0, amount: 0, count: 0 };
       vendorAgg[f.vendor].kg += f.weight || 0;
@@ -19775,28 +19874,47 @@ function buildFeed(v) {
     rows.push([m, Math.round(kg), Math.round(listAmt), beforeTail, misc, tail,
       net, ratio === null ? '' : Math.round(ratio * 100) / 100,
       cost === null ? '' : Math.round(cost)]);
-    html += '<div class="rpt-item"><div class="rpt-item-title">' + escapeHtml(m) + '</div>' +
-      rptLine(t('totalWeight'), fmt(kg) + ' ' + t('kgUnit')) +
-      rptLine(t('rptListAmount'), rptMoney(listAmt)) +
-      rptLine(t('feedPaidLine'), rptMoney(beforeTail)) +
-      rptLine(t('vendorMiscLine'), rptMoney(misc)) +
-      rptLine(t('feedTailLine'), '-$' + fmt(tail)) +
-      rptLine(t('rptNetAmount'), rptMoney(net)) +
-      rptLine(t('feedEggRatio'), ratio === null ? '—' : fmt(ratio, 2)) +
-      rptLine(t('feedCostPerBox'), cost === null ? '—' : '$' + fmt(cost) + '／' + t('boxesUnit')) +
-      '</div>';
+    tableRows.push([m, fmt(kg), rptMoney(listAmt), rptMoney(beforeTail),
+      rptMoney(misc), '-$' + fmt(tail), rptMoney(net),
+      ratio === null ? '—' : fmt(ratio, 2),
+      cost === null ? '—' : '$' + fmt(cost)]);
   });
+  let html = rptSummary([
+    [t('totalWeight'), fmt(tKg) + ' ' + t('kgUnit')],
+    [t('rptListAmount'), rptMoney(tList)],
+    [t('feedPaidLine'), rptMoney(tPaid)],
+    [t('rptNetAmount'), rptMoney(tNet)]
+  ]);
+  html += rptSection(t('rptDetail'), rptTable(
+    [{ label: t('rptMonth'), nowrap: true },
+     { label: t('totalWeight') + ' (' + t('kgUnit') + ')', num: true },
+     { label: t('rptListAmount'), num: true },
+     { label: t('feedPaidLine'), num: true },
+     { label: t('vendorMiscLine'), num: true },
+     { label: t('feedTailLine'), num: true },
+     { label: t('rptNetAmount'), num: true },
+     { label: t('feedEggRatio'), num: true },
+     { label: t('feedCostPerBox'), num: true }],
+    tableRows,
+    [t('rptTotal'), fmt(tKg), rptMoney(tList), rptMoney(tPaid),
+     rptMoney(tMisc), '-$' + fmt(tTail), rptMoney(tNet), '', '']));
   const vendors = Object.keys(vendorAgg);
   if (vendors.length) {
-    html += rptSection(t('rptByVendor'), vendors.map(name =>
-      '<div class="rpt-item"><div class="rpt-item-title">' + escapeHtml(name) + '</div>' +
-      rptLine(t('totalWeight'), fmt(vendorAgg[name].kg) + ' ' + t('kgUnit')) +
-      rptLine(t('rptListAmount'), rptMoney(vendorAgg[name].amount)) +
-      rptLine(t('recordsCount'), fmt(vendorAgg[name].count)) + '</div>').join(''));
+    html += rptSection(t('rptByVendor'), rptTable(
+      [t('vendorGeneric'), { label: t('totalWeight') + ' (' + t('kgUnit') + ')', num: true },
+       { label: t('rptListAmount'), num: true },
+       { label: t('recordsCount'), num: true }],
+      vendors.map(name => [dispVal(name), fmt(vendorAgg[name].kg),
+        rptMoney(vendorAgg[name].amount), fmt(vendorAgg[name].count)]),
+      [t('rptTotal'),
+       fmt(vendors.reduce((s, n) => s + vendorAgg[n].kg, 0)),
+       rptMoney(vendors.reduce((s, n) => s + vendorAgg[n].amount, 0)),
+       fmt(vendors.reduce((s, n) => s + vendorAgg[n].count, 0))]));
     vendors.forEach(name => rows.push([t('rptByVendor'), name,
       Math.round(vendorAgg[name].kg), Math.round(vendorAgg[name].amount), '', '', '', '', '']));
   }
-  return { html: html || '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>',
+  return { html: months.length ? html
+      : '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>',
     rows: rows, period: fromM + ' ~ ' + toM, hasMore: false,
     truncated: !!(cur && cur <= toM) };
 }
@@ -19807,24 +19925,32 @@ function buildMisc(v, show) {
     t('vendorGeneric'), t('paymentMethod'), t('statusGeneric'), t('amount')]];
   let html = '', pendingTotal = 0;
   const pendingItems = [];
+  const summary = [];
+  const sections = [];
   kinds.forEach(kind => {
     const src = kind === 'expense'
       ? ((expenseStatsData && expenseStatsData.expenses) || [])
       : ((incomeStatsData && incomeStatsData.incomes) || []);
     const list = src.filter(e => e.date >= from && e.date <= to);
     const total = list.reduce((s, e) => s + (e.amount || 0), 0);
-    html += rptSection(kind === 'expense' ? t('expenseLabel') : t('incomeLabel'),
-      rptLine(t('rptTotal'), rptMoney(total)) +
-      rptLine(t('recordsCount'), fmt(list.length)));
+    const kindLabel = kind === 'expense' ? t('expenseLabel') : t('incomeLabel');
+    summary.push([kindLabel + ' ' + t('rptTotal'), rptMoney(total)],
+      [kindLabel + ' ' + t('recordsCount'), fmt(list.length)]);
     const group = keyFn => {
       const g = {};
       list.forEach(e => { const k = keyFn(e) || '—'; g[k] = (g[k] || 0) + (e.amount || 0); });
-      return Object.keys(g).sort((a, b) => g[b] - g[a])
-        .map(k => rptLine(dispVal(k), rptMoney(g[k]))).join('');
+      const entries = Object.keys(g).sort((a, b) => g[b] - g[a]);
+      return rptTable([t('rptItem'), { label: t('amount'), num: true }],
+        entries.map(k => [dispVal(k), rptMoney(g[k])]),
+        [t('rptTotal'), rptMoney(total)]);
     };
-    html += rptSection(t('rptByCategory'), group(e => e.category));
-    html += rptSection(t('rptByVendor'), group(e => e.vendor));
-    html += rptSection(t('rptByMethod'), group(e => e.payment));
+    sections.push('<div class="rpt-grid2"><div>' +
+      rptSection(kindLabel + '：' + t('rptByCategory'), group(e => e.category)) +
+      '</div><div>' +
+      rptSection(kindLabel + '：' + t('rptByVendor'), group(e => e.vendor)) +
+      '</div><div>' +
+      rptSection(kindLabel + '：' + t('rptByMethod'), group(e => e.payment)) +
+      '</div></div>');
     list.forEach(e => {
       rows.push([kind === 'expense' ? t('expenseLabel') : t('incomeLabel'),
         e.date, e.category, e.item, e.vendor, e.payment, e.status, e.amount]);
@@ -19833,14 +19959,16 @@ function buildMisc(v, show) {
       if (pending) { pendingItems.push(e); pendingTotal += e.amount || 0; }
     });
   });
+  html += rptSummary(summary) + sections.join('');
   pendingItems.sort((a, b) => a.date < b.date ? -1 : 1);
   if (pendingItems.length) {
     html += rptSection(t('rptPendingList') + '（' + rptMoney(pendingTotal) + '）',
-      pendingItems.slice(0, show).map(e =>
-        '<div class="rpt-item">' + rptLine(t('date'), e.date) +
-        rptLine(t('rptItem'), (e.category || '') + (e.item ? '／' + e.item : '')) +
-        rptLine(t('amount'), rptMoney(e.amount)) +
-        rptLine(t('statusGeneric'), dispVal(e.status)) + '</div>').join(''));
+      rptTable([{ label: t('date'), nowrap: true }, t('rptItem'),
+        { label: t('amount'), num: true }, t('statusGeneric')],
+        pendingItems.slice(0, show).map(e => [e.date,
+          dispVal((e.category || '') + (e.item ? '／' + e.item : '')),
+          rptMoney(e.amount), dispVal(e.status)]),
+        [t('rptTotal'), '', rptMoney(pendingTotal), '']));
   }
   return { html: html, rows: rows, period: from + ' ~ ' + to,
     hasMore: pendingItems.length > show };
@@ -19859,26 +19987,37 @@ function buildHr(v, data) {
   const rows = [[t('rptEmployee'), t('rptPayType'), t('rptWorkDays'),
     t('rptWorkHours'), t('rptPieceBoxes'), t('rptBase'), t('rptBonus'),
     t('rptDeduction'), t('rptInsurance'), t('rptNet')]];
-  let html = rptLine(t('statusGeneric'),
-    useSaved ? t('rptSavedPayroll') : t('rptPreviewPayroll'));
-  html += list.map(p => {
+  const sum = k => list.reduce((s, p) => s + (p[k] || 0), 0);
+  let html = rptSummary([
+    [t('statusGeneric'), useSaved ? t('rptSavedPayroll') : t('rptPreviewPayroll')],
+    [t('rptEmployee'), fmt(list.length)],
+    [t('rptBase'), rptMoney(sum('base'))],
+    [t('rptTotal') + ' ' + t('rptNet'), rptMoney(sum('net'))]
+  ]);
+  const tableRows = list.map(p => {
     rows.push([p.name, p.payType, p.days, p.hours, p.pieceBoxes, p.base,
       p.bonus, p.deduction, p.insurance, p.net]);
-    return '<div class="rpt-item rpt-slip"><div class="rpt-item-title">' +
-      escapeHtml(p.name) + '｜' + escapeHtml(month) + '</div>' +
-      rptLine(t('rptPayType'), dispVal(p.payType || '')) +
-      rptLine(t('rptWorkDays'), fmt(p.days)) +
-      rptLine(t('rptWorkHours'), fmt(p.hours, 1)) +
-      rptLine(t('rptPieceBoxes'), fmt(p.pieceBoxes)) +
-      rptLine(t('rptBase'), rptMoney(p.base)) +
-      rptLine(t('rptBonus'), rptMoney(p.bonus)) +
-      rptLine(t('rptDeduction'), '-$' + fmt(p.deduction || 0)) +
-      rptLine(t('rptInsurance'), '-$' + fmt(p.insurance || 0)) +
-      rptLine(t('rptNet'), rptMoney(p.net)) + '</div>';
-  }).join('');
-  html += rptLine(t('rptTotal') + ' ' + t('rptNet'),
-    rptMoney(list.reduce((s, p) => s + (p.net || 0), 0)));
-  if (!list.length) html += '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>';
+    return [p.name, dispVal(p.payType || ''), fmt(p.days), fmt(p.hours, 1),
+      fmt(p.pieceBoxes), rptMoney(p.base), rptMoney(p.bonus),
+      '-$' + fmt(p.deduction || 0), '-$' + fmt(p.insurance || 0),
+      rptMoney(p.net)];
+  });
+  html += rptSection(t('rptDetail'), list.length ? rptTable(
+    [t('rptEmployee'), t('rptPayType'),
+     { label: t('rptWorkDays'), num: true },
+     { label: t('rptWorkHours'), num: true },
+     { label: t('rptPieceBoxes'), num: true },
+     { label: t('rptBase'), num: true },
+     { label: t('rptBonus'), num: true },
+     { label: t('rptDeduction'), num: true },
+     { label: t('rptInsurance'), num: true },
+     { label: t('rptNet'), num: true }],
+    tableRows,
+    [t('rptTotal'), '', fmt(sum('days')), fmt(sum('hours'), 1),
+     fmt(sum('pieceBoxes')), rptMoney(sum('base')), rptMoney(sum('bonus')),
+     '-$' + fmt(sum('deduction')), '-$' + fmt(sum('insurance')),
+     rptMoney(sum('net'))])
+    : '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>');
   return { html: html, rows: rows, period: month, hasMore: false };
 }
 function buildBatch(v, data) {
@@ -19889,7 +20028,7 @@ function buildBatch(v, data) {
     t('remainingBirds'), t('rptLoss'), t('rptTransferIn'), t('rptTransferOut'),
     t('cullDate'), t('ageWeeks'), t('rptExpectedCull'), t('rptPeriodEggs'),
     t('eggRateHouse')]];
-  const html = batches.map(b => {
+  const computed = batches.map(b => {
     const house = Number(String(b.house).match(/\d+/) ? String(b.house).match(/\d+/)[0] : b.house);
     const days = ((statsData && statsData.days) || [])
       .filter(d => d.date >= from && d.date <= to);
@@ -19911,23 +20050,44 @@ function buildBatch(v, data) {
       ageWeeks === null ? '' : Math.round(ageWeeks * 10) / 10,
       b.expectedCullDate || '', eggs,
       rate === null ? '' : Math.round(rate * 10) / 10]);
-    return '<div class="rpt-item"><div class="rpt-item-title">' +
-      escapeHtml(t('house', { n: house })) + '｜' + escapeHtml(dispVal(b.breed || '')) + '</div>' +
-      rptLine(t('entryDate'), b.entryDate || '—') +
-      rptLine(t('entryCount'), fmt(b.entryCount) + ' ' + t('birdsUnit')) +
-      rptLine(t('remainingBirds'), fmt(b.currentBirds) + ' ' + t('birdsUnit')) +
-      rptLine(t('rptLoss'), fmt(b.cumulativeLoss) + ' ' + t('birdsUnit')) +
-      rptLine(t('rptTransferIn'), fmt(tIn)) + rptLine(t('rptTransferOut'), fmt(tOut)) +
-      rptLine(t('cullDate'), b.cullDate || '—') +
-      rptLine(t('ageWeeks'), ageWeeks === null ? '—' : fmt(ageWeeks, 1)) +
-      rptLine(t('rptExpectedCull'), b.expectedCullDate || '—') +
-      rptLine(t('rptPeriodEggs'), fmt(eggs) + ' ' + t('boxesUnit')) +
-      rptLine(t('eggRateHouse'), rate === null ? '—' : fmt(rate, 1) + '%') + '</div>';
-  }).join('');
-  return { html: html || '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>',
-    rows: rows, period: from + ' ~ ' + to, hasMore: false };
+    return { b: b, house: house, eggs: eggs, rate: rate, tIn: tIn,
+      tOut: tOut, ageWeeks: ageWeeks };
+  });
+  const sum = fn => computed.reduce((s, c) => s + fn(c), 0);
+  let html = rptSummary([
+    [t('rptHouseSel'), fmt(computed.length)],
+    [t('remainingBirds'), fmt(sum(c => c.b.currentBirds || 0)) + ' ' + t('birdsUnit')],
+    [t('rptLoss'), fmt(sum(c => c.b.cumulativeLoss || 0)) + ' ' + t('birdsUnit')],
+    [t('rptPeriodEggs'), fmt(sum(c => c.eggs)) + ' ' + t('boxesUnit')]
+  ]);
+  html += rptSection(t('rptDetail'), computed.length ? rptTable(
+    [t('rptHouseSel'), t('breed'), { label: t('entryDate'), nowrap: true },
+     { label: t('entryCount'), num: true },
+     { label: t('remainingBirds'), num: true },
+     { label: t('rptLoss'), num: true },
+     { label: t('rptTransferIn'), num: true },
+     { label: t('rptTransferOut'), num: true }],
+    computed.map(c => [t('house', { n: c.house }), dispVal(c.b.breed || ''),
+      c.b.entryDate || '—', fmt(c.b.entryCount), fmt(c.b.currentBirds),
+      fmt(c.b.cumulativeLoss), fmt(c.tIn), fmt(c.tOut)]),
+    [t('rptTotal'), '', '', fmt(sum(c => c.b.entryCount || 0)),
+     fmt(sum(c => c.b.currentBirds || 0)),
+     fmt(sum(c => c.b.cumulativeLoss || 0)), fmt(sum(c => c.tIn)),
+     fmt(sum(c => c.tOut))]) +
+    rptTable(
+    [t('rptHouseSel'), { label: t('cullDate'), nowrap: true },
+     { label: t('ageWeeks'), num: true },
+     { label: t('rptExpectedCull'), nowrap: true },
+     { label: t('rptPeriodEggs'), num: true },
+     { label: t('eggRateHouse'), num: true }],
+    computed.map(c => [t('house', { n: c.house }), c.b.cullDate || '—',
+      c.ageWeeks === null ? '—' : fmt(c.ageWeeks, 1),
+      c.b.expectedCullDate || '—', fmt(c.eggs),
+      c.rate === null ? '—' : fmt(c.rate, 1) + '%']),
+    [t('rptTotal'), '', '', '', fmt(sum(c => c.eggs)), ''])
+    : '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>');
+  return { html: html, rows: rows, period: from + ' ~ ' + to, hasMore: false };
 }
-
 (function initTheme() {
   const btn = $('themeBtn');
   if (btn) btn.addEventListener('click', () => {
