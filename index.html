@@ -1282,6 +1282,14 @@
   .rpt-controls .field input,.rpt-controls .field select{width:100%;min-height:56px;font-size:17px;box-sizing:border-box}
   .rpt-actions{display:flex;gap:10px;margin:10px 0}
   .rpt-actions button.secondary{flex:1 1 0;min-width:0;width:auto;margin-top:0;min-height:52px;white-space:normal;overflow-wrap:anywhere}
+  .rpt-zoom-bar{display:flex;align-items:center;gap:6px;margin:10px 0;flex-wrap:nowrap}
+  .rpt-zoom-bar .rpt-zoom-label{font-size:16px;font-weight:700;word-break:keep-all}
+  .rpt-zoom-btn{min-width:48px;min-height:52px;padding:6px 8px;flex:0 0 auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:20px;font-weight:700;touch-action:manipulation}
+  .rpt-zoom-btn:disabled{opacity:.4}
+  .rpt-zoom-pct{min-width:60px;flex:0 0 auto;text-align:center;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  .rpt-zoom-reset{min-height:52px;padding:6px 10px;flex:0 1 auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:16px;word-break:keep-all;touch-action:manipulation}
+  .rpt-zoom-viewport{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;max-width:100%}
+  .rpt-zoom-viewport .rpt-doc{margin:0}
   .rpt-doc{border:1px solid var(--border);border-radius:6px;padding:16px 14px;margin:10px 0;background:var(--surface);font-variant-numeric:tabular-nums}
   .rpt-doc-head{border-bottom:2px solid #2f6b3f;padding-bottom:10px;margin-bottom:12px}
   .rpt-doc-org{font-size:14px;letter-spacing:.08em;color:var(--muted)}
@@ -2597,7 +2605,7 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v359';
+const APP_VERSION = 'v360';
 const EXPECTED_API_BUILD = '2026-12-29-worker-v72-finance-checks';
 let apiBuildSeen = '';
 
@@ -18829,7 +18837,7 @@ function rptDefaults(type) {
 }
 function rptState(type) {
   if (!reportState[type]) {
-    reportState[type] = { open: false, vals: rptDefaults(type), result: null, show: 30 };
+    reportState[type] = { open: false, vals: rptDefaults(type), result: null, show: 30, zoom: 1 };
   }
   return reportState[type];
 }
@@ -18924,6 +18932,47 @@ function bindReportOutButtons() {
   document.querySelectorAll('[data-rpt-csv]').forEach(b => {
     b.onclick = () => exportReportCsv(b.dataset.rptCsv);
   });
+  document.querySelectorAll('[data-rpt-zoom]').forEach(b => {
+    b.onclick = () => {
+      const st = rptState(b.dataset.rptZoom);
+      const act = b.dataset.zoomAct;
+      if (act === 'reset') st.zoom = 1;
+      else {
+        const steps = [0.5, 0.75, 1, 1.25, 1.5, 2];
+        let i = steps.reduce((best, v, j) =>
+          Math.abs(v - (st.zoom || 1)) < Math.abs(steps[best] - (st.zoom || 1)) ? j : best, 0);
+        i = Math.min(steps.length - 1, Math.max(0, i + (act === 'in' ? 1 : -1)));
+        st.zoom = steps[i];
+      }
+      applyReportZoom(b.dataset.rptZoom);
+    };
+  });
+  document.querySelectorAll('[data-rpt-zoom-view]').forEach(vp => {
+    let pinch = null;
+    vp.ontouchstart = e => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinch = { d: Math.hypot(dx, dy), z: rptState(vp.dataset.rptZoomView).zoom || 1 };
+      }
+    };
+    vp.ontouchmove = e => {
+      if (pinch && e.touches.length === 2) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const d = Math.hypot(dx, dy);
+        if (pinch.d > 0) {
+          const st = rptState(vp.dataset.rptZoomView);
+          st.zoom = Math.min(2, Math.max(0.5, pinch.z * d / pinch.d));
+          applyReportZoom(vp.dataset.rptZoomView);
+        }
+      }
+    };
+    vp.ontouchend = e => { if (e.touches.length < 2) pinch = null; };
+    vp.ontouchcancel = () => { pinch = null; };
+    applyReportZoom(vp.dataset.rptZoomView);
+  });
   document.querySelectorAll('[data-rpt-more]').forEach(b => {
     b.onclick = () => {
       const st = rptState(b.dataset.rptMore); st.show += 30;
@@ -18931,6 +18980,25 @@ function bindReportOutButtons() {
       const out = $('rptOut-' + b.dataset.rptMore);
       if (out && st.result) { out.innerHTML = rptResultHtml(def, st); bindReportOutButtons(); }
     };
+  });
+}
+function applyReportZoom(type) {
+  const st = rptState(type);
+  const z = Math.min(2, Math.max(0.5, st.zoom || 1));
+  st.zoom = z;
+  const doc = document.querySelector('[data-rpt-zoom-doc="' + type + '"]');
+  const vp = document.querySelector('[data-rpt-zoom-view="' + type + '"]');
+  if (doc && vp && vp.clientWidth > 0) {
+    // 明確寬度=可視寬再套 zoom，放大才會整張等比變寬、
+    // 由 viewport 橫向拖曳檢視（auto 寬只會同寬重排擠壓）
+    doc.style.width = vp.clientWidth + 'px';
+    doc.style.zoom = z;
+  }
+  const pct = document.querySelector('[data-rpt-zoom-pct="' + type + '"]');
+  if (pct) pct.textContent = Math.round(z * 100) + '%';
+  document.querySelectorAll('[data-rpt-zoom="' + type + '"]').forEach(b => {
+    if (b.dataset.zoomAct === 'out') b.disabled = z <= 0.5;
+    if (b.dataset.zoomAct === 'in') b.disabled = z >= 2;
   });
 }
 function rptResultHtml(def, st) {
@@ -18941,7 +19009,21 @@ function rptResultHtml(def, st) {
     def.type + '">' + escapeHtml(t('rptPrint')) + '</button>' +
     '<button type="button" class="secondary" data-rpt-csv="' + def.type + '">' +
     escapeHtml(t('rptCsv')) + '</button></div>' +
-    '<div class="rpt-doc"><div class="rpt-doc-head">' +
+    '<div class="rpt-zoom-bar"><span class="rpt-zoom-label">' +
+    escapeHtml(t('rptZoom')) + '</span>' +
+    '<button type="button" class="rpt-zoom-btn" data-rpt-zoom="' + def.type +
+    '" data-zoom-act="out" aria-label="' + escapeHtml(t('rptZoomOut')) + '"' +
+    ((st.zoom || 1) <= 0.5 ? ' disabled' : '') + '>−</button>' +
+    '<span class="rpt-zoom-pct" data-rpt-zoom-pct="' + def.type + '">' +
+    Math.round((st.zoom || 1) * 100) + '%</span>' +
+    '<button type="button" class="rpt-zoom-btn" data-rpt-zoom="' + def.type +
+    '" data-zoom-act="in" aria-label="' + escapeHtml(t('rptZoomIn')) + '"' +
+    ((st.zoom || 1) >= 2 ? ' disabled' : '') + '>＋</button>' +
+    '<button type="button" class="rpt-zoom-reset" data-rpt-zoom="' + def.type +
+    '" data-zoom-act="reset">' + escapeHtml(t('rptZoomReset')) + '</button></div>' +
+    '<div class="rpt-zoom-viewport" data-rpt-zoom-view="' + def.type + '">' +
+    '<div class="rpt-doc" data-rpt-zoom-doc="' + def.type +
+    '" style="zoom:' + (st.zoom || 1) + '"><div class="rpt-doc-head">' +
     '<div class="rpt-doc-org">' + escapeHtml(t('appTitle')) + '</div>' +
     '<div class="rpt-doc-title">' + escapeHtml(t(def.titleKey)) + '</div>' +
     '<div class="rpt-doc-meta">' + escapeHtml(t('rptPeriod')) + '：' +
@@ -18952,7 +19034,7 @@ function rptResultHtml(def, st) {
       ? '<div class="trunc-note">⚠ ' + escapeHtml(t('rptTruncated')) +
         '</div>' : '') + '</div>' +
     '<div class="rpt-body">' + built.html + '</div>' +
-    '<div class="rpt-doc-foot">' + escapeHtml(t(def.noteKey)) + '</div></div>' +
+    '<div class="rpt-doc-foot">' + escapeHtml(t(def.noteKey)) + '</div></div></div>' +
     (built.hasMore ? '<button type="button" class="secondary block" data-rpt-more="' +
       def.type + '">' + escapeHtml(t('showMore')) + '</button>' : '');
 }
