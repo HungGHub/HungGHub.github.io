@@ -1280,8 +1280,8 @@
   .rpt-head .collapse-toggle{flex:0 0 auto;min-height:48px}
   .rpt-controls{display:grid;gap:10px;margin:12px 0}
   .rpt-controls .field input,.rpt-controls .field select{width:100%;min-height:56px;font-size:17px;box-sizing:border-box}
-  .rpt-actions{display:flex;gap:10px;margin:10px 0}
-  .rpt-actions button.secondary{flex:1 1 0;min-width:0;width:auto;margin-top:0;min-height:52px;white-space:normal;overflow-wrap:anywhere}
+  .rpt-actions{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
+  .rpt-actions button.secondary{flex:1 1 100px;min-width:0;width:auto;margin-top:0;min-height:52px;white-space:normal;overflow-wrap:anywhere}
   .rpt-zoom-bar{display:flex;align-items:center;gap:6px;margin:10px 0;flex-wrap:nowrap}
   .rpt-zoom-bar .rpt-zoom-label{font-size:16px;font-weight:700;word-break:keep-all}
   .rpt-zoom-btn{min-width:48px;min-height:52px;padding:6px 8px;flex:0 0 auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:20px;font-weight:700;touch-action:manipulation}
@@ -1329,6 +1329,55 @@
   .rpt-metric-btn{min-height:48px;padding:8px 14px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text);font-size:15px;word-break:keep-all}
   .rpt-metric-btn.active{background:#2f6b3f;color:#fff;border-color:#2f6b3f;font-weight:700}
   .rpt-chart-title{font-size:16px;font-weight:800;margin:14px 0 4px;word-break:keep-all}
+  /* v361 系統內列印預覽：全螢幕專用頁，A4 白頁分頁呈現。
+     下方 .rpt-pv-doc 樣式複製 @media print 的 #reportPrintArea 規則
+     （字級/邊距同列印），列印 CSS 本身不動；改列印樣式時須同步此處 */
+  #rptPvOverlay{position:fixed;inset:0;z-index:1200;background:var(--bg,#e8ece8);display:flex;flex-direction:column}
+  #rptPvOverlay.hidden{display:none!important}
+  .rpt-pv-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .rpt-pv-title{flex:1 1 120px;min-width:0;font-size:17px;font-weight:800;word-break:keep-all;overflow-wrap:anywhere;color:var(--text)}
+  .rpt-pv-btn{min-width:48px;min-height:52px;padding:6px 10px;flex:0 0 auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:16px;font-weight:700;word-break:keep-all;touch-action:manipulation}
+  .rpt-pv-btn:disabled{opacity:.4}
+  .rpt-pv-btn.rpt-pv-print{background:#2f6b3f;border-color:#2f6b3f;color:#fff}
+  .rpt-pv-pct{min-width:58px;flex:0 0 auto;text-align:center;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
+  .rpt-pv-viewport{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:14px 0 28px}
+  .rpt-pv-pages{width:max-content;margin:0 auto}
+  .rpt-pv-page{position:relative;width:210mm;height:297mm;box-sizing:border-box;padding:13mm 11mm 15mm;margin:0 auto 16px;background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.28);overflow:hidden}
+  .rpt-pv-page-head{position:absolute;top:6mm;right:11mm;font-size:8.5pt;color:#666;max-width:120mm;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .rpt-pv-page-foot{position:absolute;bottom:7mm;left:0;right:0;text-align:center;font-size:9pt;color:#555;font-variant-numeric:tabular-nums}
+  .rpt-pv-measure{position:fixed;top:0;left:0;width:188mm;visibility:hidden;pointer-events:none;z-index:-1;background:#fff;color:#111}
+  .rpt-pv-doc{background:#fff;color:#111;font-size:10.5pt;line-height:1.45}
+  .rpt-pv-doc .rpt-doc{border:none;padding:0;margin:0;background:#fff;color:#111}
+  .rpt-pv-doc .rpt-doc-head{border-bottom:2.5px solid #2f6b3f;padding-bottom:8px;margin-bottom:10px}
+  .rpt-pv-doc .rpt-doc-org{font-size:9pt;color:#444}
+  .rpt-pv-doc .rpt-doc-title{font-size:17pt}
+  .rpt-pv-doc .rpt-doc-meta{font-size:9.5pt;color:#333}
+  .rpt-pv-doc .rpt-doc-foot{font-size:8.5pt;color:#444;border-top:1px solid #999}
+  .rpt-pv-doc .rpt-sec{font-size:12pt;margin:13px 0 5px;border-bottom:1.5px solid #2f6b3f;padding-bottom:4px}
+  .rpt-pv-doc .rpt-summary{grid-template-columns:repeat(4,1fr);border-color:#999}
+  .rpt-pv-doc .rpt-metric{padding:6px 8px;border-color:#bbb}
+  .rpt-pv-doc .rpt-metric:nth-child(odd){border-right:1px solid #bbb}
+  .rpt-pv-doc .rpt-metric:not(:nth-child(4n)){border-right:1px solid #bbb}
+  .rpt-pv-doc .rpt-metric span{font-size:8.5pt;color:#444}
+  .rpt-pv-doc .rpt-metric strong{font-size:12pt}
+  .rpt-pv-doc .rpt-line{font-size:10pt;padding:4px 2px;border-color:#ccc}
+  .rpt-pv-doc .rpt-line span,.rpt-pv-doc .rpt-doc-meta{color:#333}
+  .rpt-pv-doc .rpt-table-wrap{overflow:visible;margin:4px 0 10px}
+  .rpt-pv-doc .rpt-table{font-size:9.5pt;width:100%}
+  .rpt-pv-doc .rpt-table th{background:#e7efe9;border-top:2px solid #2f6b3f;border-bottom:1px solid #888;padding:5px 6px;font-size:9pt}
+  .rpt-pv-doc .rpt-table td{padding:3.5px 6px;border-bottom:1px solid #ccc}
+  .rpt-pv-doc .rpt-table tbody tr:nth-child(even) td{background:#f4f7f5}
+  .rpt-pv-doc .rpt-table tr.rpt-total td{background:#e7efe9;border-top:2px solid #2f6b3f;border-bottom:3px double #555;font-weight:800}
+  .rpt-pv-doc .rpt-item{border:1px solid #999;background:#fff}
+  .rpt-pv-doc .rpt-item-title{background:#eee}
+  .rpt-pv-doc .rpt-metric-row{display:none}
+  .rpt-pv-doc .rpt-alert{background:#fff;color:#000;border-color:#999;font-size:9.5pt}
+  .rpt-pv-doc .rpt-conclusion{font-size:10.5pt}
+  .rpt-pv-doc .rpt-chart-block{margin-bottom:10px}
+  .rpt-pv-doc .rpt-chart svg{max-height:62mm}
+  .rpt-pv-doc .rpt-chart-title{font-size:11pt;margin:10px 0 2px}
+  .rpt-pv-doc .rpt-grid2{grid-template-columns:1fr 1fr}
+  .rpt-pv-doc .de-detail,.rpt-pv-doc .sub{font-size:9pt;color:#444}
   #reportPrintArea{display:none}
   @media print{
     @page{size:A4 portrait;margin:13mm 11mm 15mm;
@@ -2605,7 +2654,7 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v360';
+const APP_VERSION = 'v361';
 const EXPECTED_API_BUILD = '2026-12-29-worker-v72-finance-checks';
 let apiBuildSeen = '';
 
@@ -17521,6 +17570,7 @@ function onLangChange(e) {
   lsSet(apiKey('zx_lang'), lang);
   applyI18n();
   updateSubtitle();
+  closePrintPreview(); // 切語言不殘留預覽（底層已重繪）
   if (typeof renderReports === 'function' && currentStatTab === 'reports') renderReports();
   // 切語言重繪一律依目前權限條件渲染，無權限模組不回填已清除的 DOM
   if (token && tabAllowed('report')) {
@@ -18929,6 +18979,9 @@ function bindReportOutButtons() {
   document.querySelectorAll('[data-rpt-print]').forEach(b => {
     b.onclick = () => printReport(b.dataset.rptPrint);
   });
+  document.querySelectorAll('[data-rpt-preview]').forEach(b => {
+    b.onclick = () => openPrintPreview(b.dataset.rptPreview);
+  });
   document.querySelectorAll('[data-rpt-csv]').forEach(b => {
     b.onclick = () => exportReportCsv(b.dataset.rptCsv);
   });
@@ -19005,7 +19058,9 @@ function rptResultHtml(def, st) {
   const r = st.result;
   const built = r.build(st.show);
   r.rows = built.rows; r.period = built.period;
-  return '<div class="rpt-actions"><button type="button" class="secondary" data-rpt-print="' +
+  return '<div class="rpt-actions"><button type="button" class="secondary" data-rpt-preview="' +
+    def.type + '">' + escapeHtml(t('rptPrintPreview')) + '</button>' +
+    '<button type="button" class="secondary" data-rpt-print="' +
     def.type + '">' + escapeHtml(t('rptPrint')) + '</button>' +
     '<button type="button" class="secondary" data-rpt-csv="' + def.type + '">' +
     escapeHtml(t('rptCsv')) + '</button></div>' +
@@ -19124,13 +19179,14 @@ async function generateReport(type, btn) {
     btn.disabled = false; btn.textContent = t('rptGenerate');
   }
 }
-function printReport(type) {
+// v361：列印與系統內列印預覽同源——同一 build(100000,true) 與
+// 同一 doc HTML 組裝，避免兩份邏輯漂移
+function rptPrintDocHtml(type) {
   const st = rptState(type);
   const def = REPORT_DEFS.find(d => d.type === type);
-  if (!st.result) return;
+  if (!st.result || !def) return null;
   const built = st.result.build(100000, true);
-  const area = $('reportPrintArea');
-  area.innerHTML = '<div class="rpt-doc"><div class="rpt-doc-head">' +
+  const html = '<div class="rpt-doc"><div class="rpt-doc-head">' +
     '<div class="rpt-doc-org">' + escapeHtml(t('appTitle')) + '</div>' +
     '<div class="rpt-doc-title">' + escapeHtml(t(def.titleKey)) + '</div>' +
     '<div class="rpt-doc-meta">' + escapeHtml(t('rptPeriod')) + '：' +
@@ -19142,10 +19198,331 @@ function printReport(type) {
         '</div>' : '') + '</div>' +
     '<div class="rpt-body">' + built.html + '</div>' +
     '<div class="rpt-doc-foot">' + escapeHtml(t(def.noteKey)) + '</div></div>';
+  return { def: def, built: built, html: html, title: t(def.titleKey) };
+}
+function printReport(type) {
+  const doc = rptPrintDocHtml(type);
+  if (!doc) return;
+  $('reportPrintArea').innerHTML = doc.html;
   document.body.classList.add('printing-report');
   window.print();
   setTimeout(() => document.body.classList.remove('printing-report'), 500);
 }
+// ---- 系統內列印預覽（v361）----
+// Android 系統列印預覽由系統控制、網頁無法改其縮放手勢；此預覽在
+// 系統內以 A4 白頁近似列印分頁呈現，可捏合/按鈕縮放後再送系統列印。
+// 分頁為量測近似（內容寬 210-22mm、內容高 297-28mm、列印字級），
+// 實際頁數以系統列印為準。
+let rptPvState = null; // {type, zoom, base, scrollY, bodyOverflow}
+const RPT_PV_PAGE_H_MM = 297 - 28; // 上 13 + 下 15
+function rptPvMmPx() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;height:100mm;width:1px';
+  document.body.appendChild(probe);
+  const px = probe.offsetHeight / 100;
+  probe.remove();
+  return px;
+}
+// 把 doc 拆成量測分塊：head/section/表格逐列/圖表/合計/foot。
+// 表格拆 chunk（每 chunk 重複 thead）、列不切半、圖表與摘要不跨頁、
+// 標題（rpt-sec）不落單頁尾（keepWithNext）。
+function rptPvPaginate(docHtml, title) {
+  const measure = document.createElement('div');
+  measure.className = 'rpt-pv-measure rpt-pv-doc';
+  measure.innerHTML = docHtml;
+  $('rptPvOverlay').appendChild(measure);
+  try {
+    // 安全邊際 6px：表格邊框/捨入與尾端 margin 不溢出頁面
+    const pageH = RPT_PV_PAGE_H_MM * rptPvMmPx() - 6;
+    const docEl = measure.querySelector('.rpt-doc');
+    const blocks = [];
+    const pushBlock = el => {
+      if (!el || el.nodeType !== 1) return;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none') return; // 如天氣 metric-row（列印亦隱藏）
+      blocks.push(el);
+    };
+    Array.from(docEl.children).forEach(child => {
+      if (child.classList.contains('rpt-body')) {
+        Array.from(child.children).forEach(pushBlock);
+      } else pushBlock(child);
+    });
+    // 量測：高度與上下 margin（相鄰 margin 摺疊、頁首 margin 截斷，
+    // 比照列印分頁行為近似）
+    // 有效 margin：無 border/padding 的容器，子元素 margin 會穿透
+    // 摺疊（如圖表標題 margin-top 穿透 chart-block），須一併計入；
+    // 高度用 rect 精確值，避免逐列整數捨入累積誤差
+    const effMargin = (el, side) => {
+      const cs = getComputedStyle(el);
+      let m = parseFloat(side === 'top' ? cs.marginTop
+        : cs.marginBottom) || 0;
+      const bw = parseFloat(side === 'top' ? cs.borderTopWidth
+        : cs.borderBottomWidth) || 0;
+      const pw = parseFloat(side === 'top' ? cs.paddingTop
+        : cs.paddingBottom) || 0;
+      const kid = side === 'top' ? el.firstElementChild
+        : el.lastElementChild;
+      if (!bw && !pw && kid &&
+          getComputedStyle(kid).display !== 'none') {
+        m = Math.max(m, effMargin(kid, side));
+      }
+      return m;
+    };
+    const info = el => ({ el: el,
+      h: el.getBoundingClientRect().height,
+      mt: effMargin(el, 'top'), mb: effMargin(el, 'bottom') });
+    const units = []; // {nodes:[el], h, mt, mb, keepNext}
+    const addAtomic = el => {
+      const i = info(el);
+      units.push({ nodes: [el], h: i.h, mt: i.mt, mb: i.mb,
+        keepNext: el.classList.contains('rpt-sec') ||
+          el.classList.contains('rpt-chart-title') });
+    };
+    const addTable = wrap => {
+      const table = wrap.querySelector('table');
+      const thead = table ? table.querySelector('thead') : null;
+      const rows = table
+        ? Array.from(table.querySelectorAll('tbody > tr')) : [];
+      if (!table || !rows.length) { addAtomic(wrap); return; }
+      const wi = info(wrap);
+      const headH = thead ? thead.getBoundingClientRect().height : 0;
+      const rowH = rows.map(r => r.getBoundingClientRect().height);
+      // 先依整頁高切 chunk（實際頁內剩餘空間由組頁時再切，見下方
+      // table unit 逐列組頁）；此處只登記逐列資訊
+      units.push({ table: { wrap: wrap, thead: thead, rows: rows,
+          headH: headH, rowH: rowH },
+        h: headH + rowH.reduce((a, b) => a + b, 0),
+        mt: wi.mt, mb: wi.mb, keepNext: false });
+    };
+    const addBlock = el => {
+      if (el.classList.contains('rpt-table-wrap')) { addTable(el); return; }
+      const i = info(el);
+      // 高於一頁的容器（如雜項 grid2）拆子區塊逐塊組頁，避免溢出裁切
+      if (i.h > pageH && el.children.length > 1 &&
+          !el.classList.contains('rpt-chart-block')) {
+        Array.from(el.children).forEach(c => {
+          if (c.nodeType !== 1) return;
+          if (c.querySelector && c.querySelector('.rpt-table-wrap') &&
+              c.children.length) {
+            Array.from(c.children).forEach(addBlock);
+          } else addBlock(c);
+        });
+        return;
+      }
+      addAtomic(el);
+    };
+    blocks.forEach(addBlock);
+    // 組頁
+    const pages = [[]]; // 每頁節點陣列
+    let cursor = 0; // 已用高（不含最後一塊的 mb）
+    let lastMb = 0;
+    const newPage = () => { pages.push([]); cursor = 0; lastMb = 0; };
+    // cursor 不含上一塊 mb；下一塊間距 = max(上一塊 mb, 本塊 mt)
+    // （相鄰 margin 摺疊），頁首 margin 截斷為 0
+    const gapFor = mt => pages[pages.length - 1].length === 0
+      ? 0 : Math.max(lastMb, mt);
+    const place = (nodes, h, mt, mb) => {
+      cursor += gapFor(mt) + h;
+      lastMb = mb;
+      nodes.forEach(n => pages[pages.length - 1].push(n));
+    };
+    // 下一 unit 至少需留多少高（標題 keep-with-next 用）
+    const minNextH = u => {
+      if (!u) return { mt: 0, h: 0 };
+      if (u.table) {
+        return { mt: u.mt, h: u.table.headH + (u.table.rowH[0] || 0) };
+      }
+      return { mt: u.mt, h: Math.min(u.h, pageH) };
+    };
+    units.forEach((u, ui) => {
+      if (u.table) {
+        const tb = u.table;
+        let idx = 0;
+        let first = true;
+        while (idx < tb.rows.length) {
+          const mt = first ? u.mt : 0;
+          const avail = pageH - cursor - gapFor(mt) - tb.headH;
+          let take = 0, used = 0;
+          while (idx + take < tb.rows.length &&
+                 used + tb.rowH[idx + take] <= avail) {
+            used += tb.rowH[idx + take]; take++;
+          }
+          if (take === 0) {
+            if (pages[pages.length - 1].length === 0) {
+              take = 1; used = tb.rowH[idx]; // 單列高於頁面也照放（不裁列）
+            } else { newPage(); continue; }
+          }
+          // 合計列不單獨落新頁：本 chunk 只剩合計列時，
+          // 從上一 chunk 移一列過來（上一 chunk 至少留一列）
+          const isLast = idx + take === tb.rows.length;
+          const lastIsTotal = tb.rows[tb.rows.length - 1]
+            .classList.contains('rpt-total');
+          if (isLast && lastIsTotal && take === 1 && idx > 0 &&
+              pages[pages.length - 1].length === 0 &&
+              tb.rowH[idx - 1] + tb.rowH[idx] <= avail) {
+            const prevPage = pages[pages.length - 2];
+            const prevChunk = prevPage && prevPage[prevPage.length - 1];
+            const prevBody = prevChunk &&
+              prevChunk.querySelector('tbody');
+            if (prevBody && prevBody.children.length > 1) {
+              idx--; take = 2;
+              used = tb.rowH[idx] + tb.rowH[idx + 1];
+              prevBody.lastElementChild.remove();
+            }
+          }
+          const chunkWrap = tb.wrap.cloneNode(false);
+          const chunkTable = tb.wrap.querySelector('table')
+            .cloneNode(false);
+          if (tb.thead) chunkTable.appendChild(tb.thead.cloneNode(true));
+          const tbody = document.createElement('tbody');
+          for (let k = 0; k < take; k++) {
+            tbody.appendChild(tb.rows[idx + k].cloneNode(true));
+          }
+          chunkTable.appendChild(tbody);
+          chunkWrap.appendChild(chunkTable);
+          const done = idx + take >= tb.rows.length;
+          place([chunkWrap], tb.headH + used, mt, done ? u.mb : 0);
+          idx += take;
+          first = false;
+          if (idx < tb.rows.length) newPage();
+        }
+        return;
+      }
+      const nxt = u.keepNext ? minNextH(units[ui + 1])
+        : { mt: 0, h: 0 };
+      const need = gapFor(u.mt) + u.h +
+        (u.keepNext ? Math.max(u.mb, nxt.mt) + nxt.h : 0);
+      if (cursor + need > pageH &&
+          pages[pages.length - 1].length > 0) newPage();
+      place(u.nodes, u.h, u.mt, u.mb);
+    });
+    // 建頁 DOM（頁首標題比照 @page top-right、頁尾頁碼 bottom-center）
+    const total = pages.length;
+    const frag = document.createDocumentFragment();
+    pages.forEach((nodes, pi) => {
+      const page = document.createElement('div');
+      page.className = 'rpt-pv-page';
+      const head = document.createElement('div');
+      head.className = 'rpt-pv-page-head';
+      head.textContent = title;
+      const content = document.createElement('div');
+      content.className = 'rpt-pv-doc';
+      const docBox = document.createElement('div');
+      docBox.className = 'rpt-doc';
+      nodes.forEach(n => docBox.appendChild(n));
+      content.appendChild(docBox);
+      const foot = document.createElement('div');
+      foot.className = 'rpt-pv-page-foot';
+      foot.textContent = (pi + 1) + ' / ' + total;
+      page.appendChild(head);
+      page.appendChild(content);
+      page.appendChild(foot);
+      frag.appendChild(page);
+    });
+    return { frag: frag, total: total };
+  } finally {
+    measure.remove();
+  }
+}
+function rptPvApplyZoom() {
+  if (!rptPvState) return;
+  const vp = $('rptPvViewport');
+  const pages = $('rptPvPages');
+  const pageW = 210 * rptPvMmPx();
+  // 100% = 符合螢幕寬；縮放範圍 50%~300%
+  rptPvState.base = Math.min(1, Math.max(0.1,
+    (vp.clientWidth - 16) / pageW));
+  rptPvState.zoom = Math.min(3, Math.max(0.5, rptPvState.zoom || 1));
+  const cx = vp.scrollWidth > 0
+    ? (vp.scrollLeft + vp.clientWidth / 2) / vp.scrollWidth : 0.5;
+  const cy = vp.scrollHeight > 0
+    ? (vp.scrollTop + vp.clientHeight / 2) / vp.scrollHeight : 0;
+  pages.style.zoom = rptPvState.base * rptPvState.zoom;
+  vp.scrollLeft = cx * vp.scrollWidth - vp.clientWidth / 2;
+  vp.scrollTop = cy * vp.scrollHeight - vp.clientHeight / 2;
+  $('rptPvPct').textContent =
+    Math.round(rptPvState.zoom * 100) + '%';
+  $('rptPvOut').disabled = rptPvState.zoom <= 0.5;
+  $('rptPvIn').disabled = rptPvState.zoom >= 3;
+}
+function openPrintPreview(type) {
+  const doc = rptPrintDocHtml(type);
+  if (!doc) return;
+  const overlay = $('rptPvOverlay');
+  rptPvState = { type: type, zoom: 1, base: 1,
+    scrollY: window.scrollY, bodyOverflow: document.body.style.overflow };
+  $('rptPvTitle').textContent = doc.title;
+  $('rptPvClose').textContent = '✕ ' + t('docClose');
+  $('rptPvReset').textContent = t('rptZoomReset');
+  $('rptPvPrint').textContent = t('rptPrint');
+  $('rptPvOut').setAttribute('aria-label', t('rptZoomOut'));
+  $('rptPvIn').setAttribute('aria-label', t('rptZoomIn'));
+  overlay.classList.remove('hidden');
+  document.body.style.overflow = 'hidden'; // 背景不捲動
+  const built = rptPvPaginate(doc.html, doc.title);
+  const pagesEl = $('rptPvPages');
+  pagesEl.innerHTML = '';
+  pagesEl.appendChild(built.frag);
+  rptPvState.total = built.total;
+  const vp = $('rptPvViewport');
+  vp.scrollTop = 0; vp.scrollLeft = 0;
+  rptPvApplyZoom();
+  // 工具列與捏合一律 onclick/ontouch 單一綁定，重開不重複觸發
+  $('rptPvClose').onclick = () => closePrintPreview();
+  $('rptPvPrint').onclick = () => {
+    if (rptPvState) printReport(rptPvState.type);
+  };
+  const stepZoom = dir => {
+    if (!rptPvState) return;
+    const steps = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+    let i = steps.reduce((best, v, j) =>
+      Math.abs(v - rptPvState.zoom) <
+        Math.abs(steps[best] - rptPvState.zoom) ? j : best, 0);
+    i = Math.min(steps.length - 1, Math.max(0, i + dir));
+    rptPvState.zoom = steps[i];
+    rptPvApplyZoom();
+  };
+  $('rptPvOut').onclick = () => stepZoom(-1);
+  $('rptPvIn').onclick = () => stepZoom(1);
+  $('rptPvReset').onclick = () => {
+    if (rptPvState) { rptPvState.zoom = 1; rptPvApplyZoom(); }
+  };
+  let pinch = null;
+  vp.ontouchstart = e => {
+    if (e.touches.length === 2 && rptPvState) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinch = { d: Math.hypot(dx, dy), z: rptPvState.zoom };
+    }
+  };
+  vp.ontouchmove = e => {
+    if (pinch && e.touches.length === 2 && rptPvState) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const d = Math.hypot(dx, dy);
+      if (pinch.d > 0) {
+        rptPvState.zoom = Math.min(3, Math.max(0.5,
+          pinch.z * d / pinch.d));
+        rptPvApplyZoom();
+      }
+    }
+  };
+  vp.ontouchend = e => { if (e.touches.length < 2) pinch = null; };
+  vp.ontouchcancel = () => { pinch = null; };
+}
+function closePrintPreview() {
+  if (!rptPvState) return;
+  const st = rptPvState;
+  rptPvState = null;
+  $('rptPvOverlay').classList.add('hidden');
+  $('rptPvPages').innerHTML = '';
+  document.body.style.overflow = st.bodyOverflow || '';
+  window.scrollTo(0, st.scrollY); // 回報表頁原捲動位置
+}
+window.addEventListener('resize', () => {
+  if (rptPvState) rptPvApplyZoom();
+});
 // B-M4：CSV 公式注入防護。字串以 = + - @ 開頭（或前置空白/tab/CR
 // 後接該等字元、或本身以 tab/CR 開頭）時前綴單引號，Excel 不當
 // 公式執行；數值型別不處理（負數仍為數值）
@@ -20187,6 +20564,20 @@ function buildBatch(v, data) {
 // B-M10：全部定義就緒後才初始化（已登入啟動路徑亦在此）
 initApp();
 </script>
+<div id="rptPvOverlay" class="hidden" role="dialog" aria-modal="true">
+  <div class="rpt-pv-bar">
+    <button type="button" class="rpt-pv-btn" id="rptPvClose"></button>
+    <div class="rpt-pv-title" id="rptPvTitle"></div>
+    <button type="button" class="rpt-pv-btn" id="rptPvOut" aria-label="−">−</button>
+    <span class="rpt-pv-pct" id="rptPvPct">100%</span>
+    <button type="button" class="rpt-pv-btn" id="rptPvIn" aria-label="＋">＋</button>
+    <button type="button" class="rpt-pv-btn" id="rptPvReset"></button>
+    <button type="button" class="rpt-pv-btn rpt-pv-print" id="rptPvPrint"></button>
+  </div>
+  <div class="rpt-pv-viewport" id="rptPvViewport">
+    <div class="rpt-pv-pages" id="rptPvPages"></div>
+  </div>
+</div>
 <div id="reportPrintArea" aria-hidden="true"></div>
 </body>
 </html>
