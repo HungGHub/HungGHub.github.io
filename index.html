@@ -2567,7 +2567,7 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v357';
+const APP_VERSION = 'v358';
 const EXPECTED_API_BUILD = '2026-12-29-worker-v72-finance-checks';
 let apiBuildSeen = '';
 
@@ -5653,6 +5653,9 @@ function renderWeather() {
           '<span>' + escapeHtml(t('wxTemp')) + ' ' +
           escapeHtml(wxShow(hourly.temperature_2m &&
             hourly.temperature_2m[i], 1, '°C')) + '</span>' +
+          '<span>' + escapeHtml(t('wxHourlyRain')) + ' ' +
+          escapeHtml(wxShow(hourly.precipitation &&
+            hourly.precipitation[i], 1, ' mm')) + '</span>' +
           '<span>' + escapeHtml(t('wxGust')) + ' ' +
           escapeHtml(wxWindShow(hourly.wind_gusts_10m &&
             hourly.wind_gusts_10m[i])) + '</span>' +
