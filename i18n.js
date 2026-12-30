@@ -1,13 +1,14 @@
 // 振馨畜牧場管理系統 — 六語介面文字（B-M9 自 index.html 拆分，v344）
 // 載入順序：index.html 主 script 之前；SW CORE_SHELL 快取本檔。
 // 六語鍵須對齊（zh-TW/vi/id/en/th/fil；鍵數口徑＝每語
-// Object.keys(I18N[lang]).length，v375 基準 1528 鍵/語，
+// Object.keys(I18N[lang]).length，v377 基準 1546 鍵/語，
 // 新增鍵六語同步增加，smoke 以六語相等為準不寫死總數），
 // 專有名稱顯示原文、
 // 寫入資料一律繁體中文（顯示語言與儲存資料分離）。
 'use strict';
 window.I18N = {
   'zh-TW': {
+    docDeleteConfirm: "確定刪除單據「{name}」？刪除後無法復原", usageFreshLive: "即時查詢（剛更新）", usageFreshSnapshot: "快照資料（{n} 分鐘前更新）；資料庫大小與物件列舉為本次即時查詢，按手動更新可即時重查", usageBucketListedAt: "物件列舉時間：{time}（即時列舉）",
     reminderWarnContinuousMidnight: "注意：{time} 起一直提醒到填完，當日提醒到午夜停止（實際保留 {kept} 次，不會延到隔天；隔天依新一天填報狀態）",
     logWeatherAutoDetail: "系統自動天氣登錄（每日台北 05:39）：新增 {inserted} 天、更新 {updated} 天、未變 {unchanged} 天；期間 {from}～{to}",
     logWeatherAutoFailedDetail: "系統自動天氣登錄失敗（重試 3 次）：{error}；隔日自動回補缺日，備援監看亦會回補",
@@ -500,6 +501,7 @@ window.I18N = {
     actCorrectFeedCheck: "飼料支票更正"
   },
   'vi': {
+    docDeleteConfirm: "Xóa chứng từ \"{name}\"? Không thể khôi phục sau khi xóa", usageFreshLive: "Truy vấn trực tiếp (vừa cập nhật)", usageFreshSnapshot: "Dữ liệu snapshot (cập nhật {n} phút trước); dung lượng DB và liệt kê đối tượng là truy vấn trực tiếp lần này, nhấn cập nhật thủ công để truy vấn lại", usageBucketListedAt: "Thời gian liệt kê đối tượng: {time} (liệt kê trực tiếp)",
     reminderWarnContinuousMidnight: "Lưu ý: nhắc liên tục từ {time} đến khi điền xong, dừng lúc nửa đêm cùng ngày (giữ {kept} lần, không kéo sang hôm sau; hôm sau theo trạng thái ngày mới)",
     logWeatherAutoDetail: "Ghi thời tiết tự động (05:39 Đài Bắc mỗi ngày): thêm {inserted} ngày, cập nhật {updated} ngày, không đổi {unchanged} ngày; kỳ {from}–{to}",
     logWeatherAutoFailedDetail: "Ghi thời tiết tự động thất bại (thử lại 3 lần): {error}; hôm sau tự bổ sung ngày thiếu, giám sát dự phòng cũng bổ sung",
@@ -995,6 +997,7 @@ window.I18N = {
     actCorrectFeedCheck: "Sửa séc thức ăn"
   },
   'id': {
+    docDeleteConfirm: "Hapus dokumen \"{name}\"? Tidak dapat dipulihkan setelah dihapus", usageFreshLive: "Kueri langsung (baru diperbarui)", usageFreshSnapshot: "Data snapshot (diperbarui {n} menit lalu); ukuran DB dan daftar objek adalah kueri langsung kali ini, tekan perbarui manual untuk kueri ulang", usageBucketListedAt: "Waktu daftar objek: {time} (daftar langsung)",
     reminderWarnContinuousMidnight: "Perhatian: pengingat terus-menerus dari {time} sampai terisi, berhenti tengah malam hari yang sama (tersisa {kept} kali, tidak lanjut ke besok; besok mengikuti status hari baru)",
     logWeatherAutoDetail: "Pencatatan cuaca otomatis (05:39 Taipei setiap hari): tambah {inserted} hari, perbarui {updated} hari, tidak berubah {unchanged} hari; periode {from}–{to}",
     logWeatherAutoFailedDetail: "Pencatatan cuaca otomatis gagal (coba lagi 3 kali): {error}; besok otomatis melengkapi hari yang hilang, pemantauan cadangan juga melengkapi",
@@ -1491,6 +1494,7 @@ window.I18N = {
     actCorrectFeedCheck: "Koreksi cek pakan"
   },
   'en': {
+    docDeleteConfirm: "Delete document \"{name}\"? This cannot be undone", usageFreshLive: "Live query (just updated)", usageFreshSnapshot: "Snapshot data (updated {n} minutes ago); database size and object listing are live for this view, tap manual refresh to re-query", usageBucketListedAt: "Object listing time: {time} (live listing)",
     reminderWarnContinuousMidnight: "Note: continuous reminders from {time} until filed stop at midnight the same day ({kept} kept, not carried to tomorrow; tomorrow follows the new day's report status)",
     logWeatherAutoDetail: "Automatic weather logging (daily 05:39 Taipei): {inserted} days added, {updated} updated, {unchanged} unchanged; period {from}–{to}",
     logWeatherAutoFailedDetail: "Automatic weather logging failed (3 retries): {error}; missing days are backfilled tomorrow and by the backup watch",
@@ -1987,6 +1991,7 @@ window.I18N = {
     actCorrectFeedCheck: "Feed check correction"
   },
   'th': {
+    docDeleteConfirm: "ลบเอกสาร \"{name}\"? ลบแล้วกู้คืนไม่ได้", usageFreshLive: "ค้นหาแบบเรียลไทม์ (เพิ่งอัปเดต)", usageFreshSnapshot: "ข้อมูลสแนปช็อต (อัปเดตเมื่อ {n} นาทีที่แล้ว); ขนาดฐานข้อมูลและรายการวัตถุเป็นการค้นหาแบบเรียลไทม์ครั้งนี้ กดอัปเดตด้วยตนเองเพื่อค้นหาใหม่", usageBucketListedAt: "เวลารายการวัตถุ: {time} (รายการแบบเรียลไทม์)",
     reminderWarnContinuousMidnight: "หมายเหตุ: เตือนต่อเนื่องตั้งแต่ {time} จนกว่าจะกรอก จะหยุดเที่ยงคืนวันเดียวกัน (เหลือ {kept} ครั้ง ไม่เลื่อนไปพรุ่งนี้; พรุ่งนี้ตามสถานะวันใหม่)",
     logWeatherAutoDetail: "บันทึกสภาพอากาศอัตโนมัติ (ทุกวัน 05:39 ไทเป): เพิ่ม {inserted} วัน อัปเดต {updated} วัน ไม่เปลี่ยน {unchanged} วัน; ช่วง {from}–{to}",
     logWeatherAutoFailedDetail: "บันทึกสภาพอากาศอัตโนมัติล้มเหลว (ลองใหม่ 3 ครั้ง): {error}; พรุ่งนี้จะเติมวันที่ขาดอัตโนมัติ และการเฝ้าระวังสำรองจะเติมด้วย",
@@ -2482,6 +2487,7 @@ window.I18N = {
     actCorrectFeedCheck: "แก้ไขเช็คอาหารสัตว์"
   },
   'fil': {
+    docDeleteConfirm: "Burahin ang dokumentong \"{name}\"? Hindi na ito maibabalik", usageFreshLive: "Live na query (kakaa-update lang)", usageFreshSnapshot: "Snapshot na data (na-update {n} minuto ang nakalipas); ang laki ng DB at listahan ng object ay live para sa view na ito, i-tap ang manual refresh upang mag-query muli", usageBucketListedAt: "Oras ng listahan ng object: {time} (live na listahan)",
     reminderWarnContinuousMidnight: "Paalala: tuloy-tuloy na paalala mula {time} hanggang ma-file, hihinto sa hatinggabi ng parehong araw ({kept} ang mananatili, hindi dadalhin bukas; bukas ay ayon sa bagong araw)",
     logWeatherAutoDetail: "Awtomatikong pag-log ng panahon (araw-araw 05:39 Taipei): {inserted} araw idinagdag, {updated} na-update, {unchanged} hindi nagbago; panahon {from}–{to}",
     logWeatherAutoFailedDetail: "Nabigo ang awtomatikong pag-log ng panahon (3 ulit): {error}; bukas awtomatikong pupunan ang kulang na araw, pupunan din ng backup watch",

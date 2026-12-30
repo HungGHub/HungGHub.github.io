@@ -71,6 +71,7 @@
   }
   .header-main { grid-area: main; min-width: 0; align-self: start; }
   header .title { min-width: 0; font-size: clamp(15px, 4.8vw, 20px); font-weight: 700; line-height: 1.25; }
+  .title h1 { font: inherit; margin: 0; display: inline; }
   html:not([lang="zh-Hant"]) header .title { font-size: clamp(15px, 4.2vw, 16px); letter-spacing: -.2px; }
   header .title span { white-space: nowrap; }
   html:not([lang="zh-Hant"]) header .title span { white-space: normal; overflow-wrap: anywhere; }
@@ -249,7 +250,8 @@
     margin: 0 0 10px 32px; line-height: 1.5; }
   .reminder-user-sub.warn { color: #b45309; font-weight: 700; }
   .reminder-line { font-size: 17px; line-height: 1.6; margin-bottom: 8px; }
-  .reminder-line.warn { color: #b91c1c; font-weight: 800; font-size: 18px; }
+  .reminder-line.warn { color: var(--error-text); font-weight: 800; font-size: 18px; }
+  .reminder-line.info { color: var(--warn-text); background: var(--warn-bg); border-radius: 10px; padding: 8px 10px; font-weight: 700; }
   .reminder-banner button.stop-btn { background: transparent; color: #fff;
     border: 2px solid #fff; }
   .reminder-banner button.play-btn { min-height: 66px; font-size: 22px;
@@ -1356,6 +1358,7 @@
   html[data-theme="dark"] .rpt-alert{background:#3a2f10;color:#fcd34d}
   .rpt-table-wrap{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}
   .rpt-table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .rpt-table th{background:var(--surface2,var(--surface));font-weight:700;text-align:left;padding:8px;border-top:2px solid #2f6b3f;border-bottom:1px solid var(--border);word-break:keep-all;white-space:normal}
   .rpt-table td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
   .rpt-table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--surface2,var(--surface)) 45%,transparent)}
@@ -1385,7 +1388,7 @@
   .rpt-pv-viewport{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:14px 0 28px}
   .rpt-pv-pages{width:max-content;margin:0 auto}
   .rpt-pv-page{position:relative;width:210mm;height:297mm;box-sizing:border-box;padding:13mm 11mm 15mm;margin:0 auto 16px;background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.28);overflow:hidden}
-  .rpt-pv-page-head{position:absolute;top:6mm;right:11mm;font-size:9.5pt;color:#666;max-width:120mm;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .rpt-pv-page-head{position:absolute;top:6mm;right:11mm;font-size:10pt;color:#666;max-width:120mm;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .rpt-pv-page-foot{position:absolute;bottom:7mm;left:0;right:0;text-align:center;font-size:10pt;color:#555;font-variant-numeric:tabular-nums}
   .rpt-pv-measure{position:fixed;top:0;left:0;width:188mm;visibility:hidden;pointer-events:none;z-index:-1;background:#fff;color:#111}
   .rpt-pv-doc{background:#fff;color:#111;font-size:10.5pt;line-height:1.45}
@@ -1394,13 +1397,13 @@
   .rpt-pv-doc .rpt-doc-org{font-size:10pt;color:#444}
   .rpt-pv-doc .rpt-doc-title{font-size:17pt}
   .rpt-pv-doc .rpt-doc-meta{font-size:10.5pt;color:#333}
-  .rpt-pv-doc .rpt-doc-foot{font-size:9.5pt;color:#444;border-top:1px solid #999}
+  .rpt-pv-doc .rpt-doc-foot{font-size:10pt;color:#444;border-top:1px solid #999}
   .rpt-pv-doc .rpt-sec{font-size:12pt;margin:13px 0 5px;border-bottom:1.5px solid #2f6b3f;padding-bottom:4px}
   .rpt-pv-doc .rpt-summary{grid-template-columns:repeat(4,1fr);border-color:#999}
   .rpt-pv-doc .rpt-metric{padding:6px 8px;border-color:#bbb}
   .rpt-pv-doc .rpt-metric:nth-child(odd){border-right:1px solid #bbb}
   .rpt-pv-doc .rpt-metric:not(:nth-child(4n)){border-right:1px solid #bbb}
-  .rpt-pv-doc .rpt-metric span{font-size:9.5pt;color:#444}
+  .rpt-pv-doc .rpt-metric span{font-size:10pt;color:#444}
   .rpt-pv-doc .rpt-metric strong{font-size:12pt}
   .rpt-pv-doc .rpt-line{font-size:10pt;padding:4px 2px;border-color:#ccc}
   .rpt-pv-doc .rpt-line span,.rpt-pv-doc .rpt-doc-meta{color:#333}
@@ -1441,7 +1444,7 @@
   @media screen and (max-width:720px){
     #reportsList .rpt-table-wrap{overflow:visible}
     #reportsList .rpt-table,#reportsList .rpt-table tbody{display:block;width:100%}
-    #reportsList .rpt-table thead{display:none}
+    #reportsList .rpt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     #reportsList .rpt-table tr{display:block;border:1px solid var(--border);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:var(--surface)}
     #reportsList .rpt-table tbody tr:nth-child(even) td{background:transparent}
     #reportsList .rpt-table tr.rpt-total{background:var(--surface2,var(--surface));border-top:2px solid #2f6b3f}
@@ -1453,7 +1456,7 @@
   @media print{
     @page{size:A4 portrait;margin:13mm 11mm 15mm;
       @bottom-center{content:counter(page) " / " counter(pages);font-size:10pt;color:#555}
-      @top-right{content:string(rptTitle);font-size:9.5pt;color:#666}}
+      @top-right{content:string(rptTitle);font-size:10pt;color:#666}}
     body.printing-report>*{display:none!important}
     body.printing-report>#reportPrintArea{display:block!important;background:#fff;color:#111;font-size:10.5pt;line-height:1.45}
     #reportPrintArea .rpt-doc{border:none;padding:0;margin:0;background:#fff;color:#111}
@@ -1461,13 +1464,13 @@
     #reportPrintArea .rpt-doc-org{font-size:10pt;color:#444}
     #reportPrintArea .rpt-doc-title{font-size:17pt;string-set:rptTitle content()}
     #reportPrintArea .rpt-doc-meta{font-size:10.5pt;color:#333}
-    #reportPrintArea .rpt-doc-foot{font-size:9.5pt;color:#444;border-top:1px solid #999}
+    #reportPrintArea .rpt-doc-foot{font-size:10pt;color:#444;border-top:1px solid #999}
     #reportPrintArea .rpt-sec{font-size:12pt;margin:13px 0 5px;border-bottom:1.5px solid #2f6b3f;padding-bottom:4px;break-after:avoid;page-break-after:avoid}
     #reportPrintArea .rpt-summary{grid-template-columns:repeat(4,1fr);border-color:#999;break-inside:avoid}
     #reportPrintArea .rpt-metric{padding:6px 8px;border-color:#bbb}
     #reportPrintArea .rpt-metric:nth-child(odd){border-right:1px solid #bbb}
     #reportPrintArea .rpt-metric:not(:nth-child(4n)){border-right:1px solid #bbb}
-    #reportPrintArea .rpt-metric span{font-size:9.5pt;color:#444}
+    #reportPrintArea .rpt-metric span{font-size:10pt;color:#444}
     #reportPrintArea .rpt-metric strong{font-size:12pt}
     #reportPrintArea .rpt-line{font-size:10pt;padding:4px 2px;border-color:#ccc}
     #reportPrintArea .rpt-line span,#reportPrintArea .rpt-doc-meta{color:#333}
@@ -1496,7 +1499,7 @@
 <body>
 <header id="appHeader">
   <div class="header-main">
-    <div class="title"><svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#ffffff" fill-opacity="0.18"/><ellipse cx="256" cy="276" rx="128" ry="162" fill="#fff7e6"/><ellipse cx="256" cy="300" rx="64" ry="64" fill="#f59e0b"/></svg><span data-i18n="appTitle">振馨畜牧場管理系統</span></div>
+    <div class="title"><svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#ffffff" fill-opacity="0.18"/><ellipse cx="256" cy="276" rx="128" ry="162" fill="#fff7e6"/><ellipse cx="256" cy="300" rx="64" ry="64" fill="#f59e0b"/></svg><h1 data-i18n="appTitle">振馨畜牧場管理系統</h1></div>
     <span class="page-subtitle" id="pageSubtitle">登入</span>
   </div>
   <div class="header-user hidden" id="headerUser">
@@ -2673,7 +2676,7 @@
             <input type="number" inputmode="numeric" step="1" min="1" max="1440" id="reminderDuration" /></label>
           <label class="field hidden" id="reminderCountWrap"><span data-i18n="reminderCount">提醒次數（次）</span>
             <input type="number" inputmode="numeric" step="1" min="1" max="50" id="reminderCount" /></label>
-          <div class="reminder-line warn hidden" id="reminderModeWarn" role="alert" aria-live="assertive"></div>
+          <div class="reminder-line warn hidden" id="reminderModeWarn" role="status" aria-live="polite"></div>
         </div>
         <div class="bgroup wx-group">
           <div class="bgroup-title" data-i18n="reminderAlertStyle">提醒方式</div>
@@ -2801,7 +2804,7 @@
       <div class="card">
         <h2 data-i18n="setLogs">紀錄</h2>
         <label class="field">
-          <input type="text" id="logSearch" placeholder="搜尋操作者／動作／內容" />
+          <input type="text" id="logSearch" placeholder="搜尋操作者／動作／內容" aria-label="搜尋操作者／動作／內容" />
         </label>
         <div id="auditLogList"></div>
       </div>
@@ -2845,8 +2848,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v376';
-const EXPECTED_API_BUILD = '2026-12-31-worker-v86-full-fix';
+const APP_VERSION = 'v377';
+const EXPECTED_API_BUILD = '2026-12-31-worker-v87-a11y-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -3544,14 +3547,54 @@ function fitLangSelect(el) {
   el.style.width = Math.max(84, Math.min(172, w)) + 'px';
 }
 // 通用收合段：按鈕 data-collapse 指向 body id；文字跟隨語言
+function collapseSectionTitle(btn) {
+  // v377 中6：段落標題取同列 collapse-head 標題，次取所在
+  // 卡片標題，再次取按鈕 data-label；皆無才只用展開/收合
+  if (btn.dataset.label) return btn.dataset.label;
+  const head = btn.closest('.collapse-head,.wx-head,.check-card-head');
+  const h = head && head.querySelector('h1,h2,h3,h4,.check-card-title');
+  if (h && h.textContent.trim()) return h.textContent.trim();
+  const card = btn.closest('.card,section,form');
+  const ch = card && card.querySelector('h2,h3');
+  return ch ? ch.textContent.trim() : '';
+}
 function syncCollapseLabels() {
   document.querySelectorAll('[data-collapse]').forEach(btn => {
     const body = $(btn.dataset.collapse);
     const open = body && !body.classList.contains('hidden');
-    btn.textContent = (open ? '▾ ' : '▸ ') + t(open ? 'wxCollapse' : 'wxExpand');
+    const action = t(open ? 'wxCollapse' : 'wxExpand');
+    btn.textContent = (open ? '▾ ' : '▸ ') + action;
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (btn.dataset.collapse) {
+      btn.setAttribute('aria-controls', btn.dataset.collapse);
+    }
+    const title = collapseSectionTitle(btn);
+    btn.setAttribute('aria-label',
+      title ? title + '：' + action : action);
   });
+  // 天氣卡收合鈕非 data-collapse，一併補段落標籤
+  const wxBtn = $('weatherToggle');
+  if (wxBtn) {
+    wxBtn.setAttribute('aria-controls', 'weatherBody');
+    wxBtn.setAttribute('aria-label', t('weatherTitle') + '：' +
+      t(weatherCollapsed ? 'wxExpand' : 'wxCollapse'));
+  }
 }
+// v377 中6：動態產生的收合鈕（innerHTML 重繪）出現即補
+// aria-label/controls，不等下次切語言/點按才同步
+let collapseSyncQueued = false;
+new MutationObserver(muts => {
+  if (collapseSyncQueued) return;
+  const hit = muts.some(m => Array.from(m.addedNodes).some(n =>
+    n.nodeType === 1 && (n.matches && n.matches('[data-collapse]') ||
+      n.querySelector && n.querySelector('[data-collapse]'))));
+  if (!hit) return;
+  collapseSyncQueued = true;
+  requestAnimationFrame(() => {
+    collapseSyncQueued = false;
+    syncCollapseLabels();
+  });
+}).observe(document.body, { childList: true, subtree: true });
 function setCollapseOpen(bodyId, open) {
   const body = $(bodyId);
   if (body) body.classList.toggle('hidden', !open);
@@ -3679,9 +3722,13 @@ let bannerOwner = '';
 let bannerQueue = [];
 let bannerSeq = 0;
 function bannerPriority(kind, opts) {
-  if (opts && opts.reloadOnClick) return 4;
-  if (kind === 'error') return 3;
-  if (kind === 'warn') return 2;
+  // v377 中3：錯誤最高優先。常駐新版提示/常駐警告不得蓋掉
+  // 儲存失敗等錯誤（舊版更新提示優先級高於錯誤，錯誤排隊
+  // 後點更新重載即遺失）；錯誤顯示完再重顯更新提示
+  // （appUpdatePending 保留，見 showBanner 清除路徑）。
+  if (kind === 'error') return 5;
+  if (kind === 'warn') return 3;
+  if (opts && opts.reloadOnClick) return 2;
   if (kind === 'ok') return 1;
   return 0;
 }
@@ -3712,9 +3759,9 @@ function showBanner(kind, message, opts) {
       bannerOwner !== 'progress') {
     return; // 進度不蓋掉錯誤/結果提示
   }
-  if (showing && bannerOwner !== 'progress' &&
-      prio < curPrio && !opts.persistent) {
-    // 低優先提示排隊（只留最新一則），不覆蓋目前提示
+  if (showing && bannerOwner !== 'progress' && prio < curPrio) {
+    // v377 中3：低優先提示排隊（只留最新一則），常駐提示
+    // （新版/容量警告等）同樣不覆蓋目前較高優先提示
     bannerQueue = [{ kind: kind, message: message, opts: opts }];
     return;
   }
@@ -3728,10 +3775,15 @@ function showBanner(kind, message, opts) {
   b.className = 'banner' + (kind ? ' ' + kind : '');
   b.textContent = message || '';
   // v376 低5：警告/錯誤以 role=alert 即時播報，其餘 status
+  // v377 中7：載入進度每秒更新，以 polite status 播報，
+  // 不當警告 assertive 反覆打斷；錯誤/警告維持 alert
+  const isProgress = opts.owner === 'progress';
   b.setAttribute('role',
-    (kind === 'error' || kind === 'warn') ? 'alert' : 'status');
+    (!isProgress && (kind === 'error' || kind === 'warn'))
+      ? 'alert' : 'status');
   b.setAttribute('aria-live',
-    (kind === 'error' || kind === 'warn') ? 'assertive' : 'polite');
+    (!isProgress && (kind === 'error' || kind === 'warn'))
+      ? 'assertive' : 'polite');
   bannerKind = opts.owner === 'progress' ? 'progress' : kind;
   bannerOwner = opts.owner || ('banner' + (++bannerSeq));
   bannerLoadError = !!(kind === 'error' && opts.loadError);
@@ -3804,6 +3856,71 @@ function setRetryBtnBusy(btn, busy) {
 // false）；zxPrompt 回 Promise<string|null>（確定回輸入值、
 // 取消 null），與原生語意一致，原邏輯不變。多個彈窗排隊
 // 逐一顯示不重疊；專用流程只顯示彈窗本身。
+// v377 中4：全螢幕覆蓋層統一焦點管理。開啟時記原焦點並
+// 移入覆蓋層，Tab/Shift+Tab 只在層內循環，Esc 只關最上層，
+// 關閉回復原焦點。列印預覽/地圖選點/單據面板/看圖共用，
+// 行為一致；zxDialog 本身已有同等陷阱（見下）。
+const zxOverlayStack = [];
+function zxOverlayFocusables(el) {
+  return Array.from(el.querySelectorAll(
+    'button:not([disabled]),input:not([disabled]),' +
+    'select:not([disabled]),textarea:not([disabled]),' +
+    'a[href],[tabindex]:not([tabindex="-1"])'))
+    .filter(x => x.offsetParent !== null ||
+      x === document.activeElement);
+}
+function zxOverlayOpen(el, opts) {
+  opts = opts || {};
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  if (opts.label) el.setAttribute('aria-label', opts.label);
+  if (opts.labelledBy) {
+    el.setAttribute('aria-labelledby', opts.labelledBy);
+  }
+  const entry = { el: el, prevFocus: document.activeElement,
+    onEscape: opts.onEscape || null };
+  zxOverlayStack.push(entry);
+  entry.onKey = e => {
+    if (zxOverlayStack[zxOverlayStack.length - 1] !== entry) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (entry.onEscape) entry.onEscape();
+    } else if (e.key === 'Tab') {
+      const f = zxOverlayFocusables(el);
+      if (!f.length) { e.preventDefault(); return; }
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey &&
+          document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      } else if (!f.includes(document.activeElement)) {
+        e.preventDefault(); first.focus();
+      }
+    }
+  };
+  document.addEventListener('keydown', entry.onKey, true);
+  const target = (opts.initial && el.querySelector(opts.initial)) ||
+    zxOverlayFocusables(el)[0];
+  if (target) setTimeout(() => {
+    try { target.focus(); } catch (e) {}
+  }, 0);
+  return entry;
+}
+function zxOverlayClose(el) {
+  const i = zxOverlayStack.findIndex(x => x.el === el);
+  if (i < 0) return;
+  const entry = zxOverlayStack[i];
+  zxOverlayStack.splice(i, 1);
+  document.removeEventListener('keydown', entry.onKey, true);
+  // 回復焦點：原元素仍在文件且可見才回復，否則不亂跳
+  const prev = entry.prevFocus;
+  if (prev && prev.focus && document.contains(prev) &&
+      prev.offsetParent !== null) {
+    try { prev.focus(); } catch (e) {}
+  }
+}
 let zxDialogQueue = Promise.resolve();
 function zxDialogShow(kind, message, defaultValue, opts) {
   const run = () => new Promise(resolve => {
@@ -3824,6 +3941,11 @@ function zxDialogShow(kind, message, defaultValue, opts) {
     if (isPrompt) input.value =
       defaultValue === null || defaultValue === undefined
         ? '' : String(defaultValue);
+    // v377 低10：一般確認用 dialog，不可逆（danger）才用
+    // alertdialog；danger 預設焦點在取消（見下方 focus）
+    overlay.setAttribute('role',
+      (opts && opts.danger && !isPrompt) ? 'alertdialog' : 'dialog');
+    input.setAttribute('aria-labelledby', 'zxDialogMsg');
     overlay.classList.remove('hidden');
     const finish = value => {
       overlay.classList.add('hidden');
@@ -3868,6 +3990,9 @@ function zxDialogShow(kind, message, defaultValue, opts) {
     input.onkeydown = e => {
       if (e.key === 'Enter') {
         e.preventDefault();
+        // v377 低5：危險 prompt 按 Enter 不直接執行，
+        // 須明確點確定（或後續 danger 確認）
+        if (opts && opts.danger) return;
         finish(input.value);
       }
     };
@@ -3888,8 +4013,8 @@ function zxDialogShow(kind, message, defaultValue, opts) {
 function zxConfirm(message, opts) {
   return zxDialogShow('confirm', message, undefined, opts);
 }
-function zxPrompt(message, defaultValue) {
-  return zxDialogShow('prompt', message, defaultValue);
+function zxPrompt(message, defaultValue, opts) {
+  return zxDialogShow('prompt', message, defaultValue, opts);
 }
 
 // 離線可入列的登錄動作 -> [大項權限, 子項權限, dirty 模組...]
@@ -4610,7 +4735,9 @@ function houseCell(id, name, refText, unitKey, integerOnly) {
   return '<div class="house">' +
     '<div class="name">' + escapeHtml(name) + '</div>' +
     '<div class="ref">' + (refText || '') + '</div>' +
-    '<input type="number" ' + inputAttrs + ' id="' + id + '" value="0" />' +
+    '<input type="number" ' + inputAttrs + ' id="' + id +
+    '" value="0" aria-label="' +
+    escapeHtml(name + '（' + t(unitKey) + '）') + '" />' +
     '<div class="unit">' + escapeHtml(t(unitKey)) + '</div></div>';
 }
 
@@ -7265,7 +7392,8 @@ document.addEventListener('change', async e => {
   }
   const statusLabel = chkStatusLabel(sel.value);
   if (!await zxConfirm(t('confirmCheckStatus',
-      { no: sel.dataset.checkNo || '', status: statusLabel }))) {
+      { no: sel.dataset.checkNo || '', status: statusLabel }),
+      { danger: true })) {
     sel.value = prevStatus;
     return;
   }
@@ -7343,7 +7471,8 @@ document.addEventListener('click', async e => {
     return;
   }
   if (!await zxConfirm(t('correctCheck') + ' ' + number + '\n' +
-      due.replace(/-/g, '/') + ' $' + fmt(amount) + '\n' + reason)) {
+      due.replace(/-/g, '/') + ' $' + fmt(amount) + '\n' + reason,
+      { danger: true })) {
     return;
   }
   const action = saveBtn.dataset.chkSource === 'deposit'
@@ -7876,13 +8005,13 @@ function openWxMapPicker(index) {
   });
   function closePicker() {
     clearTimeout(failTimer);
+    zxOverlayClose(overlay);
     overlay.remove();
     document.body.style.overflow = prevOverflow;
     window.scrollTo(0, savedScrollY);
-    document.removeEventListener('keydown', onKey);
   }
-  function onKey(e) { if (e.key === 'Escape') closePicker(); }
-  document.addEventListener('keydown', onKey);
+  zxOverlayOpen(overlay, { label: t('wxMapTitle', { name: name }),
+    initial: '#wxMapCancel', onEscape: closePicker });
   overlay.querySelector('#wxMapCancel').addEventListener('click', closePicker);
   overlay.querySelector('#wxMapConfirm').addEventListener('click', () => {
     const target = wxLocationsDraft[state.index];
@@ -9604,6 +9733,7 @@ async function doLogin() {
     showBanner('', '');
     showReport();
     checkReminderStatus();
+    syncPushLanguage(); // v377 低8 換帳號登入同步推播歸屬/語言
     loadDocumentConfig(); // 登入後查一次單據設定並快取（v256）
   } catch (err) {
     showBanner('error', errText(err));
@@ -11990,7 +12120,7 @@ function renderEggDeposit() {
     if (!await zxConfirm(t('depositAdjust') + ' ' +
         (depositCustomer ? dispVal(depositCustomer) + ' ' : '') +
         (amount < 0 ? '-$' : '+$') + fmt(Math.abs(amount)) +
-        '\n' + reason)) return;
+        '\n' + reason, { danger: true })) return;
     const payload = { date: dateVal.replace(/-/g, '/'), amount: amount,
       correctionReason: reason, reason: reason };
     if (depositCustomer) payload.customer = depositCustomer;
@@ -12059,7 +12189,8 @@ function renderEggDeposit() {
     const fromLabel = dispVal(depositCustomer);
     const toLabel = dispVal(toCustomer);
     if (!await zxConfirm(t('confirmDepositTransfer', { from: fromLabel,
-        to: toLabel, amount: fmt(amount) }) + '\n' + reason)) return;
+        to: toLabel, amount: fmt(amount) }) + '\n' + reason,
+        { danger: true })) return;
     depositSaving = true;
     setBtnBusy(transferBtn, true, 'processing');
     try {
@@ -12573,7 +12704,8 @@ document.addEventListener('change', async e => {
   const statusLabel = sel.value === 'cleared' ? t('checkCleared')
     : sel.value === 'bounced' ? t('checkBounced') : t('checkPending');
   if (!await zxConfirm(t('confirmCheckStatus',
-      { no: sel.dataset.checkNo || '', status: statusLabel }))) {
+      { no: sel.dataset.checkNo || '', status: statusLabel }),
+      { danger: true })) {
     sel.value = prevStatus;
     return;
   }
@@ -12641,7 +12773,8 @@ document.addEventListener('click', async e => {
     form.querySelector('[data-cc-reason]').focus(); return;
   }
   if (!await zxConfirm(t('correctCheck') + ' ' + number + '\n' +
-      due.replace(/-/g, '/') + ' $' + fmt(amount) + '\n' + reason)) return;
+      due.replace(/-/g, '/') + ' $' + fmt(amount) + '\n' + reason,
+      { danger: true })) return;
   saveBtn.disabled = true;
   try {
     const data = await api('correctDepositCheck', {
@@ -12739,7 +12872,7 @@ document.addEventListener('click', async e => {
   if (!await zxConfirm(t('confirmSettleSave', {
     start: range.start, end: range.end, amount: fmt(st.amount)
   }) + (settleCust ? '\n' + t('customer') + '：' +
-    dispVal(settleCust) : ''))) return;
+    dispVal(settleCust) : ''), { danger: true })) return;
   settleSaving = true;
   setBtnBusy(btn, true, 'processing');
   try {
@@ -15503,7 +15636,10 @@ function renderCodeItems() {
       '<div class="code-item-row">' +
       '<span class="code-item-no">' + (i + 1) + '.</span>' +
       '<input type="text" class="code-item-input" data-code-item="' + i + '"' +
-      ' value="' + escapeHtml(v) + '"' + (prot ? ' readonly' : '') + ' />' +
+      ' value="' + escapeHtml(v) + '"' + (prot ? ' readonly' : '') +
+      ' aria-label="' + escapeHtml(
+        t(CODE_LIST_LABELS[currentCodeKey]) + ' ' + (i + 1)) +
+      '" />' +
       '<button class="ghost" data-del-code="' + i + '"' +
       (prot ? ' disabled title="' + escapeHtml(t('codeProtectedDelete')) + '"' : '') +
       '>' + escapeHtml(t('delete')) + '</button></div>' +
@@ -15842,11 +15978,26 @@ function renderUsage(u) {
   const pDoc = pctNum(u.docStorageBytes || 0, docLim);
   const updated = u.updatedAt ?
     String(u.updatedAt).slice(0, 16).replace('T', ' ') : t('usageUnavailable');
+  // v377 低12：明示即時查詢或快照（多久前），不讓舊時間戳
+  // 被誤認即時；資料庫大小/物件列舉為本次即時查詢
+  const freshLine = u.live
+    ? t('usageFreshLive')
+    : t('usageFreshSnapshot', {
+        n: u.snapshotAgeMinutes == null ? '—'
+          : fmt(u.snapshotAgeMinutes) });
   el.innerHTML =
     '<div class="usage-updated"><span>' + escapeHtml(t('usageUpdated')) + '</span><b>' +
     escapeHtml(updated) + '</b>' +
     (u.stale ? '<span class="usage-stale">! ' + escapeHtml(t('usageStale')) + '</span>' : '') +
     '</div>' +
+    '<div class="usage-updated"><span>' +
+    escapeHtml(freshLine) + '</span></div>' +
+    (u.bucketListedAt
+      ? '<div class="usage-updated"><span>' +
+        escapeHtml(t('usageBucketListedAt', {
+          time: String(u.bucketListedAt).slice(0, 16)
+            .replace('T', ' ') })) + '</span></div>'
+      : '') +
     group(t('usageGroupDb'), [
       metric(t('usageStorage'), fmtBytes(u.storageBytes),
         limSub('/ ' + fmtBytes(u.storageLimitBytes), pStorage), pStorage),
@@ -16021,11 +16172,61 @@ async function saveWeatherParams() {
 
 // 切語言重繪設定頁動態標籤（帳號列表/權限開關/折讓廠商與提示/紀錄），
 // 不重抓資料、不覆寫未送出的編輯輸入
+function captureReminderForm() {
+  // v377 低4：切語言重繪前保存未儲存的提醒設定編輯
+  if (!reminderSettingsData || !$('reminderTimesList') ||
+      !$('reminderTimesList').querySelector('.reminder-time-input')) {
+    return null;
+  }
+  const radio = name => (document.querySelector(
+    'input[name="' + name + '"]:checked') || {}).value;
+  return {
+    enabled: $('reminderEnabled').checked,
+    times: Array.from(document.querySelectorAll(
+      '.reminder-time-input')).map(i => i.value),
+    mode: radio('reminderMode'),
+    alertStyle: radio('reminderAlertStyle'),
+    playMode: radio('reminderMusicPlayMode'),
+    repeat: $('reminderMusicRepeat').checked,
+    interval: $('reminderInterval').value,
+    duration: $('reminderDuration').value,
+    count: $('reminderCount').value,
+    userIds: Array.from(document.querySelectorAll(
+      '.reminder-user-check:checked')).map(i => i.value)
+  };
+}
+function restoreReminderForm(saved) {
+  if (!saved) return;
+  $('reminderEnabled').checked = saved.enabled;
+  $('reminderTimesList').innerHTML =
+    saved.times.map(reminderTimeRow).join('');
+  const setRadio = (name, v) => {
+    if (!v) return;
+    document.querySelectorAll('input[name="' + name + '"]')
+      .forEach(r => { r.checked = r.value === v; });
+  };
+  setRadio('reminderMode', saved.mode);
+  setRadio('reminderAlertStyle', saved.alertStyle);
+  setRadio('reminderMusicPlayMode', saved.playMode);
+  $('reminderMusicRepeat').checked = saved.repeat;
+  $('reminderInterval').value = saved.interval;
+  $('reminderDuration').value = saved.duration;
+  $('reminderCount').value = saved.count;
+  const sel = new Set(saved.userIds);
+  document.querySelectorAll('.reminder-user-check')
+    .forEach(c => { c.checked = sel.has(c.value); });
+  toggleReminderModeFields();
+  renderReminderCardState();
+}
 function refreshSettingsLabels() {
   if (userRole !== 'admin') return; // 非管理者不重繪設定動態標籤
   if (settingsAccounts) renderAccounts();
   if (usageCacheData) renderUsage(usageCacheData);
-  if (reminderSettingsData) renderReminderSettings();
+  if (reminderSettingsData) {
+    const savedReminder = captureReminderForm();
+    renderReminderSettings();
+    restoreReminderForm(savedReminder);
+  }
   renderWeatherAutoLog();
   renderReminderBanner();
   if (wxLocationsDraft) { wxSyncDraftFromDom(); renderWxLocations(); }
@@ -16050,7 +16251,10 @@ function refreshSettingsLabels() {
       discountHintState.exists ? 'discountExists' : 'discountNew',
       { month: discountHintState.month, vendor: discountHintState.vendor });
   }
-  if ($('logSearch')) $('logSearch').placeholder = t('logSearch');
+  if ($('logSearch')) {
+    $('logSearch').placeholder = t('logSearch');
+    $('logSearch').setAttribute('aria-label', t('logSearch'));
+  }
   if (auditLogs) renderAuditLogs();
 }
 
@@ -16931,7 +17135,10 @@ async function enableReminderPush() {
     }
     await api('subscribePush', { subscription: sub.toJSON(),
       userAgent: navigator.userAgent || '', lang: lang });
-    try { localStorage.setItem('zx_push_lang', lang); } catch (e) {}
+    try {
+      localStorage.setItem('zx_push_lang', lang);
+      localStorage.setItem('zx_push_owner', currentUsername);
+    } catch (e) {}
     if (reminderStatus) reminderStatus.deviceSubscribed = true;
     showBanner('ok', t('reminderPushEnabled'));
     renderReminderBanner();
@@ -16962,23 +17169,46 @@ async function disableReminderPush() {
 // v376 低10：切換介面語言後，若本機已訂閱推播，
  // 同步語言到訂閱紀錄，推播標題/內文依裝置語言
 let pushLangSyncBusy = false;
+let pushLangSyncPending = false;
 async function syncPushLanguage() {
-  if (!token || pushLangSyncBusy) return;
-  try {
-    if (localStorage.getItem('zx_push_lang') === lang) return;
-  } catch (e) {}
+  if (!token) return;
+  // v377 低1：快速連切語言不丟棄最後一次——忙碌中只標記
+  // pending，本輪結束後以最新語言再同步一輪（迴圈收斂）
+  if (pushLangSyncBusy) { pushLangSyncPending = true; return; }
   if (!('serviceWorker' in navigator) ||
       !('PushManager' in window)) return;
   pushLangSyncBusy = true;
   try {
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.getSubscription();
-    if (!sub) return;
-    await api('subscribePush', { subscription: sub.toJSON(),
-      userAgent: navigator.userAgent || '', lang: lang },
-      { noProgress: true });
-    try { localStorage.setItem('zx_push_lang', lang); } catch (e) {}
-  } catch (e) { /* 同步失敗下次切語言/啟用時再試 */ }
+    do {
+      pushLangSyncPending = false;
+      const wantLang = lang;
+      const wantUser = currentUsername;
+      let stored = null, owner = null;
+      try {
+        stored = localStorage.getItem('zx_push_lang');
+        owner = localStorage.getItem('zx_push_owner');
+      } catch (e) {}
+      // v377 低8：共用裝置換帳號時訂閱歸屬須跟著換——
+      // 擁有者不同即使語言相同也要重新 subscribe（後端以
+      // endpoint 衝突更新 user_id），不把推播留在前一帳號
+      if (stored === wantLang && owner === wantUser) break;
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (!sub) break;
+      if (!token || currentUsername !== wantUser) break;
+      await api('subscribePush', { subscription: sub.toJSON(),
+        userAgent: navigator.userAgent || '', lang: wantLang },
+        { noProgress: true });
+      try {
+        localStorage.setItem('zx_push_lang', wantLang);
+        localStorage.setItem('zx_push_owner', wantUser);
+      } catch (e) {}
+    } while (pushLangSyncPending ||
+      (() => { try {
+        return localStorage.getItem('zx_push_lang') !== lang ||
+          localStorage.getItem('zx_push_owner') !== currentUsername;
+      } catch (e) { return false; } })());
+  } catch (e) { /* 同步失敗下次切語言/登入/啟用時再試 */ }
   finally { pushLangSyncBusy = false; }
 }
 function reminderSavedAlertStyle() {
@@ -17049,7 +17279,8 @@ async function updateReminderDeviceStatus() {
 function reminderTimeRow(time) {
   return '<div class="reminder-time-row">' +
     '<input type="time" class="field-input reminder-time-input" value="' +
-    escapeHtml(time) + '" />' +
+    escapeHtml(time) + '" aria-label="' +
+    escapeHtml(t('reminderTimes')) + '" />' +
     '<button type="button" class="secondary reminder-time-remove">' +
     escapeHtml(t('reminderRemoveTime')) + '</button></div>';
 }
@@ -17082,6 +17313,7 @@ function updateReminderModeWarn() {
     .map(i => i.value.trim()).filter(v =>
       /^([01]\d|2[0-3]):[0-5]\d$/.test(v));
   const warns = [];
+  const infos = []; // v377 中5：正常設定說明（非警告）
   if (mode === 'count' && interval > 0 && count > 1) {
     times.forEach(time => {
       const start = Number(time.slice(0, 2)) * 60 +
@@ -17121,7 +17353,7 @@ function updateReminderModeWarn() {
       const start = Number(time.slice(0, 2)) * 60 +
         Number(time.slice(3, 5));
       const kept = Math.floor((1439 - start) / interval) + 1;
-      warns.push(t('reminderWarnContinuousMidnight',
+      infos.push(t('reminderWarnContinuousMidnight',
         { time: time, kept: kept }));
     });
   }
@@ -17153,9 +17385,16 @@ function updateReminderModeWarn() {
       warns.push(t('reminderWarnOverlap'));
     }
   }
-  el.textContent = warns.join('\n');
+  // v377 中5：真警告（截斷/重疊）才紅字；continuous 跨午夜
+  // 停止是正常設定說明，改資訊層級（warn 色底、對比達標），
+  // 不恆常紅字。文字未變不重寫，避免輸入時反覆播報。
+  const all = warns.concat(infos);
+  const text = all.join('\n');
+  if (el.textContent !== text) el.textContent = text;
   el.style.whiteSpace = 'pre-wrap';
-  el.classList.toggle('hidden', !warns.length);
+  el.classList.toggle('warn', warns.length > 0);
+  el.classList.toggle('info', !warns.length && infos.length > 0);
+  el.classList.toggle('hidden', !all.length);
 }
 function renderReminderSettings() {
   if (!reminderSettingsData) return;
@@ -17368,13 +17607,20 @@ async function reminderMusicPreview() {
     } else if (formalSession) {
       // 試聽音樂播完（onended 已 stop）後接回正式重播：
       // 以輪詢等試聽結束，避免覆寫試聽的 onended
+      // v377 低3：不設 130 秒上限——完整音樂可超過 130 秒，
+      // 試聽播完才接回正式重播；正式 session 已結束/被取代
+      // 時停止輪詢，不無限等待
       const waitPreview = setInterval(() => {
+        if (!formalSession ||
+            reminderRepeatSession !== formalSession) {
+          clearInterval(waitPreview);
+          return;
+        }
         if (!reminderMusicAudio) {
           clearInterval(waitPreview);
           resumeFormal();
         }
       }, 1000);
-      setTimeout(() => clearInterval(waitPreview), 130000);
     }
     return;
   }
@@ -19599,6 +19845,8 @@ function docRefreshCountsIn(root) { docFillCounts(root || document); }
 
 let docPanelState = null;
 function closeDocPanel() {
+  const ov = $('docPanelOverlay');
+  if (ov) zxOverlayClose(ov);
   if (docPanelState) {
     docPanelState.urls.forEach(u => URL.revokeObjectURL(u));
     if (docPanelState.picker) docClearPicker(docPanelState.picker);
@@ -19625,10 +19873,12 @@ function openDocFullscreen(url) {
   });
   wrap.append(img, closeBtn);
   document.body.appendChild(wrap);
+  zxOverlayOpen(wrap, { label: t('docDocuments'),
+    onEscape: closeDocFullscreen });
 }
 function closeDocFullscreen() {
   const el = $('docFullOverlay');
-  if (el) el.remove();
+  if (el) { zxOverlayClose(el); el.remove(); }
 }
 async function docFetchFileUrl(id) {
   const res = await fetch(
@@ -19709,6 +19959,13 @@ function renderDocPanel() {
       if (e.target === overlay) closeDocPanel();
     });
     document.body.appendChild(overlay);
+    // v377 中4：面板開啟移入焦點、陷阱、Esc 關閉、回復焦點
+    // （重繪只換 innerHTML，不重複登記）
+    zxOverlayOpen(overlay, { label: t('docDocuments'),
+      onEscape: () => {
+        if ($('docFullOverlay')) closeDocFullscreen();
+        else closeDocPanel();
+      } });
   }
   overlay.innerHTML = '';
   const box = document.createElement('div');
@@ -19745,7 +20002,15 @@ function renderDocPanel() {
         const img = document.createElement('img');
         img.src = url;
         img.alt = doc.fileName || t('docDocuments');
+        img.tabIndex = 0;
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', img.alt);
         img.addEventListener('click', () => openDocFullscreen(url));
+        img.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault(); openDocFullscreen(url);
+          }
+        });
         card.appendChild(img);
       }
       const name = document.createElement('div');
@@ -19760,8 +20025,14 @@ function renderDocPanel() {
         delBtn.className = 'doc-danger';
         delBtn.textContent = t('delete');
         delBtn.addEventListener('click', async () => {
-          const reason = await zxPrompt(t('docDeleteReason'), '');
+          // v377 低5：刪除單據不可逆，理由輸入 Enter 不直接
+          // 刪除，輸入後再經 danger 確認（預設焦點取消）
+          const reason = await zxPrompt(t('docDeleteReason'), '',
+            { danger: true });
           if (reason === null) return;
+          if (!await zxConfirm(t('docDeleteConfirm',
+              { name: doc.fileName || '' }),
+              { danger: true })) return;
           delBtn.disabled = true;
           try {
             const delRes = await api('deleteDocument',
@@ -20227,6 +20498,12 @@ $('logoutBtn').addEventListener('click', () => {
   docResetAll();
   reminderStatus = null;
   reminderSettingsData = null;
+  // v377 低8：登出清推播語言/歸屬標記，共用裝置下一帳號
+  // 登入時重新同步，不沿用前一帳號的同步狀態
+  try {
+    localStorage.removeItem('zx_push_lang');
+    localStorage.removeItem('zx_push_owner');
+  } catch (e) {}
   renderReminderBanner();
   showBanner('', '');
   showLogin();
@@ -21216,7 +21493,8 @@ function renderPayroll() {
       showBanner('error', t('noPermissionPage'));
       return;
     }
-    if (!await zxConfirm(t('hrConfirmPayroll', { month: month }))) return;
+    if (!await zxConfirm(t('hrConfirmPayroll', { month: month }),
+        { danger: true })) return;
     payrollSaving = true;
     setBtnBusy(btn, true, 'processing');
     try {
@@ -21879,6 +22157,9 @@ function openPrintPreview(type) {
   $('rptPvIn').setAttribute('aria-label', t('rptZoomIn'));
   overlay.classList.remove('hidden');
   document.body.style.overflow = 'hidden'; // 背景不捲動
+  zxOverlayOpen(overlay, { labelledBy: 'rptPvTitle',
+    initial: '#rptPvClose',
+    onEscape: () => closePrintPreview() });
   const built = rptPvPaginate(doc.html, doc.title);
   const pagesEl = $('rptPvPages');
   pagesEl.innerHTML = '';
@@ -21935,6 +22216,7 @@ function closePrintPreview() {
   if (!rptPvState) return;
   const st = rptPvState;
   rptPvState = null;
+  zxOverlayClose($('rptPvOverlay'));
   $('rptPvOverlay').classList.add('hidden');
   $('rptPvPages').innerHTML = '';
   document.body.style.overflow = st.bodyOverflow || '';
@@ -21995,8 +22277,13 @@ function rptTable(headers, rows, total) {
       .filter(Boolean).join(' ') + '" data-label="' +
     escapeHtml(hs[i] ? hs[i].label : '') + '">' +
     escapeHtml(String(c)) + '</td>';
-  return '<div class="rpt-table-wrap"><table class="rpt-table"><thead><tr>' +
-    hs.map(h => '<th' + (h.num ? ' class="num"' : '') + '>' +
+  // v377 低7：th scope=col＋caption，手機卡片化時欄位歸屬
+  // 仍可由 data-label 與表頭語意對應
+  return '<div class="rpt-table-wrap"><table class="rpt-table">' +
+    '<caption class="sr-only">' +
+    escapeHtml(hs.map(h => h.label).join('、')) + '</caption>' +
+    '<thead><tr>' +
+    hs.map(h => '<th scope="col"' + (h.num ? ' class="num"' : '') + '>' +
       escapeHtml(h.label) + '</th>').join('') + '</tr></thead><tbody>' +
     rows.map(r => '<tr>' + r.map(cell).join('') + '</tr>').join('') +
     (total ? '<tr class="rpt-total">' + total.map(cell).join('') + '</tr>' : '') +
@@ -22112,8 +22399,11 @@ function wxaTable(headers, rowsHtml, totalHtml) {
     });
   rowsHtml = labelRows(rowsHtml);
   totalHtml = labelRows(totalHtml);
-  return '<div class="rpt-table-wrap"><table class="rpt-table"><thead><tr>' +
-    headers.map((h, i) => '<th' + (i ? ' class="num"' : '') + '>' +
+  return '<div class="rpt-table-wrap"><table class="rpt-table">' +
+    '<caption class="sr-only">' +
+    escapeHtml(headers.join('、')) + '</caption><thead><tr>' +
+    headers.map((h, i) => '<th scope="col"' +
+      (i ? ' class="num"' : '') + '>' +
       escapeHtml(h) + '</th>').join('') + '</tr></thead><tbody>' + rowsHtml +
     (totalHtml || '') + '</tbody></table></div>';
 }
@@ -22999,7 +23289,7 @@ function buildBatch(v, data) {
 // B-M10：全部定義就緒後才初始化（已登入啟動路徑亦在此）
 initApp();
 </script>
-<div id="rptPvOverlay" class="hidden" role="dialog" aria-modal="true">
+<div id="rptPvOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rptPvTitle">
   <div class="rpt-pv-bar">
     <button type="button" class="rpt-pv-btn" id="rptPvClose"></button>
     <div class="rpt-pv-title" id="rptPvTitle"></div>
@@ -23017,7 +23307,7 @@ initApp();
   <div class="zx-dialog-box">
     <div class="zx-dialog-title" id="zxDialogTitle"></div>
     <div class="zx-dialog-msg" id="zxDialogMsg"></div>
-    <input class="zx-dialog-input hidden" id="zxDialogInput" type="text" />
+    <input class="zx-dialog-input hidden" id="zxDialogInput" type="text" aria-labelledby="zxDialogMsg" />
     <div class="zx-dialog-actions">
       <button type="button" class="secondary" id="zxDialogCancel"></button>
       <button type="button" class="primary" id="zxDialogOk"></button>
