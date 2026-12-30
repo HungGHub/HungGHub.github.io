@@ -32,6 +32,30 @@
 </header>
 <main>
   <section>
+    <h2>Language / 語言</h2>
+    <p>
+      <button type="button" data-lang="zh">繁體中文</button>
+      <button type="button" data-lang="vi">Tiếng Việt</button>
+      <button type="button" data-lang="id">Bahasa Indonesia</button>
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="th">ภาษาไทย</button>
+      <button type="button" data-lang="fil">Filipino</button>
+    </p>
+    <p id="privacySummary"></p>
+  </section>
+<script>
+var SUMMARIES={
+zh:"摘要：本系統為牧場內部管理工具，僅供核准帳號使用。資料包含帳號、營運紀錄、單據圖檔與操作紀錄；單據存於私人儲存區，OCR 在手機本機執行，不販售資料、不做廣告追蹤。完整條文以下方繁體中文版為準。",
+vi:"Tóm tắt: Hệ thống quản lý nội bộ trang trại, chỉ cho tài khoản được phê duyệt. Dữ liệu gồm tài khoản, hồ sơ vận hành, chứng từ và nhật ký; chứng từ lưu riêng tư, OCR chạy trên điện thoại, không bán dữ liệu, không theo dõi quảng cáo. Bản tiếng Trung bên dưới là bản chính thức.",
+id:"Ringkasan: Sistem manajemen internal peternakan, hanya untuk akun yang disetujui. Data mencakup akun, catatan operasi, dokumen, dan log; dokumen disimpan privat, OCR berjalan di ponsel, data tidak dijual dan tidak ada pelacakan iklan. Versi Mandarin di bawah adalah versi resmi.",
+en:"Summary: Internal farm management system for approved accounts only. Data includes accounts, operation records, document images, and audit logs; documents are stored privately, OCR runs on the phone, data is never sold and there is no ad tracking. The Traditional Chinese text below is authoritative.",
+th:"สรุป: ระบบจัดการภายในฟาร์ม สำหรับบัญชีที่ได้รับอนุมัติเท่านั้น ข้อมูลรวมถึงบัญชี บันทึกการดำเนินงาน เอกสาร และบันทึกการใช้งาน เอกสารเก็บแบบส่วนตัว OCR ทำงานบนมือถือ ไม่ขายข้อมูลและไม่มีการติดตามโฆษณา ข้อความภาษาจีนด้านล่างเป็นฉบับทางการ",
+fil:"Buod: Panloob na sistema ng pamamahala ng farm para lamang sa aprubadong account. Kasama ang account, tala ng operasyon, dokumento, at log; pribado ang dokumento, sa telepono tumatakbo ang OCR, hindi ibinebenta ang data at walang ad tracking. Ang tekstong Tsino sa ibaba ang opisyal."};
+function setLang(l){document.getElementById('privacySummary').textContent=SUMMARIES[l]||SUMMARIES.zh;}
+document.querySelectorAll('[data-lang]').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang);});});
+setLang('zh');
+</script>
+  <section>
     <h2>一、適用範圍</h2>
     <p>本政策適用於「振馨畜牧場管理系統」（以下稱「本系統」）網站與漸進式網頁應用程式（PWA）。本系統為振馨畜牧場內部營運管理工具，僅供經管理者核准的帳號登入使用，不對一般公眾開放註冊使用。</p>
   </section>

@@ -2654,7 +2654,7 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v361';
+const APP_VERSION = 'v362';
 const EXPECTED_API_BUILD = '2026-12-29-worker-v72-finance-checks';
 let apiBuildSeen = '';
 
@@ -3839,21 +3839,21 @@ const MODULE_ACTIONS = { egg: 'getEggStats', sales: 'getSalesStats',
 // generateReport）。長期若資料量成長，改後端月/週聚合（GROUP
 // BY）再評估，不以截斷期間冒充全期。
 const MODULE_LIMITS = {
-  egg: { eggStatsDays: 36500, batchesLimit: 20000,
-    transfersLimit: 20000 },
-  sales: { statsLimit: 20000, financeLimit: 20000, pricesLimit: 20000,
-    monthsLimit: 1200, deductItemsLimit: 20000 },
-  feed: { statsLimit: 20000, discountsLimit: 20000,
-    feedMonthsLimit: 7200 },
-  expense: { statsLimit: 20000, monthsLimit: 1200, categoryLimit: 20000 },
-  income: { statsLimit: 20000, monthsLimit: 1200, categoryLimit: 20000 },
-  hr: { hrLimit: 100000 }
+  egg: { eggStatsDays: 36500, batchesLimit: 200000,
+    transfersLimit: 200000 },
+  sales: { statsLimit: 200000, financeLimit: 200000, pricesLimit: 200000,
+    monthsLimit: 12000, deductItemsLimit: 200000 },
+  feed: { statsLimit: 200000, discountsLimit: 200000,
+    feedMonthsLimit: 72000 },
+  expense: { statsLimit: 200000, monthsLimit: 12000, categoryLimit: 200000 },
+  income: { statsLimit: 200000, monthsLimit: 12000, categoryLimit: 200000 },
+  hr: { hrLimit: 200000 }
 };
-const REPORT_LIMITS = { eggStatsDays: 36500, statsLimit: 20000,
-  financeLimit: 20000, pricesLimit: 20000, monthsLimit: 1200,
-  discountsLimit: 20000, feedMonthsLimit: 7200, categoryLimit: 20000,
-  hrLimit: 100000, weatherLimit: 36500, batchesLimit: 20000,
-  transfersLimit: 20000, deductItemsLimit: 20000 };
+const REPORT_LIMITS = { eggStatsDays: 36500, statsLimit: 200000,
+  financeLimit: 200000, pricesLimit: 200000, monthsLimit: 12000,
+  discountsLimit: 200000, feedMonthsLimit: 72000, categoryLimit: 200000,
+  hrLimit: 200000, weatherLimit: 36500, batchesLimit: 200000,
+  transfersLimit: 200000, deductItemsLimit: 200000 };
 // 同模組同時只送一個請求（切頁與背景刷新共用），避免重複抓取與舊回應覆蓋
 function fetchModule(m) {
   if (moduleLoading[m]) return moduleLoading[m];
@@ -3889,12 +3889,6 @@ async function fetchModules(mods) {
   const authErr = Object.values(errors).find(e => e.code === 'AUTH_REQUIRED');
   if (authErr) handleSessionExpired();
   return { ok: !Object.keys(errors).length, fetched: fetched, errors: errors };
-}
-function loadSalesStatsData() {
-  if (salesStatsData && !dirtyModules.has('sales')) {
-    return Promise.resolve(salesStatsData);
-  }
-  return fetchModule('sales');
 }
 // 重繪已載入的總覽/財務/目前統計子分頁（快取先渲染，抓到新資料再呼叫一次）
 function renderCachedViews(fetched, forceFinance) {
@@ -4056,7 +4050,7 @@ function collectHouseNumbers() {
   return knownHouseNumbers;
 }
 function houseNumbers() {
-  return collectHouseNumbers() || [1, 2, 3, 4, 5, 6, 7]; // 後備清單（勿改 houseNumbers()，會遞迴）
+  return collectHouseNumbers() || []; // 無資料不假造棟別（勿改 houseNumbers()，會遞迴）
 }
 // 啟用棟清單：batchContext.houses（後端 is_active 棟別碼）為準；
 // 若後端日後在 status/stats 附 barns 陣列且帶 is_active 旗標，
@@ -5032,7 +5026,7 @@ function reportAllowed(type) {
   if (type === 'feed') return can('dashboard', 'feedStats');
   if (type === 'misc') return can('dashboard', 'expenseStats');
   if (type === 'hr') return can('finance', 'hr');
-  if (type === 'batch') return can('entry', 'batch') || can('dashboard', 'stats');
+  if (type === 'batch') return can('entry', 'batch'); // 與後端一致：批次報表僅批次權限
   return false;
 }
 function reportsAllowed() { return REPORT_DEFS.some(d => reportAllowed(d.type)); }
@@ -6504,7 +6498,10 @@ function renderChecksPage() {
       { n: fmt(g.overdueCount || 0),
         amount: crMoney(g.overdueTotal || 0) }),
       g.overdueCount ? 'cr-overdue-text' : '') + '</div>';
-  let sum = groupSummary('checkReminderReceiveGroup', recv) +
+  let sum = row(t('checksSummaryScope')) +
+    (checksFilter.status === 'pending'
+      ? row(t('checksFeedPendingNote')) : '') +
+    groupSummary('checkReminderReceiveGroup', recv) +
     groupSummary('checkReminderPayGroup', pay) +
     '<div class="checks-summary-group">' +
     row(t('checksFeedSummary',
@@ -6518,10 +6515,11 @@ function renderChecksPage() {
   if (checksFailed) sum += row(t('checksLoadFailed'), 'cr-failed');
   summaryEl.innerHTML = '<div class="cr-summary">' + sum + '</div>';
   const all = Array.isArray(d.checks) ? d.checks : [];
-  const shown = all.slice(0, checksShowCount);
   let html = '';
   ['receive', 'pay'].forEach(dir => {
-    const items = shown.filter(c => c.direction === dir);
+    // 每組各取 checksShowCount 筆，避免先切總量造成某組假空
+    const items = all.filter(c => c.direction === dir)
+      .slice(0, checksShowCount);
     const totalInFilter = all.filter(c => c.direction === dir).length;
     if (checksFilter.direction !== 'all' &&
         checksFilter.direction !== dir) return;
@@ -6547,10 +6545,13 @@ function renderChecksPage() {
           escapeHtml(t('checksNone')) + '</div>') +
       '</div></div>';
   });
-  if (all.length > checksShowCount) {
+  const shownCount = ['receive', 'pay'].reduce((sum, dir) =>
+    sum + Math.min(checksShowCount,
+      all.filter(c => c.direction === dir).length), 0);
+  if (shownCount < all.length) {
     html += '<button type="button" class="secondary block" ' +
       'id="checksMoreBtn">' + escapeHtml(t('showMore')) + '（' +
-      fmt(checksShowCount) + ' / ' + fmt(all.length) + '）</button>';
+      fmt(shownCount) + ' / ' + fmt(all.length) + '）</button>';
   }
   listEl.innerHTML = html;
   const moreBtn = $('checksMoreBtn');
@@ -9283,11 +9284,6 @@ function dayNormal(day) {
   return s;
 }
 function dayTotal(day) { return dayNormal(day) + (day.washEggs || 0) + (day.brokenEggs || 0); }
-function totalBirds() {
-  let s = 0;
-  for (const i of houseNumbers()) s += (statsData.houses[i] || {}).remainingBirds || 0;
-  return s;
-}
 // 當日隻數回推（每棟）：目前隻數＋該日之後累計損耗
 //   −該日之後入雞（批次入雞日/入雞數）＋該日（含）之後淘汰（批次淘汰日/淘汰數）
 //   −該日之後淨移入（移入棟 +隻數、來源棟 −隻數；目前隻數含移入，
@@ -13561,15 +13557,6 @@ async function doSaveIncome() {
   }
 }
 
-async function loadIncomeStats() {
-  if (incomeStatsData && !dirtyModules.has('income')) return;
-  try {
-    await fetchModule('income');
-  } catch (err) {
-    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
-    else if (err.code === 'FORBIDDEN') showBanner('error', t('noPermissionPage'));
-  }
-}
 
 // ---------- 損耗統計 ----------
 function dayLossTotal(d) {
@@ -13813,6 +13800,8 @@ function switchSettingTab(key) {
 }
 
 let auditLogs = null;
+let auditSearchTerm = '';
+let auditSearchTimer = null;
 let auditShowCount = 20;
 let auditTotalCount = 0;
 let auditNextOffset = null; // Worker getAuditLog 以 offset 分頁（null=無更早）
@@ -13820,14 +13809,18 @@ let auditLoadingOlder = false;
 async function loadAuditLogs(force) {
   if (userRole !== 'admin') { renderAuditLogs(); return; }
   $('logSearch').placeholder = t('logSearch');
-  if (!force && auditLogs && settingsCacheFresh('auditLogs')) {
+  if (!force && !auditSearchTerm && auditLogs &&
+      settingsCacheFresh('auditLogs')) {
     renderAuditLogs();
     return;
   }
   setContextLoading('auditLogList', true);
   try {
-    const data = await fetchContextOnce('auditLogs', 'getAuditLog',
-      { limit: 1000, offset: 0 });
+    const data = auditSearchTerm
+      ? await api('getAuditLog',
+          { limit: 1000, offset: 0, search: auditSearchTerm })
+      : await fetchContextOnce('auditLogs', 'getAuditLog',
+          { limit: 1000, offset: 0 });
     if (userRole !== 'admin') { auditLogs = null; renderAuditLogs(); return; }
     auditLogs = data.logs || [];
     auditTotalCount = data.totalCount || auditLogs.length;
@@ -13845,7 +13838,8 @@ async function loadOlderAuditLogs() {
   auditLoadingOlder = true;
   try {
     const data = await api('getAuditLog', {
-      offset: auditNextOffset, limit: 1000
+      offset: auditNextOffset, limit: 1000,
+      search: auditSearchTerm || undefined
     });
     const seen = new Set((auditLogs || []).map(l => l.id));
     auditLogs = (auditLogs || []).concat(
@@ -14209,6 +14203,9 @@ function dispSummary(summary) {
   word('operator', t('roleOperator'));
   word('customer', t('codeCustomer'));
   word('vendor', t('vendorGeneric'));
+  word('pending', t('checkPending'));
+  word('cleared', t('checkCleared'));
+  word('bounced', t('checkBounced'));
   // 單位：淨重KG、KG/箱、元/kg、數字後 kg、單獨 kg（六語單位）
   out = out.replace(/淨重\s*(?:KG|kg)(?![A-Za-z])/g, (m, offset, str) => {
     const rest = str.slice(offset + m.length);
@@ -14310,7 +14307,8 @@ function renderAuditLogs() {
   ).join('') : '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>') +
     '<div class="de-detail">' +
       escapeHtml(t('auditTotalCount', { n: auditTotalCount || auditLogs.length })) +
-      '</div>' +
+      '</div><div class="de-detail">' +
+      escapeHtml(t('auditSearchScope')) + '</div>' +
     (all.length > auditShowCount
       ? '<button type="button" class="add-check-btn" id="auditMoreBtn">＋ ' +
         t('showMore') + '（' + auditShowCount + ' / ' + all.length +
@@ -14455,7 +14453,11 @@ function renderPermToggles() {
   const permOpen = new Set(
     [...document.querySelectorAll('#permToggles .collapse-body:not(.hidden)')]
       .map(el => el.id));
-  $('permToggles').innerHTML = PERM_GROUPS.map((g, gi) => {
+  $('permToggles').innerHTML =
+    (editingAccount.role === 'admin'
+      ? '<div class="de-detail" style="margin-bottom:10px">' +
+        escapeHtml(t('permAdminNote')) + '</div>' : '') +
+    PERM_GROUPS.map((g, gi) => {
     const bodyId = 'permGroupBody-' + gi;
     const open = permOpen.has(bodyId);
     return '<div class="bgroup"><div class="collapse-head">' +
@@ -15050,7 +15052,9 @@ function renderUsage(u) {
         limSub('/ ' + fmtBytes(docLim), pDoc) + ' · ' +
         t('usageDocCount', { n: u.docStorageCount || 0 }), pDoc),
       metric(t('usageOcrLocal'), t('usageOcrFree'), '', null)
-    ]);
+    ]) +
+    '<div class="usage-updated"><span>' +
+    escapeHtml(t('usageScopeNote')) + '</span></div>';
 }
 async function loadUsage() {
   if (userRole !== 'admin') return;
@@ -15551,6 +15555,13 @@ function docPreloadOcr(size, opts) {
   const sz = size === 'small' ? 'small' : 'tiny';
   if (API_MODE === 'old') return null;
   if (sz === 'small' && paddleOcrSmallPromise) return paddleOcrSmallPromise;
+  if (sz === 'small') {
+    try {
+      if (!localStorage.getItem('zx-ocr-small-downloaded')) {
+        showToast(t('docOcrSmallDownload'));
+      }
+    } catch (e) {}
+  }
   if (sz === 'tiny' && paddleOcrPromise) return paddleOcrPromise;
   // tiny 背景預載尊重省流量；small 備援只在使用者按辨識且需要時才下載
   if (sz === 'tiny' && !(opts && opts.userInitiated) &&
@@ -15575,6 +15586,10 @@ function docPreloadOcr(size, opts) {
       }
     });
   })().then(engine => {
+    if (sz === 'small') {
+      try { localStorage.setItem('zx-ocr-small-downloaded', '1'); }
+      catch (e) {}
+    }
     if (sz === 'tiny') {
       docOcrTinyLoaded = true;
       try { localStorage.setItem('zx-ocr-tiny-downloaded', '1'); }
@@ -17696,7 +17711,15 @@ $('payrollMonth').addEventListener('change', () => { if (hrData) renderPayroll()
 $('tabSettings').addEventListener('click', () => switchTab('settings'));
 SETTING_PAGES.forEach(p =>
   $(p.btn).addEventListener('click', () => switchSettingTab(p.key)));
-$('logSearch').addEventListener('input', renderAuditLogs);
+$('logSearch').addEventListener('input', () => {
+  // 後端搜尋全量稽核（不只已載入 1000 筆），輸入停頓 400ms 後查詢
+  clearTimeout(auditSearchTimer);
+  auditSearchTimer = setTimeout(() => {
+    auditSearchTerm = ($('logSearch').value || '').trim();
+    auditLogs = null;
+    loadAuditLogs(true);
+  }, 400);
+});
 $('saveAccountBtn').addEventListener('click', saveAccountEditor);
 $('cancelEditAccountBtn').addEventListener('click', () => setAccountEditMode(false));
 $('resetPwBtn').addEventListener('click', resetAccountPassword);
