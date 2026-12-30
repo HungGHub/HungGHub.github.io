@@ -71,7 +71,7 @@
   }
   .header-main { grid-area: main; min-width: 0; align-self: start; }
   header .title { min-width: 0; font-size: clamp(15px, 4.8vw, 20px); font-weight: 700; line-height: 1.25; }
-  html:not([lang="zh-Hant"]) header .title { font-size: clamp(14px, 4.2vw, 16px); letter-spacing: -.2px; }
+  html:not([lang="zh-Hant"]) header .title { font-size: clamp(15px, 4.2vw, 16px); letter-spacing: -.2px; }
   header .title span { white-space: nowrap; }
   html:not([lang="zh-Hant"]) header .title span { white-space: normal; overflow-wrap: anywhere; }
   .page-subtitle {
@@ -831,9 +831,9 @@
     white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px;
   }
   .wx-grid .stat.wide .value { white-space: normal; overflow-wrap: break-word; }
-  .wx-unit { font-size: 0.62em; font-weight: 700; }
-  .wx-level { font-size: 0.68em; font-weight: 700; }
-  .wx-code { font-size: 0.7em; font-weight: 700; }
+  .wx-unit { font-size: 15px; font-weight: 700; }
+  .wx-level { font-size: 15px; font-weight: 700; }
+  .wx-code { font-size: 15px; font-weight: 700; }
   .wx-nowrap { white-space: nowrap; }
   .wx-wind-row {
     display: flex; align-items: baseline; justify-content: space-between;
@@ -1630,6 +1630,7 @@
     </div>
     <div class="card">
       <div id="dashOverviewDate" style="font-size:15px;color:var(--muted);margin-bottom:10px"></div>
+      <div id="overviewRetryBar"></div>
       <div class="stat-grid" id="dashOverview"></div>
       <div class="shared-note hidden" id="dashBalanceNote"></div>
     </div>
@@ -2842,8 +2843,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v373';
-const EXPECTED_API_BUILD = '2026-12-30-worker-v83-full-fix';
+const APP_VERSION = 'v374';
+const EXPECTED_API_BUILD = '2026-12-31-worker-v84-full-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -2957,6 +2958,8 @@ let checkReminderTimer = null;
 // v372 總覽/支票載入失敗自動延遲重抓一次（api 唯讀重試之後的
 // 第二層）；手動載入或成功即重置，不無限迴圈
 let overviewRetryTimer = null;
+let overviewStatsFailed = false; // v374 低2 總覽統計手動重試
+let overviewLoading = false;
 let overviewAutoRetried = false;
 let checkReminderRetryTimer = null;
 let checkReminderAutoRetried = false;
@@ -3711,6 +3714,40 @@ function showToast(message, kind) { showBanner(kind || 'ok', message); }
 function clearLoadErrorBanner() {
   if (bannerKind === 'error' && bannerLoadError) showBanner('', '');
 }
+// v374 低4：登錄/設定錯誤 banner 在使用者修正輸入或切換
+// 頁面時立即清除，不等 8 秒計時；新版提示不清除。
+function clearErrorBanner() {
+  if (!bannerIsUpdate &&
+      (bannerKind === 'error' || bannerKind === 'warn')) {
+    showBanner('', '');
+  }
+}
+document.addEventListener('input', e => {
+  if (e.target && e.target.closest &&
+      e.target.closest('#entryView, #settingsView')) {
+    clearErrorBanner();
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target && e.target.closest &&
+      e.target.closest('#entryView, #settingsView')) {
+    clearErrorBanner();
+  }
+});
+// v374 低3：重試按鈕載入回饋（停用+載入文字，防連點）
+function setRetryBtnBusy(btn, busy) {
+  if (!btn) return;
+  if (busy) {
+    if (!btn.dataset.retryLabel) btn.dataset.retryLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = t('loading');
+    btn.setAttribute('aria-busy', 'true');
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.retryLabel) btn.textContent = btn.dataset.retryLabel;
+    btn.removeAttribute('aria-busy');
+  }
+}
 
 // v373 低4：自訂六語大字彈窗取代原生 confirm/prompt。
 // zxConfirm 回 Promise<boolean>（確定 true/取消・Esc・點遮罩
@@ -3861,6 +3898,33 @@ async function api(action, payload, opts) {
   }
   const controller = new AbortController();
   let timedOut = false;
+  // v374 低6：唯讀最長約 88 秒（20+0.8+20+2+45）無回饋像當機；
+  // 4 秒未回先顯示進度 banner（已等待秒數/第幾次嘗試），
+  // 成功或失敗即清。寫入不顯示（按鈕已有 busy 狀態）。
+  const readProgress = !WRITE_ACTIONS.has(action) &&
+    !NO_RETRY_ACTIONS.has(action) && !opts.noProgress;
+  let progressTimer = null;
+  let progressShown = false;
+  if (readProgress) {
+    const startedAt = Date.now();
+    const attemptNo = (opts.readRetryAttempt || 0) + 1;
+    const tick = () => {
+      const sec = Math.round((Date.now() - startedAt) / 1000);
+      if (sec >= 4 && !bannerIsUpdate) {
+        progressShown = true;
+        showBanner('warn', t('loadingProgress',
+          { sec: fmt(sec), n: fmt(attemptNo) }),
+          { persistent: true });
+        bannerKind = 'progress';
+      }
+      progressTimer = setTimeout(tick, 1000);
+    };
+    progressTimer = setTimeout(tick, 4000);
+  }
+  const stopProgress = () => {
+    if (progressTimer) { clearTimeout(progressTimer); progressTimer = null; }
+    if (progressShown && bannerKind === 'progress') showBanner('', '');
+  };
   const timer = setTimeout(() => {
     timedOut = true;
     controller.abort();
@@ -3968,6 +4032,7 @@ async function api(action, payload, opts) {
     throw err;
   } finally {
     clearTimeout(timer);
+    stopProgress();
   }
 }
 
@@ -4634,6 +4699,7 @@ function applyEntryPermissions() {
 }
 
 function switchEntryTab(key) {
+  clearErrorBanner();
   if (typeof capturePageScroll === 'function') capturePageScroll();
   if (!can('entry', key)) {
     const first = ENTRY_PAGES.find(p => can('entry', p.key));
@@ -5381,6 +5447,7 @@ function applyStatPermissions() {
 }
 
 function switchStatTab(key) {
+  clearErrorBanner();
   if (typeof capturePageScroll === 'function') capturePageScroll();
   const page = STAT_PAGES.find(p => (p.id || p.key) === key);
   if (!page || !statPageAllowed(page)) {
@@ -5823,13 +5890,16 @@ function wxRefreshHtml() {
     ? '<div class="retry-hint">' + escapeHtml(t('wxRetryHint')) +
       '</div>' : '') +
     '<div class="retry-row"><button type="button" ' +
-    'class="secondary" data-wx-refresh="1">' +
-    escapeHtml(t('wxRefresh')) + '</button></div>';
+    'class="secondary" data-wx-refresh="1"' +
+    (weatherLoading ? ' disabled aria-busy="true"' : '') + '>' +
+    escapeHtml(t(weatherLoading ? 'loading' : 'wxRefresh')) +
+    '</button></div>';
 }
 function bindWxRefresh(root) {
   if (!root) return;
   root.querySelectorAll('[data-wx-refresh]').forEach(btn => {
     btn.addEventListener('click', () => {
+      setRetryBtnBusy(btn, true);
       weatherAutoRetried = false;
       if (weatherRetryTimer) {
         clearTimeout(weatherRetryTimer);
@@ -6519,10 +6589,12 @@ function renderCheckReminders() {
       ? 'checkReminderFailed' : 'checkReminderLoading');
     summary.innerHTML = '<div class="cr-summary' +
       (checkReminderFailed ? ' bad' : '') + '">' +
-      row(msg, checkReminderFailed ? 'cr-failed' : '') + '</div>';
+      row(msg, checkReminderFailed ? 'cr-failed' : '') + '</div>' +
+      checkReminderRetryHtml();
     body.innerHTML = '<div class="' +
       (checkReminderFailed ? 'alert-item bad' : 'empty-state') + '">' +
       escapeHtml(msg) + '</div>';
+    bindCheckReminderRetry();
     return;
   }
   const recv = d.summary.receive;
@@ -6583,6 +6655,7 @@ function renderCheckReminders() {
   }
   summary.innerHTML = '<div class="cr-summary' +
     (overdue ? ' bad' : today ? ' warn' : '') + '">' + sum + '</div>' +
+    checkReminderRetryHtml() +
     (can('finance', 'checks')
       ? '<button type="button" class="secondary block" ' +
         'style="margin-top:10px" data-goto-checks="1">' +
@@ -6667,6 +6740,23 @@ function renderCheckReminders() {
     html += '</div></div>';
   });
   body.innerHTML = html;
+  bindCheckReminderRetry();
+}
+// v374 低2/低3：總覽支票失敗手動重試入口＋載入回饋
+function checkReminderRetryHtml() {
+  if (!checkReminderFailed) return '';
+  return '<div class="retry-row"><button type="button" ' +
+    'class="secondary" id="checkReminderRetryBtn"' +
+    (checkReminderLoading ? ' disabled aria-busy="true"' : '') + '>' +
+    escapeHtml(t(checkReminderLoading ? 'loading' : 'retryNow')) +
+    '</button></div>';
+}
+function bindCheckReminderRetry() {
+  const btn = $('checkReminderRetryBtn');
+  if (btn) btn.addEventListener('click', () => {
+    setRetryBtnBusy(btn, true);
+    loadCheckReminders();
+  });
 }
 async function loadCheckReminders(autoRetry) {
   if (!checkReminderAllowed()) { clearCheckReminders(); return; }
@@ -6870,12 +6960,15 @@ function checksRetryHtml() {
   return '<div class="retry-hint">' +
     escapeHtml(t('statRetryHint')) + '</div>' +
     '<div class="retry-row"><button type="button" ' +
-    'class="secondary" id="checksRetryBtn">' +
-    escapeHtml(t('retryNow')) + '</button></div>';
+    'class="secondary" id="checksRetryBtn"' +
+    (checksLoading ? ' disabled aria-busy="true"' : '') + '>' +
+    escapeHtml(t(checksLoading ? 'loading' : 'retryNow')) +
+    '</button></div>';
 }
 function bindChecksRetry() {
   const btn = $('checksRetryBtn');
   if (btn) btn.addEventListener('click', () => {
+    setRetryBtnBusy(btn, true);
     checksAutoRetried = false;
     if (checksRetryTimer) {
       clearTimeout(checksRetryTimer);
@@ -7802,6 +7895,24 @@ function readWeatherParamsForm() {
   return vals;
 }
 
+// v374 低2/低3：總覽統計失敗手動重試入口＋載入回饋
+function renderOverviewRetry() {
+  const bar = $('overviewRetryBar');
+  if (!bar) return;
+  if (!overviewStatsFailed) { bar.innerHTML = ''; return; }
+  bar.innerHTML = '<div class="retry-hint">' +
+    escapeHtml(t('statRetryHint')) + '</div>' +
+    '<div class="retry-row"><button type="button" ' +
+    'class="secondary" id="overviewRetryBtn"' +
+    (overviewLoading ? ' disabled aria-busy="true"' : '') + '>' +
+    escapeHtml(t(overviewLoading ? 'loading' : 'retryNow')) +
+    '</button></div>';
+  const btn = $('overviewRetryBtn');
+  if (btn) btn.addEventListener('click', () => {
+    setRetryBtnBusy(btn, true);
+    loadOverview();
+  });
+}
 async function loadOverview(autoRetry) {
   if (!tabAllowed('overview')) {
     renderDashboardOverview(); renderWeather();
@@ -7824,7 +7935,15 @@ async function loadOverview(autoRetry) {
     $('dashOverview').innerHTML =
       '<div style="color:var(--muted)">' + escapeHtml(t('loading')) + '</div>';
   }
+  overviewLoading = true;
+  renderOverviewRetry();
   const statsResult = await fetchStatsData();
+  overviewLoading = false;
+  overviewStatsFailed = !(statsResult && statsResult.ok) &&
+    !Object.values((statsResult && statsResult.errors) || {})
+      .some(e => e && (e.code === 'AUTH_REQUIRED' ||
+        e.code === 'FORBIDDEN'));
+  renderOverviewRetry();
   renderDashboardOverview();
   if (statsResult && statsResult.ok) clearLoadErrorBanner();
   if (statsResult && statsResult.ok) {
@@ -9243,6 +9362,7 @@ const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown',
     }
   }, { passive: true }));
 function switchTab(tab) {
+  clearErrorBanner();
   if (typeof capturePageScroll === 'function') capturePageScroll();
   if (!tabAllowed(tab)) {
     // 無權限不進該頁（含填報）：改到第一個可用頁或無權限畫面
@@ -9759,7 +9879,8 @@ function statRetryBar(mods, render, show) {
     '<div class="retry-row"><button type="button" ' +
     'class="secondary">' + escapeHtml(t('retryNow')) +
     '</button></div>';
-  bar.querySelector('button').addEventListener('click', () => {
+  bar.querySelector('button').addEventListener('click', e => {
+    setRetryBtnBusy(e.currentTarget, true);
     const st = statRetryState[mods.join(',')];
     if (st) {
       st.autoRetried = false;
@@ -14303,6 +14424,7 @@ const CODE_LIST_GROUPS = [
 ];
 
 function switchSettingTab(key) {
+  clearErrorBanner();
   if (typeof capturePageScroll === 'function') capturePageScroll();
   // 設定限管理者：無權限不顯示任何設定容器、不載入資料；
   // 保留目標子頁，權限恢復後 switchTab/刷新會再呼叫本函數顯示
@@ -14496,7 +14618,8 @@ function dispRef(ref) {
 }
 // 紀錄操作者顯示：系統/測試帳號六語對照，Muse 與真人姓名保留原文
 const LOG_OPERATOR_KEYS = {
-  admin: 'logAdminAccount', test: 'logTestAccount', Test: 'logTestEmployee'
+  admin: 'logAdminAccount', test: 'logTestAccount', Test: 'logTestEmployee',
+  '系統': 'logSystemOperator'
 };
 function dispOperator(operator) {
   const s = String(operator == null ? '' : operator);
@@ -14658,6 +14781,9 @@ const SUMMARY_TERM_KEYS = [
   ['還原演練', 'actRestoreDrill'], ['版本登記補登', 'actSchemaMigrationsBackfill'],
   ['測試資料清理', 'actCleanupTestData'], ['補登', 'logBackfill'],
   // A-M1：天氣回補/到期/公斤/天等歷史摘要詞彙（專名保留原文）
+  ['系統自動天氣登錄失敗', 'weatherAutoLogFailed'],
+  ['系統自動天氣登錄', 'weatherAutoLogTitle'],
+  ['未填報提醒 pending 回收', 'logReminderPendingReclaim'],
   ['天氣每日紀錄回補', 'logWeatherBackfill'],
   ['天氣每日紀錄', 'actSaveWeatherDaily'],
   ['每日天氣紀錄', 'actSaveWeatherDaily'],
@@ -15516,13 +15642,29 @@ function renderWeatherAutoLog(info) {
   const el = $('weatherAutoLogStatus');
   if (!el) return;
   const d = weatherAutoLogData;
+  if (d && d.error) {
+    // v374 低10：查詢失敗不等於尚無紀錄
+    el.textContent = t('weatherAutoLogQueryFailed');
+    return;
+  }
   if (!d || !d.at) {
     el.textContent = t('weatherAutoLogNone');
     return;
   }
   const when = fmtTaipei(new Date(d.at));
+  let detail = '';
+  if (d.failed) {
+    detail = t('weatherAutoLogFailed');
+  } else if (typeof d.inserted === 'number') {
+    detail = t('weatherAutoLogDetail', {
+      inserted: fmt(d.inserted), updated: fmt(d.updated),
+      unchanged: fmt(d.unchanged), from: d.from, to: d.to }) +
+      (d.truncated ? '\n' + t('weatherAutoLogTruncated') : '');
+  } else if (d.summary) {
+    detail = dispSummary(d.summary);
+  }
   el.textContent = t('weatherAutoLogLast', { time: when }) +
-    (d.summary ? '\n' + d.summary : '');
+    (detail ? '\n' + detail : '');
   el.style.whiteSpace = 'pre-wrap';
 }
 
@@ -15605,7 +15747,9 @@ function renderUsage(u) {
       metric(t('usageOcrLocal'), t('usageOcrFree'), '', null)
     ]) +
     '<div class="usage-updated"><span>' +
-    escapeHtml(t('usageScopeNote')) + '</span></div>';
+    escapeHtml(t('usageScopeNote')) + '</span></div>' +
+    '<div class="usage-updated"><span>' +
+    escapeHtml(t('usageOrphanNote')) + '</span></div>';
 }
 async function loadUsage() {
   if (userRole !== 'admin') return;
@@ -16649,10 +16793,22 @@ async function disableReminderPush() {
   } catch (err) { showBanner('error', errText(err)); }
   finally { reminderPushBusy = false; }
 }
+function reminderSavedAlertStyle() {
+  if (reminderStatus && reminderStatus.config) {
+    return reminderAlertStyleOf(reminderStatus.config);
+  }
+  if (reminderSettingsData && reminderSettingsData.config) {
+    return reminderAlertStyleOf(reminderSettingsData.config);
+  }
+  return 'both';
+}
 async function testReminder() {
-  // 本機提醒（自選音樂依播放方式，播完整首可按停止）＋真推播連送；
-  // 本機聲音/震動依目前畫面選擇的提醒方式（未儲存也先預覽）
-  const alertStyle = reminderCurrentAlertStyle();
+  // v374 低8：測試提醒本機與推播一律用已儲存方式，
+  // 畫面未儲存選擇不套用（與後端 testPush 口徑一致）；
+  // 兩者不同時在結果明示需先儲存。
+  const alertStyle = reminderSavedAlertStyle();
+  const unsavedDiffers =
+    reminderCurrentAlertStyle() !== alertStyle;
   if (alertStyle !== 'vibrate') lsSet(reminderSoundKey(), '1');
   reminderPlayAlert(8, alertStyle,
     { kind: 'test', repeat: reminderCurrentMusicRepeat(true) });
@@ -16664,7 +16820,9 @@ async function testReminder() {
       showBanner('error', t('reminderTestSent', { n: res.sent }) + '；' +
         t('reminderTestFailed', { n: res.failed }));
     } else {
-      showBanner('ok', t('reminderTestSent', { n: res.sent }));
+      showBanner('ok', t('reminderTestSent', { n: res.sent }) +
+        (unsavedDiffers
+          ? '；' + t('reminderTestUnsavedNote') : ''));
     }
   } catch (err) { showBanner('error', errText(err)); }
 }
@@ -16752,6 +16910,21 @@ function updateReminderModeWarn() {
       interval > duration) {
     warns.push(t('reminderWarnDurationOnce',
       { interval: interval, duration: duration }));
+  }
+  // v374 低7：duration 跨午夜截斷警告（含實際保留次數）
+  if (mode === 'duration' && interval > 0 && duration > 0) {
+    times.forEach(time => {
+      const start = Number(time.slice(0, 2)) * 60 +
+        Number(time.slice(3, 5));
+      if (start + duration > 1439) {
+        const planned = Math.floor(duration / interval) + 1;
+        const kept = Math.min(planned,
+          Math.floor((1439 - start) / interval) + 1);
+        warns.push(t('reminderWarnDurationMidnight',
+          { time: time, duration: duration, n: planned,
+            kept: kept }));
+      }
+    });
   }
   if (interval > 0 && times.length > 1) {
     const cfg = { times: times, mode: mode,
@@ -19477,6 +19650,7 @@ $('loginBtn').addEventListener('click', doLogin);
 $('refreshUsageBtn').addEventListener('click', refreshUsage);
 $('tabFinance').addEventListener('click', () => switchTab('finance'));
 function switchFinanceTab(key) {
+  clearErrorBanner();
   if (typeof capturePageScroll === 'function') capturePageScroll();
   // 財務子頁權限驗證：目標無權限時 fallback 第一個可用子頁；
   // 全部無權限時不顯示任何財務容器（人事出勤卡含在內）、不載入資料，
@@ -20024,6 +20198,9 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', e => {
     if (e.data && e.data.type === 'zx-reminder-push') {
       reminderPushOpenPending = true;
+      // v374 低9：程式已開啟點推播也要切到填報頁，
+      // 不只聚焦原頁面
+      if (token && tabAllowed('report')) switchTab('report');
       if (token) checkReminderStatus();
     }
   });
@@ -20918,13 +21095,15 @@ function renderReports() {
     const st = rptState(d.type);
     return '<div class="card rpt-card"><div class="rpt-head"><h2>' +
       escapeHtml(t(d.titleKey)) + '</h2><button type="button" class="collapse-toggle" data-rpt-toggle="' +
-      d.type + '">' + (st.open ? '▾ ' + escapeHtml(t('wxCollapse')) : '▸ ' + escapeHtml(t('wxExpand'))) +
+      d.type + '" aria-expanded="' + (st.open ? 'true' : 'false') +
+      '" aria-controls="rptBody-' + d.type + '">' +
+      (st.open ? '▾ ' + escapeHtml(t('wxCollapse')) : '▸ ' + escapeHtml(t('wxExpand'))) +
       '</button></div>' +
-      (st.open ? '<div class="rpt-controls">' + rptControls(d.type, st.vals) +
+      (st.open ? '<div id="rptBody-' + d.type + '"><div class="rpt-controls">' + rptControls(d.type, st.vals) +
         '<button type="button" class="primary" data-rpt-gen="' + d.type + '">' +
         escapeHtml(t('rptGenerate')) + '</button></div>' +
         '<div id="rptOut-' + d.type + '">' +
-        (st.result ? rptResultHtml(d, st) : '') + '</div>' : '') + '</div>';
+        (st.result ? rptResultHtml(d, st) : '') + '</div></div>' : '') + '</div>';
   }).join('') || '<div class="empty-state">' + escapeHtml(t('noData')) + '</div>';
   box.querySelectorAll('[data-rpt-toggle]').forEach(b =>
     b.addEventListener('click', () => {
@@ -21707,7 +21886,7 @@ function wxaRow(cells, cls) {
 function wxaChart(series, metric) {
   const pts = series.filter(d => d.rate !== null);
   if (pts.length < 2) return '';
-  const w = 680, h = 260, padL = 52, padR = 52, padT = 34, padB = 34;
+  const w = chartWidth(), h = 260, padL = 44, padR = 44, padT = 34, padB = 34; // v374 低1：viewBox 依容器寬，軸字有效字級 ≥15px
   const metricDefs = {
     temp: { keys: ['tempMax', 'tempMin'], unit: '°C',
       labels: [t('wxaTempMax'), t('wxaTempMin')] },
@@ -21774,10 +21953,10 @@ function wxaChart(series, metric) {
     '</div><svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' +
     escapeHtml(t('wxaTrend')) + '">' + grid + paths +
     '<text x="' + padL + '" y="' + (h - 8) + '" font-size="15" ' +
-    'fill="currentColor" opacity="0.75">' + escapeHtml(pts[0].date) +
+    'fill="currentColor" opacity="0.75">' + escapeHtml(pts[0].date.slice(5)) +
     '</text><text x="' + (w - padR) + '" y="' + (h - 8) + '" font-size="15" ' +
     'text-anchor="end" fill="currentColor" opacity="0.75">' +
-    escapeHtml(pts[pts.length - 1].date) + '</text></svg></div>';
+    escapeHtml(pts[pts.length - 1].date.slice(5)) + '</text></svg></div>';
 }
 function buildWeather(v, data, show, forPrint) {
   const mods = data.modules || {};
@@ -22191,7 +22370,7 @@ function buildEgg(v, show) {
 }
 function rptEggChart(daily) {
   if (!daily.length) return '';
-  const w = 640, h = 220, pad = 36;
+  const w = chartWidth(), h = 220, pad = 36; // v374 低1 同上
   const maxBox = Math.max.apply(null, daily.map(d => d.total).concat([1]));
   const maxRate = Math.max.apply(null, daily.map(d => d.rate || 0).concat([100]));
   const x = i => pad + (daily.length === 1 ? (w - pad * 2) / 2
@@ -22215,9 +22394,9 @@ function rptEggChart(daily) {
     'text-anchor="end" fill="currentColor" opacity="0.8">' + escapeHtml(t('eggRate')) + ' ' +
     fmt(maxRate) + '%</text>' +
     '<text x="' + pad + '" y="' + (h - 6) + '" font-size="15" fill="currentColor" opacity="0.75">' +
-    escapeHtml(daily[0].date) + '</text>' +
+    escapeHtml(daily[0].date.slice(5)) + '</text>' +
     '<text x="' + (w - pad) + '" y="' + (h - 6) + '" font-size="15" text-anchor="end" fill="currentColor" opacity="0.75">' +
-    escapeHtml(daily[daily.length - 1].date) + '</text></svg></div>';
+    escapeHtml(daily[daily.length - 1].date.slice(5)) + '</text></svg></div>';
 }
 function buildSales(v, show) {
   const from = (v.from || '').replace(/-/g, '/'), to = (v.to || '').replace(/-/g, '/');

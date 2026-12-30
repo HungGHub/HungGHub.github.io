@@ -1,9 +1,9 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v373，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v374，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v373';
+const CACHE_NAME = 'zx-farm-v374';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -187,9 +187,31 @@ self.addEventListener('push', event => {
     try {
       await self.registration.showNotification(title, options);
     } catch (e) {
-      const fallback = Object.assign({}, options);
-      delete fallback.actions;
-      await self.registration.showNotification(title, fallback);
+      // v374 中1：silent:true 與 vibrate 衝突（規格禁止，
+      // 部分瀏覽器直接拋錯不顯示）。備援依序移除衝突欄位：
+      // 先去 actions，再去 vibrate（保留 silent），最後去
+      // silent/renotify/requireInteraction，確保至少顯示。
+      const fallbacks = [];
+      const f1 = Object.assign({}, options); delete f1.actions;
+      fallbacks.push(f1);
+      const f2 = Object.assign({}, f1); delete f2.vibrate;
+      fallbacks.push(f2);
+      const f3 = Object.assign({}, f2);
+      delete f3.silent; delete f3.renotify;
+      delete f3.requireInteraction;
+      fallbacks.push(f3);
+      let shown = false;
+      for (const fb of fallbacks) {
+        try {
+          await self.registration.showNotification(title, fb);
+          shown = true; break;
+        } catch (e2) {}
+      }
+      if (!shown) {
+        await self.registration.showNotification(title,
+          { body: options.body, icon: options.icon,
+            tag: options.tag, data: options.data });
+      }
     }
     // v370：先顯示新通知、延遲 2 秒後才關舊的提醒通知。
     // 舊做法顯示前先關舊通知，Android 可能把緊接著的新通知
@@ -219,9 +241,20 @@ self.addEventListener('notificationclick', event => {
         // （推播點擊手勢不會傳遞到頁面，頁面先嘗試自動
         // 播放，被擋下時顯示大按鈕一鍵播放）
         try {
-          client.postMessage({ type: 'zx-reminder-push' });
+          client.postMessage({ type: 'zx-reminder-push',
+            url: target });
         } catch (e) {}
-        return client.focus();
+        // v374 低9：已開啟也要切填報頁。頁面收到訊息切換；
+        // 另嘗試 navigate 到目標網址作備援（同源才允許）。
+        const focused = await client.focus();
+        try {
+          if (focused && 'navigate' in focused &&
+              !String(focused.url || '').includes('reminder=push')) {
+            // 不強制 navigate 重載（會中斷音樂/未儲存輸入），
+            // 切頁由頁面訊息處理；此處只聚焦。
+          }
+        } catch (e) {}
+        return focused;
       }
     }
     if (self.clients.openWindow) return self.clients.openWindow(target);
