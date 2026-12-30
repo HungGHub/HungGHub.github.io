@@ -2774,8 +2774,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v366';
-const EXPECTED_API_BUILD = '2026-12-30-worker-v76-reminder-alert-style';
+const APP_VERSION = 'v367';
+const EXPECTED_API_BUILD = '2026-12-30-worker-v77-reminder-repeat-sound';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -15329,6 +15329,7 @@ let reminderSettingsData = null; // getReminderSettings 回應（管理者）
 let reminderStatus = null;       // getReminderStatus 回應（本人）
 let reminderStatusAt = 0;
 let reminderLastAlertSlot = '';  // 已響過的槽位 date|time#seq
+let reminderAlertAttempts = { slotKey: '', count: 0 };
 let reminderSlotChecked = '';    // 已為此槽位查過後端
 let reminderAudioCtx = null;
 let reminderSaving = false;
@@ -15400,6 +15401,9 @@ function reminderStopSound() {
       try { o.disconnect(); } catch (e) {}
     });
     try { if (nodes.master) nodes.master.disconnect(); } catch (e) {}
+    try {
+      if (nodes.compressor) nodes.compressor.disconnect();
+    } catch (e) {}
   }
   if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
 }
@@ -15447,44 +15451,59 @@ function reminderVibrateOnly(rounds) {
     vibrateTimer: vibrateTimer, stopTimer: stopTimer };
   return !!vibrateTimer;
 }
-// 依提醒方式播放本機提醒；both 播音失敗時退回震動一次
-function reminderPlayAlert(rounds, style) {
+// 依提醒方式播放本機提醒；both 播音失敗時退回震動一次。
+// v367：改 async——AudioContext 被系統 suspended/interrupted
+// （鎖屏、切背景、通知聲打斷）時，先等 resume 完成再排音，
+// 不再同步判失敗造成第一次之後沒聲音。
+async function reminderPlayAlert(rounds, style) {
   const st = reminderAlertStyleOf({ alertStyle: style });
   if (st === 'vibrate') return reminderVibrateOnly(rounds);
-  const ok = reminderPlaySound(rounds, st === 'both');
+  const ok = await reminderPlaySound(rounds, st === 'both');
   if (!ok && st === 'both' && navigator.vibrate) {
     try { navigator.vibrate(REMINDER_VIBRATE_PATTERN); } catch (e) {}
   }
   return ok;
 }
+// 確保 AudioContext 可用且 running：closed 重建、
+// suspended/interrupted 等 resume（逾時 1 秒）；回 ctx 或 null
+async function reminderEnsureAudioCtx() {
+  try {
+    if (!reminderAudioCtx || reminderAudioCtx.state === 'closed') {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      reminderAudioCtx = new AC();
+    }
+    if (reminderAudioCtx.state !== 'running') {
+      await Promise.race([
+        reminderAudioCtx.resume().catch(() => {}),
+        new Promise(r => setTimeout(r, 1000))]);
+    }
+    if (reminderAudioCtx.state !== 'running') {
+      // 舊 ctx 卡住：關掉重建再試一次
+      try { await reminderAudioCtx.close(); } catch (e) {}
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { reminderAudioCtx = null; return null; }
+      reminderAudioCtx = new AC();
+      await Promise.race([
+        reminderAudioCtx.resume().catch(() => {}),
+        new Promise(r => setTimeout(r, 1000))]);
+    }
+    return reminderAudioCtx.state === 'running'
+      ? reminderAudioCtx : null;
+  } catch (e) { return null; }
+}
 // 使用者手勢內靜默授權聲音（只有震動模式啟用通知時用，不播音）
 function reminderAuthorizeSound() {
-  try {
-    if (!reminderAudioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      reminderAudioCtx = new AC();
-    }
-    if (reminderAudioCtx.state === 'suspended') {
-      reminderAudioCtx.resume().catch(() => {});
-    }
-  } catch (e) {}
+  reminderEnsureAudioCtx();
 }
-function reminderPlaySound(rounds, withVibrate) {
-  // WebAudio 提示音：需先經使用者手勢授權（啟用按鈕/任一點擊恢復）
+async function reminderPlaySound(rounds, withVibrate) {
+  // WebAudio 提示音：需先經使用者手勢授權（啟用按鈕/任一點擊恢復）；
+  // v367 等 AudioContext resume 完成才排音（見 reminderEnsureAudioCtx）
   const totalRounds = rounds || 8;
   try {
-    if (!reminderAudioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
-      reminderAudioCtx = new AC();
-    }
-    if (reminderAudioCtx.state === 'suspended') {
-      reminderAudioCtx.resume().catch(() => {});
-    }
-    if (reminderAudioCtx.state !== 'running') return false;
+    const ctx = await reminderEnsureAudioCtx();
+    if (!ctx) return false;
     reminderStopSound();
-    const ctx = reminderAudioCtx;
     const volume = reminderVolume() / 100;
     // 主增益接近 1（100% 時 0.95），經壓縮器防破音
     const compressor = ctx.createDynamicsCompressor();
@@ -15534,8 +15553,9 @@ function reminderPlaySound(rounds, withVibrate) {
     const vibrateTimer = withVibrate === false
       ? null : reminderVibrateLoop(durationMs);
     const stopTimer = setTimeout(reminderStopSound, durationMs + 200);
-    reminderSoundNodes = { master: master, oscs: oscs,
-      vibrateTimer: vibrateTimer, stopTimer: stopTimer };
+    reminderSoundNodes = { master: master, compressor: compressor,
+      oscs: oscs, vibrateTimer: vibrateTimer,
+      stopTimer: stopTimer };
     return true;
   } catch (e) { return false; }
 }
@@ -15548,12 +15568,28 @@ function reminderAlert(slotKey) {
     reminderStatus && reminderStatus.config);
   if (style === 'vibrate') {
     reminderVibrateOnly(8);
-  } else if (lsGet(reminderSoundKey()) === '1') {
-    reminderPlayAlert(8, style);
-  } else if (style === 'both' && navigator.vibrate) {
-    try { navigator.vibrate(REMINDER_VIBRATE_PATTERN); } catch (e) {}
+    reminderLastAlertSlot = slotKey;
+    return;
   }
-  reminderLastAlertSlot = slotKey;
+  if (lsGet(reminderSoundKey()) !== '1') {
+    if (style === 'both' && navigator.vibrate) {
+      try { navigator.vibrate(REMINDER_VIBRATE_PATTERN); } catch (e) {}
+    }
+    reminderLastAlertSlot = slotKey;
+    return;
+  }
+  // v367：播音成功才標記已響；失敗（ctx 被系統擋下）不標記，
+  // 下一個 30 秒 tick 重試本槽（上限 3 次），不讓槽位靜默失效
+  if (reminderAlertAttempts.slotKey !== slotKey) {
+    reminderAlertAttempts = { slotKey: slotKey, count: 0 };
+  }
+  reminderAlertAttempts.count++;
+  const attempts = reminderAlertAttempts.count;
+  reminderPlayAlert(8, style).then(ok => {
+    if (ok || attempts >= 3) reminderLastAlertSlot = slotKey;
+  }).catch(() => {
+    if (attempts >= 3) reminderLastAlertSlot = slotKey;
+  });
 }
 function renderReminderBanner() {
   const banner = $('reminderBanner');
@@ -18724,8 +18760,18 @@ setInterval(() => {
     checkReminderStatus(); // 搭心跳便車，不另開高頻 DB 查詢
   }
 }, 30000);
-// 未填報提醒本機到期檢查（只用快取設定，不打 DB）
-setInterval(() => { if (token) reminderTick(); }, 30000);
+// 未填報提醒本機到期檢查（只用快取設定，不打 DB）；
+// v367 同時預熱 AudioContext：已授權聲音但 ctx 被系統
+// suspended 時先 resume，避免到期那一刻才發現沒聲音
+setInterval(() => {
+  if (!token) return;
+  if (lsGet(reminderSoundKey()) === '1' && reminderAudioCtx &&
+      reminderAudioCtx.state !== 'running' &&
+      reminderAudioCtx.state !== 'closed') {
+    reminderAudioCtx.resume().catch(() => {});
+  }
+  reminderTick();
+}, 30000);
 // 聲音授權恢復：已啟用聲音者任一點擊即恢復 AudioContext
 document.addEventListener('pointerdown', () => {
   if (token && lsGet(reminderSoundKey()) === '1' &&

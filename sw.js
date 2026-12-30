@@ -1,9 +1,9 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v366，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v367，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v366';
+const CACHE_NAME = 'zx-farm-v367';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -171,6 +171,17 @@ self.addEventListener('push', event => {
     actions: [{ action: 'report', title: '前往填報' }]
   };
   event.waitUntil((async () => {
+    // v367：顯示前先關閉舊的提醒通知再顯示新的。只靠同 tag
+    // renotify 時，部分 Android 在舊通知未被點掉時會抑制
+    // 後續提醒的聲音/震動（第一次之後沒聲音）；先關後開
+    // 讓每一槽、每一次連送都是全新通知，必出聲/震動。
+    try {
+      const olds = await self.registration.getNotifications();
+      olds.forEach(n => {
+        if (n.tag && (n.tag.indexOf('zx-report-reminder') === 0 ||
+            n.tag.indexOf('zx-test-push') === 0)) n.close();
+      });
+    } catch (e) {}
     try {
       await self.registration.showNotification(title, options);
     } catch (e) {
