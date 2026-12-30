@@ -1,9 +1,9 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v364，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v365，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v364';
+const CACHE_NAME = 'zx-farm-v365';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -146,7 +146,11 @@ self.addEventListener('fetch', event => {
   })());
 });
 
-// 未填報提醒 Web Push（v364）：顯示通知含震動，點按開啟填報頁。
+// 未填報提醒 Web Push（v364，v365 強提醒）：requireInteraction
+// 保持顯示直到點按、silent:false 明示出聲、長震動 pattern、
+// 同 tag renotify 連送時每次重新提醒；actions 不支援時退回無
+// actions 版本（不讓通知整則失敗）。系統關閉時聲音為手機
+// 推播通知聲（受通知音量/勿擾控制），無法播自訂音樂。
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) {
@@ -154,15 +158,27 @@ self.addEventListener('push', event => {
       body: event.data ? event.data.text() : '' };
   }
   const title = data.title || '振馨畜牧場未填報提醒';
-  event.waitUntil(self.registration.showNotification(title, {
+  const options = {
     body: data.body || '今日產蛋填報尚未完成，請點開填報',
     icon: './icon-192.png',
     badge: './icon-192.png',
     tag: data.tag || 'zx-report-reminder',
     renotify: true,
-    vibrate: [300, 150, 300, 150, 500],
-    data: { url: data.url || './#report' }
-  }));
+    requireInteraction: true,
+    silent: false,
+    vibrate: [600, 200, 600, 200, 900, 300, 600, 200, 600, 200, 900],
+    data: { url: data.url || './#report' },
+    actions: [{ action: 'report', title: '前往填報' }]
+  };
+  event.waitUntil((async () => {
+    try {
+      await self.registration.showNotification(title, options);
+    } catch (e) {
+      const fallback = Object.assign({}, options);
+      delete fallback.actions;
+      await self.registration.showNotification(title, fallback);
+    }
+  })());
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
