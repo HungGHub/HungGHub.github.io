@@ -2635,6 +2635,13 @@
             <input type="number" inputmode="numeric" step="1" min="1" max="50" id="reminderCount" /></label>
         </div>
         <div class="bgroup wx-group">
+          <div class="bgroup-title" data-i18n="reminderAlertStyle">提醒方式</div>
+          <label class="check-row"><input type="radio" name="reminderAlertStyle" value="both" checked /><span data-i18n="reminderAlertBoth">聲音＋震動</span></label>
+          <label class="check-row"><input type="radio" name="reminderAlertStyle" value="sound" /><span data-i18n="reminderAlertSound">只有聲音</span></label>
+          <label class="check-row"><input type="radio" name="reminderAlertStyle" value="vibrate" /><span data-i18n="reminderAlertVibrate">只有震動</span></label>
+          <div class="reminder-line" data-i18n="reminderAlertStyleHint">系統關閉時，推播的聲音／震動由手機通知設定決定；此選擇主要套用在程式開啟時的提醒與測試提醒</div>
+        </div>
+        <div class="bgroup wx-group">
           <div class="bgroup-title" data-i18n="reminderUsers">指定人員（可多人）</div>
           <div id="reminderUsersList"></div>
         </div>
@@ -2767,8 +2774,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v365';
-const EXPECTED_API_BUILD = '2026-12-30-worker-v75-report-reminder-loud';
+const APP_VERSION = 'v366';
+const EXPECTED_API_BUILD = '2026-12-30-worker-v76-reminder-alert-style';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -15392,7 +15399,7 @@ function reminderStopSound() {
       try { o.stop(); } catch (e) {}
       try { o.disconnect(); } catch (e) {}
     });
-    try { nodes.master.disconnect(); } catch (e) {}
+    try { if (nodes.master) nodes.master.disconnect(); } catch (e) {}
   }
   if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
 }
@@ -15407,7 +15414,63 @@ function reminderVibrateLoop(durationMs) {
   setTimeout(() => clearInterval(timer), durationMs);
   return timer;
 }
-function reminderPlaySound(rounds) {
+// v366 提醒方式：both 聲音+震動（預設）/ sound 只有聲音 /
+// vibrate 只有震動。reminderPlaySound 只負責聲音，withVibrate
+ // 決定是否同時震動；只有震動走 reminderVibrateOnly。
+function reminderAlertStyleOf(cfg) {
+  const v = cfg && cfg.alertStyle;
+  return (v === 'sound' || v === 'vibrate') ? v : 'both';
+}
+// 目前應套用的提醒方式：管理者設定卡已載入時依畫面選擇
+// （未儲存的選擇也供測試提醒預覽）；否則依已儲存設定
+// （本人狀態優先，其次設定卡資料），都沒有時預設 both。
+function reminderCurrentAlertStyle() {
+  if (userRole === 'admin' && reminderSettingsData) {
+    const sel = document.querySelector(
+      'input[name="reminderAlertStyle"]:checked');
+    if (sel) return reminderAlertStyleOf({ alertStyle: sel.value });
+  }
+  if (reminderStatus && reminderStatus.config) {
+    return reminderAlertStyleOf(reminderStatus.config);
+  }
+  if (reminderSettingsData && reminderSettingsData.config) {
+    return reminderAlertStyleOf(reminderSettingsData.config);
+  }
+  return 'both';
+}
+function reminderVibrateOnly(rounds) {
+  reminderStopSound();
+  const durationMs = Math.round(((rounds || 8) * 1.62 + 0.4) * 1000);
+  const vibrateTimer = reminderVibrateLoop(durationMs);
+  const stopTimer = setTimeout(reminderStopSound, durationMs + 200);
+  reminderSoundNodes = { master: null, oscs: [],
+    vibrateTimer: vibrateTimer, stopTimer: stopTimer };
+  return !!vibrateTimer;
+}
+// 依提醒方式播放本機提醒；both 播音失敗時退回震動一次
+function reminderPlayAlert(rounds, style) {
+  const st = reminderAlertStyleOf({ alertStyle: style });
+  if (st === 'vibrate') return reminderVibrateOnly(rounds);
+  const ok = reminderPlaySound(rounds, st === 'both');
+  if (!ok && st === 'both' && navigator.vibrate) {
+    try { navigator.vibrate(REMINDER_VIBRATE_PATTERN); } catch (e) {}
+  }
+  return ok;
+}
+// 使用者手勢內靜默授權聲音（只有震動模式啟用通知時用，不播音）
+function reminderAuthorizeSound() {
+  try {
+    if (!reminderAudioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      reminderAudioCtx = new AC();
+    }
+    if (reminderAudioCtx.state === 'suspended') {
+      reminderAudioCtx.resume().catch(() => {});
+    }
+  } catch (e) {}
+}
+function reminderPlaySound(rounds, withVibrate) {
   // WebAudio 提示音：需先經使用者手勢授權（啟用按鈕/任一點擊恢復）
   const totalRounds = rounds || 8;
   try {
@@ -15468,7 +15531,8 @@ function reminderPlaySound(rounds) {
     }
     const durationMs = Math.round(
       (totalRounds * roundGap + 0.4) * 1000);
-    const vibrateTimer = reminderVibrateLoop(durationMs);
+    const vibrateTimer = withVibrate === false
+      ? null : reminderVibrateLoop(durationMs);
     const stopTimer = setTimeout(reminderStopSound, durationMs + 200);
     reminderSoundNodes = { master: master, oscs: oscs,
       vibrateTimer: vibrateTimer, stopTimer: stopTimer };
@@ -15476,11 +15540,17 @@ function reminderPlaySound(rounds) {
   } catch (e) { return false; }
 }
 function reminderAlert(slotKey) {
-  if (lsGet(reminderSoundKey()) === '1') {
-    if (!reminderPlaySound(8) && navigator.vibrate) {
-      try { navigator.vibrate(REMINDER_VIBRATE_PATTERN); } catch (e) {}
-    }
-  } else if (navigator.vibrate) {
+  // 程式開啟提醒依已儲存的提醒方式：vibrate 只震動（即使
+  // 聲音已授權也不播音）；sound 只播音（未授權時不以震動
+  // 代替，橫幅與推播仍提醒）；both 播音+震動，未授權或
+  // 播音失敗時退回震動。
+  const style = reminderAlertStyleOf(
+    reminderStatus && reminderStatus.config);
+  if (style === 'vibrate') {
+    reminderVibrateOnly(8);
+  } else if (lsGet(reminderSoundKey()) === '1') {
+    reminderPlayAlert(8, style);
+  } else if (style === 'both' && navigator.vibrate) {
     try { navigator.vibrate(REMINDER_VIBRATE_PATTERN); } catch (e) {}
   }
   reminderLastAlertSlot = slotKey;
@@ -15573,9 +15643,17 @@ function urlBase64ToUint8Array(base64String) {
 async function enableReminderPush() {
   if (reminderPushBusy) return;
   reminderPushBusy = true;
-  // 先在使用者手勢內授權聲音（WebAudio 需手勢）
+  // 先在使用者手勢內授權聲音（WebAudio 需手勢）；試音依
+  // 目前提醒方式：vibrate 只震動提示不播音，sound 只播音，
+  // both 聲音+震動。
   lsSet(reminderSoundKey(), '1');
-  reminderPlaySound(2);
+  const alertStyle = reminderCurrentAlertStyle();
+  if (alertStyle === 'vibrate') {
+    reminderAuthorizeSound();
+    reminderVibrateOnly(2);
+  } else {
+    reminderPlaySound(2, alertStyle === 'both');
+  }
   try {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) ||
         !('Notification' in window)) {
@@ -15631,9 +15709,11 @@ async function disableReminderPush() {
   finally { reminderPushBusy = false; }
 }
 async function testReminder() {
-  // 本機強提醒（循環約 13 秒，可按停止）＋真推播連送到自己全部裝置
-  lsSet(reminderSoundKey(), '1');
-  reminderPlaySound(8);
+  // 本機強提醒（循環約 13 秒，可按停止）＋真推播連送到自己全部裝置；
+  // 本機聲音/震動依目前畫面選擇的提醒方式（未儲存也先預覽）
+  const alertStyle = reminderCurrentAlertStyle();
+  if (alertStyle !== 'vibrate') lsSet(reminderSoundKey(), '1');
+  reminderPlayAlert(8, alertStyle);
   try {
     const res = await api('testPush', {});
     if (!res.devices) {
@@ -15694,6 +15774,9 @@ function renderReminderSettings() {
   document.querySelectorAll('input[name="reminderMode"]').forEach(r => {
     r.checked = r.value === cfg.mode;
   });
+  const alertStyle = reminderAlertStyleOf(cfg);
+  document.querySelectorAll('input[name="reminderAlertStyle"]')
+    .forEach(r => { r.checked = r.value === alertStyle; });
   $('reminderInterval').value = cfg.intervalMinutes;
   $('reminderDuration').value = cfg.durationMinutes;
   $('reminderCount').value = cfg.count;
@@ -15738,6 +15821,9 @@ function readReminderForm() {
   const times = Array.from(new Set(timesRaw)).sort();
   const mode = (document.querySelector(
     'input[name="reminderMode"]:checked') || {}).value || 'continuous';
+  const alertStyle = reminderAlertStyleOf({ alertStyle:
+    (document.querySelector(
+      'input[name="reminderAlertStyle"]:checked') || {}).value });
   const num = (id, key, min, max) => {
     const v = Number($(id).value);
     if (!Number.isInteger(v) || v < min || v > max) {
@@ -15763,7 +15849,7 @@ function readReminderForm() {
   }
   return { enabled: enabled, times: times, mode: mode,
     intervalMinutes: intervalMinutes, durationMinutes: durationMinutes,
-    count: count, userIds: userIds };
+    count: count, alertStyle: alertStyle, userIds: userIds };
 }
 async function saveReminderSettings() {
   if (!requireAdmin() || reminderSaving) return;
@@ -18369,9 +18455,9 @@ $('reminderVolumeRange').addEventListener('input', e => {
   $('reminderVolumeValue').textContent = v + '%';
 });
 $('reminderVolumeRange').addEventListener('change', e => {
-  // 調整完成即試聽一輪（同時授權聲音）
+  // 調整完成即試聽一輪聲音（同時授權聲音；試聽只播音不震動）
   lsSet(reminderSoundKey(), '1');
-  reminderPlaySound(1);
+  reminderPlaySound(1, false);
   updateReminderDeviceStatus();
 });
 $('reminderAddTimeBtn').addEventListener('click', () => {
