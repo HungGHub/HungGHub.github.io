@@ -292,11 +292,11 @@
     background: #fff; border-top: 1px solid var(--border); border-radius: 0;
     box-shadow: 0 -2px 12px rgba(26, 43, 30, .10); overflow: visible;
   }
-  /* 字級下限原則：一般文字 ≥15px、非中文表頭標題 ≥14px；
-     底部導覽 6 項長標籤（如 Estadistika）為唯一例外，維持 14px 防截斷 */
+  /* 字級下限（v373 低5）：畫面文字一律 ≥15px；長標籤允許斷行
+     （overflow-wrap:anywhere），不以小字換取不截斷 */
   #tabbar button {
     flex: 1 1 0; flex-direction: column; gap: 2px;
-    font-size: 14px; font-weight: 700; padding: 7px 2px; min-height: 56px;
+    font-size: 15px; font-weight: 700; padding: 7px 2px; min-height: 60px;
     border-radius: 12px; white-space: normal; line-height: 1.25;
   }
   #tabbar button svg { width: 23px; height: 23px; }
@@ -381,7 +381,7 @@
     header button.ghost { padding: 10px 8px; font-size: 15px; }
     header.compact #logoutBtn { padding: 10px 8px; font-size: 15px; }
     #tabbar { padding-left: 3px; padding-right: 3px; }
-    #tabbar button { font-size: 14px; padding: 6px 1px; }
+    #tabbar button { font-size: 15px; padding: 6px 1px; }
     #tabbar button svg { width: 21px; height: 21px; }
   }
   .stat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
@@ -875,7 +875,7 @@
   .wx-loc-card { border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px; background:#fff; }
   .wx-loc-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .wx-loc-name { font-size:18px; font-weight:800; color:var(--green-dark); overflow-wrap:anywhere; word-break:keep-all; }
-  .wx-loc-chip { font-size:14px; font-weight:800; border-radius:999px; padding:2px 10px; border:1.5px solid; white-space:nowrap; }
+  .wx-loc-chip { font-size:15px; font-weight:800; border-radius:999px; padding:2px 10px; border:1.5px solid; white-space:nowrap; }
   .wx-loc-chip.primary { color:#fff; background:var(--green); border-color:var(--green); }
   .wx-loc-chip.visible { color:var(--green-dark); background:#dcfce7; border-color:var(--green); }
   .wx-loc-chip.hidden-loc { color:#6b7280; background:#f3f4f6; border-color:#9ca3af; }
@@ -894,13 +894,13 @@
   .wx-map-marker::before { content:''; position:absolute; left:50%; top:0; width:24px; height:24px; margin-left:-13px; background:#dc2626; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.4); }
   .wx-map-zoom { position:absolute; right:12px; top:12px; z-index:4; display:flex; flex-direction:column; gap:8px; }
   .wx-map-zoom button:disabled { opacity:.45; }
-  .wx-map-maxzoom { position:absolute; right:12px; top:116px; z-index:4; font-size:13px; font-weight:700; background:rgba(255,255,255,.9); color:var(--green-dark); border:1.5px solid var(--border); border-radius:8px; padding:3px 8px; }
+  .wx-map-maxzoom { position:absolute; right:12px; top:116px; z-index:4; font-size:15px; font-weight:700; background:rgba(255,255,255,.9); color:var(--green-dark); border:1.5px solid var(--border); border-radius:8px; padding:3px 8px; }
   .wx-map-zoom button { width:48px; height:48px; min-height:48px; max-height:48px; box-sizing:border-box; padding:0; margin:0; line-height:1; font-size:22px; font-weight:800; border-radius:12px; border:1.5px solid var(--border); background:#fff; color:var(--green-dark); }
   .wx-map-layer { position:absolute; left:12px; top:12px; z-index:4; display:flex; border-radius:12px; overflow:hidden; border:1.5px solid var(--border); background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.18); }
   .wx-map-layer button { min-width:64px; height:48px; min-height:48px; max-height:48px; box-sizing:border-box; padding:0 12px; margin:0; line-height:1.2; font-size:16px; font-weight:800; border:none; border-radius:0; background:#fff; color:var(--green-dark); white-space:nowrap; }
   .wx-map-layer button + button { border-left:1.5px solid var(--border); }
   .wx-map-layer button.active { background:var(--green); color:#fff; }
-  .wx-map-attr { position:absolute; right:8px; bottom:6px; z-index:4; font-size:12px; background:rgba(255,255,255,.85); padding:2px 6px; border-radius:6px; color:#374151; }
+  .wx-map-attr { position:absolute; right:8px; bottom:6px; z-index:4; font-size:15px; max-width:calc(100% - 16px); overflow-wrap:anywhere; background:rgba(255,255,255,.85); padding:2px 6px; border-radius:6px; color:#374151; }
   .wx-map-fail { position:absolute; left:14px; right:14px; top:14px; z-index:5; background:var(--error-bg); color:var(--error-text); border:1.5px solid #dc2626; border-radius:12px; padding:12px; font-size:16px; font-weight:700; }
   .wx-map-coords { padding:12px 14px 0; font-size:18px; font-weight:800; color:var(--green-dark); overflow-wrap:anywhere; }
   .wx-map-coords span { display:block; }
@@ -1334,17 +1334,17 @@
   .rpt-zoom-viewport .rpt-doc{margin:0}
   .rpt-doc{border:1px solid var(--border);border-radius:6px;padding:16px 14px;margin:10px 0;background:var(--surface);font-variant-numeric:tabular-nums}
   .rpt-doc-head{border-bottom:2px solid #2f6b3f;padding-bottom:10px;margin-bottom:12px}
-  .rpt-doc-org{font-size:14px;letter-spacing:.08em;color:var(--muted)}
+  .rpt-doc-org{font-size:15px;letter-spacing:.08em;color:var(--muted)}
   .rpt-doc-title{font-size:22px;font-weight:800;line-height:1.3;margin:2px 0;word-break:keep-all}
   .rpt-doc-meta{font-size:15px;color:var(--muted);line-height:1.5}
-  .rpt-doc-foot{border-top:1px solid var(--border);margin-top:14px;padding-top:10px;font-size:14px;line-height:1.6;color:var(--muted)}
+  .rpt-doc-foot{border-top:1px solid var(--border);margin-top:14px;padding-top:10px;font-size:15px;line-height:1.6;color:var(--muted)}
   .rpt-line{display:flex;justify-content:space-between;gap:14px;padding:6px 2px;font-size:16px;border-bottom:1px solid var(--border)}
   .rpt-line span{word-break:keep-all;color:var(--muted)}
   .rpt-line strong{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
   .rpt-summary{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:4px;overflow:hidden;margin:10px 0}
   .rpt-metric{padding:9px 12px;border-bottom:1px solid var(--border);min-width:0}
   .rpt-metric:nth-child(odd){border-right:1px solid var(--border)}
-  .rpt-metric span{display:block;font-size:14px;color:var(--muted);word-break:keep-all}
+  .rpt-metric span{display:block;font-size:15px;color:var(--muted);word-break:keep-all}
   .rpt-metric strong{display:block;font-size:19px;margin-top:2px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
   .rpt-item{border:1px solid var(--border);border-radius:4px;padding:0 12px 6px;margin:10px 0;background:var(--surface);overflow:hidden}
   .rpt-item-title{font-weight:700;font-size:16px;margin:0 -12px 4px;padding:8px 12px;background:var(--surface2,var(--surface));border-bottom:1px solid var(--border);overflow-wrap:anywhere}
@@ -1365,7 +1365,7 @@
   .rpt-grid2{display:grid;grid-template-columns:1fr;gap:0 18px}
   .rpt-chart{color:var(--text)}
   .rpt-chart svg{width:100%;height:auto;display:block}
-  .rpt-chart-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin:4px 0}
+  .rpt-chart-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--muted);margin:4px 0}
   .rpt-legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
   .rpt-metric-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
   .rpt-metric-btn{min-height:48px;padding:8px 14px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text);font-size:15px;word-break:keep-all}
@@ -1421,6 +1421,35 @@
   .rpt-pv-doc .rpt-grid2{grid-template-columns:1fr 1fr}
   .rpt-pv-doc .de-detail,.rpt-pv-doc .sub{font-size:9pt;color:#444}
   #reportPrintArea{display:none}
+  /* v373 低4：自訂大字彈窗（取代原生 confirm/prompt，六語）；
+     專用流程只顯示彈窗本身（全螢幕遮罩），不露底層操作 */
+  #zxDialog{position:fixed;inset:0;z-index:2000;background:rgba(15,23,18,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+  #zxDialog.hidden{display:none!important}
+  .zx-dialog-box{background:var(--surface,#fff);color:var(--text,#111);border-radius:16px;max-width:520px;width:100%;max-height:calc(100vh - 36px);overflow:auto;padding:22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .zx-dialog-title{font-size:20px;font-weight:800;margin-bottom:12px;word-break:keep-all}
+  .zx-dialog-msg{font-size:18px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
+  .zx-dialog-input{width:100%;box-sizing:border-box;font-size:18px;padding:14px;border:1.5px solid var(--border,#bbb);border-radius:10px;margin-bottom:16px;background:var(--surface,#fff);color:var(--text,#111)}
+  .zx-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .zx-dialog-actions button{min-height:56px;font-size:18px;font-weight:800;border-radius:12px;word-break:keep-all;overflow-wrap:anywhere}
+  .zx-dialog-actions button.single{grid-column:1/-1}
+  /* v373 中7/中8：重試入口大按鈕 */
+  .retry-row{margin:10px 0}
+  .retry-row button{width:100%;min-height:52px;font-size:17px;font-weight:800}
+  .retry-hint{font-size:15px;line-height:1.6;margin:8px 0;overflow-wrap:anywhere}
+  /* v373 低3：報表明細手機卡片化，不橫捲（僅畫面 #reportsList；
+     列印預覽與列印區不在此範圍，版面不受影響） */
+  @media screen and (max-width:720px){
+    #reportsList .rpt-table-wrap{overflow:visible}
+    #reportsList .rpt-table,#reportsList .rpt-table tbody{display:block;width:100%}
+    #reportsList .rpt-table thead{display:none}
+    #reportsList .rpt-table tr{display:block;border:1px solid var(--border);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:var(--surface)}
+    #reportsList .rpt-table tbody tr:nth-child(even) td{background:transparent}
+    #reportsList .rpt-table tr.rpt-total{background:var(--surface2,var(--surface));border-top:2px solid #2f6b3f}
+    #reportsList .rpt-table td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:1px solid var(--border);padding:8px 2px;font-size:16px;text-align:right;overflow-wrap:anywhere}
+    #reportsList .rpt-table td:last-child{border-bottom:none}
+    #reportsList .rpt-table td::before{content:attr(data-label);flex:0 1 auto;text-align:left;color:var(--muted);font-weight:700;font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
+    #reportsList .rpt-table td.num,#reportsList .rpt-table td.nowrap{white-space:normal;text-align:right}
+  }
   @media print{
     @page{size:A4 portrait;margin:13mm 11mm 15mm;
       @bottom-center{content:counter(page) " / " counter(pages);font-size:9pt;color:#555}
@@ -2605,6 +2634,10 @@
           </div>
         </div>
           </div>
+        <div class="bgroup wx-group">
+          <div class="bgroup-title" data-i18n="weatherAutoLogTitle">天氣系統自動登錄</div>
+          <div class="reminder-line" id="weatherAutoLogStatus"></div>
+        </div>
         <button class="primary" id="saveParamsBtn" style="margin-top:16px" data-i18n="saveWeatherParams">儲存天氣警示</button>
         </div>
       </div>
@@ -2613,8 +2646,10 @@
           <h2 data-i18n="reminderTitle">未填報提醒</h2>
           <button class="collapse-toggle" type="button" data-collapse="reminderBody" aria-expanded="false">▸ 展開</button>
         </div>
+        <div class="reminder-line" id="reminderCardState" style="font-size:18px;font-weight:800"></div>
         <div class="collapse-body hidden" id="reminderBody">
         <label class="check-row"><input type="checkbox" id="reminderEnabled" /><span data-i18n="reminderEnable">開啟未填報提醒</span></label>
+        <div class="reminder-line" id="reminderEnableGuide"></div>
         <div class="reminder-line" data-i18n="reminderHint">當天產蛋填報未完成時，依下列時間提醒指定人員</div>
         <div class="reminder-line" data-i18n="reminderPushHint">每位指定人員都要在自己的手機按「啟用通知／聲音」並允許通知</div>
         <div class="reminder-line" data-i18n="reminderNoSubHint">未訂閱的手機收不到推播通知</div>
@@ -2637,6 +2672,7 @@
             <input type="number" inputmode="numeric" step="1" min="1" max="1440" id="reminderDuration" /></label>
           <label class="field hidden" id="reminderCountWrap"><span data-i18n="reminderCount">提醒次數（次）</span>
             <input type="number" inputmode="numeric" step="1" min="1" max="50" id="reminderCount" /></label>
+          <div class="reminder-line warn hidden" id="reminderModeWarn"></div>
         </div>
         <div class="bgroup wx-group">
           <div class="bgroup-title" data-i18n="reminderAlertStyle">提醒方式</div>
@@ -2806,8 +2842,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v372';
-const EXPECTED_API_BUILD = '2026-12-30-worker-v82-overview-retry';
+const APP_VERSION = 'v373';
+const EXPECTED_API_BUILD = '2026-12-30-worker-v83-full-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -2907,6 +2943,9 @@ let weatherCollapsed = true; // 預設收合；使用者展開後記住（存 '0
 weatherCollapsed = (lsGet(apiKey('zx_weather_collapsed:' + currentUsername)) ?? lsGet('zx_weather_collapsed:' + currentUsername)) !== '0'; // 分帳號+後端偏好：新帳號預設收合
 let weatherLoading = false;
 let weatherGen = 0;
+let weatherAutoRetried = false; // v373 中7：瞬斷延遲重抓一次
+let weatherRetryTimer = null;
+let weatherPartialFailed = false; // 部分地點抓取失敗（沿用快取）
 // 支票到期提醒卡狀態（v348，宣告提前：啟動 applyPermissions/
 // clearCachedData/markDirty 即需存取）；預設收合、展開記 localStorage
 let checkReminderData = null;
@@ -2947,6 +2986,8 @@ let checksGroupOpen = { receive: false, pay: false };
 let checksOpenIds = new Set();
 let checksShowCount = 50;
 let checksSearchTimer = null;
+let checksAutoRetried = false; // v373 中8
+let checksRetryTimer = null;
 let transferBusy = false;
 
 const $ = id => document.getElementById(id);
@@ -3622,6 +3663,7 @@ function applyI18n() {
 let bannerTimer = null;
 let bannerIsUpdate = false;
 let bannerKind = '';
+let bannerLoadError = false; // v373 低1：載入失敗 banner 標記
 let appUpdatePending = false;
 function showBanner(kind, message, opts) {
   opts = opts || {};
@@ -3629,6 +3671,7 @@ function showBanner(kind, message, opts) {
   b.className = 'banner' + (kind ? ' ' + kind : '');
   b.textContent = message || '';
   bannerKind = kind || '';
+  bannerLoadError = !!(kind === 'error' && opts.loadError);
   bannerIsUpdate = !!opts.reloadOnClick;
   if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
   if (!kind) {
@@ -3645,6 +3688,7 @@ function showBanner(kind, message, opts) {
     bannerTimer = setTimeout(() => {
       b.style.display = 'none';
       bannerKind = '';
+      bannerLoadError = false;
       bannerIsUpdate = false;
       if (appUpdatePending) showAppUpdateBanner();
     }, kind === 'error' ? 8000 : 4500);
@@ -3662,6 +3706,81 @@ function showAppUpdateBanner() {
     { persistent: true, reloadOnClick: true });
 }
 function showToast(message, kind) { showBanner(kind || 'ok', message); }
+// v373 低1：重抓成功立即清除載入失敗 banner，不等 8 秒；
+// 只清載入類錯誤，不吞其他操作錯誤。
+function clearLoadErrorBanner() {
+  if (bannerKind === 'error' && bannerLoadError) showBanner('', '');
+}
+
+// v373 低4：自訂六語大字彈窗取代原生 confirm/prompt。
+// zxConfirm 回 Promise<boolean>（確定 true/取消・Esc・點遮罩
+// false）；zxPrompt 回 Promise<string|null>（確定回輸入值、
+// 取消 null），與原生語意一致，原邏輯不變。多個彈窗排隊
+// 逐一顯示不重疊；專用流程只顯示彈窗本身。
+let zxDialogQueue = Promise.resolve();
+function zxDialogShow(kind, message, defaultValue) {
+  const run = () => new Promise(resolve => {
+    const overlay = $('zxDialog');
+    const title = $('zxDialogTitle');
+    const msg = $('zxDialogMsg');
+    const input = $('zxDialogInput');
+    const okBtn = $('zxDialogOk');
+    const cancelBtn = $('zxDialogCancel');
+    const prevFocus = document.activeElement;
+    title.textContent = t('dialogTitle');
+    msg.textContent = String(message === null ||
+      message === undefined ? '' : message);
+    okBtn.textContent = t('dialogOk');
+    cancelBtn.textContent = t('cancel');
+    const isPrompt = kind === 'prompt';
+    input.classList.toggle('hidden', !isPrompt);
+    if (isPrompt) input.value =
+      defaultValue === null || defaultValue === undefined
+        ? '' : String(defaultValue);
+    overlay.classList.remove('hidden');
+    const finish = value => {
+      overlay.classList.add('hidden');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+      overlay.onclick = null;
+      input.onkeydown = null;
+      document.removeEventListener('keydown', onKey, true);
+      if (prevFocus && prevFocus.focus) {
+        try { prevFocus.focus(); } catch (e) {}
+      }
+      resolve(value);
+    };
+    const onKey = e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        finish(isPrompt ? null : false);
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    okBtn.onclick = () => finish(isPrompt ? input.value : true);
+    cancelBtn.onclick = () => finish(isPrompt ? null : false);
+    overlay.onclick = e => {
+      if (e.target === overlay) finish(isPrompt ? null : false);
+    };
+    input.onkeydown = e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        finish(input.value);
+      }
+    };
+    setTimeout(() => {
+      try { (isPrompt ? input : okBtn).focus(); } catch (e) {}
+      if (isPrompt) { try { input.select(); } catch (e) {} }
+    }, 0);
+  });
+  const result = zxDialogQueue.then(run, run);
+  zxDialogQueue = result.then(() => {}, () => {});
+  return result;
+}
+function zxConfirm(message) { return zxDialogShow('confirm', message); }
+function zxPrompt(message, defaultValue) {
+  return zxDialogShow('prompt', message, defaultValue);
+}
 
 // 離線可入列的登錄動作 -> [大項權限, 子項權限, dirty 模組...]
 const OFFLINE_QUEUE_ACTIONS = {
@@ -3710,7 +3829,17 @@ function apiReadRetryable(action, err) {
   return !WRITE_ACTIONS.has(action) &&
     !NO_RETRY_ACTIONS.has(action) &&
     (!err.code || err.code === 'SYSTEM_UNAVAILABLE' ||
+     err.code === 'TIMEOUT' ||
      !!(err.detail && err.detail.retryable === true));
+}
+// v373 低2：唯讀逾時納入自動重試（寫入絕不重試），每段逾時
+// 分段縮短 20s→20s→45s；呼叫端明示 timeoutMs 時尊重之。
+function apiTimeoutMs(action, opts) {
+  if (opts.timeoutMs) return opts.timeoutMs;
+  if (WRITE_ACTIONS.has(action) || NO_RETRY_ACTIONS.has(action)) {
+    return 60000;
+  }
+  return [20000, 20000, 45000][opts.readRetryAttempt || 0] || 45000;
 }
 async function api(action, payload, opts) {
   opts = opts || {};
@@ -3735,7 +3864,7 @@ async function api(action, payload, opts) {
   const timer = setTimeout(() => {
     timedOut = true;
     controller.abort();
-  }, opts.timeoutMs || 60000);
+  }, apiTimeoutMs(action, opts));
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
@@ -3781,6 +3910,16 @@ async function api(action, payload, opts) {
       const timeoutErr = new Error('TIMEOUT');
       timeoutErr.code = 'TIMEOUT';
       timeoutErr.isTimeout = true;
+      const attempt0 = opts.readRetryAttempt || 0;
+      if (!opts.noReadRetry && attempt0 < 2 &&
+          apiReadRetryable(action, timeoutErr)) {
+        await new Promise(r =>
+          setTimeout(r, attempt0 === 0 ? 800 : 2000));
+        return api(action, payload, Object.assign({}, opts, {
+          readRetryAttempt: attempt0 + 1,
+          token: opts.token !== undefined ? opts.token : token
+        }));
+      }
       throw timeoutErr;
     }
     // v372 唯讀自動重試（見 apiReadRetryable）：延遲遞增後以
@@ -3805,7 +3944,7 @@ async function api(action, payload, opts) {
          (corrKind === 'correctionReasonRequired' &&
           action !== 'savePayroll')) &&
         !(payload.correctionReason || payload.reason)) {
-      const reason = prompt(t('correctionReasonPrompt'), '');
+      const reason = await zxPrompt(t('correctionReasonPrompt'), '');
       if (reason && reason.trim()) {
         const retryPayload = Object.assign({}, payload,
           { correctionReason: reason.trim().slice(0, 500) });
@@ -4117,8 +4256,10 @@ async function refreshStatsCaches(mods, opts) {
       !Object.values(result.errors).some(e => e.code === 'AUTH_REQUIRED')) {
     showBanner('error',
       Object.values(result.errors).some(e => e.code === 'BUSY')
-        ? t('busyError') : t('dashboardLoadFailed'));
+        ? t('busyError') : t('dashboardLoadFailed'),
+      { loadError: true });
   }
+  if (result.ok) clearLoadErrorBanner();
   renderCachedViews(result.fetched, !!(opts && opts.forceFinance));
   return result;
 }
@@ -4569,7 +4710,7 @@ function renderRecentPrices() {
 // 蛋價未來日期：保留預登不擋下，送出前先確認（新增與編輯既有未來
 // 日期皆適用；編輯日期欄位雖鎖定，預登的未來日期仍會走到這裡）。
 // 以伺服器日期為準（priceContext.serverDate），無 context 時退回本機日期。
-function confirmFuturePriceDate(dateStr) {
+async function confirmFuturePriceDate(dateStr) {
   const norm = v => {
     const parts = String(v || '').replace(/-/g, '/').split('/');
     return parts.length === 3
@@ -4587,7 +4728,7 @@ function confirmFuturePriceDate(dateStr) {
       String(d.getDate()).padStart(2, '0');
   }
   return date <= today ||
-    confirm(t('priceFutureDateWarn', { date: date }));
+    await zxConfirm(t('priceFutureDateWarn', { date: date }));
 }
 
 async function doSavePrice() {
@@ -4597,7 +4738,7 @@ async function doSavePrice() {
   if (!validateNumberFields([['priceValue', 'eggPrice']])) return;
   const price = num('priceValue');
   if (price <= 0) { showBanner('error', t('priceRequired')); return; }
-  if (!confirmFuturePriceDate($('priceDate').value)) return;
+  if (!(await confirmFuturePriceDate($('priceDate').value))) return;
   const payload = {
     date: $('priceDate').value.replace(/-/g, '/'),
     price: price
@@ -4608,7 +4749,7 @@ async function doSavePrice() {
   try {
     let result = await api('savePrice', payload);
     if (result.requiresConfirmation) {
-      if (!confirm(t('priceJumpWarn', {
+      if (!await zxConfirm(t('priceJumpWarn', {
         price: fmt(price, 1), latest: fmt(result.latestPrice, 1)
       }))) return;
       result = await api('savePrice',
@@ -5169,7 +5310,7 @@ async function doDeleteTransfer(id, btn) {
   const tr = ((batchContext && batchContext.transfers) || [])
     .find(x => x.id === id);
   if (!tr) { showBanner('error', t('errNotFound')); return; }
-  if (!confirm(t('confirmDeleteTransfer', {
+  if (!await zxConfirm(t('confirmDeleteTransfer', {
     date: String(tr.date || '').replace(/-/g, '/'),
     house: transferHouseLabel(tr.house),
     count: fmt(Number(tr.count) || 0)
@@ -5564,6 +5705,12 @@ function clearWeather(removeCache) {
   weatherLastAttemptAt = 0;
   weatherStale = false;
   weatherLoadFailed = false;
+  weatherPartialFailed = false;
+  weatherAutoRetried = false;
+  if (weatherRetryTimer) {
+    clearTimeout(weatherRetryTimer);
+    weatherRetryTimer = null;
+  }
   weatherHourlyOpenState = {};
   weatherLocOpenState = {};
   if (removeCache) {
@@ -5668,6 +5815,39 @@ function wxAlertLine(a) {
   html += row(escapeHtml(t(actionKey)), 'wx-alert-advice');
   return html + '</div>';
 }
+// v373 中7：手動刷新按鈕（收合/展開/失敗皆可見）＋失敗提示
+function wxRefreshHtml() {
+  const failed = weatherLoadFailed || weatherStale ||
+    weatherPartialFailed;
+  return (failed
+    ? '<div class="retry-hint">' + escapeHtml(t('wxRetryHint')) +
+      '</div>' : '') +
+    '<div class="retry-row"><button type="button" ' +
+    'class="secondary" data-wx-refresh="1">' +
+    escapeHtml(t('wxRefresh')) + '</button></div>';
+}
+function bindWxRefresh(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-wx-refresh]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      weatherAutoRetried = false;
+      if (weatherRetryTimer) {
+        clearTimeout(weatherRetryTimer);
+        weatherRetryTimer = null;
+      }
+      weatherLastAttemptAt = 0;
+      loadWeather(true);
+    });
+  });
+}
+function scheduleWeatherAutoRetry() {
+  if (weatherAutoRetried || weatherRetryTimer) return;
+  weatherAutoRetried = true;
+  weatherRetryTimer = setTimeout(() => {
+    weatherRetryTimer = null;
+    if (token && tabAllowed('overview')) loadWeather(true, true);
+  }, 5000);
+}
 function renderWeather() {
   const card = $('weatherCard'), body = $('weatherBody');
   const summary = $('weatherSummary');
@@ -5689,16 +5869,18 @@ function renderWeather() {
         summary.innerHTML = '<div class="wx-summary' +
           (weatherLoadFailed ? ' bad' : '') +
           '"><div class="wx-sum-row">' + escapeHtml(msg) +
-          '</div></div>';
+          '</div></div>' + wxRefreshHtml();
       }
       body.innerHTML = '';
       body.classList.add('hidden');
+      if (summary) bindWxRefresh(summary);
     } else {
       if (summary) summary.innerHTML = '';
       body.classList.remove('hidden');
       body.innerHTML = '<div class="' +
         (weatherLoadFailed ? 'alert-item bad' : 'empty-state') + '">' +
-        escapeHtml(msg) + '</div>';
+        escapeHtml(msg) + '</div>' + wxRefreshHtml();
+      bindWxRefresh(body);
     }
     return;
   }
@@ -5761,7 +5943,8 @@ function renderWeather() {
           escapeHtml(t('wxOfflineHint')) + '</div>';
       }
       summary.innerHTML = '<div class="wx-summary' + level + '">' +
-        sumHtml + '</div>';
+        sumHtml + '</div>' + wxRefreshHtml();
+      bindWxRefresh(summary);
     }
     body.innerHTML = '';
     body.classList.add('hidden');
@@ -5782,6 +5965,7 @@ function renderWeather() {
     html += '<div class="wx-offline">' +
       escapeHtml(t('wxOfflineHint')) + '</div>';
   }
+  html += wxRefreshHtml();
   withAlerts.forEach((entry, locIdx) => {
     const loc = entry.loc;
     // 每地點可收合（2026-12-25 使用者要求）：預設收合，收合仍看得到
@@ -5797,7 +5981,10 @@ function renderWeather() {
     } else {
       const cur0 = entry.data.current || {};
       sumCls = hasRed ? ' bad' : entry.alerts.length ? ' warn' : '';
-      sumHtml = '<span class="wx-loc-sum-line">' +
+      sumHtml = (entry.staleLoc
+        ? '<span class="wx-loc-sum-alert">' +
+          escapeHtml(t('wxLocationFailed')) + '</span>' : '') +
+        '<span class="wx-loc-sum-line">' +
         wxCondIcon(cur0.weather_code) +
         '<span class="wx-loc-sum-temp">' +
         escapeHtml(wxShow(cur0.temperature_2m, 1, '°C')) + ' ' +
@@ -5938,6 +6125,7 @@ function renderWeather() {
     html += '</div></div>';
   });
   body.innerHTML = html;
+  bindWxRefresh(body);
   body.querySelectorAll('[data-wx-hourly-key]').forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.getAttribute('data-wx-hourly-key');
@@ -5992,7 +6180,7 @@ function wxNormalizeCachedData(cache) {
     params.locations[0];
   return { locations: [{ loc: primary, data: cache.data }] };
 }
-async function loadWeather(force) {
+async function loadWeather(force, isAutoRetry) {
   if (!token || !tabAllowed('overview')) { renderWeather(); return; }
   if (weatherLoading) return;
   const now = Date.now();
@@ -6037,6 +6225,7 @@ async function loadWeather(force) {
         if (weatherData) { weatherStale = true; weatherLoadFailed = false; }
         else weatherLoadFailed = true;
         renderWeather();
+        if (transient) scheduleWeatherAutoRetry();
         return;
       }
       params = normalizeWeatherParams(cachedParams);
@@ -6059,14 +6248,24 @@ async function loadWeather(force) {
     }));
     if (!stillValid()) return;
     const anyOk = results.some(e => e.data);
+    const anyFailed = results.some(e => !e.data);
+    weatherPartialFailed = anyOk && anyFailed;
     weatherParams = params;
     if (anyOk) {
-      weatherData = { locations: results };
+      // 部分地點失敗：沿用該地點快取並標示，不以空白取代
+      weatherData = { locations: results.map(e => e.data ? e
+        : { loc: e.loc,
+            data: cachedByKey[wxLocKey(e.loc)] || null,
+            staleLoc: !!cachedByKey[wxLocKey(e.loc)] }) };
       weatherUpdatedAt = Date.now();
       weatherLastLoadAt = weatherUpdatedAt;
       weatherStale = false;
       weatherLoadFailed = false;
       wxSaveCache();
+      if (!anyFailed) {
+        weatherAutoRetried = false;
+        clearLoadErrorBanner();
+      } else scheduleWeatherAutoRetry();
     } else if (visible.every(loc => cachedByKey[wxLocKey(loc)])) {
       // 全部抓取失敗但快取地點一致：沿用快取並標離線
       weatherData = { locations: visible.map(loc => ({
@@ -6074,10 +6273,12 @@ async function loadWeather(force) {
       weatherStale = true;
       weatherLoadFailed = false;
       wxSaveCache();
+      scheduleWeatherAutoRetry();
     } else {
       weatherData = { locations: results };
       weatherStale = false;
       weatherLoadFailed = false;
+      scheduleWeatherAutoRetry();
     }
     renderWeather();
   } catch (err) {
@@ -6086,6 +6287,7 @@ async function loadWeather(force) {
     if (!weatherData) weatherLoadFailed = true;
     else weatherStale = true;
     renderWeather();
+    scheduleWeatherAutoRetry();
   } finally {
     if (gen === weatherGen) weatherLoading = false;
   }
@@ -6532,6 +6734,11 @@ function checksAllowed() {
   return !!token && can('finance', 'checks');
 }
 function clearChecksPage() {
+  checksAutoRetried = false;
+  if (checksRetryTimer) {
+    clearTimeout(checksRetryTimer);
+    checksRetryTimer = null;
+  }
   checksGen++;
   if (checksSearchTimer) {
     clearTimeout(checksSearchTimer);
@@ -6657,6 +6864,26 @@ function chkItemHtml(c) {
   }
   return html + '</div></div>';
 }
+// v373 中8：支票頁失敗重試入口（自動一次＋手動按鈕）
+function checksRetryHtml() {
+  if (!checksFailed) return '';
+  return '<div class="retry-hint">' +
+    escapeHtml(t('statRetryHint')) + '</div>' +
+    '<div class="retry-row"><button type="button" ' +
+    'class="secondary" id="checksRetryBtn">' +
+    escapeHtml(t('retryNow')) + '</button></div>';
+}
+function bindChecksRetry() {
+  const btn = $('checksRetryBtn');
+  if (btn) btn.addEventListener('click', () => {
+    checksAutoRetried = false;
+    if (checksRetryTimer) {
+      clearTimeout(checksRetryTimer);
+      checksRetryTimer = null;
+    }
+    loadChecksPage(true);
+  });
+}
 function renderChecksPage() {
   const summaryEl = $('checksSummary');
   const listEl = $('checksList');
@@ -6683,8 +6910,9 @@ function renderChecksPage() {
     summaryEl.innerHTML = '<div class="cr-summary' +
       (checksFailed ? ' bad' : '') + '"><div class="cr-row' +
       (checksFailed ? ' cr-failed' : '') + '">' + escapeHtml(msg) +
-      '</div></div>';
+      '</div></div>' + checksRetryHtml();
     listEl.innerHTML = '';
+    bindChecksRetry();
     return;
   }
   const sm = d.summary || {};
@@ -6721,7 +6949,9 @@ function renderChecksPage() {
   }
   if (checksLoading) sum += row(t('checksLoading'));
   if (checksFailed) sum += row(t('checksLoadFailed'), 'cr-failed');
-  summaryEl.innerHTML = '<div class="cr-summary">' + sum + '</div>';
+  summaryEl.innerHTML = '<div class="cr-summary">' + sum + '</div>' +
+    checksRetryHtml();
+  bindChecksRetry();
   const all = Array.isArray(d.checks) ? d.checks : [];
   let html = '';
   ['receive', 'pay'].forEach(dir => {
@@ -6770,7 +7000,7 @@ function renderChecksPage() {
     });
   }
 }
-async function loadChecksPage() {
+async function loadChecksPage(manual) {
   if (!checksAllowed()) { clearChecksPage(); return; }
   if (checksLoading) return;
   checksLoading = true;
@@ -6785,6 +7015,8 @@ async function loadChecksPage() {
     if (gen !== checksGen || !checksAllowed()) return;
     checksData = d;
     checksFailed = false;
+    checksAutoRetried = false;
+    clearLoadErrorBanner();
   } catch (err) {
     if (gen !== checksGen) return;
     if (err && err.code === 'AUTH_REQUIRED') {
@@ -6793,6 +7025,15 @@ async function loadChecksPage() {
     }
     checksFailed = true;
     if (err && err.code === 'FORBIDDEN') refreshPermissions(true);
+    else if (!checksAutoRetried && !checksRetryTimer) {
+      // v373 中8：瞬斷延遲自動重抓一次，不迴圈
+      checksAutoRetried = true;
+      checksRetryTimer = setTimeout(() => {
+        checksRetryTimer = null;
+        if (checksAllowed() && currentTab === 'finance' &&
+            currentFinanceTab === 'checks') loadChecksPage();
+      }, 4000);
+    }
   } finally {
     if (gen === checksGen) {
       checksLoading = false;
@@ -6824,7 +7065,7 @@ document.addEventListener('change', async e => {
   if (sel.value === prevStatus) return;
   let reason = '';
   if (sel.value === 'bounced') {
-    reason = prompt(t('checkBounceReason'), '');
+    reason = await zxPrompt(t('checkBounceReason'), '');
     if (!reason || !reason.trim()) {
       sel.value = prevStatus;
       if (reason !== null) {
@@ -6835,7 +7076,7 @@ document.addEventListener('change', async e => {
     reason = reason.trim().slice(0, 500);
   }
   const statusLabel = chkStatusLabel(sel.value);
-  if (!confirm(t('confirmCheckStatus',
+  if (!await zxConfirm(t('confirmCheckStatus',
       { no: sel.dataset.checkNo || '', status: statusLabel }))) {
     sel.value = prevStatus;
     return;
@@ -6913,7 +7154,7 @@ document.addEventListener('click', async e => {
     form.querySelector('[data-chk-cc-reason]').focus();
     return;
   }
-  if (!confirm(t('correctCheck') + ' ' + number + '\n' +
+  if (!await zxConfirm(t('correctCheck') + ' ' + number + '\n' +
       due.replace(/-/g, '/') + ' $' + fmt(amount) + '\n' + reason)) {
     return;
   }
@@ -7041,7 +7282,7 @@ function renderWxLocations() {
     });
   });
   list.querySelectorAll('[data-wx-loc-delete]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       wxSyncDraftFromDom();
       const i = Number(btn.dataset.wxLocDelete);
       if (wxLocationsDraft.length <= 1) {
@@ -7049,7 +7290,7 @@ function renderWxLocations() {
         return;
       }
       const loc = wxLocationsDraft[i];
-      if (!confirm(t('wxConfirmDeleteLocation',
+      if (!await zxConfirm(t('wxConfirmDeleteLocation',
           { name: String(loc.name || '').trim() || t('wxLocationName') }))) {
         return;
       }
@@ -7585,6 +7826,7 @@ async function loadOverview(autoRetry) {
   }
   const statsResult = await fetchStatsData();
   renderDashboardOverview();
+  if (statsResult && statsResult.ok) clearLoadErrorBanner();
   if (statsResult && statsResult.ok) {
     overviewAutoRetried = false;
   } else if (statsResult && !overviewAutoRetried &&
@@ -7612,11 +7854,13 @@ async function loadDashboard() {
 // 總覽需要的五模組平行抓取（僅缺漏/dirty 者），失敗顯示載入失敗提示
 async function fetchStatsData(mods) {
   const result = await fetchModules(mods || STAT_MODULES);
+  if (result.ok) clearLoadErrorBanner();
   if (!result.ok &&
       !Object.values(result.errors).some(e => e.code === 'AUTH_REQUIRED')) {
     showBanner('error',
       Object.values(result.errors).some(e => e.code === 'BUSY')
-        ? t('busyError') : t('dashboardLoadFailed'));
+        ? t('busyError') : t('dashboardLoadFailed'),
+      { loadError: true });
   }
   return result;
 }
@@ -7932,10 +8176,10 @@ async function submitReportConfirmed(payload, opts) {
     }
     if (result.confirmCode === 'EGG_CHANGE_CONFIRM' ||
         result.kind === 'eggChangeConfirm') {
-      if (!confirm(t('errEggChangeConfirm', result))) return null;
+      if (!await zxConfirm(t('errEggChangeConfirm', result))) return null;
       flags.eggChangeConfirmed = true;
     } else {
-      if (!confirm(t('duplicateConfirm'))) return null;
+      if (!await zxConfirm(t('duplicateConfirm'))) return null;
       flags.confirmOverwrite = true;
     }
   }
@@ -8146,7 +8390,7 @@ function removeQueueItem(item) {
   q.splice(idx, 1);
   return saveQueue(q);
 }
-function manageQueue() {
+async function manageQueue() {
   // 逐筆詢問：確定刪除、取消保留並跳到下一筆（可跳過失敗項目）。
   // 永久錯誤項目標示待處理原因；曾跳過重複確認者，取消刪除即解除跳過、下次重試。
   // patch/remove 寫入失敗（saveQueue 已顯示 queueSaveFailed）立即停下，
@@ -8164,7 +8408,7 @@ function manageQueue() {
         ? t('queueForbiddenPaused') + '\n'
         : item.failedPermanent
         ? t('queueFailedPermanent', { error: item.failCode || '' }) + '\n' : '');
-    if (!confirm(prefix + t('queueDeleteConfirm',
+    if (!await zxConfirm(prefix + t('queueDeleteConfirm',
         { date: date, part: part }))) {
       // 取消刪除＝保留並解除待處理（跳過確認/權限暫停/永久失敗），
       // 下一步立即重試；仍失敗會重新標記，不會遺失
@@ -8194,7 +8438,7 @@ function manageQueue() {
           : item.failedPermanent
           ? t('queueFailedPermanent', { error: item.failCode || '' }) + '\n'
           : '');
-      if (!confirm(prefix + t('queueEntryDeleteConfirm',
+      if (!await zxConfirm(prefix + t('queueEntryDeleteConfirm',
           { action: t(actKey), date: date }))) {
         if (item.forbiddenPaused || item.failedPermanent) {
           if (!patchEntryQueueItem(item, x => {
@@ -8261,7 +8505,7 @@ async function flushQueue() {
       // 舊佇列無 username：送出前確認以目前帳號送出，取消保留待處理
       // （標記跳過不反覆彈窗；佇列管理取消刪除可解除後再確認）
       if (!item.username &&
-          !confirm(t('queueLegacyConfirm',
+          !await zxConfirm(t('queueLegacyConfirm',
             { date: (item.payload && item.payload.date) || '' }))) {
         item.confirmSkipped = true;
         if (!patchQueueItem(item, x => { x.confirmSkipped = true; })) {
@@ -9337,7 +9581,7 @@ async function doSubmit() {
           : t('eggChangeWarnDate',
               { date: reportDate, today: todayTotal,
                 yesterday: prevTotal, pct });
-        if (!confirm(warnText)) return;
+        if (!await zxConfirm(warnText)) return;
         payload.eggChangeConfirmed = true; // 本地已確認，免後端二次警告
       }
     }
@@ -9497,15 +9741,67 @@ function localizeValidation(err) {
 
 // ---------- 產蛋統計 ----------
 // 統計子分頁載入：有快取先渲染（不空白等待），dirty/缺漏時重抓後重繪
+const statRetryState = {}; // v373 中8：每組模組自動重試一次
+function statRetryBar(mods, render, show) {
+  const page = STAT_PAGES.find(p =>
+    (p.id || p.key) === currentStatTab);
+  const view = page && $(page.view);
+  if (!view) return;
+  let bar = view.querySelector(':scope > .stat-retry-bar');
+  if (!show) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'stat-retry-bar';
+    view.insertBefore(bar, view.firstChild);
+  }
+  bar.innerHTML = '<div class="retry-hint">' +
+    escapeHtml(t('statRetryHint')) + '</div>' +
+    '<div class="retry-row"><button type="button" ' +
+    'class="secondary">' + escapeHtml(t('retryNow')) +
+    '</button></div>';
+  bar.querySelector('button').addEventListener('click', () => {
+    const st = statRetryState[mods.join(',')];
+    if (st) {
+      st.autoRetried = false;
+      if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+    }
+    loadStatModule(mods, render);
+  });
+}
 async function loadStatModule(mods, render) {
   render();
   const result = await fetchModules(mods);
   const err = Object.values(result.errors)[0];
+  const key = mods.join(',');
+  const st = statRetryState[key] ||
+    (statRetryState[key] = { autoRetried: false, timer: null });
   if (err && err.code !== 'AUTH_REQUIRED') {
     showBanner('error',
-      err.code === 'FORBIDDEN' ? t('noPermissionPage') : errText(err));
+      err.code === 'FORBIDDEN' ? t('noPermissionPage') : errText(err),
+      { loadError: true });
+  }
+  if (!err) {
+    st.autoRetried = false;
+    clearLoadErrorBanner();
+    statRetryBar(mods, render, false);
+  } else if (err.code !== 'AUTH_REQUIRED' &&
+      err.code !== 'FORBIDDEN') {
+    statRetryBar(mods, render, true);
+    if (!st.autoRetried && !st.timer) {
+      st.autoRetried = true;
+      st.timer = setTimeout(() => {
+        st.timer = null;
+        if (token && currentTab === 'dashboard') {
+          loadStatModule(mods, render);
+        }
+      }, 4000);
+    }
+  } else {
+    statRetryBar(mods, render, false);
   }
   render();
+  if (err && err.code !== 'AUTH_REQUIRED' &&
+      err.code !== 'FORBIDDEN') statRetryBar(mods, render, true);
   if (tabAllowed('overview')) renderDashboardOverview();
   return result;
 }
@@ -9945,9 +10241,9 @@ function renderTrend() {
   // 左右軸刻度：0 / 中 / 上限
   const axisTicks = [0, 0.5, 1].map(f =>
     '<text x="' + (padL - 4) + '" y="' + (y(maxV * f) + 5).toFixed(1) +
-    '" font-size="14" text-anchor="end" fill="#166534">' + fmt(maxV * f) + '</text>' +
+    '" font-size="15" text-anchor="end" fill="#166534">' + fmt(maxV * f) + '</text>' +
     '<text x="' + (W - padR + 4) + '" y="' + (yr(maxR * f) + 5).toFixed(1) +
-    '" font-size="14" fill="#c2410c">' + fmt(maxR * f) + '%</text>' +
+    '" font-size="15" fill="#c2410c">' + fmt(maxR * f) + '%</text>' +
     '<line x1="' + padL + '" y1="' + y(maxV * f).toFixed(1) + '" x2="' + (W - padR) +
     '" y2="' + y(maxV * f).toFixed(1) + '" stroke="#e5e7eb"/>').join('');
   const legend =
@@ -10336,15 +10632,15 @@ async function submitRecordEdit() {
     if (payload.amount <= 0) { showBanner('error', t('amountRequired')); return; }
     if (payload.check &&
         payload.check.dueDate !== (editingRecord.origCheckDue || '') &&
-        !confirmPastCheckDue(payload.check.dueDate,
+        !(await confirmPastCheckDue(payload.check.dueDate,
           (type === 'income' ? incomeContext : expenseContext) &&
-          (type === 'income' ? incomeContext : expenseContext).serverDate))
+          (type === 'income' ? incomeContext : expenseContext).serverDate)))
       return;
   } else if (type === 'price') {
     action = 'savePrice';
     payload = { date: editDate('efDate'), price: editNum('efPrice') };
     if (payload.price <= 0) { showBanner('error', t('priceRequired')); return; }
-    if (!confirmFuturePriceDate(payload.date)) return;
+    if (!(await confirmFuturePriceDate(payload.date))) return;
   } else return;
 
   const editNumberFields = {
@@ -10367,16 +10663,16 @@ async function submitRecordEdit() {
     let result = await api(action, payload);
     if (result.requiresConfirmation &&
         result.confirmCode === 'MISSING_EGG_PRICE') {
-      if (!confirm(t('confirmNoPrice'))) return;
+      if (!await zxConfirm(t('confirmNoPrice'))) return;
       result = await api(action, Object.assign({}, payload, { confirmNoPrice: true }));
     }
     if (result.requiresConfirmation &&
         result.confirmCode === 'DUPLICATE_DELIVERY_NO') {
-      if (!confirm(t('confirmDuplicateDelivery'))) return;
+      if (!await zxConfirm(t('confirmDuplicateDelivery'))) return;
       result = await api(action, Object.assign({}, payload, { confirmDuplicate: true }));
     }
     if (result.requiresConfirmation && result.confirmCode === 'PRICE_JUMP') {
-      if (!confirm(t('priceJumpWarn', {
+      if (!await zxConfirm(t('priceJumpWarn', {
         price: fmt(payload.price, 1), latest: fmt(result.latestPrice, 1)
       }))) return;
       result = await api(action,
@@ -10707,7 +11003,7 @@ async function doSaveSale() {
   try {
     let result = await api('saveSale', payload);
     if (result.requiresConfirmation) {
-      if (!confirm(t('confirmNoPrice'))) return;
+      if (!await zxConfirm(t('confirmNoPrice'))) return;
       result = await api('saveSale', Object.assign({}, payload, { confirmNoPrice: true }));
     }
     clearClientId('saveSale', payload);
@@ -11475,7 +11771,7 @@ function renderEggDeposit() {
       showBanner('error', t('errCorrectionReasonRequired'));
       $('depositAdjustReason').focus(); return;
     }
-    if (!confirm(t('depositAdjust') + ' ' +
+    if (!await zxConfirm(t('depositAdjust') + ' ' +
         (depositCustomer ? dispVal(depositCustomer) + ' ' : '') +
         (amount < 0 ? '-$' : '+$') + fmt(Math.abs(amount)) +
         '\n' + reason)) return;
@@ -11546,7 +11842,7 @@ function renderEggDeposit() {
     }
     const fromLabel = dispVal(depositCustomer);
     const toLabel = dispVal(toCustomer);
-    if (!confirm(t('confirmDepositTransfer', { from: fromLabel,
+    if (!await zxConfirm(t('confirmDepositTransfer', { from: fromLabel,
         to: toLabel, amount: fmt(amount) }) + '\n' + reason)) return;
     depositSaving = true;
     setBtnBusy(transferBtn, true, 'processing');
@@ -11719,8 +12015,8 @@ function renderEggDeposit() {
     // 預存支票到期日為過去日期時確認提示（與雜項支票一致：
     // 不擋下補登已到期支票，主要防年份打錯）
     for (const c of rawChecks) {
-      if (!confirmPastCheckDue(c.due,
-          salesStatsData && salesStatsData.serverDate)) {
+      if (!(await confirmPastCheckDue(c.due,
+          salesStatsData && salesStatsData.serverDate))) {
         c.dueEl.focus();
         return;
       }
@@ -12005,7 +12301,7 @@ document.addEventListener('change', async e => {
   const ws = sel.dataset.settleStatus;
   const prevStatus = sel.dataset.prevStatus || sel.value;
   if (sel.value === prevStatus) return;
-  if (!confirm(t('confirmCollectStatus',
+  if (!await zxConfirm(t('confirmCollectStatus',
       { status: dispVal(sel.value) }))) {
     sel.value = prevStatus;
     return;
@@ -12048,7 +12344,7 @@ document.addEventListener('change', async e => {
   if (sel.value === prevStatus) return;
   let reason = '';
   if (sel.value === 'bounced') {
-    reason = prompt(t('checkBounceReason'), '');
+    reason = await zxPrompt(t('checkBounceReason'), '');
     if (!reason || !reason.trim()) {
       sel.value = prevStatus;
       if (reason !== null) {
@@ -12060,7 +12356,7 @@ document.addEventListener('change', async e => {
   }
   const statusLabel = sel.value === 'cleared' ? t('checkCleared')
     : sel.value === 'bounced' ? t('checkBounced') : t('checkPending');
-  if (!confirm(t('confirmCheckStatus',
+  if (!await zxConfirm(t('confirmCheckStatus',
       { no: sel.dataset.checkNo || '', status: statusLabel }))) {
     sel.value = prevStatus;
     return;
@@ -12128,7 +12424,7 @@ document.addEventListener('click', async e => {
     showBanner('error', t('errCorrectionReasonRequired'));
     form.querySelector('[data-cc-reason]').focus(); return;
   }
-  if (!confirm(t('correctCheck') + ' ' + number + '\n' +
+  if (!await zxConfirm(t('correctCheck') + ' ' + number + '\n' +
       due.replace(/-/g, '/') + ' $' + fmt(amount) + '\n' + reason)) return;
   saveBtn.disabled = true;
   try {
@@ -12166,14 +12462,14 @@ document.addEventListener('click', async e => {
     if (!requireAdmin()) return;
     const vws = voidBtn.dataset.voidSettle;
     const vrange = { start: vws, end: shiftDate(vws, 6) };
-    const reason = prompt(t('voidSettlementReason'), '');
+    const reason = await zxPrompt(t('voidSettlementReason'), '');
     if (!reason || !reason.trim()) {
       if (reason !== null) {
         showBanner('error', t('errCorrectionReasonRequired'));
       }
       return;
     }
-    if (!confirm(t('confirmVoidSettlement',
+    if (!await zxConfirm(t('confirmVoidSettlement',
         { start: vrange.start, end: vrange.end }))) return;
     const payload = { weekStart: vws,
       correctionReason: reason.trim().slice(0, 500),
@@ -12224,7 +12520,7 @@ document.addEventListener('click', async e => {
     return;
   }
   // 封存不可逆且自動扣抵預存：存檔前二次確認（含週次與應收金額）
-  if (!confirm(t('confirmSettleSave', {
+  if (!await zxConfirm(t('confirmSettleSave', {
     start: range.start, end: range.end, amount: fmt(st.amount)
   }) + (settleCust ? '\n' + t('customer') + '：' +
     dispVal(settleCust) : ''))) return;
@@ -12559,11 +12855,11 @@ async function doSaveFeed() {
   try {
     let result = await api('saveFeed', payload);
     if (result.requiresConfirmation && result.confirmCode === 'DUPLICATE_DELIVERY_NO') {
-      if (!confirm(t('confirmDuplicateDelivery'))) return;
+      if (!await zxConfirm(t('confirmDuplicateDelivery'))) return;
       result = await api('saveFeed', Object.assign({}, payload, { confirmDuplicate: true }));
     }
     if (result.requiresConfirmation && result.confirmCode === 'FEED_PRICE_JUMP') {
-      if (!confirm(t('confirmPriceJump'))) return;
+      if (!await zxConfirm(t('confirmPriceJump'))) return;
       result = await api('saveFeed', Object.assign({}, payload,
         { confirmDuplicate: true, confirmPriceJump: true }));
     }
@@ -13118,8 +13414,8 @@ function bindFeedMonthPayments() {
         return;
       }
       if (method === '支票' &&
-          !confirmPastCheckDue(checkDue.replace(/-/g, '/'),
-            feedStatsData && feedStatsData.serverDate)) return;
+          !(await confirmPastCheckDue(checkDue.replace(/-/g, '/'),
+            feedStatsData && feedStatsData.serverDate))) return;
       btn.disabled = true;
       try {
         await api('saveFeedMonthPayment', {
@@ -13214,10 +13510,10 @@ function miscCheckMissing() {
 }
 // 支票到期日為過去日期時確認提示（不擋下：補登已到期支票屬合理情境，
 // 主要防年份打錯）；以伺服器日期為準，缺漏時退回本機日期
-function confirmPastCheckDue(dueDate, serverDate) {
+async function confirmPastCheckDue(dueDate, serverDate) {
   if (!dueDate) return true;
   if (dueDate >= safeDateStr(serverDate || '')) return true;
-  return confirm(t('confirmCheckDuePast', { date: dueDate }));
+  return await zxConfirm(t('confirmCheckDuePast', { date: dueDate }));
 }
 function resetMiscCheck() {
   if ($('expenseCheckNo')) $('expenseCheckNo').value = '';
@@ -13357,8 +13653,8 @@ async function doSaveExpense() {
   const checkErr = miscCheckMissing();
   if (checkErr) { showBanner('error', checkErr); return; }
   const miscCheck = miscCheckPayload();
-  if (miscCheck && !confirmPastCheckDue(miscCheck.dueDate,
-      expenseContext && expenseContext.serverDate)) return;
+  if (miscCheck && !(await confirmPastCheckDue(miscCheck.dueDate,
+      expenseContext && expenseContext.serverDate))) return;
   const payload = {
     date: $('expenseDate').value.replace(/-/g, '/'),
     category: $('expenseCategory').value,
@@ -13741,8 +14037,8 @@ async function doSaveIncome() {
   const checkErr = miscCheckMissing();
   if (checkErr) { showBanner('error', checkErr); return; }
   const miscCheck = miscCheckPayload();
-  if (miscCheck && !confirmPastCheckDue(miscCheck.dueDate,
-      incomeContext && incomeContext.serverDate)) return;
+  if (miscCheck && !(await confirmPastCheckDue(miscCheck.dueDate,
+      incomeContext && incomeContext.serverDate))) return;
   const payload = {
     date: $('expenseDate').value.replace(/-/g, '/'),
     category: $('expenseCategory').value,
@@ -14637,7 +14933,7 @@ async function deleteAccount(id, isReject, btn) {
   if (!requireAdmin()) return;
   if (btn && btn.disabled) return;
   const a = settingsAccounts.find(x => x.id === id);
-  if (!confirm(t('confirmDeleteAccount', {
+  if (!await zxConfirm(t('confirmDeleteAccount', {
       action: t(isReject ? 'rejectApply' : 'deleteAccount'),
       name: a ? a.operatorName + ' (' + a.username + ')' : ''
     }))) return;
@@ -15166,7 +15462,7 @@ async function saveDiscount() {
     ['discPriceCut', 'discPriceCut'], ['discFreeze', 'discFreeze'],
     ['discSpecialRate', 'discSpecialRate'],
     ['discProject', 'discProject'], ['discTail', 'discTail']])) return;
-  if (!confirm(t('confirmSaveDiscount',
+  if (!await zxConfirm(t('confirmSaveDiscount',
       { month: month, vendor: $('discountVendor').value }))) return;
   setBtnBusy($('saveDiscountBtn'), true);
   try {
@@ -15210,6 +15506,24 @@ function applyParamsData(data) {
   }
   weatherParams = loadedWeather;
   fillWeatherParamsForm(weatherParams);
+  renderWeatherAutoLog(data.weatherAutoLog);
+}
+// v373 中2：顯示系統自動天氣登錄最近一次紀錄（操作者「系統」）；
+// 尚未首次觸發時明示，不假造已登錄
+let weatherAutoLogData = undefined;
+function renderWeatherAutoLog(info) {
+  if (info !== undefined) weatherAutoLogData = info;
+  const el = $('weatherAutoLogStatus');
+  if (!el) return;
+  const d = weatherAutoLogData;
+  if (!d || !d.at) {
+    el.textContent = t('weatherAutoLogNone');
+    return;
+  }
+  const when = fmtTaipei(new Date(d.at));
+  el.textContent = t('weatherAutoLogLast', { time: when }) +
+    (d.summary ? '\n' + d.summary : '');
+  el.style.whiteSpace = 'pre-wrap';
 }
 
 
@@ -15353,7 +15667,7 @@ async function saveOpsParams() {
     $('paramBrokenDeduction').focus();
     return;
   }
-  if (!confirm(t('confirmSaveOpsParams', { v: val }))) return;
+  if (!await zxConfirm(t('confirmSaveOpsParams', { v: val }))) return;
   paramsSaving = true;
   setBtnBusy($('saveOpsParamsBtn'), true);
   try {
@@ -15374,7 +15688,7 @@ async function saveWeatherParams() {
   if (!requireAdmin() || paramsSaving) return;
   const weather = readWeatherParamsForm();
   if (!weather) return;
-  if (!confirm(t('confirmSaveWeatherParams'))) return;
+  if (!await zxConfirm(t('confirmSaveWeatherParams'))) return;
   paramsSaving = true;
   setBtnBusy($('saveParamsBtn'), true);
   try {
@@ -15419,6 +15733,7 @@ function refreshSettingsLabels() {
   if (settingsAccounts) renderAccounts();
   if (usageCacheData) renderUsage(usageCacheData);
   if (reminderSettingsData) renderReminderSettings();
+  renderWeatherAutoLog();
   renderReminderBanner();
   if (wxLocationsDraft) { wxSyncDraftFromDom(); renderWxLocations(); }
   if (editingAccount) {
@@ -15527,7 +15842,17 @@ function reminderSlots(config) {
       slots.push({ time: time, seq: seq, minute: minute });
     }
   });
-  return slots.sort((a, b) => a.minute - b.minute || a.seq - b.seq);
+  slots.sort((a, b) => a.minute - b.minute ||
+    (a.time < b.time ? -1 : a.time > b.time ? 1 : 0) ||
+    a.seq - b.seq);
+  // v373 中4：同分鐘去重（多組時間重疊只提醒一次），
+  // 與後端 reminderSlotsForDay 同口徑；前景 due 取最近槽位
+  const seen = new Set();
+  return slots.filter(slot => {
+    if (seen.has(slot.minute)) return false;
+    seen.add(slot.minute);
+    return true;
+  });
 }
 function reminderDueSlot() {
   if (!reminderStatus || !reminderStatus.designated ||
@@ -16382,9 +16707,88 @@ function reminderTimeRow(time) {
     '<button type="button" class="secondary reminder-time-remove">' +
     escapeHtml(t('reminderRemoveTime')) + '</button></div>';
 }
+// v373 中3：已儲存狀態明顯顯示（收合也看得到）；只依已儲存
+// 設定，未儲存的勾選不冒充已生效。開啟指引一併顯示。
+function renderReminderCardState() {
+  const el = $('reminderCardState');
+  const guide = $('reminderEnableGuide');
+  if (!el) return;
+  const cfg = reminderSettingsData && reminderSettingsData.config;
+  if (!cfg) { el.textContent = ''; return; }
+  el.textContent = t(cfg.enabled
+    ? 'reminderStateOn' : 'reminderStateOff');
+  el.style.color = cfg.enabled ? 'var(--ok,#1c6b34)' : 'var(--bad,#b3261e)';
+  if (guide) guide.textContent = cfg.enabled
+    ? '' : t('reminderEnableGuide');
+}
+// v373 低6：count 跨午夜截斷、duration 間隔>持續只 1 次、
+// 多組時間重疊同分鐘——設定當下即警告（六語），邏輯不跨日誤觸
+function updateReminderModeWarn() {
+  const el = $('reminderModeWarn');
+  if (!el) return;
+  const mode = (document.querySelector(
+    'input[name="reminderMode"]:checked') || {}).value || 'continuous';
+  const interval = Number($('reminderInterval').value) || 0;
+  const duration = Number($('reminderDuration').value) || 0;
+  const count = Number($('reminderCount').value) || 0;
+  const times = Array.from(
+    document.querySelectorAll('.reminder-time-input'))
+    .map(i => i.value.trim()).filter(v =>
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(v));
+  const warns = [];
+  if (mode === 'count' && interval > 0 && count > 1) {
+    times.forEach(time => {
+      const start = Number(time.slice(0, 2)) * 60 +
+        Number(time.slice(3, 5));
+      const last = start + (count - 1) * interval;
+      if (last > 1439) {
+        const kept = Math.floor((1439 - start) / interval) + 1;
+        warns.push(t('reminderWarnCountMidnight',
+          { time: time, n: count, kept: kept }));
+      }
+    });
+  }
+  if (mode === 'duration' && interval > 0 && duration > 0 &&
+      interval > duration) {
+    warns.push(t('reminderWarnDurationOnce',
+      { interval: interval, duration: duration }));
+  }
+  if (interval > 0 && times.length > 1) {
+    const cfg = { times: times, mode: mode,
+      intervalMinutes: interval, durationMinutes: duration,
+      count: count };
+    const rawCount = (() => {
+      let n = 0;
+      times.forEach(time => {
+        const start = Number(time.slice(0, 2)) * 60 +
+          Number(time.slice(3, 5));
+        let c;
+        if (mode === 'count') c = count;
+        else if (mode === 'duration') {
+          c = Math.floor(duration / interval) + 1;
+        } else c = Math.floor((1439 - start) / interval) + 1;
+        for (let seq = 0; seq < c; seq++) {
+          const minute = start + seq * interval;
+          if (minute > 1439) break;
+          if (mode === 'duration' &&
+              minute > start + duration) break;
+          n++;
+        }
+      });
+      return n;
+    })();
+    if (reminderSlots(cfg).length < rawCount) {
+      warns.push(t('reminderWarnOverlap'));
+    }
+  }
+  el.textContent = warns.join('\n');
+  el.style.whiteSpace = 'pre-wrap';
+  el.classList.toggle('hidden', !warns.length);
+}
 function renderReminderSettings() {
   if (!reminderSettingsData) return;
   const cfg = reminderSettingsData.config;
+  renderReminderCardState();
   $('reminderEnabled').checked = !!cfg.enabled;
   $('reminderTimesList').innerHTML =
     cfg.times.map(reminderTimeRow).join('');
@@ -16403,6 +16807,7 @@ function renderReminderSettings() {
   $('reminderDuration').value = cfg.durationMinutes;
   $('reminderCount').value = cfg.count;
   toggleReminderModeFields();
+  updateReminderModeWarn();
   const selected = new Set(cfg.userIds || []);
   $('reminderUsersList').innerHTML =
     (reminderSettingsData.accounts || []).map(a =>
@@ -16423,6 +16828,7 @@ function toggleReminderModeFields() {
     'input[name="reminderMode"]:checked') || {}).value || 'continuous';
   $('reminderDurationWrap').classList.toggle('hidden', mode !== 'duration');
   $('reminderCountWrap').classList.toggle('hidden', mode !== 'count');
+  updateReminderModeWarn();
 }
 async function loadReminderSettings(force) {
   if (userRole !== 'admin') return;
@@ -16571,7 +16977,7 @@ async function reminderMusicPreview() {
 async function reminderMusicUpload() {
   if (!requireAdmin() || reminderMusicBusy ||
       !reminderMusicPendingFile) return;
-  if (!confirm(t('reminderMusicConfirmUpload',
+  if (!await zxConfirm(t('reminderMusicConfirmUpload',
       { name: reminderMusicPendingFile.name }))) return;
   reminderMusicBusy = true;
   renderReminderMusicCurrent();
@@ -16605,7 +17011,9 @@ async function reminderMusicUpload() {
     reminderMusicPendingUrl = '';
     const input = $('reminderMusicFile');
     if (input) input.value = '';
-    showBanner('ok', t('reminderMusicUploaded'));
+    showBanner(data.deleteQueued ? 'error' : 'ok',
+      data.deleteQueued ? t('musicDeleteQueued')
+        : t('reminderMusicUploaded'));
     invalidateSettingsCache('auditLogs');
     await loadReminderSettings(true);
     checkReminderStatus();
@@ -16619,17 +17027,19 @@ async function reminderMusicUpload() {
 }
 async function reminderMusicReset() {
   if (!requireAdmin() || reminderMusicBusy) return;
-  if (!confirm(t('reminderMusicConfirmReset'))) return;
+  if (!await zxConfirm(t('reminderMusicConfirmReset'))) return;
   reminderMusicBusy = true;
   renderReminderMusicCurrent();
   try {
-    await api('resetReminderMusic', {});
+    const resetRes = await api('resetReminderMusic', {});
     reminderStopSound();
     if (reminderMusicCache.url) {
       URL.revokeObjectURL(reminderMusicCache.url);
     }
     reminderMusicCache = { id: '', url: '', promise: null };
-    showBanner('ok', t('reminderMusicResetDone'));
+    showBanner(resetRes && resetRes.deleteQueued ? 'error' : 'ok',
+      resetRes && resetRes.deleteQueued ? t('musicDeleteQueued')
+        : t('reminderMusicResetDone'));
     invalidateSettingsCache('auditLogs');
     await loadReminderSettings(true);
     checkReminderStatus();
@@ -16643,7 +17053,7 @@ async function saveReminderSettings() {
   if (!requireAdmin() || reminderSaving) return;
   const config = readReminderForm();
   if (!config) return;
-  if (!confirm(t('confirmSaveReminder'))) return;
+  if (!await zxConfirm(t('confirmSaveReminder'))) return;
   reminderSaving = true;
   setBtnBusy($('saveReminderBtn'), true);
   try {
@@ -18943,14 +19353,17 @@ function renderDocPanel() {
         delBtn.className = 'doc-danger';
         delBtn.textContent = t('delete');
         delBtn.addEventListener('click', async () => {
-          const reason = prompt(t('docDeleteReason'), '');
+          const reason = await zxPrompt(t('docDeleteReason'), '');
           if (reason === null) return;
           delBtn.disabled = true;
           try {
-            await api('deleteDocument',
+            const delRes = await api('deleteDocument',
               { id: doc.id, reason: reason.trim().slice(0, 500) },
               { noQueue: true });
-            showBanner('ok', t('docDeleted'));
+            showBanner(delRes && delRes.deleteQueued
+              ? 'error' : 'ok',
+              delRes && delRes.deleteQueued
+                ? t('docDeleteQueued') : t('docDeleted'));
             await docPanelReload();
           } catch (err) {
             delBtn.disabled = false;
@@ -19270,7 +19683,13 @@ $('reminderAddTimeBtn').addEventListener('click', () => {
   const list = $('reminderTimesList');
   if (list.querySelectorAll('.reminder-time-input').length >= 10) return;
   list.insertAdjacentHTML('beforeend', reminderTimeRow('19:00'));
+  updateReminderModeWarn();
 });
+['reminderInterval', 'reminderDuration', 'reminderCount']
+  .forEach(id => $(id).addEventListener('input',
+    updateReminderModeWarn));
+$('reminderTimesList').addEventListener('input',
+  updateReminderModeWarn);
 $('reminderTimesList').addEventListener('click', e => {
   const btn = e.target.closest('.reminder-time-remove');
   if (!btn) return;
@@ -19278,6 +19697,7 @@ $('reminderTimesList').addEventListener('click', e => {
     .querySelectorAll('.reminder-time-row');
   if (rows.length <= 1) { showBanner('error', t('reminderErrTime')); return; }
   btn.closest('.reminder-time-row').remove();
+  updateReminderModeWarn();
 });
 document.querySelectorAll('input[name="reminderMode"]').forEach(r => {
   r.addEventListener('change', toggleReminderModeFields);
@@ -20066,7 +20486,7 @@ function renderHR() {
         ? (att.hours >= 6 ? emp.daily : emp.daily / 2)
         : emp.payType === '時薪' ? Math.round(emp.hourly * att.hours)
         : emp.payType === '計件' ? Math.round(emp.pieceRate * att.boxes) : 0;
-      const amt = prompt(t('hrDailyAmountPrompt'), auto);
+      const amt = await zxPrompt(t('hrDailyAmountPrompt'), auto);
       if (amt === null) return;
       if (!isFinite(Number(amt)) || Number(amt) < 0) {
         showToast(t('negativeNumber',
@@ -20095,7 +20515,7 @@ function renderHR() {
   $('hrAttendanceList').querySelectorAll('[data-attdel]').forEach(btn => {
     btn.onclick = async () => {
       if (btn.disabled) return;
-      if (!confirm(t('hrConfirmDeleteAtt'))) return;
+      if (!await zxConfirm(t('hrConfirmDeleteAtt'))) return;
       setBtnBusy(btn, true, 'processing');
       try {
         hrData = hrNormalize(await api('deleteAttendance',
@@ -20385,7 +20805,7 @@ function renderPayroll() {
       showBanner('error', t('noPermissionPage'));
       return;
     }
-    if (!confirm(t('hrConfirmPayroll', { month: month }))) return;
+    if (!await zxConfirm(t('hrConfirmPayroll', { month: month }))) return;
     payrollSaving = true;
     setBtnBusy(btn, true, 'processing');
     try {
@@ -20759,13 +21179,36 @@ function rptPrintDocHtml(type) {
     '<div class="rpt-doc-foot">' + escapeHtml(t(def.noteKey)) + '</div></div>';
   return { def: def, built: built, html: html, title: t(def.titleKey) };
 }
+let printCleanupTimer = null;
 function printReport(type) {
   const doc = rptPrintDocHtml(type);
   if (!doc) return;
   $('reportPrintArea').innerHTML = doc.html;
   document.body.classList.add('printing-report');
+  // v373 中6：afterprint 才還原（慢手機列印預覽開啟較久也不
+  // 會印出整個 App）；定時器只作保險上限，beforeprint 取消
+  // 保險，避免列印中途還原。
+  const cleanup = () => {
+    document.body.classList.remove('printing-report');
+    window.removeEventListener('afterprint', cleanup);
+    window.removeEventListener('beforeprint', onBeforePrint);
+    if (printCleanupTimer) {
+      clearTimeout(printCleanupTimer);
+      printCleanupTimer = null;
+    }
+  };
+  const onBeforePrint = () => {
+    document.body.classList.add('printing-report');
+    if (printCleanupTimer) {
+      clearTimeout(printCleanupTimer);
+      printCleanupTimer = null;
+    }
+  };
+  window.addEventListener('afterprint', cleanup);
+  window.addEventListener('beforeprint', onBeforePrint);
+  if (printCleanupTimer) clearTimeout(printCleanupTimer);
+  printCleanupTimer = setTimeout(cleanup, 120000);
   window.print();
-  setTimeout(() => document.body.classList.remove('printing-report'), 500);
 }
 // ---- 系統內列印預覽（v361）----
 // Android 系統列印預覽由系統控制、網頁無法改其縮放手勢；此預覽在
@@ -21131,7 +21574,9 @@ function rptTable(headers, rows, total) {
   const hs = headers.map(h => typeof h === 'string' ? { label: h } : h);
   const cell = (c, i) => '<td class="' +
     [hs[i] && hs[i].num ? 'num' : '', hs[i] && hs[i].nowrap ? 'nowrap' : '']
-      .filter(Boolean).join(' ') + '">' + escapeHtml(String(c)) + '</td>';
+      .filter(Boolean).join(' ') + '" data-label="' +
+    escapeHtml(hs[i] ? hs[i].label : '') + '">' +
+    escapeHtml(String(c)) + '</td>';
   return '<div class="rpt-table-wrap"><table class="rpt-table"><thead><tr>' +
     hs.map(h => '<th' + (h.num ? ' class="num"' : '') + '>' +
       escapeHtml(h.label) + '</th>').join('') + '</tr></thead><tbody>' +
@@ -21236,6 +21681,19 @@ function wxaCorrLabel(r) {
   return strength + ' (r=' + fmt(r, 2) + ')';
 }
 function wxaTable(headers, rowsHtml, totalHtml) {
+  // v373 低3：手機卡片化需要每格標籤，依表頭順序注入
+  const labelRows = html => String(html || '').replace(
+    /<tr([^>]*)>([\s\S]*?)<\/tr>/g, (m, attrs, inner) => {
+      let i = 0;
+      const cells = inner.replace(/<td([^>]*)>/g, (cm, cattrs) => {
+        const label = headers[i++] || '';
+        return '<td' + cattrs + ' data-label="' +
+          escapeHtml(label) + '">';
+      });
+      return '<tr' + attrs + '>' + cells + '</tr>';
+    });
+  rowsHtml = labelRows(rowsHtml);
+  totalHtml = labelRows(totalHtml);
   return '<div class="rpt-table-wrap"><table class="rpt-table"><thead><tr>' +
     headers.map((h, i) => '<th' + (i ? ' class="num"' : '') + '>' +
       escapeHtml(h) + '</th>').join('') + '</tr></thead><tbody>' + rowsHtml +
@@ -21285,10 +21743,10 @@ function wxaChart(series, metric) {
     const mv = mMax - g * (mMax - mMin) / 4;
     grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) +
       '" y2="' + y + '" stroke="currentColor" opacity="0.14"/>' +
-      '<text x="' + (padL - 6) + '" y="' + (y + 5) + '" font-size="13" ' +
+      '<text x="' + (padL - 6) + '" y="' + (y + 5) + '" font-size="15" ' +
       'text-anchor="end" fill="currentColor" opacity="0.75">' +
       fmt(rv, 0) + '</text>' +
-      '<text x="' + (w - padR + 6) + '" y="' + (y + 5) + '" font-size="13" ' +
+      '<text x="' + (w - padR + 6) + '" y="' + (y + 5) + '" font-size="15" ' +
       'fill="currentColor" opacity="0.75">' + fmt(mv, 0) + '</text>';
   }
   const lineFor = (get, yFn, color, dash) => {
@@ -21315,9 +21773,9 @@ function wxaChart(series, metric) {
   return '<div class="rpt-chart"><div class="rpt-chart-legend">' + legend +
     '</div><svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' +
     escapeHtml(t('wxaTrend')) + '">' + grid + paths +
-    '<text x="' + padL + '" y="' + (h - 8) + '" font-size="13" ' +
+    '<text x="' + padL + '" y="' + (h - 8) + '" font-size="15" ' +
     'fill="currentColor" opacity="0.75">' + escapeHtml(pts[0].date) +
-    '</text><text x="' + (w - padR) + '" y="' + (h - 8) + '" font-size="13" ' +
+    '</text><text x="' + (w - padR) + '" y="' + (h - 8) + '" font-size="15" ' +
     'text-anchor="end" fill="currentColor" opacity="0.75">' +
     escapeHtml(pts[pts.length - 1].date) + '</text></svg></div>';
 }
@@ -21756,9 +22214,9 @@ function rptEggChart(daily) {
     ' ' + fmt(maxBox) + '</text><text x="' + (w - pad) + '" y="18" font-size="15" ' +
     'text-anchor="end" fill="currentColor" opacity="0.8">' + escapeHtml(t('eggRate')) + ' ' +
     fmt(maxRate) + '%</text>' +
-    '<text x="' + pad + '" y="' + (h - 6) + '" font-size="13" fill="currentColor" opacity="0.75">' +
+    '<text x="' + pad + '" y="' + (h - 6) + '" font-size="15" fill="currentColor" opacity="0.75">' +
     escapeHtml(daily[0].date) + '</text>' +
-    '<text x="' + (w - pad) + '" y="' + (h - 6) + '" font-size="13" text-anchor="end" fill="currentColor" opacity="0.75">' +
+    '<text x="' + (w - pad) + '" y="' + (h - 6) + '" font-size="15" text-anchor="end" fill="currentColor" opacity="0.75">' +
     escapeHtml(daily[daily.length - 1].date) + '</text></svg></div>';
 }
 function buildSales(v, show) {
@@ -22135,6 +22593,17 @@ initApp();
   </div>
   <div class="rpt-pv-viewport" id="rptPvViewport">
     <div class="rpt-pv-pages" id="rptPvPages"></div>
+  </div>
+</div>
+<div id="zxDialog" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="zxDialogTitle">
+  <div class="zx-dialog-box">
+    <div class="zx-dialog-title" id="zxDialogTitle"></div>
+    <div class="zx-dialog-msg" id="zxDialogMsg"></div>
+    <input class="zx-dialog-input hidden" id="zxDialogInput" type="text" />
+    <div class="zx-dialog-actions">
+      <button type="button" class="secondary" id="zxDialogCancel"></button>
+      <button type="button" class="primary" id="zxDialogOk"></button>
+    </div>
   </div>
 </div>
 <div id="reportPrintArea" aria-hidden="true"></div>
