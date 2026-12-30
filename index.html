@@ -252,6 +252,8 @@
   .reminder-line.warn { color: #b91c1c; font-weight: 800; font-size: 18px; }
   .reminder-banner button.stop-btn { background: transparent; color: #fff;
     border: 2px solid #fff; }
+  .reminder-banner button.play-btn { min-height: 66px; font-size: 22px;
+    font-weight: 800; background: #facc15; color: #7f1d1d; }
   .reminder-volume-row { display: flex; align-items: center; gap: 12px;
     margin: 6px 0 8px; }
   .reminder-volume-row input[type="range"] { flex: 1; min-height: 52px;
@@ -1491,6 +1493,8 @@
   <div id="reminderBanner" class="reminder-banner hidden" role="alert">
     <div class="rb-title" data-i18n="reminderBannerTitle">今日產蛋填報尚未完成</div>
     <div class="rb-body" data-i18n="reminderBannerBody">請點下方按鈕前往填報，填完後提醒會自動停止</div>
+    <div class="rb-body hidden" id="reminderPlayHint" data-i18n="reminderPlayMusicHint">手機擋下自動播放，請點下方大按鈕播放提示音樂</div>
+    <button type="button" class="play-btn hidden" id="reminderPlayMusicBtn" data-i18n="reminderPlayMusic">播放提示音樂</button>
     <button type="button" id="reminderGoReportBtn" data-i18n="reminderGoReport">前往填報</button>
     <button type="button" class="stop-btn" id="reminderStopSoundBtn" data-i18n="reminderStopSound">停止聲音／震動</button>
   </div>
@@ -2673,6 +2677,14 @@
           <div class="reminder-line" data-i18n="reminderStepAllow">步驟 1：按下方「啟用通知／聲音」，並允許通知</div>
           <div class="reminder-line" data-i18n="reminderStepAndroid">步驟 2：Android 請把通知音量調高，並關閉勿擾／靜音</div>
           <div class="reminder-line" data-i18n="reminderStepClosed">系統關閉時靠手機推播通知聲提醒，不能播放系統內的自訂提示音</div>
+          <div class="reminder-line warn" data-i18n="reminderGuideTitle">手機通知聲音檢查（系統關閉時沒聲音，請逐項檢查）</div>
+          <div class="reminder-line" data-i18n="reminderGuidePath">路徑：手機設定 → 應用程式 → Chrome（或已安裝的本系統 App）→ 通知</div>
+          <div class="reminder-line" data-i18n="reminderGuideSound">通知要允許，通知聲音不要選靜音／無</div>
+          <div class="reminder-line" data-i18n="reminderGuideImportance">重要性選「高」，並允許聲音與震動</div>
+          <div class="reminder-line" data-i18n="reminderGuideVolume">通知音量調高，不要只調媒體音量</div>
+          <div class="reminder-line" data-i18n="reminderGuideDnd">勿擾／靜音模式關閉</div>
+          <div class="reminder-line" data-i18n="reminderGuideBattery">電池最佳化：把 Chrome／本系統 App 設為不限制</div>
+          <div class="reminder-line" data-i18n="reminderGuideClosed">系統關閉時只能播手機通知聲，不能播自選音樂；點推播打開程式後才播自選音樂</div>
           <div class="reminder-line" data-i18n="reminderSoundHint">提示聲音需先按「啟用通知／聲音」授權</div>
           <div class="reminder-line" data-i18n="reminderIosHint">iPhone 需先把本系統加入主畫面，再從主畫面開啟啟用通知</div>
           <div class="reminder-line" data-i18n="reminderVolume">提示音量（這支手機）</div>
@@ -2792,8 +2804,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v369';
-const EXPECTED_API_BUILD = '2026-12-30-worker-v79-reminder-music-full';
+const APP_VERSION = 'v370';
+const EXPECTED_API_BUILD = '2026-12-30-worker-v80-push-sound-open-music';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -15359,6 +15371,22 @@ let reminderMusicPendingUrl = '';
 let reminderMusicCache = { id: '', url: '', promise: null };
 let reminderMusicAudio = null;
 let reminderMusicBusy = false;
+// v370：自動播放被擋/聲音未授權時待播放的槽位（顯示大按鈕）；
+// 點推播開啟（網址 reminder=push 或 SW 訊息）待自動播放旗標。
+let reminderPendingPlaySlot = '';
+let reminderPushOpenPending = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('reminder') === 'push') {
+      q.delete('reminder');
+      const rest = q.toString();
+      history.replaceState(null, '', location.pathname +
+        (rest ? '?' + rest : '') + location.hash);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+})();
 const REMINDER_MUSIC_MAX_BYTES = 10 * 1024 * 1024;
 const REMINDER_MUSIC_EXTS = ['mp3', 'm4a', 'aac', 'ogg', 'wav'];
 
@@ -15695,46 +15723,102 @@ async function reminderPlaySound(rounds, withVibrate) {
     return true;
   } catch (e) { return false; }
 }
-function reminderAlert(slotKey) {
-  // 程式開啟提醒依已儲存的提醒方式：vibrate 只震動（即使
-  // 聲音已授權也不播音）；sound 只播音（未授權時不以震動
-  // 代替，橫幅與推播仍提醒）；both 播音+震動，未授權或
-  // 播音失敗時退回震動。
+function reminderSlotKeyOf(slot) {
+  return reminderTaipeiNow().date + '|' + slot.time + '#' + slot.seq;
+}
+function reminderAlert(slotKey, force) {
+  // 程式開啟提醒依已儲存的提醒方式：vibrate 只震動；sound/both
+  // 播自選音樂（依播放方式，full 播完整首）或預設提示音。
+  // v370：聲音未授權或自動播放被瀏覽器擋下（點推播開啟的
+  // 手勢不會傳遞到頁面）時，不再靜默放棄——顯示大按鈕
+  // 「播放提示音樂」一鍵播放；自動重試上限 3 次後停自動
+  // 重試，但按鈕保留到播放/停止/填完為止。每一新槽位都
+  // 重新提醒（連續提醒每次有音樂）。
   const style = reminderAlertStyleOf(
     reminderStatus && reminderStatus.config);
   if (style === 'vibrate') {
     reminderVibrateOnly(8);
     reminderLastAlertSlot = slotKey;
+    if (reminderPendingPlaySlot === slotKey) {
+      reminderPendingPlaySlot = '';
+    }
+    renderReminderBanner();
     return;
   }
   if (lsGet(reminderSoundKey()) !== '1') {
-    if (style === 'both' && navigator.vibrate) {
+    if (reminderPendingPlaySlot !== slotKey && style === 'both' &&
+        navigator.vibrate) {
       try { navigator.vibrate(REMINDER_VIBRATE_PATTERN); } catch (e) {}
     }
-    reminderLastAlertSlot = slotKey;
+    reminderPendingPlaySlot = slotKey;
+    renderReminderBanner();
     return;
   }
-  // v367：播音成功才標記已響；失敗（ctx 被系統擋下）不標記，
-  // 下一個 30 秒 tick 重試本槽（上限 3 次），不讓槽位靜默失效
-  if (reminderAlertAttempts.slotKey !== slotKey) {
+  if (force || reminderAlertAttempts.slotKey !== slotKey) {
     reminderAlertAttempts = { slotKey: slotKey, count: 0 };
   }
   reminderAlertAttempts.count++;
   const attempts = reminderAlertAttempts.count;
   reminderPlayAlert(8, style).then(ok => {
-    if (ok || attempts >= 3) reminderLastAlertSlot = slotKey;
+    if (ok) {
+      reminderLastAlertSlot = slotKey;
+      if (reminderPendingPlaySlot === slotKey) {
+        reminderPendingPlaySlot = '';
+      }
+    } else {
+      reminderPendingPlaySlot = slotKey;
+      if (attempts >= 3) reminderLastAlertSlot = slotKey;
+    }
+    renderReminderBanner();
   }).catch(() => {
+    reminderPendingPlaySlot = slotKey;
     if (attempts >= 3) reminderLastAlertSlot = slotKey;
+    renderReminderBanner();
   });
+}
+// 大按鈕一鍵播放（使用者手勢內授權聲音，播完整首/依播放方式）
+async function reminderPlayPending() {
+  const slotKey = reminderPendingPlaySlot;
+  lsSet(reminderSoundKey(), '1');
+  reminderAuthorizeSound();
+  const style = reminderAlertStyleOf(
+    reminderStatus && reminderStatus.config);
+  const ok = await reminderPlayAlert(8,
+    style === 'vibrate' ? 'both' : style);
+  if (ok) {
+    if (slotKey) reminderLastAlertSlot = slotKey;
+    reminderPendingPlaySlot = '';
+  }
+  renderReminderBanner();
+  updateReminderDeviceStatus();
+}
+// 停止並解除本槽待播放（按停止/前往填報時不再自動重播）
+function reminderStopAndDismiss() {
+  if (reminderPendingPlaySlot) {
+    reminderLastAlertSlot = reminderPendingPlaySlot;
+    reminderPendingPlaySlot = '';
+  }
+  reminderStopSound();
+  renderReminderBanner();
 }
 function renderReminderBanner() {
   const banner = $('reminderBanner');
   const subBanner = $('reminderSubscribeBanner');
   if (!banner || !subBanner) return;
   const slot = token ? reminderDueSlot() : null;
-  if (slot) {
+  const pushPending = reminderPendingPlaySlot.indexOf('push|') === 0 &&
+    token && reminderStatus && reminderStatus.designated &&
+    reminderStatus.enabled && !reminderStatus.filled;
+  if (slot || pushPending) {
     banner.classList.remove('hidden');
     subBanner.classList.add('hidden');
+    const showPlay = !!reminderPendingPlaySlot &&
+      (pushPending || (slot &&
+        reminderPendingPlaySlot === reminderSlotKeyOf(slot)));
+    const playBtn = $('reminderPlayMusicBtn');
+    const playHint = $('reminderPlayHint');
+    if (playBtn) playBtn.classList.toggle('hidden', !showPlay);
+    if (playHint) playHint.classList.toggle('hidden', !showPlay);
     return;
   }
   banner.classList.add('hidden');
@@ -15751,8 +15835,12 @@ function renderReminderBanner() {
 }
 async function checkReminderStatus() {
   if (!token) { reminderStatus = null; renderReminderBanner(); return; }
+  // v370 修正：data 原宣告在 try 區塊內，區塊外引用會拋
+  // ReferenceError，使預載音樂/橫幅/到期提醒整段中斷
+  // （打開程式沒音樂的主因之一）；改宣告在區塊外。
+  let data = null;
   try {
-    const data = await api('getReminderStatus', {});
+    data = await api('getReminderStatus', {});
     reminderStatus = data;
     reminderStatusAt = Date.now();
     if (data.designated && data.enabled) {
@@ -15760,10 +15848,27 @@ async function checkReminderStatus() {
         await reminderDeviceSubscribed();
     }
   } catch (e) { /* 查詢失敗保留舊狀態，不誤響 */ }
-  if (data.designated && data.filled) reminderStopSound();
+  if (data && data.designated && data.filled) {
+    reminderPendingPlaySlot = '';
+    reminderStopSound();
+  }
   reminderPreloadMusic();
   renderReminderBanner();
   reminderTick();
+  // v370 點推播開啟：未填且為指定人員就立即播放自選音樂
+  // （完整首依播放方式）；已在播放不重播；自動播放被擋時
+  // reminderAlert 會顯示大按鈕。查詢失敗保留旗標下次再試。
+  if (reminderPushOpenPending && data) {
+    reminderPushOpenPending = false;
+    if (data.designated && data.enabled && !data.filled) {
+      const slot = reminderDueSlot();
+      const slotKey = slot ? reminderSlotKeyOf(slot)
+        : 'push|' + Date.now();
+      const playing = !!reminderMusicAudio || !!reminderSoundNodes;
+      if (!playing) reminderAlert(slotKey, true);
+      renderReminderBanner();
+    }
+  }
 }
 async function reminderDeviceSubscribed() {
   try {
@@ -15800,6 +15905,7 @@ function reminderTick() {
 }
 function reminderOnReportFilled() {
   if (reminderStatus) reminderStatus.filled = true;
+  reminderPendingPlaySlot = '';
   reminderStopSound();
   renderReminderBanner();
 }
@@ -18793,10 +18899,13 @@ $('reminderSubscribeDismissBtn').addEventListener('click', () => {
   renderReminderBanner();
 });
 $('reminderGoReportBtn').addEventListener('click', () => {
-  reminderStopSound();
+  reminderStopAndDismiss();
   if (tabAllowed('report')) switchTab('report');
 });
-$('reminderStopSoundBtn').addEventListener('click', reminderStopSound);
+$('reminderPlayMusicBtn').addEventListener('click',
+  reminderPlayPending);
+$('reminderStopSoundBtn').addEventListener('click',
+  reminderStopAndDismiss);
 $('reminderStopSoundBtn2').addEventListener('click', reminderStopSound);
 $('reminderVolumeRange').addEventListener('input', e => {
   const v = Math.min(100, Math.max(0, Number(e.target.value) || 0));
@@ -19147,6 +19256,15 @@ if (window.MutationObserver) {
 }
 // B-M10：初始化包成 initApp()，於檔尾（全部 let/const/function
 // 定義之後）才呼叫，避免初始化同步路徑引用其後宣告造成 TDZ
+// v370：程式已開啟時點推播，SW 傳訊息進來立即查狀態並播放
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data && e.data.type === 'zx-reminder-push') {
+      reminderPushOpenPending = true;
+      if (token) checkReminderStatus();
+    }
+  });
+}
 // 空白頁（v338 教訓）；新增定義一律放在 initApp() 呼叫之前。
 function initApp() {
 syncRoleClass();

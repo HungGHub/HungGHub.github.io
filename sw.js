@@ -1,9 +1,9 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v369，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v370，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v369';
+const CACHE_NAME = 'zx-farm-v370';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -146,11 +146,14 @@ self.addEventListener('fetch', event => {
   })());
 });
 
-// 未填報提醒 Web Push（v364，v365 強提醒）：requireInteraction
-// 保持顯示直到點按、silent:false 明示出聲、長震動 pattern、
-// 同 tag renotify 連送時每次重新提醒；actions 不支援時退回無
-// actions 版本（不讓通知整則失敗）。系統關閉時聲音為手機
-// 推播通知聲（受通知音量/勿擾控制），無法播自訂音樂。
+// 未填報提醒 Web Push（v364，v365 強提醒，v370 推播聲音修正）：
+// requireInteraction 保持顯示直到點按；依 payload alertMode
+// 決定 silent/vibrate（both 聲音+震動 silent:false＋長震動；
+// sound 只有聲音 silent:false 無震動；vibrate 只有震動
+// silent:true＋長震動）。Web Push 無法指定自訂通知聲音檔
+// （Notification sound 選項 Android Chrome 不支援），系統
+// 關閉時的聲音由手機通知頻道/通知設定決定，只能是手機
+// 通知聲，不能播自選音樂；點推播開啟程式後才播自選音樂。
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) {
@@ -158,30 +161,29 @@ self.addEventListener('push', event => {
       body: event.data ? event.data.text() : '' };
   }
   const title = data.title || '振馨畜牧場未填報提醒';
+  const mode = (data.alertMode === 'sound' ||
+    data.alertMode === 'vibrate') ? data.alertMode : 'both';
   const options = {
     body: data.body || '今日產蛋填報尚未完成，請點開填報',
     icon: './icon-192.png',
     badge: './icon-192.png',
-    tag: data.tag || 'zx-report-reminder',
+    // v370：Worker 每次連送給全新 tag（-r1/-r2/-r3），每則都
+    // 是新通知，不靠同 tag renotify 替換（替換易被 Android
+    // 抑制聲音）；renotify 保留作同 tag 意外重送時的保險。
+    tag: data.tag || ('zx-report-reminder-' + Date.now()),
     renotify: true,
     requireInteraction: true,
-    silent: false,
-    vibrate: [600, 200, 600, 200, 900, 300, 600, 200, 600, 200, 900],
-    data: { url: data.url || './#report' },
+    silent: mode === 'vibrate',
+    timestamp: typeof data.timestamp === 'number'
+      ? data.timestamp : Date.now(),
+    data: { url: data.url || './?reminder=push#report' },
     actions: [{ action: 'report', title: '前往填報' }]
   };
+  if (mode !== 'sound') {
+    options.vibrate = [600, 200, 600, 200, 900, 300, 600, 200,
+      600, 200, 900];
+  }
   event.waitUntil((async () => {
-    // v367：顯示前先關閉舊的提醒通知再顯示新的。只靠同 tag
-    // renotify 時，部分 Android 在舊通知未被點掉時會抑制
-    // 後續提醒的聲音/震動（第一次之後沒聲音）；先關後開
-    // 讓每一槽、每一次連送都是全新通知，必出聲/震動。
-    try {
-      const olds = await self.registration.getNotifications();
-      olds.forEach(n => {
-        if (n.tag && (n.tag.indexOf('zx-report-reminder') === 0 ||
-            n.tag.indexOf('zx-test-push') === 0)) n.close();
-      });
-    } catch (e) {}
     try {
       await self.registration.showNotification(title, options);
     } catch (e) {
@@ -189,18 +191,36 @@ self.addEventListener('push', event => {
       delete fallback.actions;
       await self.registration.showNotification(title, fallback);
     }
+    // v370：先顯示新通知、延遲 2 秒後才關舊的提醒通知。
+    // 舊做法顯示前先關舊通知，Android 可能把緊接著的新通知
+    // 當替換而靜音（推播一直來但沒聲音）；先顯示確保新通知
+    // 以全新通知出聲/震動，之後再清舊的避免堆積。
+    await new Promise(r => setTimeout(r, 2000));
+    try {
+      const olds = await self.registration.getNotifications();
+      olds.forEach(n => {
+        if (n.tag && n.tag !== options.tag &&
+            (n.tag.indexOf('zx-report-reminder') === 0 ||
+             n.tag.indexOf('zx-test-push') === 0)) n.close();
+      });
+    } catch (e) {}
   })());
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const target = (event.notification.data &&
-    event.notification.data.url) || './#report';
+    event.notification.data.url) || './?reminder=push#report';
   event.waitUntil((async () => {
     const clients = await self.clients.matchAll({
       type: 'window', includeUncontrolled: true });
     for (const client of clients) {
       if ('focus' in client) {
-        try { await client.navigate(target); } catch (e) {}
+        // v370：程式已開啟時通知頁面立即播放自選音樂
+        // （推播點擊手勢不會傳遞到頁面，頁面先嘗試自動
+        // 播放，被擋下時顯示大按鈕一鍵播放）
+        try {
+          client.postMessage({ type: 'zx-reminder-push' });
+        } catch (e) {}
         return client.focus();
       }
     }
