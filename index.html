@@ -2660,7 +2660,9 @@
           <label class="check-row"><input type="radio" name="reminderMusicPlayMode" value="full" checked /><span data-i18n="reminderMusicPlayFull">播完整首（播到結束，可按停止；填完自動停止）</span></label>
           <label class="check-row"><input type="radio" name="reminderMusicPlayMode" value="loop30" /><span data-i18n="reminderMusicPlayLoop30">循環播放約 30 秒（可按停止）</span></label>
           <label class="check-row"><input type="radio" name="reminderMusicPlayMode" value="once" /><span data-i18n="reminderMusicPlayOnce">播一次（最長 60 秒，可按停止）</span></label>
-          <div class="reminder-line" data-i18n="reminderMusicPlayHint">測試提醒與試聽依目前選擇的播放方式；儲存後正式提醒依此方式</div>
+          <label class="check-row"><input type="checkbox" id="reminderMusicRepeat" checked /><span data-i18n="reminderMusicRepeat">播完自動重播（直到填完／按停止）</span></label>
+          <div class="reminder-line" data-i18n="reminderMusicRepeatHint">開：播完自動再播，直到填完、按停止或提醒期間結束；關：每個提醒時間只播一次</div>
+          <div class="reminder-line" data-i18n="reminderMusicPlayHint">測試提醒依目前選擇的播放方式與重播；試聽只播一次；儲存後正式提醒依此方式</div>
           <button type="button" class="secondary block" id="reminderMusicResetBtn" style="margin-top:10px" data-i18n="reminderMusicReset">恢復預設提示音</button>
         </div>
         <div class="bgroup wx-group">
@@ -2804,8 +2806,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v370';
-const EXPECTED_API_BUILD = '2026-12-30-worker-v80-push-sound-open-music';
+const APP_VERSION = 'v371';
+const EXPECTED_API_BUILD = '2026-12-30-worker-v81-music-repeat';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -15374,6 +15376,14 @@ let reminderMusicBusy = false;
 // v370：自動播放被擋/聲音未授權時待播放的槽位（顯示大按鈕）；
 // 點推播開啟（網址 reminder=push 或 SW 訊息）待自動播放旗標。
 let reminderPendingPlaySlot = '';
+// v371 播完自動重播：session 記錄本次提醒（formal/test），
+// 播完（onended/cap/提示音結束）經 reminderScheduleRepeat
+// 判斷仍未填/期間內才再播；按停止設 suppressed 槽位，
+// 本槽不再重播、下一槽才再提醒。試聽不建 session（只播一次）。
+let reminderRepeatSession = null;
+let reminderRepeatTimer = null;
+let reminderSuppressedSlot = '';
+let REMINDER_REPEAT_GAP_MS = 800;
 let reminderPushOpenPending = (() => {
   try {
     const q = new URLSearchParams(location.search);
@@ -15446,6 +15456,10 @@ function reminderVolume() {
   return Math.min(100, Math.max(0, Math.round(v)));
 }
 function reminderStopSound() {
+  if (reminderRepeatTimer) {
+    clearTimeout(reminderRepeatTimer);
+    reminderRepeatTimer = null;
+  }
   if (reminderMusicAudio) {
     const audio = reminderMusicAudio;
     reminderMusicAudio = null;
@@ -15503,13 +15517,18 @@ function reminderCurrentAlertStyle() {
   }
   return 'both';
 }
-function reminderVibrateOnly(rounds) {
+function reminderVibrateOnly(rounds, session) {
   reminderStopSound();
   const durationMs = Math.round(((rounds || 8) * 1.62 + 0.4) * 1000);
   const vibrateTimer = reminderVibrateLoop(durationMs);
-  const stopTimer = setTimeout(reminderStopSound, durationMs + 200);
-  reminderSoundNodes = { master: null, oscs: [],
-    vibrateTimer: vibrateTimer, stopTimer: stopTimer };
+  const nodes = { master: null, oscs: [],
+    vibrateTimer: vibrateTimer, stopTimer: null };
+  nodes.stopTimer = setTimeout(() => {
+    if (reminderSoundNodes !== nodes) return;
+    reminderStopSound();
+    if (session) reminderScheduleRepeat(session);
+  }, durationMs + 200);
+  reminderSoundNodes = nodes;
   return !!vibrateTimer;
 }
 // 依提醒方式播放本機提醒；both 播音失敗時退回震動一次。
@@ -15535,8 +15554,8 @@ function reminderMusicPlayModeOf(cfg) {
   const v = cfg && cfg.musicPlayMode;
   return (v === 'loop30' || v === 'once') ? v : 'full';
 }
-function reminderCurrentMusicPlayMode() {
-  if (userRole === 'admin' && reminderSettingsData) {
+function reminderCurrentMusicPlayMode(useScreen) {
+  if (useScreen && userRole === 'admin' && reminderSettingsData) {
     const sel = document.querySelector(
       'input[name="reminderMusicPlayMode"]:checked');
     if (sel) return reminderMusicPlayModeOf({ musicPlayMode: sel.value });
@@ -15544,6 +15563,151 @@ function reminderCurrentMusicPlayMode() {
   const cfg = (reminderStatus && reminderStatus.config) ||
     (reminderSettingsData && reminderSettingsData.config);
   return reminderMusicPlayModeOf(cfg);
+}
+// v371 播完自動重播：舊設定缺欄預設開；只有明確 false 才關。
+// __REMINDER_REPEAT_PURE_START__
+function reminderMusicRepeatOf(cfg) {
+  return !(cfg && cfg.musicRepeat === false);
+}
+// 重播期間（分鐘口徑，與槽位同源）：continuous 從提醒時間起
+// 到跨日；duration 在 [起, 起+持續] 內（含訖）；count 每組
+// 涵蓋 [起, 起+次數×間隔)（末槽含一整個間隔）。
+function reminderRepeatWindowActive(config, minute) {
+  if (!config || !Array.isArray(config.times)) return false;
+  return config.times.some(time => {
+    const start = Number(time.slice(0, 2)) * 60 +
+      Number(time.slice(3, 5));
+    if (config.mode === 'duration') {
+      return minute >= start &&
+        minute <= start + config.durationMinutes;
+    }
+    if (config.mode === 'count') {
+      return minute >= start &&
+        minute < start + config.count * config.intervalMinutes;
+    }
+    return minute >= start;
+  });
+}
+function reminderRepeatDecision(input) {
+  if (!input || input.stopped) {
+    return { replay: false, reason: 'stopped' };
+  }
+  if (!input.repeat) return { replay: false, reason: 'repeatOff' };
+  if (input.kind === 'test') return { replay: true, reason: 'test' };
+  if (input.kind !== 'formal') {
+    return { replay: false, reason: 'preview' };
+  }
+  if (!input.designated || !input.enabled) {
+    return { replay: false, reason: 'disabled' };
+  }
+  if (input.filled) return { replay: false, reason: 'filled' };
+  if (input.date !== input.today) {
+    return { replay: false, reason: 'crossDay' };
+  }
+  if (!reminderRepeatWindowActive(input.config, input.minute)) {
+    return { replay: false, reason: 'periodEnded' };
+  }
+  return { replay: true, reason: 'formal' };
+}
+// __REMINDER_REPEAT_PURE_END__
+function reminderCurrentMusicRepeat(useScreen) {
+  if (useScreen && userRole === 'admin' && reminderSettingsData) {
+    const el = $('reminderMusicRepeat');
+    if (el) return !!el.checked;
+  }
+  const cfg = (reminderStatus && reminderStatus.config) ||
+    (reminderSettingsData && reminderSettingsData.config);
+  return reminderMusicRepeatOf(cfg);
+}
+function reminderIsPlaying() {
+  return !!reminderMusicAudio || !!reminderSoundNodes ||
+    !!reminderRepeatTimer;
+}
+function reminderEndRepeatSession() {
+  reminderRepeatSession = null;
+  if (reminderRepeatTimer) {
+    clearTimeout(reminderRepeatTimer);
+    reminderRepeatTimer = null;
+  }
+}
+function reminderStartRepeatSession(kind, slotKey, style, repeat) {
+  reminderRepeatSession = { kind: kind, slotKey: slotKey || '',
+    date: reminderTaipeiNow().date, style: style,
+    repeat: !!repeat, playCount: 0, fastFails: 0, lastStartAt: 0 };
+  return reminderRepeatSession;
+}
+// 播完排程重播：間隔 800ms 防緊密迴圈；連續 3 次不到 1.5 秒
+// 就結束（音檔損壞/播放異常），正式提醒改顯示大按鈕手動播。
+function reminderScheduleRepeat(session) {
+  if (!session || reminderRepeatSession !== session) return;
+  if (session.lastStartAt &&
+      Date.now() - session.lastStartAt < 1500) {
+    session.fastFails++;
+  } else session.fastFails = 0;
+  if (session.fastFails >= 3) {
+    reminderEndRepeatSession();
+    if (session.kind === 'formal') {
+      reminderPendingPlaySlot = session.slotKey;
+      renderReminderBanner();
+    }
+    return;
+  }
+  if (reminderRepeatTimer) clearTimeout(reminderRepeatTimer);
+  reminderRepeatTimer = setTimeout(() => {
+    reminderRepeatTimer = null;
+    reminderRepeatOnce(session);
+  }, REMINDER_REPEAT_GAP_MS);
+}
+// 重播前先向後端確認仍未填（每播完一次查一次，非高頻；
+// 查詢失敗用快取狀態，不因離線就停提醒）。
+async function reminderRepeatOnce(session) {
+  if (reminderRepeatSession !== session) return;
+  if (session.kind === 'formal') {
+    try {
+      const data = await api('getReminderStatus', {});
+      if (data) {
+        const sub = reminderStatus &&
+          reminderStatus.deviceSubscribed;
+        reminderStatus = data;
+        reminderStatusAt = Date.now();
+        if (sub !== undefined) {
+          reminderStatus.deviceSubscribed = sub;
+        }
+        if (data.filled && data.designated) {
+          reminderPendingPlaySlot = '';
+        }
+      }
+    } catch (e) { /* 查詢失敗保留快取狀態 */ }
+    if (reminderRepeatSession !== session) return;
+  }
+  const now = reminderTaipeiNow();
+  const cfg = reminderStatus && reminderStatus.config;
+  const decision = reminderRepeatDecision({
+    kind: session.kind,
+    repeat: session.kind === 'formal'
+      ? reminderMusicRepeatOf(cfg) : session.repeat,
+    stopped: false,
+    designated: !!(reminderStatus && reminderStatus.designated),
+    enabled: !!(reminderStatus && reminderStatus.enabled),
+    filled: !!(reminderStatus && reminderStatus.filled),
+    date: session.date, today: now.date, minute: now.minute,
+    config: cfg });
+  if (!decision.replay) {
+    reminderEndRepeatSession();
+    reminderStopSound();
+    renderReminderBanner();
+    return;
+  }
+  const ok = await reminderPlayAlert(8, session.style,
+    { kind: session.kind, slotKey: session.slotKey,
+      repeat: session.repeat, session: session });
+  if (!ok && reminderRepeatSession === session) {
+    reminderEndRepeatSession();
+    if (session.kind === 'formal') {
+      reminderPendingPlaySlot = session.slotKey;
+    }
+    renderReminderBanner();
+  }
 }
 async function reminderMusicUrl(music) {
   if (!music) return '';
@@ -15586,11 +15750,13 @@ function reminderPreloadMusic() {
 // 由 checkReminderStatus/填報完成呼叫 reminderStopSound 停止；
 // 震動只震前約30秒避免整首震不停）；loop30 循環約30秒；
 // once 播一次最長60秒。
-async function reminderPlayMusic(music, withVibrate) {
+async function reminderPlayMusic(music, withVibrate, opts) {
+  const session = (opts && opts.session) || null;
   try {
     const url = await reminderMusicUrl(music);
     reminderStopSound();
-    const mode = reminderCurrentMusicPlayMode();
+    const mode = reminderCurrentMusicPlayMode(
+      !!(opts && opts.useScreen));
     const audio = new Audio(url);
     audio.loop = mode === 'loop30';
     audio.volume = Math.min(1, Math.max(0, reminderVolume() / 100));
@@ -15599,13 +15765,18 @@ async function reminderPlayMusic(music, withVibrate) {
       : mode === 'loop30' ? 30000 : 60000;
     const vibrateTimer = withVibrate === false
       ? null : reminderVibrateLoop(capMs || 30000);
-    const stopTimer = capMs
-      ? setTimeout(reminderStopSound, capMs + 200) : null;
+    let finished = false;
+    const finish = () => {
+      if (finished || reminderMusicAudio !== audio) return;
+      finished = true;
+      reminderStopSound();
+      if (session) reminderScheduleRepeat(session);
+    };
+    const stopTimer = capMs ? setTimeout(finish, capMs + 200) : null;
     reminderSoundNodes = { master: null, oscs: [],
       vibrateTimer: vibrateTimer, stopTimer: stopTimer };
-    audio.onended = () => {
-      if (reminderMusicAudio === audio) reminderStopSound();
-    };
+    audio.onended = finish;
+    audio.onerror = finish;
     await audio.play();
     return true;
   } catch (e) {
@@ -15613,16 +15784,29 @@ async function reminderPlayMusic(music, withVibrate) {
     return false;
   }
 }
-async function reminderPlayAlert(rounds, style) {
+async function reminderPlayAlert(rounds, style, opts) {
   const st = reminderAlertStyleOf({ alertStyle: style });
-  if (st === 'vibrate') return reminderVibrateOnly(rounds);
+  const kind = (opts && opts.kind) || 'preview';
+  let session = (opts && opts.session) || null;
+  if (kind === 'formal' || kind === 'test') {
+    if (!session || reminderRepeatSession !== session) {
+      session = reminderStartRepeatSession(kind,
+        opts && opts.slotKey, st, opts && opts.repeat);
+    }
+    session.lastStartAt = Date.now();
+    session.playCount++;
+  } else session = null;
+  if (st === 'vibrate') return reminderVibrateOnly(rounds, session);
   const music = reminderCurrentMusic();
   if (music) {
-    const okMusic = await reminderPlayMusic(music, st === 'both');
+    const okMusic = await reminderPlayMusic(music, st === 'both',
+      { useScreen: kind !== 'formal', session: session });
     if (okMusic) return true;
     // 自選音樂下載/播放失敗退回預設提示音，不讓提醒無聲
+    if (session && reminderRepeatSession !== session) return false;
+    if (session) session.lastStartAt = Date.now();
   }
-  const ok = await reminderPlaySound(rounds, st === 'both');
+  const ok = await reminderPlaySound(rounds, st === 'both', session);
   if (!ok && st === 'both' && navigator.vibrate) {
     try { navigator.vibrate(REMINDER_VIBRATE_PATTERN); } catch (e) {}
   }
@@ -15660,7 +15844,7 @@ async function reminderEnsureAudioCtx() {
 function reminderAuthorizeSound() {
   reminderEnsureAudioCtx();
 }
-async function reminderPlaySound(rounds, withVibrate) {
+async function reminderPlaySound(rounds, withVibrate, session) {
   // WebAudio 提示音：需先經使用者手勢授權（啟用按鈕/任一點擊恢復）；
   // v367 等 AudioContext resume 完成才排音（見 reminderEnsureAudioCtx）
   const totalRounds = rounds || 8;
@@ -15716,10 +15900,14 @@ async function reminderPlaySound(rounds, withVibrate) {
       (totalRounds * roundGap + 0.4) * 1000);
     const vibrateTimer = withVibrate === false
       ? null : reminderVibrateLoop(durationMs);
-    const stopTimer = setTimeout(reminderStopSound, durationMs + 200);
-    reminderSoundNodes = { master: master, compressor: compressor,
-      oscs: oscs, vibrateTimer: vibrateTimer,
-      stopTimer: stopTimer };
+    const nodes = { master: master, compressor: compressor,
+      oscs: oscs, vibrateTimer: vibrateTimer, stopTimer: null };
+    nodes.stopTimer = setTimeout(() => {
+      if (reminderSoundNodes !== nodes) return;
+      reminderStopSound();
+      if (session) reminderScheduleRepeat(session);
+    }, durationMs + 200);
+    reminderSoundNodes = nodes;
     return true;
   } catch (e) { return false; }
 }
@@ -15734,10 +15922,19 @@ function reminderAlert(slotKey, force) {
   // 「播放提示音樂」一鍵播放；自動重試上限 3 次後停自動
   // 重試，但按鈕保留到播放/停止/填完為止。每一新槽位都
   // 重新提醒（連續提醒每次有音樂）。
-  const style = reminderAlertStyleOf(
-    reminderStatus && reminderStatus.config);
+  if (slotKey === reminderSuppressedSlot && !force) return;
+  // 同槽已在播放（含重播間隔）不重複啟動：到期查狀態路徑
+  // 可能連續呼叫兩次，避免音樂被中斷重頭來。
+  if (reminderRepeatSession &&
+      reminderRepeatSession.kind === 'formal' &&
+      reminderRepeatSession.slotKey === slotKey &&
+      reminderIsPlaying()) return;
+  const cfg = reminderStatus && reminderStatus.config;
+  const style = reminderAlertStyleOf(cfg);
   if (style === 'vibrate') {
-    reminderVibrateOnly(8);
+    reminderPlayAlert(8, 'vibrate',
+      { kind: 'formal', slotKey: slotKey,
+        repeat: reminderMusicRepeatOf(cfg) });
     reminderLastAlertSlot = slotKey;
     if (reminderPendingPlaySlot === slotKey) {
       reminderPendingPlaySlot = '';
@@ -15759,18 +15956,22 @@ function reminderAlert(slotKey, force) {
   }
   reminderAlertAttempts.count++;
   const attempts = reminderAlertAttempts.count;
-  reminderPlayAlert(8, style).then(ok => {
+  reminderPlayAlert(8, style,
+    { kind: 'formal', slotKey: slotKey,
+      repeat: reminderMusicRepeatOf(cfg) }).then(ok => {
     if (ok) {
       reminderLastAlertSlot = slotKey;
       if (reminderPendingPlaySlot === slotKey) {
         reminderPendingPlaySlot = '';
       }
     } else {
+      reminderEndRepeatSession();
       reminderPendingPlaySlot = slotKey;
       if (attempts >= 3) reminderLastAlertSlot = slotKey;
     }
     renderReminderBanner();
   }).catch(() => {
+    reminderEndRepeatSession();
     reminderPendingPlaySlot = slotKey;
     if (attempts >= 3) reminderLastAlertSlot = slotKey;
     renderReminderBanner();
@@ -15784,20 +15985,29 @@ async function reminderPlayPending() {
   const style = reminderAlertStyleOf(
     reminderStatus && reminderStatus.config);
   const ok = await reminderPlayAlert(8,
-    style === 'vibrate' ? 'both' : style);
+    style === 'vibrate' ? 'both' : style,
+    { kind: 'formal', slotKey: slotKey,
+      repeat: reminderMusicRepeatOf(
+        reminderStatus && reminderStatus.config) });
   if (ok) {
     if (slotKey) reminderLastAlertSlot = slotKey;
     reminderPendingPlaySlot = '';
-  }
+  } else reminderEndRepeatSession();
   renderReminderBanner();
   updateReminderDeviceStatus();
 }
-// 停止並解除本槽待播放（按停止/前往填報時不再自動重播）
+// 停止並解除本槽待播放（按停止/前往填報：停止目前播放、
+// 本槽不再自動重播，直到下一槽才再提醒）
 function reminderStopAndDismiss() {
   if (reminderPendingPlaySlot) {
     reminderLastAlertSlot = reminderPendingPlaySlot;
     reminderPendingPlaySlot = '';
+  } else {
+    const slot = reminderDueSlot();
+    if (slot) reminderLastAlertSlot = reminderSlotKeyOf(slot);
   }
+  reminderSuppressedSlot = reminderLastAlertSlot;
+  reminderEndRepeatSession();
   reminderStopSound();
   renderReminderBanner();
 }
@@ -15850,6 +16060,7 @@ async function checkReminderStatus() {
   } catch (e) { /* 查詢失敗保留舊狀態，不誤響 */ }
   if (data && data.designated && data.filled) {
     reminderPendingPlaySlot = '';
+    reminderEndRepeatSession();
     reminderStopSound();
   }
   reminderPreloadMusic();
@@ -15864,7 +16075,7 @@ async function checkReminderStatus() {
       const slot = reminderDueSlot();
       const slotKey = slot ? reminderSlotKeyOf(slot)
         : 'push|' + Date.now();
-      const playing = !!reminderMusicAudio || !!reminderSoundNodes;
+      const playing = reminderIsPlaying();
       if (!playing) reminderAlert(slotKey, true);
       renderReminderBanner();
     }
@@ -15885,10 +16096,32 @@ function reminderTick() {
   if (!token || document.hidden) { renderReminderBanner(); return; }
   const slot = reminderDueSlot();
   renderReminderBanner();
-  if (!slot) return;
+  if (!slot) {
+    if (reminderRepeatSession &&
+        reminderRepeatSession.kind === 'formal' &&
+        (reminderRepeatSession.date !== reminderTaipeiNow().date ||
+         (reminderStatus && reminderStatus.filled))) {
+      reminderEndRepeatSession();
+      reminderStopSound();
+    }
+    return;
+  }
   const now = reminderTaipeiNow();
   const slotKey = now.date + '|' + slot.time + '#' + slot.seq;
+  if (slotKey !== reminderSuppressedSlot) {
+    reminderSuppressedSlot = '';
+  }
   if (slotKey === reminderLastAlertSlot) return;
+  // v371：音樂還在播（或重播間隔中）時下一槽到期，不中斷
+  // 重頭來；只更新槽位，播完依重播設定接續再播。
+  if (reminderRepeatSession &&
+      reminderRepeatSession.kind === 'formal' &&
+      reminderIsPlaying()) {
+    reminderLastAlertSlot = slotKey;
+    reminderRepeatSession.slotKey = slotKey;
+    return;
+  }
+  if (slotKey === reminderSuppressedSlot) return;
   if (reminderSlotChecked !== slotKey &&
       Date.now() - reminderStatusAt > 60000) {
     reminderSlotChecked = slotKey;
@@ -15906,6 +16139,7 @@ function reminderTick() {
 function reminderOnReportFilled() {
   if (reminderStatus) reminderStatus.filled = true;
   reminderPendingPlaySlot = '';
+  reminderEndRepeatSession();
   reminderStopSound();
   renderReminderBanner();
 }
@@ -15993,7 +16227,8 @@ async function testReminder() {
   // 本機聲音/震動依目前畫面選擇的提醒方式（未儲存也先預覽）
   const alertStyle = reminderCurrentAlertStyle();
   if (alertStyle !== 'vibrate') lsSet(reminderSoundKey(), '1');
-  reminderPlayAlert(8, alertStyle);
+  reminderPlayAlert(8, alertStyle,
+    { kind: 'test', repeat: reminderCurrentMusicRepeat(true) });
   try {
     const res = await api('testPush', {});
     if (!res.devices) {
@@ -16060,6 +16295,7 @@ function renderReminderSettings() {
   const playMode = reminderMusicPlayModeOf(cfg);
   document.querySelectorAll('input[name="reminderMusicPlayMode"]')
     .forEach(r => { r.checked = r.value === playMode; });
+  $('reminderMusicRepeat').checked = reminderMusicRepeatOf(cfg);
   renderReminderMusicCurrent();
   $('reminderInterval').value = cfg.intervalMinutes;
   $('reminderDuration').value = cfg.durationMinutes;
@@ -16142,7 +16378,9 @@ function readReminderForm() {
     intervalMinutes: intervalMinutes, durationMinutes: durationMinutes,
     count: count, alertStyle: alertStyle, music: loadedMusic,
     musicPlayMode: musicPlayMode,
-    musicLoop: musicPlayMode === 'loop30', userIds: userIds };
+    musicLoop: musicPlayMode === 'loop30',
+    musicRepeat: !!$('reminderMusicRepeat').checked,
+    userIds: userIds };
 }
 function reminderMusicSizeText(bytes) {
   const n = Number(bytes) || 0;
@@ -16198,10 +16436,11 @@ function reminderMusicFileChosen(file) {
 }
 async function reminderMusicPreview() {
   lsSet(reminderSoundKey(), '1');
+  reminderEndRepeatSession();
   reminderStopSound();
   if (reminderMusicPendingFile && reminderMusicPendingUrl) {
     const audio = new Audio(reminderMusicPendingUrl);
-    const mode = reminderCurrentMusicPlayMode();
+    const mode = reminderCurrentMusicPlayMode(true);
     audio.loop = mode === 'loop30';
     audio.volume = Math.min(1, Math.max(0, reminderVolume() / 100));
     reminderMusicAudio = audio;
@@ -16220,7 +16459,8 @@ async function reminderMusicPreview() {
   }
   const music = reminderCurrentMusic();
   if (music) {
-    const ok = await reminderPlayMusic(music, false);
+    const ok = await reminderPlayMusic(music, false,
+      { useScreen: true });
     if (!ok) showBanner('error', t('reminderMusicErrPlay'));
     return;
   }
@@ -18906,7 +19146,8 @@ $('reminderPlayMusicBtn').addEventListener('click',
   reminderPlayPending);
 $('reminderStopSoundBtn').addEventListener('click',
   reminderStopAndDismiss);
-$('reminderStopSoundBtn2').addEventListener('click', reminderStopSound);
+$('reminderStopSoundBtn2').addEventListener('click',
+  reminderStopAndDismiss);
 $('reminderVolumeRange').addEventListener('input', e => {
   const v = Math.min(100, Math.max(0, Number(e.target.value) || 0));
   lsSet(reminderVolumeKey(), String(v));
