@@ -3,7 +3,7 @@
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v375';
+const CACHE_NAME = 'zx-farm-v376';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -150,21 +150,59 @@ self.addEventListener('fetch', event => {
 // requireInteraction 保持顯示直到點按；依 payload alertMode
 // 決定 silent/vibrate（both 聲音+震動 silent:false＋長震動；
 // sound 只有聲音 silent:false 無震動；vibrate 只有震動
-// silent:true＋長震動）。Web Push 無法指定自訂通知聲音檔
+// v376 中2：silent:true 與 vibrate 規格衝突，部分瀏覽器
+// 直接拋錯或靜默不震，故 vibrate 模式改 silent:false＋
+// 長震動，盡量保證顯示+震動；代價是手機可能依通知頻道
+// 發出通知聲，無法在保證震動下同時保證無聲（誠實限制，
+// 設定頁已明示）。Web Push 無法指定自訂通知聲音檔
 // （Notification sound 選項 Android Chrome 不支援），系統
 // 關閉時的聲音由手機通知頻道/通知設定決定，只能是手機
 // 通知聲，不能播自選音樂；點推播開啟程式後才播自選音樂。
+const PUSH_TEXT = {
+  'zh-TW': { title: '振馨畜牧場未填報提醒',
+    body: '今日產蛋填報尚未完成，請點開填報', action: '前往填報' },
+  vi: { title: 'Nhắc nhở chưa báo cáo — Trang trại Zhenxin',
+    body: 'Báo cáo trứng hôm nay chưa hoàn thành, hãy mở để điền',
+    action: 'Đi điền báo cáo' },
+  id: { title: 'Pengingat belum lapor — Peternakan Zhenxin',
+    body: 'Laporan telur hari ini belum selesai, buka untuk mengisi',
+    action: 'Isi laporan' },
+  en: { title: 'Report reminder — Zhenxin Farm',
+    body: "Today's egg report is not filed yet; tap to file it",
+    action: 'File report' },
+  th: { title: 'เตือนยังไม่รายงาน — ฟาร์มเจิ้นซิน',
+    body: 'รายงานไข่วันนี้ยังไม่เสร็จ แตะเพื่อกรอก',
+    action: 'ไปกรอกรายงาน' },
+  fil: { title: 'Paalala sa report — Zhenxin Farm',
+    body: 'Hindi pa nafi-file ang egg report ngayon; i-tap para i-file',
+    action: 'I-file ang report' }
+};
+function pushTextFor(lang) {
+  if (PUSH_TEXT[lang]) return PUSH_TEXT[lang];
+  const nav = String((self.navigator &&
+    self.navigator.language) || '').toLowerCase();
+  if (nav.indexOf('vi') === 0) return PUSH_TEXT.vi;
+  if (nav.indexOf('id') === 0 || nav.indexOf('in') === 0) {
+    return PUSH_TEXT.id;
+  }
+  if (nav.indexOf('th') === 0) return PUSH_TEXT.th;
+  if (nav.indexOf('fil') === 0 || nav.indexOf('tl') === 0) {
+    return PUSH_TEXT.fil;
+  }
+  if (nav.indexOf('en') === 0) return PUSH_TEXT.en;
+  return PUSH_TEXT['zh-TW'];
+}
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) {
-    data = { title: '振馨畜牧場未填報提醒',
-      body: event.data ? event.data.text() : '' };
+    data = { body: event.data ? event.data.text() : '' };
   }
-  const title = data.title || '振馨畜牧場未填報提醒';
+  const fallbackText = pushTextFor(data.lang);
+  const title = data.title || fallbackText.title;
   const mode = (data.alertMode === 'sound' ||
     data.alertMode === 'vibrate') ? data.alertMode : 'both';
   const options = {
-    body: data.body || '今日產蛋填報尚未完成，請點開填報',
+    body: data.body || fallbackText.body,
     icon: './icon-192.png',
     badge: './icon-192.png',
     // v370：Worker 每次連送給全新 tag（-r1/-r2/-r3），每則都
@@ -173,11 +211,11 @@ self.addEventListener('push', event => {
     tag: data.tag || ('zx-report-reminder-' + Date.now()),
     renotify: true,
     requireInteraction: true,
-    silent: mode === 'vibrate',
+    silent: false, // v376 中2：三種模式皆不設 silent，保震動
     timestamp: typeof data.timestamp === 'number'
       ? data.timestamp : Date.now(),
     data: { url: data.url || './?reminder=push#report' },
-    actions: [{ action: 'report', title: '前往填報' }]
+    actions: [{ action: 'report', title: data.actionTitle || fallbackText.action }]
   };
   if (mode !== 'sound') {
     options.vibrate = [600, 200, 600, 200, 900, 300, 600, 200,
@@ -187,18 +225,16 @@ self.addEventListener('push', event => {
     try {
       await self.registration.showNotification(title, options);
     } catch (e) {
-      // v374 中1：silent:true 與 vibrate 衝突（規格禁止，
-      // 部分瀏覽器直接拋錯不顯示）。備援依序移除衝突欄位：
-      // 先去 actions，再去 vibrate（保留 silent），最後去
-      // silent/renotify/requireInteraction，確保至少顯示。
+      // v376 中2：備援優先保留 vibrate（只有震動模式的
+      // 核心），依序去 actions、renotify/requireInteraction，
+      // 最後才去 vibrate，確保至少顯示且盡量震動。
       const fallbacks = [];
       const f1 = Object.assign({}, options); delete f1.actions;
       fallbacks.push(f1);
-      const f2 = Object.assign({}, f1); delete f2.vibrate;
+      const f2 = Object.assign({}, f1);
+      delete f2.renotify; delete f2.requireInteraction;
       fallbacks.push(f2);
-      const f3 = Object.assign({}, f2);
-      delete f3.silent; delete f3.renotify;
-      delete f3.requireInteraction;
+      const f3 = Object.assign({}, f2); delete f3.vibrate;
       fallbacks.push(f3);
       let shown = false;
       for (const fb of fallbacks) {
