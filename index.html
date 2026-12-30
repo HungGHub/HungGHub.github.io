@@ -2652,7 +2652,11 @@
           <button type="button" class="secondary block" id="reminderMusicPickBtn" data-i18n="reminderMusicPick">從手機選擇音樂檔</button>
           <button type="button" class="secondary block" id="reminderMusicPreviewBtn" style="margin-top:10px" data-i18n="reminderMusicPreview">試聽</button>
           <button type="button" class="secondary block hidden" id="reminderMusicUploadBtn" style="margin-top:10px" data-i18n="reminderMusicUpload">上傳並使用這首音樂</button>
-          <label class="check-row"><input type="checkbox" id="reminderMusicLoop" checked /><span data-i18n="reminderMusicLoop">循環播放（提醒時重複播放約 30 秒，可按停止）</span></label>
+          <div class="reminder-line" data-i18n="reminderMusicPlayMode">播放方式</div>
+          <label class="check-row"><input type="radio" name="reminderMusicPlayMode" value="full" checked /><span data-i18n="reminderMusicPlayFull">播完整首（播到結束，可按停止；填完自動停止）</span></label>
+          <label class="check-row"><input type="radio" name="reminderMusicPlayMode" value="loop30" /><span data-i18n="reminderMusicPlayLoop30">循環播放約 30 秒（可按停止）</span></label>
+          <label class="check-row"><input type="radio" name="reminderMusicPlayMode" value="once" /><span data-i18n="reminderMusicPlayOnce">播一次（最長 60 秒，可按停止）</span></label>
+          <div class="reminder-line" data-i18n="reminderMusicPlayHint">測試提醒與試聽依目前選擇的播放方式；儲存後正式提醒依此方式</div>
           <button type="button" class="secondary block" id="reminderMusicResetBtn" style="margin-top:10px" data-i18n="reminderMusicReset">恢復預設提示音</button>
         </div>
         <div class="bgroup wx-group">
@@ -2788,8 +2792,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v368';
-const EXPECTED_API_BUILD = '2026-12-30-worker-v78-reminder-custom-music';
+const APP_VERSION = 'v369';
+const EXPECTED_API_BUILD = '2026-12-30-worker-v79-reminder-music-full';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -15497,14 +15501,21 @@ function reminderCurrentMusic() {
   }
   return null;
 }
-function reminderMusicLoopOn() {
-  const box = $('reminderMusicLoop');
-  if (userRole === 'admin' && reminderSettingsData && box) {
-    return box.checked;
+// v369 播放方式：full 播完整首（預設）/ loop30 循環約30秒 /
+ // once 播一次最長60秒。舊設定缺欄一律 full（使用者意願）。
+function reminderMusicPlayModeOf(cfg) {
+  const v = cfg && cfg.musicPlayMode;
+  return (v === 'loop30' || v === 'once') ? v : 'full';
+}
+function reminderCurrentMusicPlayMode() {
+  if (userRole === 'admin' && reminderSettingsData) {
+    const sel = document.querySelector(
+      'input[name="reminderMusicPlayMode"]:checked');
+    if (sel) return reminderMusicPlayModeOf({ musicPlayMode: sel.value });
   }
   const cfg = (reminderStatus && reminderStatus.config) ||
     (reminderSettingsData && reminderSettingsData.config);
-  return !cfg || cfg.musicLoop !== false;
+  return reminderMusicPlayModeOf(cfg);
 }
 async function reminderMusicUrl(music) {
   if (!music) return '';
@@ -15543,23 +15554,30 @@ function reminderPreloadMusic() {
   const music = reminderCurrentMusic();
   if (music && token) reminderMusicUrl(music).catch(() => {});
 }
-// 播放自選音樂：loop 依設定，音量依本機滑桿，最長約 30 秒自動停
-// （不循環且音樂較長也截到 60 秒，避免整首歌播不停）
-async function reminderPlayMusic(music, withVibrate, maxSeconds) {
+// 播放自選音樂依播放方式：full 播到結束不截斷（可按停止、填完
+// 由 checkReminderStatus/填報完成呼叫 reminderStopSound 停止；
+// 震動只震前約30秒避免整首震不停）；loop30 循環約30秒；
+// once 播一次最長60秒。
+async function reminderPlayMusic(music, withVibrate) {
   try {
     const url = await reminderMusicUrl(music);
     reminderStopSound();
+    const mode = reminderCurrentMusicPlayMode();
     const audio = new Audio(url);
-    audio.loop = reminderMusicLoopOn();
+    audio.loop = mode === 'loop30';
     audio.volume = Math.min(1, Math.max(0, reminderVolume() / 100));
     reminderMusicAudio = audio;
-    const capMs = Math.round((maxSeconds ||
-      (audio.loop ? 30 : 60)) * 1000);
+    const capMs = mode === 'full' ? null
+      : mode === 'loop30' ? 30000 : 60000;
     const vibrateTimer = withVibrate === false
-      ? null : reminderVibrateLoop(capMs);
-    const stopTimer = setTimeout(reminderStopSound, capMs + 200);
+      ? null : reminderVibrateLoop(capMs || 30000);
+    const stopTimer = capMs
+      ? setTimeout(reminderStopSound, capMs + 200) : null;
     reminderSoundNodes = { master: null, oscs: [],
       vibrateTimer: vibrateTimer, stopTimer: stopTimer };
+    audio.onended = () => {
+      if (reminderMusicAudio === audio) reminderStopSound();
+    };
     await audio.play();
     return true;
   } catch (e) {
@@ -15742,6 +15760,7 @@ async function checkReminderStatus() {
         await reminderDeviceSubscribed();
     }
   } catch (e) { /* 查詢失敗保留舊狀態，不誤響 */ }
+  if (data.designated && data.filled) reminderStopSound();
   reminderPreloadMusic();
   renderReminderBanner();
   reminderTick();
@@ -15864,7 +15883,7 @@ async function disableReminderPush() {
   finally { reminderPushBusy = false; }
 }
 async function testReminder() {
-  // 本機強提醒（循環約 13 秒，可按停止）＋真推播連送到自己全部裝置；
+  // 本機提醒（自選音樂依播放方式，播完整首可按停止）＋真推播連送；
   // 本機聲音/震動依目前畫面選擇的提醒方式（未儲存也先預覽）
   const alertStyle = reminderCurrentAlertStyle();
   if (alertStyle !== 'vibrate') lsSet(reminderSoundKey(), '1');
@@ -15932,8 +15951,9 @@ function renderReminderSettings() {
   const alertStyle = reminderAlertStyleOf(cfg);
   document.querySelectorAll('input[name="reminderAlertStyle"]')
     .forEach(r => { r.checked = r.value === alertStyle; });
-  const musicBox = $('reminderMusicLoop');
-  if (musicBox) musicBox.checked = cfg.musicLoop !== false;
+  const playMode = reminderMusicPlayModeOf(cfg);
+  document.querySelectorAll('input[name="reminderMusicPlayMode"]')
+    .forEach(r => { r.checked = r.value === playMode; });
   renderReminderMusicCurrent();
   $('reminderInterval').value = cfg.intervalMinutes;
   $('reminderDuration').value = cfg.durationMinutes;
@@ -16009,11 +16029,14 @@ function readReminderForm() {
   const loadedMusic = reminderSettingsData &&
     reminderSettingsData.config
     ? reminderMusicOf(reminderSettingsData.config) : null;
-  const loopBox = $('reminderMusicLoop');
+  const musicPlayMode = reminderMusicPlayModeOf({ musicPlayMode:
+    (document.querySelector(
+      'input[name="reminderMusicPlayMode"]:checked') || {}).value });
   return { enabled: enabled, times: times, mode: mode,
     intervalMinutes: intervalMinutes, durationMinutes: durationMinutes,
     count: count, alertStyle: alertStyle, music: loadedMusic,
-    musicLoop: loopBox ? loopBox.checked : true, userIds: userIds };
+    musicPlayMode: musicPlayMode,
+    musicLoop: musicPlayMode === 'loop30', userIds: userIds };
 }
 function reminderMusicSizeText(bytes) {
   const n = Number(bytes) || 0;
@@ -16072,13 +16095,19 @@ async function reminderMusicPreview() {
   reminderStopSound();
   if (reminderMusicPendingFile && reminderMusicPendingUrl) {
     const audio = new Audio(reminderMusicPendingUrl);
-    audio.loop = reminderMusicLoopOn();
+    const mode = reminderCurrentMusicPlayMode();
+    audio.loop = mode === 'loop30';
     audio.volume = Math.min(1, Math.max(0, reminderVolume() / 100));
     reminderMusicAudio = audio;
-    const capMs = audio.loop ? 30000 : 60000;
-    const stopTimer = setTimeout(reminderStopSound, capMs + 200);
+    const capMs = mode === 'full' ? null
+      : mode === 'loop30' ? 30000 : 60000;
+    const stopTimer = capMs
+      ? setTimeout(reminderStopSound, capMs + 200) : null;
     reminderSoundNodes = { master: null, oscs: [],
       vibrateTimer: null, stopTimer: stopTimer };
+    audio.onended = () => {
+      if (reminderMusicAudio === audio) reminderStopSound();
+    };
     try { await audio.play(); }
     catch (e) { showBanner('error', t('reminderMusicErrPlay')); }
     return;
