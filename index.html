@@ -27,7 +27,7 @@
      且自架檔案由自家 Worker 白名單供應，完整性靠 repo 版控與
      README 記錄的 sha256 核對。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://zx-farm-api.h-kuofeng.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://zx-farm-api.h-kuofeng.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <script>try{var _th=localStorage.getItem("zx_theme")||"light";var _dark=_th==="dark"||(_th==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=_dark?"dark":"light";document.documentElement.dataset.themePref=_th;}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
@@ -2642,6 +2642,20 @@
           <div class="reminder-line" data-i18n="reminderAlertStyleHint">系統關閉時，推播的聲音／震動由手機通知設定決定；此選擇主要套用在程式開啟時的提醒與測試提醒</div>
         </div>
         <div class="bgroup wx-group">
+          <div class="bgroup-title" data-i18n="reminderMusic">提示音樂（自選）</div>
+          <div class="reminder-line" id="reminderMusicCurrent"></div>
+          <div class="reminder-line" data-i18n="reminderMusicLimit">支援 MP3、M4A、AAC、OGG、WAV，單檔上限 10MB</div>
+          <div class="reminder-line" data-i18n="reminderMusicPrivate">音樂檔存在私人儲存空間，不公開；只有管理者與指定人員能在程式開啟時播放</div>
+          <div class="reminder-line" data-i18n="reminderMusicClosed">系統關閉時推播仍是手機通知聲，不能播放自選音樂；打開程式後才播自選音樂</div>
+          <div class="reminder-line hidden" id="reminderMusicSelected"></div>
+          <input type="file" id="reminderMusicFile" class="hidden" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-wav,.mp3,.m4a,.aac,.ogg,.wav" />
+          <button type="button" class="secondary block" id="reminderMusicPickBtn" data-i18n="reminderMusicPick">從手機選擇音樂檔</button>
+          <button type="button" class="secondary block" id="reminderMusicPreviewBtn" style="margin-top:10px" data-i18n="reminderMusicPreview">試聽</button>
+          <button type="button" class="secondary block hidden" id="reminderMusicUploadBtn" style="margin-top:10px" data-i18n="reminderMusicUpload">上傳並使用這首音樂</button>
+          <label class="check-row"><input type="checkbox" id="reminderMusicLoop" checked /><span data-i18n="reminderMusicLoop">循環播放（提醒時重複播放約 30 秒，可按停止）</span></label>
+          <button type="button" class="secondary block" id="reminderMusicResetBtn" style="margin-top:10px" data-i18n="reminderMusicReset">恢復預設提示音</button>
+        </div>
+        <div class="bgroup wx-group">
           <div class="bgroup-title" data-i18n="reminderUsers">指定人員（可多人）</div>
           <div id="reminderUsersList"></div>
         </div>
@@ -2774,8 +2788,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v367';
-const EXPECTED_API_BUILD = '2026-12-30-worker-v77-reminder-repeat-sound';
+const APP_VERSION = 'v368';
+const EXPECTED_API_BUILD = '2026-12-30-worker-v78-reminder-custom-music';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -3647,7 +3661,7 @@ const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   'updateTransfer', 'deleteTransfer', 'saveEmployee', 'saveAttendance',
   'deleteAttendance', 'dailySettle', 'savePayroll', 'saveAccount',
   'createAccount', 'deleteAccount', 'resetAccountPassword',
-  'saveCodeList', 'saveDiscount', 'saveParams', 'saveReminderSettings',
+  'saveCodeList', 'saveDiscount', 'saveParams', 'saveReminderSettings', 'resetReminderMusic', 'uploadReminderMusic',
   'voidWeeklySettlement', 'adjustDeposit', 'transferDeposit', 'updateCheckStatus',
   'correctDepositCheck', 'correctMiscCheck', 'correctFeedCheck',
   'saveFeedMonthPayment',
@@ -3670,7 +3684,7 @@ async function api(action, payload, opts) {
   payload = payload || {};
   // B-M3：所有寫入 action 統一帶 clientId 冪等鍵（逾時重送去重）；
   // submitReport 自帶 clientId（佇列確認重送），一併列入不重複產生
-  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','saveReminderSettings','subscribePush','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
+  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','saveReminderSettings','resetReminderMusic','subscribePush','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
   if (IDEMPOTENT_ACTIONS.indexOf(action) >= 0 && !payload.clientId) {
     payload = Object.assign({}, payload, { clientId: clientIdFor(action, payload) });
   }
@@ -15334,6 +15348,15 @@ let reminderSlotChecked = '';    // 已為此槽位查過後端
 let reminderAudioCtx = null;
 let reminderSaving = false;
 let reminderPushBusy = false;
+// v368 自選提示音樂：待上傳檔、已下載 blob 快取（id -> objectURL）、
+// 目前播放的 <audio>（與 WebAudio 提示音共用停止邏輯）
+let reminderMusicPendingFile = null;
+let reminderMusicPendingUrl = '';
+let reminderMusicCache = { id: '', url: '', promise: null };
+let reminderMusicAudio = null;
+let reminderMusicBusy = false;
+const REMINDER_MUSIC_MAX_BYTES = 10 * 1024 * 1024;
+const REMINDER_MUSIC_EXTS = ['mp3', 'm4a', 'aac', 'ogg', 'wav'];
 
 function reminderTaipeiNow() {
   const d = new Date(Date.now() + 8 * 3600 * 1000);
@@ -15391,6 +15414,12 @@ function reminderVolume() {
   return Math.min(100, Math.max(0, Math.round(v)));
 }
 function reminderStopSound() {
+  if (reminderMusicAudio) {
+    const audio = reminderMusicAudio;
+    reminderMusicAudio = null;
+    try { audio.pause(); } catch (e) {}
+    try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
+  }
   if (reminderSoundNodes) {
     const nodes = reminderSoundNodes;
     reminderSoundNodes = null;
@@ -15455,9 +15484,98 @@ function reminderVibrateOnly(rounds) {
 // v367：改 async——AudioContext 被系統 suspended/interrupted
 // （鎖屏、切背景、通知聲打斷）時，先等 resume 完成再排音，
 // 不再同步判失敗造成第一次之後沒聲音。
+// ---- 自選提示音樂（v368） ----
+function reminderMusicOf(cfg) {
+  return (cfg && cfg.music && cfg.music.id) ? cfg.music : null;
+}
+function reminderCurrentMusic() {
+  if (reminderStatus && reminderStatus.config) {
+    return reminderMusicOf(reminderStatus.config);
+  }
+  if (reminderSettingsData && reminderSettingsData.config) {
+    return reminderMusicOf(reminderSettingsData.config);
+  }
+  return null;
+}
+function reminderMusicLoopOn() {
+  const box = $('reminderMusicLoop');
+  if (userRole === 'admin' && reminderSettingsData && box) {
+    return box.checked;
+  }
+  const cfg = (reminderStatus && reminderStatus.config) ||
+    (reminderSettingsData && reminderSettingsData.config);
+  return !cfg || cfg.musicLoop !== false;
+}
+async function reminderMusicUrl(music) {
+  if (!music) return '';
+  if (reminderMusicCache.id === music.id && reminderMusicCache.url) {
+    return reminderMusicCache.url;
+  }
+  if (reminderMusicCache.id === music.id && reminderMusicCache.promise) {
+    return reminderMusicCache.promise;
+  }
+  const promise = (async () => {
+    const res = await fetch(docApiOrigin() +
+      '/api/reminder/music/file?id=' + encodeURIComponent(music.id),
+      { headers: { Authorization: 'Bearer ' + token },
+        signal: AbortSignal.timeout(60000) });
+    if (!res.ok) throw new Error('REMINDER_MUSIC_FAILED');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    if (reminderMusicCache.url &&
+        reminderMusicCache.id !== music.id) {
+      URL.revokeObjectURL(reminderMusicCache.url);
+    }
+    reminderMusicCache = { id: music.id, url: url, promise: null };
+    return url;
+  })();
+  reminderMusicCache = { id: music.id, url: '', promise: promise };
+  try { return await promise; }
+  catch (e) {
+    if (reminderMusicCache.promise === promise) {
+      reminderMusicCache = { id: '', url: '', promise: null };
+    }
+    throw e;
+  }
+}
+// 預載自選音樂（登入/設定載入後），提醒到期可立即播放
+function reminderPreloadMusic() {
+  const music = reminderCurrentMusic();
+  if (music && token) reminderMusicUrl(music).catch(() => {});
+}
+// 播放自選音樂：loop 依設定，音量依本機滑桿，最長約 30 秒自動停
+// （不循環且音樂較長也截到 60 秒，避免整首歌播不停）
+async function reminderPlayMusic(music, withVibrate, maxSeconds) {
+  try {
+    const url = await reminderMusicUrl(music);
+    reminderStopSound();
+    const audio = new Audio(url);
+    audio.loop = reminderMusicLoopOn();
+    audio.volume = Math.min(1, Math.max(0, reminderVolume() / 100));
+    reminderMusicAudio = audio;
+    const capMs = Math.round((maxSeconds ||
+      (audio.loop ? 30 : 60)) * 1000);
+    const vibrateTimer = withVibrate === false
+      ? null : reminderVibrateLoop(capMs);
+    const stopTimer = setTimeout(reminderStopSound, capMs + 200);
+    reminderSoundNodes = { master: null, oscs: [],
+      vibrateTimer: vibrateTimer, stopTimer: stopTimer };
+    await audio.play();
+    return true;
+  } catch (e) {
+    reminderStopSound();
+    return false;
+  }
+}
 async function reminderPlayAlert(rounds, style) {
   const st = reminderAlertStyleOf({ alertStyle: style });
   if (st === 'vibrate') return reminderVibrateOnly(rounds);
+  const music = reminderCurrentMusic();
+  if (music) {
+    const okMusic = await reminderPlayMusic(music, st === 'both');
+    if (okMusic) return true;
+    // 自選音樂下載/播放失敗退回預設提示音，不讓提醒無聲
+  }
   const ok = await reminderPlaySound(rounds, st === 'both');
   if (!ok && st === 'both' && navigator.vibrate) {
     try { navigator.vibrate(REMINDER_VIBRATE_PATTERN); } catch (e) {}
@@ -15624,6 +15742,7 @@ async function checkReminderStatus() {
         await reminderDeviceSubscribed();
     }
   } catch (e) { /* 查詢失敗保留舊狀態，不誤響 */ }
+  reminderPreloadMusic();
   renderReminderBanner();
   reminderTick();
 }
@@ -15813,6 +15932,9 @@ function renderReminderSettings() {
   const alertStyle = reminderAlertStyleOf(cfg);
   document.querySelectorAll('input[name="reminderAlertStyle"]')
     .forEach(r => { r.checked = r.value === alertStyle; });
+  const musicBox = $('reminderMusicLoop');
+  if (musicBox) musicBox.checked = cfg.musicLoop !== false;
+  renderReminderMusicCurrent();
   $('reminderInterval').value = cfg.intervalMinutes;
   $('reminderDuration').value = cfg.durationMinutes;
   $('reminderCount').value = cfg.count;
@@ -15843,6 +15965,7 @@ async function loadReminderSettings(force) {
   try {
     reminderSettingsData = await api('getReminderSettings', {});
     renderReminderSettings();
+    reminderPreloadMusic();
   } catch (err) { settingsError(err); }
 }
 function readReminderForm() {
@@ -15883,9 +16006,161 @@ function readReminderForm() {
     showBanner('error', t('reminderErrNoUser'));
     return null;
   }
+  const loadedMusic = reminderSettingsData &&
+    reminderSettingsData.config
+    ? reminderMusicOf(reminderSettingsData.config) : null;
+  const loopBox = $('reminderMusicLoop');
   return { enabled: enabled, times: times, mode: mode,
     intervalMinutes: intervalMinutes, durationMinutes: durationMinutes,
-    count: count, alertStyle: alertStyle, userIds: userIds };
+    count: count, alertStyle: alertStyle, music: loadedMusic,
+    musicLoop: loopBox ? loopBox.checked : true, userIds: userIds };
+}
+function reminderMusicSizeText(bytes) {
+  const n = Number(bytes) || 0;
+  if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+  return Math.max(1, Math.round(n / 1024)) + ' KB';
+}
+function renderReminderMusicCurrent() {
+  const el = $('reminderMusicCurrent');
+  if (!el) return;
+  const music = reminderSettingsData && reminderSettingsData.config
+    ? reminderMusicOf(reminderSettingsData.config) : null;
+  el.textContent = music
+    ? t('reminderMusicCurrentCustom', { name: music.fileName,
+        size: reminderMusicSizeText(music.byteSize) })
+    : t('reminderMusicCurrentDefault');
+  const resetBtn = $('reminderMusicResetBtn');
+  if (resetBtn) resetBtn.disabled = !music || reminderMusicBusy;
+  const uploadBtn = $('reminderMusicUploadBtn');
+  if (uploadBtn) {
+    uploadBtn.classList.toggle('hidden', !reminderMusicPendingFile);
+    uploadBtn.disabled = reminderMusicBusy;
+  }
+  const sel = $('reminderMusicSelected');
+  if (sel) {
+    sel.classList.toggle('hidden', !reminderMusicPendingFile);
+    if (reminderMusicPendingFile) {
+      sel.textContent = t('reminderMusicSelected', {
+        name: reminderMusicPendingFile.name,
+        size: reminderMusicSizeText(reminderMusicPendingFile.size) });
+    }
+  }
+}
+function reminderMusicPick() {
+  const input = $('reminderMusicFile');
+  if (input) input.click();
+}
+function reminderMusicFileChosen(file) {
+  if (!file) return;
+  const ext = String(file.name || '').split('.').pop().toLowerCase();
+  if (REMINDER_MUSIC_EXTS.indexOf(ext) === -1) {
+    showBanner('error', t('reminderMusicErrType'));
+    return;
+  }
+  if (!file.size || file.size > REMINDER_MUSIC_MAX_BYTES) {
+    showBanner('error', t('reminderMusicErrSize'));
+    return;
+  }
+  if (reminderMusicPendingUrl) URL.revokeObjectURL(reminderMusicPendingUrl);
+  reminderMusicPendingFile = file;
+  reminderMusicPendingUrl = URL.createObjectURL(file);
+  renderReminderMusicCurrent();
+  showBanner('ok', t('reminderMusicPicked'));
+}
+async function reminderMusicPreview() {
+  lsSet(reminderSoundKey(), '1');
+  reminderStopSound();
+  if (reminderMusicPendingFile && reminderMusicPendingUrl) {
+    const audio = new Audio(reminderMusicPendingUrl);
+    audio.loop = reminderMusicLoopOn();
+    audio.volume = Math.min(1, Math.max(0, reminderVolume() / 100));
+    reminderMusicAudio = audio;
+    const capMs = audio.loop ? 30000 : 60000;
+    const stopTimer = setTimeout(reminderStopSound, capMs + 200);
+    reminderSoundNodes = { master: null, oscs: [],
+      vibrateTimer: null, stopTimer: stopTimer };
+    try { await audio.play(); }
+    catch (e) { showBanner('error', t('reminderMusicErrPlay')); }
+    return;
+  }
+  const music = reminderCurrentMusic();
+  if (music) {
+    const ok = await reminderPlayMusic(music, false);
+    if (!ok) showBanner('error', t('reminderMusicErrPlay'));
+    return;
+  }
+  reminderPlaySound(2, false);
+}
+async function reminderMusicUpload() {
+  if (!requireAdmin() || reminderMusicBusy ||
+      !reminderMusicPendingFile) return;
+  if (!confirm(t('reminderMusicConfirmUpload',
+      { name: reminderMusicPendingFile.name }))) return;
+  reminderMusicBusy = true;
+  renderReminderMusicCurrent();
+  setBtnBusy($('reminderMusicUploadBtn'), true);
+  try {
+    const form = new FormData();
+    form.append('file', reminderMusicPendingFile,
+      reminderMusicPendingFile.name);
+    const res = await fetch(docApiOrigin() +
+      '/api/reminder/music/upload', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+      body: form,
+      signal: AbortSignal.timeout(120000)
+    });
+    let data = null;
+    try { data = JSON.parse(await res.text()); } catch (e) {}
+    if (!data || data.ok !== true) {
+      const kind = data && data.detail && data.detail.kind;
+      showBanner('error', kind === 'reminderMusicTooLarge'
+        ? t('reminderMusicErrSize')
+        : kind === 'reminderMusicTypeInvalid'
+          ? t('reminderMusicErrType')
+          : t('reminderMusicErrUpload'));
+      return;
+    }
+    if (reminderMusicPendingUrl) {
+      URL.revokeObjectURL(reminderMusicPendingUrl);
+    }
+    reminderMusicPendingFile = null;
+    reminderMusicPendingUrl = '';
+    const input = $('reminderMusicFile');
+    if (input) input.value = '';
+    showBanner('ok', t('reminderMusicUploaded'));
+    invalidateSettingsCache('auditLogs');
+    await loadReminderSettings(true);
+    checkReminderStatus();
+  } catch (err) {
+    showBanner('error', t('reminderMusicErrUpload'));
+  } finally {
+    reminderMusicBusy = false;
+    setBtnBusy($('reminderMusicUploadBtn'), false);
+    renderReminderMusicCurrent();
+  }
+}
+async function reminderMusicReset() {
+  if (!requireAdmin() || reminderMusicBusy) return;
+  if (!confirm(t('reminderMusicConfirmReset'))) return;
+  reminderMusicBusy = true;
+  renderReminderMusicCurrent();
+  try {
+    await api('resetReminderMusic', {});
+    reminderStopSound();
+    if (reminderMusicCache.url) {
+      URL.revokeObjectURL(reminderMusicCache.url);
+    }
+    reminderMusicCache = { id: '', url: '', promise: null };
+    showBanner('ok', t('reminderMusicResetDone'));
+    invalidateSettingsCache('auditLogs');
+    await loadReminderSettings(true);
+    checkReminderStatus();
+  } catch (err) { settingsError(err); }
+  finally {
+    reminderMusicBusy = false;
+    renderReminderMusicCurrent();
+  }
 }
 async function saveReminderSettings() {
   if (!requireAdmin() || reminderSaving) return;
@@ -18474,6 +18749,15 @@ $('saveReminderBtn').addEventListener('click', saveReminderSettings);
 $('reminderEnablePushBtn').addEventListener('click', enableReminderPush);
 $('reminderDisablePushBtn').addEventListener('click', disableReminderPush);
 $('reminderTestBtn').addEventListener('click', testReminder);
+$('reminderMusicPickBtn').addEventListener('click', reminderMusicPick);
+$('reminderMusicPreviewBtn').addEventListener('click',
+  reminderMusicPreview);
+$('reminderMusicUploadBtn').addEventListener('click',
+  reminderMusicUpload);
+$('reminderMusicResetBtn').addEventListener('click', reminderMusicReset);
+$('reminderMusicFile').addEventListener('change', e => {
+  reminderMusicFileChosen(e.target.files && e.target.files[0]);
+});
 $('reminderSubscribeBtn').addEventListener('click', enableReminderPush);
 $('reminderSubscribeDismissBtn').addEventListener('click', () => {
   try { sessionStorage.setItem('zx_reminder_sub_dismissed', '1'); } catch (e) {}
@@ -18493,7 +18777,12 @@ $('reminderVolumeRange').addEventListener('input', e => {
 $('reminderVolumeRange').addEventListener('change', e => {
   // 調整完成即試聽一輪聲音（同時授權聲音；試聽只播音不震動）
   lsSet(reminderSoundKey(), '1');
-  reminderPlaySound(1, false);
+  if (reminderMusicAudio) {
+    reminderMusicAudio.volume =
+      Math.min(1, Math.max(0, reminderVolume() / 100));
+  } else if (reminderCurrentMusic() || reminderMusicPendingFile) {
+    reminderMusicPreview();
+  } else reminderPlaySound(1, false);
   updateReminderDeviceStatus();
 });
 $('reminderAddTimeBtn').addEventListener('click', () => {
