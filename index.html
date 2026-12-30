@@ -2806,8 +2806,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v371';
-const EXPECTED_API_BUILD = '2026-12-30-worker-v81-music-repeat';
+const APP_VERSION = 'v372';
+const EXPECTED_API_BUILD = '2026-12-30-worker-v82-overview-retry';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -2915,6 +2915,12 @@ let checkReminderFailed = false;
 let checkReminderDirty = true;
 let checkReminderGen = 0;
 let checkReminderTimer = null;
+// v372 總覽/支票載入失敗自動延遲重抓一次（api 唯讀重試之後的
+// 第二層）；手動載入或成功即重置，不無限迴圈
+let overviewRetryTimer = null;
+let overviewAutoRetried = false;
+let checkReminderRetryTimer = null;
+let checkReminderAutoRetried = false;
 let checkReminderCollapsed = true;
 checkReminderCollapsed =
   (lsGet(apiKey('zx_check_reminder_collapsed:' + currentUsername)) ??
@@ -3688,6 +3694,24 @@ const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   // 單據上傳偽 action（viewer 唯讀攔截）
   'saveWeatherDaily',
   'uploadDocument']);
+// v372 唯讀自動重試：手機瞬斷（fetch 失敗無 code）、
+// SYSTEM_UNAVAILABLE，或後端標記 retryable 的暫時性錯誤
+// （detail.retryable，如 Neon HTTP 間歇 dbError，2026-12-30
+// 實測約一成請求）時，唯讀 action 自動重試 2 次（間隔
+// 0.8s→2s 遞增），不必使用者手動重整。寫入 action 一律不
+// 重試（避免重複入帳，逾時走既有冪等/離線佇列）；login/
+// applyAccount 不重試（避免重複登入/申請與限流誤判）；
+// logout/subscribePush/unsubscribePush/testPush 雖不在
+// WRITE_ACTIONS，但有副作用（登出/訂閱/推播），同樣不重試。
+// AUTH/FORBIDDEN/驗證等業務錯誤不重試（重試不會變好）。
+const NO_RETRY_ACTIONS = new Set(['login', 'applyAccount', 'logout',
+  'subscribePush', 'unsubscribePush', 'testPush']);
+function apiReadRetryable(action, err) {
+  return !WRITE_ACTIONS.has(action) &&
+    !NO_RETRY_ACTIONS.has(action) &&
+    (!err.code || err.code === 'SYSTEM_UNAVAILABLE' ||
+     !!(err.detail && err.detail.retryable === true));
+}
 async function api(action, payload, opts) {
   opts = opts || {};
   // 唯讀角色：前端先攔寫入不送出（不入離線佇列）；後端白名單
@@ -3758,6 +3782,18 @@ async function api(action, payload, opts) {
       timeoutErr.code = 'TIMEOUT';
       timeoutErr.isTimeout = true;
       throw timeoutErr;
+    }
+    // v372 唯讀自動重試（見 apiReadRetryable）：延遲遞增後以
+    // 同一 token 重送；寫入/登入/副作用 action 不進此路徑
+    const readAttempt = opts.readRetryAttempt || 0;
+    if (!opts.noReadRetry && readAttempt < 2 &&
+        apiReadRetryable(action, err)) {
+      await new Promise(r =>
+        setTimeout(r, readAttempt === 0 ? 800 : 2000));
+      return api(action, payload, Object.assign({}, opts, {
+        readRetryAttempt: readAttempt + 1,
+        token: opts.token !== undefined ? opts.token : token
+      }));
     }
     // 封存/結算後更正：後端要求更正理由時彈窗輸入並以同一
     // clientId 重送一次（銷售/蛋款扣除支出/蛋價/出勤/薪資/填報等
@@ -4110,6 +4146,11 @@ async function refreshSalesStats() {
   return true;
 }
 function clearCachedData() {
+  if (overviewRetryTimer) {
+    clearTimeout(overviewRetryTimer);
+    overviewRetryTimer = null;
+  }
+  overviewAutoRetried = false;
   clearWeather(true);
   clearCheckReminders();
   statusData = null; statsData = null;
@@ -5983,10 +6024,23 @@ async function loadWeather(force) {
     } catch (err) {
       if (!stillValid()) return;
       if (err.code === 'AUTH_REQUIRED') { handleSessionExpired(); return; }
-      if (weatherData) { weatherStale = true; weatherLoadFailed = false; }
-      else weatherLoadFailed = true;
-      renderWeather();
-      return;
+      // v372：參數抓取瞬斷（網路/SYSTEM_UNAVAILABLE/逾時）但
+      // 有快取參數（本次已載入或 localStorage 快取）時，用快取
+      // 參數續抓 Open-Meteo，不直接放棄顯示無法更新；權限類
+      // 失敗（FORBIDDEN 等）不沿用快取，避免權限收回後續用
+      const cachedParams = weatherParams ||
+        (wxReadCache() || {}).params;
+      const transient = !err.code ||
+        err.code === 'SYSTEM_UNAVAILABLE' || err.code === 'TIMEOUT' ||
+        !!(err.detail && err.detail.retryable === true);
+      if (!transient || !cachedParams) {
+        if (weatherData) { weatherStale = true; weatherLoadFailed = false; }
+        else weatherLoadFailed = true;
+        renderWeather();
+        return;
+      }
+      params = normalizeWeatherParams(cachedParams);
+      weatherParams = params;
     }
     if (!stillValid()) return;
     const visible = wxVisibleLocations(params);
@@ -6057,6 +6111,11 @@ function clearCheckReminders() {
     clearTimeout(checkReminderTimer);
     checkReminderTimer = null;
   }
+  if (checkReminderRetryTimer) {
+    clearTimeout(checkReminderRetryTimer);
+    checkReminderRetryTimer = null;
+  }
+  checkReminderAutoRetried = false;
   checkReminderData = null;
   checkReminderLoading = false;
   checkReminderFailed = false;
@@ -6407,8 +6466,16 @@ function renderCheckReminders() {
   });
   body.innerHTML = html;
 }
-async function loadCheckReminders() {
+async function loadCheckReminders(autoRetry) {
   if (!checkReminderAllowed()) { clearCheckReminders(); return; }
+  if (!autoRetry) {
+    // 手動/一般載入：重置自動重抓額度並取消待發的重抓
+    checkReminderAutoRetried = false;
+    if (checkReminderRetryTimer) {
+      clearTimeout(checkReminderRetryTimer);
+      checkReminderRetryTimer = null;
+    }
+  }
   if (checkReminderLoading) return; // dirty 保留，完成後再抓
   if (checkReminderTimer) {
     clearTimeout(checkReminderTimer);
@@ -6418,11 +6485,13 @@ async function loadCheckReminders() {
   checkReminderDirty = false;
   renderCheckReminders();
   const gen = ++checkReminderGen;
+  let failedThisLoad = false;
   try {
     const d = await api('getCheckReminders', {});
     if (gen !== checkReminderGen || !checkReminderAllowed()) return;
     checkReminderData = normalizeCheckReminders(d);
     checkReminderFailed = false;
+    checkReminderAutoRetried = false;
   } catch (err) {
     if (gen !== checkReminderGen) return;
     if (err && err.code === 'AUTH_REQUIRED') {
@@ -6431,6 +6500,7 @@ async function loadCheckReminders() {
     }
     // 失敗明示，不假裝無支票；舊資料保留並標示失敗
     checkReminderFailed = true;
+    failedThisLoad = !(err && err.code === 'FORBIDDEN');
     if (err && err.code === 'FORBIDDEN') refreshPermissions(true);
   } finally {
     if (gen === checkReminderGen) {
@@ -6439,6 +6509,16 @@ async function loadCheckReminders() {
       // 抓取途中又有相關寫入：再抓一次確保為登錄後資料
       if (checkReminderDirty && checkReminderAllowed()) {
         loadCheckReminders();
+      } else if (failedThisLoad && !checkReminderAutoRetried &&
+          checkReminderAllowed() && !checkReminderRetryTimer) {
+        // v372：失敗後 4 秒自動延遲重抓一次（api 唯讀重試
+        // 仍失敗才到這層）；重抓再失敗不迴圈，手動切回總覽
+        // 或相關寫入 dirty 時才再抓
+        checkReminderAutoRetried = true;
+        checkReminderRetryTimer = setTimeout(() => {
+          checkReminderRetryTimer = null;
+          if (checkReminderAllowed()) loadCheckReminders(true);
+        }, 4000);
       }
     }
   }
@@ -7481,12 +7561,20 @@ function readWeatherParamsForm() {
   return vals;
 }
 
-async function loadOverview() {
+async function loadOverview(autoRetry) {
   if (!tabAllowed('overview')) {
     renderDashboardOverview(); renderWeather();
     renderCheckReminders(); return;
   }
-  loadWeather(); // 天氣獨立載入，不阻塞總覽統計
+  if (!autoRetry) {
+    overviewAutoRetried = false;
+    if (overviewRetryTimer) {
+      clearTimeout(overviewRetryTimer);
+      overviewRetryTimer = null;
+    }
+  }
+  // 自動重抓時天氣強制重抓（繞過 30 秒節流，瞬斷恢復即更新）
+  loadWeather(!!autoRetry); // 天氣獨立載入，不阻塞總覽統計
   loadCheckReminders(); // 支票到期提醒即時查詢，不阻塞總覽統計
   // stale-while-revalidate：有快取先渲染，dirty/缺漏模組背景平行重抓後再更新
   if (statsData || salesStatsData || feedStatsData || expenseStatsData) {
@@ -7495,8 +7583,22 @@ async function loadOverview() {
     $('dashOverview').innerHTML =
       '<div style="color:var(--muted)">' + escapeHtml(t('loading')) + '</div>';
   }
-  await fetchStatsData();
+  const statsResult = await fetchStatsData();
   renderDashboardOverview();
+  if (statsResult && statsResult.ok) {
+    overviewAutoRetried = false;
+  } else if (statsResult && !overviewAutoRetried &&
+      !overviewRetryTimer && token && tabAllowed('overview') &&
+      !Object.values(statsResult.errors || {})
+        .some(e => e && e.code === 'AUTH_REQUIRED')) {
+    // v372：總覽統計失敗後 4 秒自動延遲重抓一次（api 唯讀
+    // 重試仍失敗才到這層）；再失敗不迴圈，切回總覽手動重抓
+    overviewAutoRetried = true;
+    overviewRetryTimer = setTimeout(() => {
+      overviewRetryTimer = null;
+      if (token && tabAllowed('overview')) loadOverview(true);
+    }, 4000);
+  }
 }
 
 async function loadDashboard() {
