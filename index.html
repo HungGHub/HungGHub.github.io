@@ -7,8 +7,9 @@
      style-src 需 'unsafe-inline'（殘餘風險：若已有 XSS 注入點，inline
      仍可執行；防線靠全頁 escapeHtml）。connect-src 含 Apps Script 的
      zx-farm-api.h-kuofeng.workers.dev（Neon 後端）與天氣
-     api.open-meteo.com，img-src 另含 tile.openstreetmap.org（街道圖）、wmts.nlsc.gov.tw（國土測繪正射影像，台灣衛星圖）與 server.arcgisonline.com（Esri 衛星影像，台灣以外備援）供地圖點選圖磚（免費無金鑰）；script.google.com 與其 302 轉址
-     script.googleusercontent.com 僅供 ?api=old 緊急回退，穩定後移除。frame-ancestors 在 meta CSP 無效
+     api.open-meteo.com，img-src 另含 tile.openstreetmap.org（街道圖）、wmts.nlsc.gov.tw（國土測繪正射影像，台灣衛星圖）與 server.arcgisonline.com（Esri 衛星影像，台灣以外備援）供地圖點選圖磚（免費無金鑰）。舊 Apps Script 後端已於 v363 停用，
+     connect-src 不再放行 script.google.com／script.googleusercontent.com。
+     frame-ancestors 在 meta CSP 無效
      （僅 HTTP 標頭有效），GitHub Pages 無法設標頭，故不列；
      改以下方 frame-busting script 防 iframe 嵌入（clickjacking）。
      script-src 另需 'unsafe-eval'：前端 OCR 的 PaddleOCR/onnxruntime-web
@@ -26,7 +27,7 @@
      且自架檔案由自家 Worker 白名單供應，完整性靠 repo 版控與
      README 記錄的 sha256 核對。 -->
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://zx-farm-api.h-kuofeng.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://zx-farm-api.h-kuofeng.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <script>try{var _th=localStorage.getItem("zx_theme")||"light";var _dark=_th==="dark"||(_th==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=_dark?"dark":"light";document.documentElement.dataset.themePref=_th;}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
@@ -2625,37 +2626,38 @@
 <script>
 'use strict';
 
-// 後端網址：正式版 v217 起預設 Neon/Workers，無參數即新後端
-// （manifest start_url 不帶參數，iOS 主畫面啟動亦走 Neon）。
-// ?api=old 僅供緊急對照/回退：只影響本次開啟、不寫入
-// localStorage，下次無參數開啟自動回 Neon，避免裝置被留在舊
-// 後端寫試算表造成雙邊分歧；舊後端身分欄位為列號、與本版
-// id 不相容；old 模式為唯讀對照，api() 對所有寫入 action 前端
-// 攔截（WRITE_ACTIONS）並顯示 oldModeReadOnly 橫幅，不靠自律。
-// token/身分/離線佇列/冪等鍵以 apiKey() 分後端：neon 用 :neon
-// 後綴（與 neon-test 測試版同 origin、共用登入），舊後端沿用原
-// key，互不讀寫；切換前舊佇列須先送出，否則留在舊 key，
-// 不會自動送往 Neon。zx_api_mode 僅在 neon 時寫入，供同 origin
-// 的 neon-test 版無參數開啟時維持 Neon，不被正式版 old 造訪污染。
-const API_MODE = (() => {
-  const param = new URLSearchParams(location.search).get('api');
-  const mode = param === 'old' ? 'old' : 'neon';
-  if (mode === 'neon') {
-    try { localStorage.setItem('zx_api_mode', 'neon'); } catch (e) {}
+// 後端網址：v363 起固定 Neon/Workers，舊 Apps Script 後端入口
+// 已停用（使用者授權）。網址帶 ?api=old（舊書籤）不再連舊後端：
+// 本次開啟顯示 oldBackendRetired 停用橫幅、清除網址 api 參數，
+// 一律走新系統登入與資料，不會誤登入舊後端或雙邊分歧。
+// token/身分/離線佇列/冪等鍵沿用 apiKey() 的 :neon 後綴
+// （與 neon-test 測試版同 origin、共用登入），既有登入不受影響；
+// 舊後端無後綴 key 不再讀寫。zx_api_mode 續寫 'neon'，供同
+// origin 的 neon-test 版無參數開啟時維持 Neon。
+const OLD_API_REQUESTED = (() => {
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('api') === 'old';
+  if (params.has('api')) {
+    params.delete('api');
+    const qs = params.toString();
+    try {
+      history.replaceState(null, '', location.pathname +
+        (qs ? '?' + qs : '') + location.hash);
+    } catch (e) {}
   }
-  return mode;
+  try { localStorage.setItem('zx_api_mode', 'neon'); } catch (e) {}
+  return requested;
 })();
-const API_URL = API_MODE === 'neon'
-  ? 'https://zx-farm-api.h-kuofeng.workers.dev/api'
-  : 'https://script.google.com/macros/s/AKfycbyx4U1nbUoskiIg07Ab3JtJgWu3EqIjTVb-pSni144Ye9zQXQB9a9pwqv3sJfpv6B9c/exec';
+let oldBackendBannerDismissed = false;
+const API_URL = 'https://zx-farm-api.h-kuofeng.workers.dev/api';
 function apiKey(base) {
-  return API_MODE === 'neon' ? base + ':neon' : base;
+  return base + ':neon';
 }
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v362';
-const EXPECTED_API_BUILD = '2026-12-29-worker-v72-finance-checks';
+const APP_VERSION = 'v363';
+const EXPECTED_API_BUILD = '2026-12-30-worker-v73-full-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -2684,9 +2686,9 @@ if (!I18N[lang]) lang = 'zh-TW';
 // 閒置逾時由後端 session 判定。殘餘風險：XSS 一旦成立可讀 token，
 // 防線靠全頁 escapeHtml 與 CSP 白名單（見檔頭註解），不假裝已消除。
 let token = lsGet(apiKey('zx_token')) || '';
-// 新後端 session 絕對期限 7 天：前端同步清除過期 token，不無限留存
-// （舊後端期限不同，不套用；無時間戳的既有登入以本次啟動起算）
-if (API_MODE === 'neon' && token) {
+// session 絕對期限 7 天：前端同步清除過期 token，不無限留存
+// （無時間戳的既有登入以本次啟動起算）
+if (token) {
   const tokenAt = Number(lsGet(apiKey('zx_token_at')) || 0);
   if (!tokenAt) lsSet(apiKey('zx_token_at'), String(Date.now()));
   else if (Date.now() - tokenAt > 7 * 24 * 60 * 60 * 1000) {
@@ -3016,17 +3018,15 @@ function setTruncNote(id, truncated, n, from) {
   el.innerHTML = '<div class="trunc-note">' + escapeHtml(text) + '</div>';
 }
 // 版本列：簡短一行（APP_VERSION · API 版號）；完整 build 只作內部比對，
-// neon 模式 build 與預期不一致時另加更新提示行。
+// build 與預期不一致時另加更新提示行。
 function renderAppVersion() {
   const el = $('appVersion');
   if (!el) return;
   let line = APP_VERSION;
-  if (API_MODE !== 'neon') line += ' · ' + API_MODE;
   const m = apiBuildSeen && String(apiBuildSeen).match(/worker-v(\d+)/);
   if (m) line += ' · API v' + m[1];
   const lines = [line];
-  if (API_MODE === 'neon' && apiBuildSeen &&
-      apiBuildSeen !== EXPECTED_API_BUILD) {
+  if (apiBuildSeen && apiBuildSeen !== EXPECTED_API_BUILD) {
     lines.push(t('apiBuildMismatch'));
   }
   el.innerHTML = lines.map(x =>
@@ -3035,7 +3035,6 @@ function renderAppVersion() {
 // BUSY／逾時／後端驗證／一般網路錯誤分開顯示（六語）；
 // 驗證錯誤一律在地化，不誤報為網路錯誤（批次/預存/結算等共用）
 function errText(err) {
-  if (err && err.code === 'OLD_READ_ONLY') return t('oldModeReadOnly');
   if (err && err.code === 'READ_ONLY') return t('readOnlyAccount');
   if (err && err.code === 'BUSY') return t('busyError');
   if (err && (err.code === 'TIMEOUT' || err.isTimeout)) {
@@ -3421,9 +3420,7 @@ function applyI18n() {
   renderAppVersion();
   syncHeaderHeight();
   document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant' : lang;
-  // 正式版標題不加後端後綴；僅 old 緊急模式標示舊系統警示
-  document.title = API_MODE === 'neon' ? t('appTitle')
-    : t('appTitle') + '（' + t('backendOld') + '）';
+  document.title = t('appTitle');
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.dataset.i18n);
   });
@@ -3523,9 +3520,8 @@ const OFFLINE_QUEUE_ACTIONS = {
   saveEmployee: ['finance', 'hr', 'hr'],
   saveAttendance: ['finance', 'hr', 'hr']
 };
-// ?api=old 唯讀對照（P0-5）：舊試算表已封存，old 模式一律禁止寫入，
-// 防誤登錄造成雙邊分歧。登入/登出與所有 get* 查詢仍可用；離線佇列
-// 在 old 模式送出亦被此攔截擋下並保留佇列（不刪、不入新佇列）。
+// 寫入 action 清單：供唯讀角色（viewer）前端攔截，後端白名單
+// 為最終防線（見 api()）。
 const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   'submitReport', 'saveSale', 'updateSale', 'saveWeeklySettlement',
   'saveDeposit', 'saveFeed', 'updateFeed', 'saveExpense', 'updateExpense',
@@ -3539,17 +3535,11 @@ const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   'saveFeedMonthPayment',
   'deleteDocument', 'parseOcrText',
   // 天氣每日紀錄寫入 action（saveWeatherDaily，含回補）與
-  // 單據上傳偽 action（C-L2 old 模式攔截）
+  // 單據上傳偽 action（viewer 唯讀攔截）
   'saveWeatherDaily',
   'uploadDocument']);
 async function api(action, payload, opts) {
   opts = opts || {};
-  if (API_MODE === 'old' && WRITE_ACTIONS.has(action)) {
-    showBanner('error', t('oldModeReadOnly'), { persistent: true });
-    const err = new Error('OLD_READ_ONLY');
-    err.code = 'OLD_READ_ONLY';
-    throw err;
-  }
   // 唯讀角色：前端先攔寫入不送出（不入離線佇列）；後端白名單
   // 為最終防線。改本人密碼與 OCR 文字解析不寫業務資料，放行。
   if (userRole === 'viewer' && WRITE_ACTIONS.has(action) &&
@@ -3812,8 +3802,8 @@ function moduleData(m) {
 function setModuleData(m, d) {
   if (m === 'egg') {
     statsData = normArr(d || {}, 'days');
-    normArr(statsData, 'batches'); // 舊後端未回傳批次時為空陣列，只以損耗回推
-    normArr(statsData, 'transfers'); // 舊後端無移入資料時為空陣列，birdsOn 不受影響
+    normArr(statsData, 'batches'); // 後端未回傳批次時為空陣列，只以損耗回推
+    normArr(statsData, 'transfers'); // 後端無移入資料時為空陣列，birdsOn 不受影響
     if (!statsData.houses) statsData.houses = {};
   } else if (m === 'sales') salesStatsData = normalizeSalesStats(d);
   else if (m === 'feed') {
@@ -4218,8 +4208,12 @@ function renderStatus() {
       ['eggSubmitInfo', 'lossSubmitInfo'])) return;
   const dateVal = $('reportDate').value;
   const isToday = dateVal === inputDateStr(statusData.serverDate);
-  // 新版常駐提示顯示中不被今日已填報警告蓋掉（切語言重繪亦然）
-  if (isToday && statusData.today && !bannerIsUpdate) {
+  // ?api=old 停用橫幅未點掉前優先顯示，不被今日已填報警告蓋掉
+  // 或清掉（切語言重繪亦然）；新版常駐提示仍優先
+  if (OLD_API_REQUESTED && !oldBackendBannerDismissed &&
+      !bannerIsUpdate) {
+    showBanner('warn', t('oldBackendRetired'), { persistent: true });
+  } else if (isToday && statusData.today && !bannerIsUpdate) {
     showBanner('warn', t('todaySubmitted', { name: statusData.today.operatorName || operatorName }));
   } else if ($('banner').className.indexOf('warn') >= 0) {
     showBanner('', '');
@@ -5896,7 +5890,7 @@ async function loadWeather(force) {
 // 後端 getCheckReminders 依權限分段回傳（預存/飼料/雜項支出/
 // 雜項收入），v350 起分收款（預存+雜項收入）/支付（飼料+
 // 雜項支出）兩組，彙總與淨額以後端全量 summary 為準（截斷
-// 不以顯示筆數計算；舊後端無 summary 時由明細後備計算）。
+// 不以顯示筆數計算；後端無 summary 時由明細後備計算）。
 // 前端顯示與抓取權限與後端分段一致；即時查詢、不快取，
 // loadOverview 與相關模組 dirty 時重抓，不阻塞總覽。
 function checkReminderAllowed() {
@@ -5926,7 +5920,7 @@ function scheduleCheckReminderRefresh() {
   if (checkReminderTimer) return;
   checkReminderTimer = setTimeout(() => {
     checkReminderTimer = null;
-    if (checkReminderAllowed() && API_MODE !== 'old') {
+    if (checkReminderAllowed()) {
       loadCheckReminders();
     }
   }, 800);
@@ -5961,7 +5955,7 @@ function normalizeCheckReminders(d) {
       const source = String(c.source || '');
       return {
         source: source,
-        // direction 以後端為準；缺漏（舊後端）依來源後備分類
+        // direction 以後端為準；缺漏時依來源後備分類
         direction: c.direction === 'pay' || c.direction === 'receive'
           ? c.direction
           : (source === 'feed' || source === 'miscExpense'
@@ -5987,7 +5981,7 @@ function normalizeCheckReminders(d) {
     return a.number < b.number ? -1 : a.number > b.number ? 1 : 0;
   });
   // 分組彙總：後端 summary 為全量（截斷亦準）；無 summary
-  // （舊後端）才由明細計算。淨額一律收款減支付，與分組合計
+  // 才由明細計算。淨額一律收款減支付，與分組合計
   // 同口徑（只含可見來源，權限不全時 render 標明）。
   const dirSummary = (raw, dir) => {
     const num = v => v !== null && v !== undefined && v !== '' &&
@@ -6020,7 +6014,7 @@ function normalizeCheckReminders(d) {
       ? Math.trunc(countNum) : 0,
     summary.receive.count + summary.pay.count, checks.length);
   // grossAmount＝收款＋支付毛額（v352 改名，原 totalAmount 易誤讀
-  // 為淨額）；舊後端 totalAmount 後備相容
+  // 為淨額）；totalAmount 後備相容
   const grossRaw = d.grossAmount !== undefined
     ? d.grossAmount : d.totalAmount;
   const totalNum = Number(grossRaw);
@@ -6108,14 +6102,6 @@ function renderCheckReminders() {
   }
   const row = (text, cls) => '<div class="cr-row' +
     (cls ? ' ' + cls : '') + '">' + escapeHtml(text) + '</div>';
-  // ?api=old 唯讀對照：不抓取、明示不支援，不報錯
-  if (API_MODE === 'old') {
-    summary.innerHTML = '<div class="cr-summary">' +
-      row(t('checkReminderUnsupported')) + '</div>';
-    body.innerHTML = '<div class="cr-note">' +
-      escapeHtml(t('checkReminderUnsupported')) + '</div>';
-    return;
-  }
   const d = checkReminderData;
   if (!d) {
     const msg = t(checkReminderFailed
@@ -6273,7 +6259,6 @@ function renderCheckReminders() {
 }
 async function loadCheckReminders() {
   if (!checkReminderAllowed()) { clearCheckReminders(); return; }
-  if (API_MODE === 'old') { renderCheckReminders(); return; }
   if (checkReminderLoading) return; // dirty 保留，完成後再抓
   if (checkReminderTimer) {
     clearTimeout(checkReminderTimer);
@@ -6302,8 +6287,7 @@ async function loadCheckReminders() {
       checkReminderLoading = false;
       renderCheckReminders();
       // 抓取途中又有相關寫入：再抓一次確保為登錄後資料
-      if (checkReminderDirty && checkReminderAllowed() &&
-          API_MODE !== 'old') {
+      if (checkReminderDirty && checkReminderAllowed()) {
         loadCheckReminders();
       }
     }
@@ -6463,12 +6447,6 @@ function renderChecksPage() {
       searchInput.value = checksFilter.search;
     }
   }
-  if (API_MODE === 'old') {
-    summaryEl.innerHTML = '<div class="cr-summary"><div class="cr-row">' +
-      escapeHtml(t('checksUnsupported')) + '</div></div>';
-    listEl.innerHTML = '';
-    return;
-  }
   const d = checksData;
   if (!d) {
     const msg = t(checksFailed ? 'checksLoadFailed' : 'checksLoading');
@@ -6564,7 +6542,6 @@ function renderChecksPage() {
 }
 async function loadChecksPage() {
   if (!checksAllowed()) { clearChecksPage(); return; }
-  if (API_MODE === 'old') { renderChecksPage(); return; }
   if (checksLoading) return;
   checksLoading = true;
   checksDirty = false;
@@ -6590,7 +6567,7 @@ async function loadChecksPage() {
     if (gen === checksGen) {
       checksLoading = false;
       renderChecksPage();
-      if (checksDirty && checksAllowed() && API_MODE !== 'old') {
+      if (checksDirty && checksAllowed()) {
         loadChecksPage();
       }
     }
@@ -8932,7 +8909,7 @@ async function doLogin() {
 // 延遲尖峰；送出進度在回應後立即結束。後端回應附帶
 // today/todaySubmitTimes/serverDate（權威值，含分項沿用與實際送出
 // 時間）優先 merge；補填過去日期時 today/todaySubmitTimes 為 null，
-// 不可覆寫今日狀態。無後端欄位（舊後端）才以送出內容就地更新。
+// 不可覆寫今日狀態。無後端欄位時才以送出內容就地更新。
 // 權限同步由切頁 refreshPermissions（getPermissions，30 秒節流）補上。
 function updateStatusAfterSubmit(payload, result) {
   if (!payload.date) return;
@@ -9212,7 +9189,7 @@ const VALIDATION_KEYS = {
   idempotencyPending: 'errIdempotencyPending',
   idempotencyUnavailable: 'errIdempotencyUnavailable',
   invalidChecks: 'errInvalidChecks',
-  // Neon/Workers 後端 kind（舊後端無此類，補齊對照不顯示通用/網路錯誤）
+  // Neon/Workers 後端 kind 對照（不顯示通用/網路錯誤）
   authFailed: 'loginFailed',
   pendingApproval: 'errPendingApproval',
   accountDisabled: 'errAccountDisabled',
@@ -9238,7 +9215,6 @@ const VALIDATION_KEYS = {
   unknownField: 'errUnknownField'
 };
 function localizeValidation(err) {
-  if (err && err.code === 'OLD_READ_ONLY') return t('oldModeReadOnly');
   if (err && err.code === 'BUSY') return t('busyError');
   const d = (err && err.detail) || {};
   if (d.kind === 'checkDueRequired') {
@@ -9321,7 +9297,7 @@ function birdsIndex() {
     }
   });
   // 移入事件：house/sourceHouse 為數字（容忍「第N棟」字串）；
-  // 舊後端無 transfers 時為空陣列，不影響回推
+  // 後端無 transfers 時為空陣列，不影響回推
   (statsData.transfers || []).forEach(tr => {
     const houseNo = v => {
       const m = String(v == null ? '' : v).match(/\d+/);
@@ -15216,7 +15192,7 @@ function settingsError(err) {
 }
 
 // ---------- 單據圖檔（v256）：拍照/相簿多圖、OCR 人工確認 ----------
-// 設定閘門：getDocumentConfig configured=false、查詢失敗或 ?api=old
+// 設定閘門：getDocumentConfig configured=false 或查詢失敗
 // 一律不顯示任何單據 UI，不干擾現行操作。表單型單據先留本機，
 // 業務紀錄儲存成功取得 id 後才逐張上傳；上傳失敗保留待傳圖與
 // 重試按鈕，不重複儲存業務紀錄。離線佇列時圖只留記憶體
@@ -15241,7 +15217,7 @@ function feedMonthDocId(month) {
     String(month).replace('/', '') + '000000';
 }
 function docEnabled() {
-  return API_MODE !== 'old' && !!(docConfig && docConfig.configured);
+  return !!(docConfig && docConfig.configured);
 }
 function docEnabledFor(entityType) {
   const perm = DOC_PERMS[entityType];
@@ -15291,7 +15267,7 @@ function docResetAll() {
 }
 
 async function loadDocumentConfig() {
-  if (API_MODE === 'old' || !token || docConfigLoading || docConfig) return;
+  if (!token || docConfigLoading || docConfig) return;
   docConfigLoading = true;
   const startToken = token;
   try {
@@ -15553,7 +15529,6 @@ function docPreloadOcrBackground() {
 // 執行、反而改跑更大的 small，省流量意圖被反轉（OCR-3，v347）
 function docPreloadOcr(size, opts) {
   const sz = size === 'small' ? 'small' : 'tiny';
-  if (API_MODE === 'old') return null;
   if (sz === 'small' && paddleOcrSmallPromise) return paddleOcrSmallPromise;
   if (sz === 'small') {
     try {
@@ -17054,13 +17029,6 @@ function docOcrPanel(state, rerender) {
 
 // ---------- 上傳（multipart，Authorization Bearer） ----------
 async function docUploadOne(entityType, entityId, item, sortOrder) {
-  // C-L2：?api=old 唯讀對照，單據上傳前端攔截不送出
-  if (API_MODE === 'old') {
-    showBanner('error', t('oldModeReadOnly'), { persistent: true });
-    const err = new Error('OLD_READ_ONLY');
-    err.code = 'OLD_READ_ONLY';
-    throw err;
-  }
   const form = new FormData();
   form.append('entityType', entityType);
   form.append('entityId', String(entityId));
@@ -17170,10 +17138,6 @@ async function docUploadWithRetry(state, entityId, item) {
 async function docUploadPickerItems(state, entityId, sortBase) {
   const total = state.items.length;
   if (!total) return { uploaded: 0, failed: 0 };
-  if (API_MODE === 'old') {
-    showBanner('error', t('oldModeReadOnly'), { persistent: true });
-    return { uploaded: 0, failed: total, readOnly: true };
-  }
   if (state.uploading) {
     return { uploaded: 0, failed: total, busy: true };
   }
@@ -18036,6 +18000,7 @@ setInterval(() => {
 
 $('banner').addEventListener('click', () => {
   if (bannerIsUpdate) { location.reload(); return; }
+  if (OLD_API_REQUESTED) oldBackendBannerDismissed = true;
   showBanner('', '');
   if (appUpdatePending) showAppUpdateBanner();
 });
@@ -18101,8 +18066,8 @@ if (token) {
   showLogin();
 }
 
-if (API_MODE === 'old') {
-  showBanner('warn', t('oldModeReadOnly'), { persistent: true });
+if (OLD_API_REQUESTED) {
+  showBanner('warn', t('oldBackendRetired'), { persistent: true });
 }
 renderAppVersion();
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；

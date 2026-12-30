@@ -1,9 +1,9 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v362，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v363，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v362';
+const CACHE_NAME = 'zx-farm-v363';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -64,12 +64,12 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  // API（Apps Script / Workers）與天氣（Open-Meteo）不快取：一律走網路
-  // （network-only），天氣不顯示上一輪快取卻標示剛更新
+  // API（Workers）與天氣（Open-Meteo）不快取：一律走網路
+  // （network-only），天氣不顯示上一輪快取卻標示剛更新。
+  // 舊 Apps Script 後端已於 v363 停用，不再列 network-only 例外。
   const isOcrAsset = API_HOSTS.includes(url.hostname) &&
     url.pathname.startsWith('/ocr/');
-  if (!isOcrAsset && (url.hostname.endsWith('script.google.com') ||
-      API_HOSTS.includes(url.hostname) ||
+  if (!isOcrAsset && (API_HOSTS.includes(url.hostname) ||
       url.hostname === 'api.open-meteo.com' ||
       event.request.method !== 'GET')) {
     return;
