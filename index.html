@@ -219,6 +219,36 @@
   .banner.warn { background: var(--warn-bg); color: var(--warn-text); display: block; }
   .banner.error { background: var(--error-bg); color: var(--error-text); display: block; }
   .banner.ok { background: var(--ok-bg); color: var(--ok-text); display: block; }
+  /* 未填報提醒橫幅（v364）：醒目大字、逐行、按鈕大顆好按 */
+  .reminder-banner {
+    background: #b91c1c; color: #fff; border-radius: 14px;
+    padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 6px 22px rgba(185, 28, 28, .35);
+  }
+  .reminder-banner .rb-title { font-size: 21px; font-weight: 800; line-height: 1.4; }
+  .reminder-banner .rb-body { font-size: 17px; line-height: 1.55; margin-top: 6px; }
+  .reminder-banner button {
+    width: 100%; min-height: 54px; margin-top: 12px; border: 0;
+    border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer;
+    background: #fff; color: #b91c1c;
+  }
+  .reminder-banner.sub { background: var(--warn-bg); color: var(--warn-text);
+    box-shadow: none; border: 1px solid var(--border); }
+  .reminder-banner.sub button { background: var(--green); color: #fff; }
+  .reminder-banner.sub button.ghost-btn { background: transparent;
+    color: var(--warn-text); border: 1px solid var(--border); min-height: 46px;
+    font-size: 16px; }
+  .reminder-time-row { display: flex; gap: 10px; align-items: stretch;
+    margin-bottom: 10px; }
+  .reminder-time-row input[type="time"] { flex: 1; min-height: 52px;
+    font-size: 18px; }
+  .reminder-time-row button { flex: 0 0 auto; min-height: 52px;
+    padding: 0 18px; font-size: 16px; }
+  .reminder-user-row { margin-bottom: 0 !important; }
+  .reminder-user-sub { font-size: 15px; color: var(--muted);
+    margin: 0 0 10px 32px; line-height: 1.5; }
+  .reminder-user-sub.warn { color: #b45309; font-weight: 700; }
+  .reminder-line { font-size: 16px; line-height: 1.6; margin-bottom: 8px; }
   .userbar {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 14px; font-size: 15px;
@@ -1449,6 +1479,18 @@
 
 <main>
   <div id="banner" class="banner" role="status" aria-live="polite" tabindex="0"></div>
+  <div id="reminderBanner" class="reminder-banner hidden" role="alert">
+    <div class="rb-title" data-i18n="reminderBannerTitle">今日產蛋填報尚未完成</div>
+    <div class="rb-body" data-i18n="reminderBannerBody">請點下方按鈕前往填報，填完後提醒會自動停止</div>
+    <button type="button" id="reminderGoReportBtn" data-i18n="reminderGoReport">前往填報</button>
+  </div>
+  <div id="reminderSubscribeBanner" class="reminder-banner sub hidden" role="status">
+    <div class="rb-title" data-i18n="reminderSubscribeTitle">您是未填報提醒的指定人員</div>
+    <div class="rb-body" data-i18n="reminderSubscribeBody">請啟用這支手機的通知，時間到才收得到提醒</div>
+    <div class="rb-body" data-i18n="reminderIosHint">iPhone 需先把本系統加入主畫面，再從主畫面開啟啟用通知</div>
+    <button type="button" id="reminderSubscribeBtn" data-i18n="reminderEnablePush">啟用通知／聲音</button>
+    <button type="button" class="ghost-btn" id="reminderSubscribeDismissBtn" data-i18n="reminderDismiss">稍後再說</button>
+  </div>
 
   <section id="changePwView" class="card hidden">
     <h2 data-i18n="changePassword">變更密碼</h2>
@@ -2552,6 +2594,52 @@
         <button class="primary" id="saveParamsBtn" style="margin-top:16px" data-i18n="saveWeatherParams">儲存天氣警示</button>
         </div>
       </div>
+      <div class="card" id="reminderCard">
+        <div class="collapse-head">
+          <h2 data-i18n="reminderTitle">未填報提醒</h2>
+          <button class="collapse-toggle" type="button" data-collapse="reminderBody" aria-expanded="false">▸ 展開</button>
+        </div>
+        <div class="collapse-body hidden" id="reminderBody">
+        <label class="check-row"><input type="checkbox" id="reminderEnabled" /><span data-i18n="reminderEnable">開啟未填報提醒</span></label>
+        <div class="reminder-line" data-i18n="reminderHint">當天產蛋填報未完成時，依下列時間提醒指定人員</div>
+        <div class="reminder-line" data-i18n="reminderPushHint">每位指定人員都要在自己的手機按「啟用通知／聲音」並允許通知</div>
+        <div class="reminder-line" data-i18n="reminderNoSubHint">未訂閱的手機收不到推播通知</div>
+        <div class="bgroup wx-group" style="margin-top:0">
+          <div class="bgroup-title" data-i18n="reminderTimes">提醒時間（可多組）</div>
+          <div id="reminderTimesList"></div>
+          <button type="button" class="secondary block" id="reminderAddTimeBtn" data-i18n="reminderAddTime">＋ 新增時間</button>
+        </div>
+        <div class="bgroup wx-group">
+          <div class="bgroup-title" data-i18n="reminderMode">提醒模式</div>
+          <label class="check-row"><input type="radio" name="reminderMode" value="continuous" /><span data-i18n="reminderModeContinuous">一直提醒到填完為止</span></label>
+          <div class="reminder-line" data-i18n="reminderModeContinuousHint">從提醒時間起，每隔一段時間再提醒，直到填完或跨日</div>
+          <label class="check-row"><input type="radio" name="reminderMode" value="duration" /><span data-i18n="reminderModeDuration">設定提醒持續時間</span></label>
+          <div class="reminder-line" data-i18n="reminderModeDurationHint">從提醒時間起，在持續時間內每隔一段時間提醒</div>
+          <label class="check-row"><input type="radio" name="reminderMode" value="count" /><span data-i18n="reminderModeCount">設定提醒次數</span></label>
+          <div class="reminder-line" data-i18n="reminderModeCountHint">每組時間提醒指定次數，每次間隔一段時間</div>
+          <label class="field"><span data-i18n="reminderInterval">提醒間隔（分鐘）</span>
+            <input type="number" inputmode="numeric" step="1" min="1" max="720" id="reminderInterval" /></label>
+          <label class="field hidden" id="reminderDurationWrap"><span data-i18n="reminderDuration">持續時間（分鐘）</span>
+            <input type="number" inputmode="numeric" step="1" min="1" max="1440" id="reminderDuration" /></label>
+          <label class="field hidden" id="reminderCountWrap"><span data-i18n="reminderCount">提醒次數（次）</span>
+            <input type="number" inputmode="numeric" step="1" min="1" max="50" id="reminderCount" /></label>
+        </div>
+        <div class="bgroup wx-group">
+          <div class="bgroup-title" data-i18n="reminderUsers">指定人員（可多人）</div>
+          <div id="reminderUsersList"></div>
+        </div>
+        <button class="primary" id="saveReminderBtn" data-i18n="saveReminder">儲存未填報提醒</button>
+        <div class="bgroup wx-group">
+          <div class="bgroup-title" data-i18n="reminderDeviceTitle">這支手機的通知</div>
+          <div class="reminder-line" id="reminderDeviceStatus"></div>
+          <div class="reminder-line" data-i18n="reminderSoundHint">提示聲音需先按「啟用通知／聲音」授權</div>
+          <div class="reminder-line" data-i18n="reminderIosHint">iPhone 需先把本系統加入主畫面，再從主畫面開啟啟用通知</div>
+          <button type="button" class="secondary block" id="reminderEnablePushBtn" data-i18n="reminderEnablePush">啟用通知／聲音</button>
+          <button type="button" class="secondary block hidden" id="reminderDisablePushBtn" style="margin-top:10px" data-i18n="reminderDisablePush">取消這支手機的通知</button>
+          <button type="button" class="secondary block" id="reminderTestBtn" style="margin-top:10px" data-i18n="reminderTest">測試提醒</button>
+        </div>
+        </div>
+      </div>
       <div class="card" id="discountCard">
         <div class="collapse-head">
           <h2 data-i18n="feedDiscount">飼料折讓</h2>
@@ -2656,8 +2744,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v363';
-const EXPECTED_API_BUILD = '2026-12-30-worker-v73-full-fix';
+const APP_VERSION = 'v364';
+const EXPECTED_API_BUILD = '2026-12-30-worker-v74-report-reminder';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -3529,7 +3617,7 @@ const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   'updateTransfer', 'deleteTransfer', 'saveEmployee', 'saveAttendance',
   'deleteAttendance', 'dailySettle', 'savePayroll', 'saveAccount',
   'createAccount', 'deleteAccount', 'resetAccountPassword',
-  'saveCodeList', 'saveDiscount', 'saveParams',
+  'saveCodeList', 'saveDiscount', 'saveParams', 'saveReminderSettings',
   'voidWeeklySettlement', 'adjustDeposit', 'transferDeposit', 'updateCheckStatus',
   'correctDepositCheck', 'correctMiscCheck', 'correctFeedCheck',
   'saveFeedMonthPayment',
@@ -3552,7 +3640,7 @@ async function api(action, payload, opts) {
   payload = payload || {};
   // B-M3：所有寫入 action 統一帶 clientId 冪等鍵（逾時重送去重）；
   // submitReport 自帶 clientId（佇列確認重送），一併列入不重複產生
-  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
+  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','saveReminderSettings','subscribePush','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
   if (IDEMPOTENT_ACTIONS.indexOf(action) >= 0 && !payload.clientId) {
     payload = Object.assign({}, payload, { clientId: clientIdFor(action, payload) });
   }
@@ -7671,7 +7759,13 @@ async function submitReportConfirmed(payload, opts) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const result = await api('submitReport',
       Object.assign({}, payload, flags), opts);
-    if (!result.requiresConfirmation) return result;
+    if (!result.requiresConfirmation) {
+      if (payload.part !== 'loss' &&
+          typeof reminderOnReportFilled === 'function') {
+        reminderOnReportFilled();
+      }
+      return result;
+    }
     if (result.confirmCode === 'EGG_CHANGE_CONFIRM' ||
         result.kind === 'eggChangeConfirm') {
       if (!confirm(t('errEggChangeConfirm', result))) return null;
@@ -8785,6 +8879,8 @@ function handleSessionExpired() {
   clearSessionStorage();
   clearSessionDom();
   docResetAll();
+  reminderStatus = null;
+  renderReminderBanner();
   showLogin();
   showBanner('error', t('sessionExpired'));
 }
@@ -8884,6 +8980,7 @@ async function doLogin() {
     loadUserPrefs(); // 天氣收合/登錄子頁依此帳號偏好
     showBanner('', '');
     showReport();
+    checkReminderStatus();
     loadDocumentConfig(); // 登入後查一次單據設定並快取（v256）
   } catch (err) {
     showBanner('error', errText(err));
@@ -13771,7 +13868,7 @@ function switchSettingTab(key) {
       typeof applyPageScroll === 'function') applyPageScroll('settings:' + key);
   if (key === 'accounts') loadAccounts();
   if (key === 'codes') loadCodeLists();
-  if (key === 'params') { loadParams(); loadDiscount(); }
+  if (key === 'params') { loadParams(); loadDiscount(); loadReminderSettings(); }
   if (key === 'logs') loadAuditLogs();
 }
 
@@ -15157,6 +15254,8 @@ function refreshSettingsLabels() {
   if (userRole !== 'admin') return; // 非管理者不重繪設定動態標籤
   if (settingsAccounts) renderAccounts();
   if (usageCacheData) renderUsage(usageCacheData);
+  if (reminderSettingsData) renderReminderSettings();
+  renderReminderBanner();
   if (wxLocationsDraft) { wxSyncDraftFromDom(); renderWxLocations(); }
   if (editingAccount) {
     $('editAccountTitle').textContent =
@@ -15189,6 +15288,387 @@ function settingsError(err) {
     showBanner('error', err.detail && err.detail.kind
       ? localizeValidation(err) : t('noPermissionPage'));
   } else showBanner('error', errText(err));
+}
+
+// ---------- 未填報提醒（v364） ----------
+// 設定卡（管理者，參數頁）＋程式開啟橫幅/震動/聲音＋Web Push 訂閱。
+// 檢查頻率：登入/回前景/權限心跳（6 分鐘）搭便車查 getReminderStatus，
+// 本機每 30 秒只用快取設定判斷是否到期（不打 DB）；新槽位到期時
+// 才再查一次確認是否已填（每槽位最多一次），填完自動停止消失。
+let reminderSettingsData = null; // getReminderSettings 回應（管理者）
+let reminderStatus = null;       // getReminderStatus 回應（本人）
+let reminderStatusAt = 0;
+let reminderLastAlertSlot = '';  // 已響過的槽位 date|time#seq
+let reminderSlotChecked = '';    // 已為此槽位查過後端
+let reminderAudioCtx = null;
+let reminderSaving = false;
+let reminderPushBusy = false;
+
+function reminderTaipeiNow() {
+  const d = new Date(Date.now() + 8 * 3600 * 1000);
+  const pad = n => String(n).padStart(2, '0');
+  return { date: d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) +
+      '-' + pad(d.getUTCDate()),
+    minute: d.getUTCHours() * 60 + d.getUTCMinutes() };
+}
+// 與後端 reminderSlotsForDay 同口徑（多組時間各自起算）
+function reminderSlots(config) {
+  const slots = [];
+  (config.times || []).forEach(time => {
+    const start = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+    let n;
+    if (config.mode === 'count') n = config.count;
+    else if (config.mode === 'duration') {
+      n = Math.floor(config.durationMinutes / config.intervalMinutes) + 1;
+    } else n = Math.floor((1439 - start) / config.intervalMinutes) + 1;
+    for (let seq = 0; seq < n; seq++) {
+      const minute = start + seq * config.intervalMinutes;
+      if (minute > 1439) break;
+      if (config.mode === 'duration' &&
+          minute > start + config.durationMinutes) break;
+      slots.push({ time: time, seq: seq, minute: minute });
+    }
+  });
+  return slots.sort((a, b) => a.minute - b.minute || a.seq - b.seq);
+}
+function reminderDueSlot() {
+  if (!reminderStatus || !reminderStatus.designated ||
+      !reminderStatus.enabled || reminderStatus.filled ||
+      !reminderStatus.config) return null;
+  const now = reminderTaipeiNow();
+  if (reminderStatus.date && reminderStatus.date !== now.date) return null;
+  const due = reminderSlots(reminderStatus.config)
+    .filter(s => s.minute <= now.minute);
+  return due.length ? due[due.length - 1] : null;
+}
+function reminderSoundKey() {
+  return apiKey('zx_reminder_sound:' + currentUsername);
+}
+function reminderPlaySound() {
+  // WebAudio 提示音：需先經使用者手勢授權（啟用按鈕/任一點擊恢復）
+  try {
+    if (!reminderAudioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      reminderAudioCtx = new AC();
+    }
+    if (reminderAudioCtx.state === 'suspended') {
+      reminderAudioCtx.resume().catch(() => {});
+    }
+    if (reminderAudioCtx.state !== 'running') return false;
+    const ctx = reminderAudioCtx;
+    [880, 1174, 880, 1174].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.32);
+      gain.gain.exponentialRampToValueAtTime(0.25,
+        ctx.currentTime + i * 0.32 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001,
+        ctx.currentTime + i * 0.32 + 0.28);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.32);
+      osc.stop(ctx.currentTime + i * 0.32 + 0.3);
+    });
+    return true;
+  } catch (e) { return false; }
+}
+function reminderAlert(slotKey) {
+  if (navigator.vibrate) {
+    try { navigator.vibrate([300, 150, 300, 150, 500]); } catch (e) {}
+  }
+  if (lsGet(reminderSoundKey()) === '1') reminderPlaySound();
+  reminderLastAlertSlot = slotKey;
+}
+function renderReminderBanner() {
+  const banner = $('reminderBanner');
+  const subBanner = $('reminderSubscribeBanner');
+  if (!banner || !subBanner) return;
+  const slot = token ? reminderDueSlot() : null;
+  if (slot) {
+    banner.classList.remove('hidden');
+    subBanner.classList.add('hidden');
+    return;
+  }
+  banner.classList.add('hidden');
+  // 指定人員尚未訂閱這支手機：主動提示啟用（關閉後本次開啟不再顯示）
+  const dismissed = (() => {
+    try { return sessionStorage.getItem('zx_reminder_sub_dismissed') === '1'; }
+    catch (e) { return false; }
+  })();
+  if (token && reminderStatus && reminderStatus.designated &&
+      reminderStatus.enabled && !dismissed &&
+      reminderStatus.deviceSubscribed === false) {
+    subBanner.classList.remove('hidden');
+  } else subBanner.classList.add('hidden');
+}
+async function checkReminderStatus() {
+  if (!token) { reminderStatus = null; renderReminderBanner(); return; }
+  try {
+    const data = await api('getReminderStatus', {});
+    reminderStatus = data;
+    reminderStatusAt = Date.now();
+    if (data.designated && data.enabled) {
+      reminderStatus.deviceSubscribed =
+        await reminderDeviceSubscribed();
+    }
+  } catch (e) { /* 查詢失敗保留舊狀態，不誤響 */ }
+  renderReminderBanner();
+  reminderTick();
+}
+async function reminderDeviceSubscribed() {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      return false;
+    }
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    return !!sub;
+  } catch (e) { return false; }
+}
+// 本機到期判斷（不打 DB）；新槽位先查後端確認未填才響
+function reminderTick() {
+  if (!token || document.hidden) { renderReminderBanner(); return; }
+  const slot = reminderDueSlot();
+  renderReminderBanner();
+  if (!slot) return;
+  const now = reminderTaipeiNow();
+  const slotKey = now.date + '|' + slot.time + '#' + slot.seq;
+  if (slotKey === reminderLastAlertSlot) return;
+  if (reminderSlotChecked !== slotKey &&
+      Date.now() - reminderStatusAt > 60000) {
+    reminderSlotChecked = slotKey;
+    checkReminderStatus().then(() => {
+      const s2 = reminderDueSlot();
+      if (s2 && slotKey !== reminderLastAlertSlot) {
+        reminderAlert(slotKey);
+        renderReminderBanner();
+      }
+    });
+    return;
+  }
+  reminderAlert(slotKey);
+}
+function reminderOnReportFilled() {
+  if (reminderStatus) reminderStatus.filled = true;
+  renderReminderBanner();
+}
+
+// ---- 推播訂閱（本人手機） ----
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+async function enableReminderPush() {
+  if (reminderPushBusy) return;
+  reminderPushBusy = true;
+  // 先在使用者手勢內授權聲音（WebAudio 需手勢）
+  lsSet(reminderSoundKey(), '1');
+  reminderPlaySound();
+  if (navigator.vibrate) { try { navigator.vibrate(120); } catch (e) {} }
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) ||
+        !('Notification' in window)) {
+      showBanner('error', t('reminderDeviceUnsupported') + '。' +
+        t('reminderIosHint'));
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      showBanner('error', t('reminderPermissionDenied'));
+      return;
+    }
+    const cfg = await api('getPushConfig', {});
+    if (!cfg.configured || !cfg.vapidPublicKey) {
+      showBanner('error', t('reminderDeviceUnsupported'));
+      return;
+    }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(cfg.vapidPublicKey)
+      });
+    }
+    await api('subscribePush', { subscription: sub.toJSON(),
+      userAgent: navigator.userAgent || '' });
+    if (reminderStatus) reminderStatus.deviceSubscribed = true;
+    showBanner('ok', t('reminderPushEnabled'));
+    renderReminderBanner();
+    if (userRole === 'admin') loadReminderSettings(true);
+    updateReminderDeviceStatus();
+  } catch (err) {
+    showBanner('error', errText(err));
+  } finally { reminderPushBusy = false; }
+}
+async function disableReminderPush() {
+  if (reminderPushBusy) return;
+  reminderPushBusy = true;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      await api('unsubscribePush', { endpoint: sub.endpoint });
+      await sub.unsubscribe();
+    }
+    if (reminderStatus) reminderStatus.deviceSubscribed = false;
+    showBanner('ok', t('reminderPushDisabled'));
+    renderReminderBanner();
+    if (userRole === 'admin') loadReminderSettings(true);
+    updateReminderDeviceStatus();
+  } catch (err) { showBanner('error', errText(err)); }
+  finally { reminderPushBusy = false; }
+}
+async function testReminder() {
+  // 本機橫幅/震動/聲音＋真推播到自己全部裝置，失敗明示
+  lsSet(reminderSoundKey(), '1');
+  reminderPlaySound();
+  if (navigator.vibrate) {
+    try { navigator.vibrate([300, 150, 300, 150, 500]); } catch (e) {}
+  }
+  try {
+    const res = await api('testPush', {});
+    if (!res.devices) {
+      showBanner('warn', t('reminderTestNoDevice'));
+    } else if (res.failed) {
+      showBanner('error', t('reminderTestSent', { n: res.sent }) + '；' +
+        t('reminderTestFailed', { n: res.failed }));
+    } else {
+      showBanner('ok', t('reminderTestSent', { n: res.sent }));
+    }
+  } catch (err) { showBanner('error', errText(err)); }
+}
+async function updateReminderDeviceStatus() {
+  const el = $('reminderDeviceStatus');
+  if (!el) return;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) ||
+      !('Notification' in window)) {
+    el.textContent = t('reminderDeviceUnsupported');
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    el.textContent = t('reminderPermissionDenied');
+    return;
+  }
+  const subbed = await reminderDeviceSubscribed();
+  el.textContent = subbed ? t('reminderDeviceOn') : t('reminderDeviceOff');
+  const dis = $('reminderDisablePushBtn');
+  if (dis) dis.classList.toggle('hidden', !subbed);
+}
+
+// ---- 設定卡（管理者） ----
+function reminderTimeRow(time) {
+  return '<div class="reminder-time-row">' +
+    '<input type="time" class="field-input reminder-time-input" value="' +
+    escapeHtml(time) + '" />' +
+    '<button type="button" class="secondary reminder-time-remove">' +
+    escapeHtml(t('reminderRemoveTime')) + '</button></div>';
+}
+function renderReminderSettings() {
+  if (!reminderSettingsData) return;
+  const cfg = reminderSettingsData.config;
+  $('reminderEnabled').checked = !!cfg.enabled;
+  $('reminderTimesList').innerHTML =
+    cfg.times.map(reminderTimeRow).join('');
+  document.querySelectorAll('input[name="reminderMode"]').forEach(r => {
+    r.checked = r.value === cfg.mode;
+  });
+  $('reminderInterval').value = cfg.intervalMinutes;
+  $('reminderDuration').value = cfg.durationMinutes;
+  $('reminderCount').value = cfg.count;
+  toggleReminderModeFields();
+  const selected = new Set(cfg.userIds || []);
+  $('reminderUsersList').innerHTML =
+    (reminderSettingsData.accounts || []).map(a =>
+      '<label class="check-row reminder-user-row">' +
+      '<input type="checkbox" class="reminder-user-check" value="' +
+      escapeHtml(a.id) + '"' + (selected.has(a.id) ? ' checked' : '') +
+      ' /><span>' + escapeHtml(a.operatorName) + '（' +
+      escapeHtml(a.username) + '）</span></label>' +
+      '<div class="reminder-user-sub' +
+      (a.subscriptionCount ? '' : ' warn') + '">' +
+      escapeHtml(a.subscriptionCount
+        ? t('reminderUserSubscribed', { n: a.subscriptionCount })
+        : t('reminderUserNotSubscribed')) + '</div>').join('');
+  updateReminderDeviceStatus();
+}
+function toggleReminderModeFields() {
+  const mode = (document.querySelector(
+    'input[name="reminderMode"]:checked') || {}).value || 'continuous';
+  $('reminderDurationWrap').classList.toggle('hidden', mode !== 'duration');
+  $('reminderCountWrap').classList.toggle('hidden', mode !== 'count');
+}
+async function loadReminderSettings(force) {
+  if (userRole !== 'admin') return;
+  try {
+    reminderSettingsData = await api('getReminderSettings', {});
+    renderReminderSettings();
+  } catch (err) { settingsError(err); }
+}
+function readReminderForm() {
+  const timesRaw = Array.from(
+    document.querySelectorAll('.reminder-time-input'))
+    .map(i => i.value.trim()).filter(Boolean);
+  if (!timesRaw.length || timesRaw.some(v =>
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(v))) {
+    showBanner('error', t('reminderErrTime'));
+    return null;
+  }
+  const times = Array.from(new Set(timesRaw)).sort();
+  const mode = (document.querySelector(
+    'input[name="reminderMode"]:checked') || {}).value || 'continuous';
+  const num = (id, key, min, max) => {
+    const v = Number($(id).value);
+    if (!Number.isInteger(v) || v < min || v > max) {
+      showBanner('error', t('reminderErrNumber', { field: t(key) }));
+      $(id).focus();
+      return null;
+    }
+    return v;
+  };
+  const intervalMinutes = num('reminderInterval', 'reminderInterval', 1, 720);
+  if (intervalMinutes === null) return null;
+  const durationMinutes = num('reminderDuration', 'reminderDuration', 1, 1440);
+  if (durationMinutes === null) return null;
+  const count = num('reminderCount', 'reminderCount', 1, 50);
+  if (count === null) return null;
+  const userIds = Array.from(
+    document.querySelectorAll('.reminder-user-check:checked'))
+    .map(i => i.value);
+  const enabled = $('reminderEnabled').checked;
+  if (enabled && !userIds.length) {
+    showBanner('error', t('reminderErrNoUser'));
+    return null;
+  }
+  return { enabled: enabled, times: times, mode: mode,
+    intervalMinutes: intervalMinutes, durationMinutes: durationMinutes,
+    count: count, userIds: userIds };
+}
+async function saveReminderSettings() {
+  if (!requireAdmin() || reminderSaving) return;
+  const config = readReminderForm();
+  if (!config) return;
+  if (!confirm(t('confirmSaveReminder'))) return;
+  reminderSaving = true;
+  setBtnBusy($('saveReminderBtn'), true);
+  try {
+    const res = await api('saveReminderSettings', { config: config });
+    if (res.kvSynced === false) showBanner('warn', t('reminderKvWarn'));
+    else showBanner('ok', t('reminderSaved'));
+    invalidateSettingsCache('auditLogs');
+    await loadReminderSettings(true);
+    checkReminderStatus();
+  } catch (err) { settingsError(err); }
+  finally {
+    reminderSaving = false;
+    setBtnBusy($('saveReminderBtn'), false);
+  }
 }
 
 // ---------- 單據圖檔（v256）：拍照/相簿多圖、OCR 人工確認 ----------
@@ -17753,6 +18233,34 @@ $('wxAddLocationBtn').addEventListener('click', () => {
   if (nameEl) nameEl.focus();
 });
 if ($('saveOpsParamsBtn')) $('saveOpsParamsBtn').addEventListener('click', saveOpsParams);
+$('saveReminderBtn').addEventListener('click', saveReminderSettings);
+$('reminderEnablePushBtn').addEventListener('click', enableReminderPush);
+$('reminderDisablePushBtn').addEventListener('click', disableReminderPush);
+$('reminderTestBtn').addEventListener('click', testReminder);
+$('reminderSubscribeBtn').addEventListener('click', enableReminderPush);
+$('reminderSubscribeDismissBtn').addEventListener('click', () => {
+  try { sessionStorage.setItem('zx_reminder_sub_dismissed', '1'); } catch (e) {}
+  renderReminderBanner();
+});
+$('reminderGoReportBtn').addEventListener('click', () => {
+  if (tabAllowed('report')) switchTab('report');
+});
+$('reminderAddTimeBtn').addEventListener('click', () => {
+  const list = $('reminderTimesList');
+  if (list.querySelectorAll('.reminder-time-input').length >= 10) return;
+  list.insertAdjacentHTML('beforeend', reminderTimeRow('19:00'));
+});
+$('reminderTimesList').addEventListener('click', e => {
+  const btn = e.target.closest('.reminder-time-remove');
+  if (!btn) return;
+  const rows = $('reminderTimesList')
+    .querySelectorAll('.reminder-time-row');
+  if (rows.length <= 1) { showBanner('error', t('reminderErrTime')); return; }
+  btn.closest('.reminder-time-row').remove();
+});
+document.querySelectorAll('input[name="reminderMode"]').forEach(r => {
+  r.addEventListener('change', toggleReminderModeFields);
+});
 function setChangePwMode(on) {
   if (on && typeof enterDedicatedScroll === 'function') enterDedicatedScroll();
   $('changePwView').classList.toggle('hidden', !on);
@@ -17868,6 +18376,9 @@ $('logoutBtn').addEventListener('click', () => {
   clearSessionStorage();
   clearSessionDom();
   docResetAll();
+  reminderStatus = null;
+  reminderSettingsData = null;
+  renderReminderBanner();
   showBanner('', '');
   showLogin();
   btn.disabled = false;
@@ -17977,7 +18488,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     flushQueue();
     // 回到前景一律立即刷新權限（開通/收回免重新登入）
-    if (token) refreshPermissions(true);
+    if (token) { refreshPermissions(true); checkReminderStatus(); }
   }
 });
 // B-H2 前景定時刷新權限（單一定時器）：已有/無任何權限帳號一律
@@ -17995,8 +18506,24 @@ setInterval(() => {
   if (!token || document.hidden) return;
   if (Date.now() - lastPermRefreshAt >= PERM_HEARTBEAT_MS - 5000) {
     refreshPermissions(true);
+    checkReminderStatus(); // 搭心跳便車，不另開高頻 DB 查詢
   }
 }, 30000);
+// 未填報提醒本機到期檢查（只用快取設定，不打 DB）
+setInterval(() => { if (token) reminderTick(); }, 30000);
+// 聲音授權恢復：已啟用聲音者任一點擊即恢復 AudioContext
+document.addEventListener('pointerdown', () => {
+  if (token && lsGet(reminderSoundKey()) === '1' &&
+      (!reminderAudioCtx || reminderAudioCtx.state !== 'running')) {
+    try {
+      if (!reminderAudioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) reminderAudioCtx = new AC();
+      }
+      if (reminderAudioCtx) reminderAudioCtx.resume().catch(() => {});
+    } catch (e) {}
+  }
+}, { passive: true });
 
 $('banner').addEventListener('click', () => {
   if (bannerIsUpdate) { location.reload(); return; }
@@ -18047,6 +18574,10 @@ syncRoleClass();
 applyI18n();
 if (token) {
   showReport();
+  checkReminderStatus();
+  if (location.hash === '#report' && tabAllowed('report')) {
+    switchTab('report');
+  }
   loadDocumentConfig(); // 已登入啟動：查一次單據設定並快取（v256）
   if (tabAllowed('report')) {
     loadStatus(true).then(flushQueue).catch(err => {

@@ -1,9 +1,9 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v363，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v364，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v363';
+const CACHE_NAME = 'zx-farm-v364';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -143,5 +143,40 @@ self.addEventListener('fetch', event => {
         .then(r => r || network);
     }
     return cached || network;
+  })());
+});
+
+// 未填報提醒 Web Push（v364）：顯示通知含震動，點按開啟填報頁。
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) {
+    data = { title: '振馨畜牧場未填報提醒',
+      body: event.data ? event.data.text() : '' };
+  }
+  const title = data.title || '振馨畜牧場未填報提醒';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || '今日產蛋填報尚未完成，請點開填報',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: data.tag || 'zx-report-reminder',
+    renotify: true,
+    vibrate: [300, 150, 300, 150, 500],
+    data: { url: data.url || './#report' }
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = (event.notification.data &&
+    event.notification.data.url) || './#report';
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({
+      type: 'window', includeUncontrolled: true });
+    for (const client of clients) {
+      if ('focus' in client) {
+        try { await client.navigate(target); } catch (e) {}
+        return client.focus();
+      }
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(target);
   })());
 });
