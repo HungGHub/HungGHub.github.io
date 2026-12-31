@@ -2859,8 +2859,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v381';
-const EXPECTED_API_BUILD = '2026-12-31-worker-v90-payroll-saved-status';
+const APP_VERSION = 'v382';
+const EXPECTED_API_BUILD = '2026-12-31-worker-v91-payroll-vendor';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -3097,7 +3097,7 @@ const TAB_ICONS = {
 const DATA_VALUE_KEYS = {
   '待對帳': 'valPendingRecon', '已支票結清': 'valCheckSettled',
   '已匯款結清': 'valTransferSettled', '已轉帳結清': 'valBankTransferSettled', '已現金收款': 'valCashReceived',
-  '已對帳(未付款)': 'valReconUnpaid', '已對帳（未付款）': 'valReconUnpaid', '待請款/未付': 'valPendingPay',
+  '已對帳(未付款)': 'valReconUnpaid', '已對帳（未付款）': 'valReconUnpaid', '待請款/未付': 'valPendingPay', '無需付款': 'hrPayrollNoPay',
   '已現金付款': 'valCashPaid',
   '已賬戶扣款': 'valAccountDebited', '已蛋款扣除': 'valEggDeducted',
   '已飼料款扣除': 'valFeedDeducted',
