@@ -1,4 +1,4 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v377，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v378，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
