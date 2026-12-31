@@ -43,6 +43,8 @@
 <style>
   :root {
     --green: #166534; --green-dark: #14532d; --green-light: #dcfce7;
+    /* v386 支付支票沉穩深藍灰/靛藍（取代橙色粗框），與收款綠區分 */
+    --pay: #3b4a6b; --pay-dark: #27355c; --pay-bg: #eef2f7;
     --bg: #f6f7f4; --card: #ffffff; --text: #1a2b1e; --muted: #55665a;
     --border: #d9e2da; --warn-bg: #fef9c3; --warn-text: #854d0e;
     --error-bg: #fee2e2; --error-text: #991b1b; --ok-bg: #dcfce7; --ok-text: #166534;
@@ -995,7 +997,7 @@
   .cr-summary.warn .cr-row.cr-meta, .cr-summary.bad .cr-row.cr-meta { color: inherit; }
   .cr-meta-line { margin-bottom: 8px; }
   .cr-note { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
-  /* v350 分收款/支付：組標題大字逐行，收款綠/支付棕明顯區別。
+  /* v350 分收款/支付：組標題大字逐行，收款綠/支付藍灰明顯區別（v386）。
      v385 大卡明顯包住小卡：大卡粗色框＋ tint 底＋內距，組頭與
      小卡改白底（深色為深卡面）浮在大卡內，body 縮排＋左虛線
      導引層級；總覽與財務／支票頁共用同一組 class */
@@ -1003,7 +1005,7 @@
     border: 2.5px solid var(--green); border-left: 10px solid var(--green);
     border-radius: 16px; padding: 12px; background: var(--surface2);
     box-shadow: var(--shadow); }
-  .cr-group-pay { border-color: #d97706; }
+  .cr-group-pay { border-color: var(--pay); background: var(--pay-bg); }
   .cr-group-head {
     border-left: 8px solid var(--green); border-radius: 10px;
     background: var(--surface); border-top: 1px solid var(--border);
@@ -1018,15 +1020,18 @@
     border-left: 3px dashed var(--border); min-width: 0; }
   .cr-group-meta.cr-overdue-text { color: #b91c1c; font-weight: 900; }
   .cr-group-meta.cr-today-text { color: #c2410c; font-weight: 900; }
-  .cr-group-pay .cr-group-head { border-left-color: #d97706; }
+  .cr-group-pay .cr-group-head { border-left-color: var(--pay); }
+  .cr-group-pay .cr-item { border-left-color: var(--pay); }
+  .cr-group-pay .cr-source { color: var(--pay-dark); }
+  .cr-row.cr-title-receive { color: var(--green-dark); }
+  .cr-row.cr-title-pay { color: var(--pay-dark); }
   .cr-group-title { display: block; font-size: 20px; font-weight: 900;
     color: var(--green-dark); overflow-wrap: anywhere;
     word-break: keep-all; }
-  .cr-group-pay .cr-group-title { color: #b45309; }
+  .cr-group-pay .cr-group-title { color: var(--pay-dark); }
   .cr-group-meta { display: block; font-size: 17px; font-weight: 700;
     line-height: 1.55; overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums; }
-  html[data-theme="dark"] .cr-group-pay .cr-group-title { color: #fbbf24; }
   .cr-item {
     border: 1.5px solid var(--border); border-left: 6px solid var(--green);
     border-radius: 14px; background: var(--surface);
@@ -1063,10 +1068,16 @@
   html[data-theme="dark"] .cr-row.cr-failed { color: #fca5a5; }
   html[data-theme="dark"] .cr-row.cr-today-text { color: #fdba74; }
   /* 財務／支票頁（v357）：摘要逐行、篩選大欄位、逐張收合小卡 */
-  .checks-filters { display: grid; gap: 10px; margin: 12px 0; }
+  .checks-filters { display: grid; gap: 10px; margin: 12px 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .checks-filters .checks-filter-wide { grid-column: 1 / -1; }
+  .checks-filters label.field { margin-bottom: 0; min-width: 0; }
+  .checks-scope-note { font-size: 16px; line-height: 1.55;
+    color: var(--muted); overflow-wrap: anywhere; margin: 4px 0 10px; }
+  .checks-more { margin-top: 10px; }
   .checks-filters .field { min-width: 0; }
   .checks-filters select, .checks-filters input {
-    width: 100%; min-height: 48px; font-size: 17px; box-sizing: border-box;
+    width: 100%; min-height: 56px; font-size: 17px; box-sizing: border-box;
   }
   .checks-summary-group { margin-top: 10px; }
   .chk-actions { margin-top: 10px; display: grid; gap: 8px; }
@@ -1276,6 +1287,7 @@
   /* 深色模式 */
   html[data-theme="dark"] {
     --green:#2f9e5f; --green-dark:#7fd6a4; --green-light:#1d3a28;
+    --pay:#93a9d6; --pay-dark:#b3c4ea; --pay-bg:#1d2738;
     --bg:#101711; --card:#1a241c; --surface:#1a241c; --surface2:#212e23; --input-bg:#141d16;
     --text:#e8f2e9; --muted:#a9bda9; --border:#33463a;
     --warn-bg:#3a2f10; --warn-text:#fcd34d; --error-bg:#3d1717; --error-text:#fca5a5;
@@ -2369,6 +2381,11 @@
         <h2 data-i18n="checksTitle">全部支票</h2>
         <div id="checksSummary"></div>
         <div class="checks-filters">
+          <label class="field checks-filter-wide"><span data-i18n="checksScope">範圍</span>
+            <select class="field-input" id="checksScopeFilter">
+              <option value="recent" data-i18n="checksScopeRecent">近期（待兌現＋近 90 天）</option>
+              <option value="all" data-i18n="checksScopeAll">全部歷史</option>
+            </select></label>
           <label class="field"><span data-i18n="checksDirection">方向</span>
             <select class="field-input" id="checksDirectionFilter">
               <option value="all" data-i18n="checksAllDirections">全部方向</option>
@@ -2382,11 +2399,26 @@
               <option value="cleared" data-i18n="checkCleared">已兌現</option>
               <option value="bounced" data-i18n="checkBounced">已退票</option>
             </select></label>
-          <label class="field"><span data-i18n="checksSearch">搜尋支票號碼</span>
+          <label class="field"><span data-i18n="checksYear">到期年份</span>
+            <select class="field-input" id="checksYearFilter">
+              <option value="" data-i18n="checksAllYears">全部年份</option>
+            </select></label>
+          <label class="field"><span data-i18n="checksMonth">到期月份</span>
+            <select class="field-input" id="checksMonthFilter">
+              <option value="" data-i18n="checksAllMonths">全部月份</option>
+              <option value="1">1</option><option value="2">2</option>
+              <option value="3">3</option><option value="4">4</option>
+              <option value="5">5</option><option value="6">6</option>
+              <option value="7">7</option><option value="8">8</option>
+              <option value="9">9</option><option value="10">10</option>
+              <option value="11">11</option><option value="12">12</option>
+            </select></label>
+          <label class="field checks-filter-wide"><span data-i18n="checksSearch">搜尋支票號碼</span>
             <input id="checksSearchInput" type="search" maxlength="50"
               data-i18n-placeholder="checksSearchPlaceholder"
               placeholder="輸入號碼關鍵字"></label>
         </div>
+        <div class="checks-scope-note" id="checksScopeNote"></div>
         <div id="checksList"></div>
       </div>
     </div>
@@ -2868,8 +2900,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v385';
-const EXPECTED_API_BUILD = '2026-12-31-worker-v94-checks-sort-desc';
+const APP_VERSION = 'v386';
+const EXPECTED_API_BUILD = '2027-01-01-worker-v95-checks-paging';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -3010,10 +3042,12 @@ let checksLoading = false;
 let checksFailed = false;
 let checksDirty = true;
 let checksGen = 0;
-let checksFilter = { direction: 'all', status: 'all', search: '' };
+let checksFilter = { direction: 'all', status: 'all', search: '',
+  scope: 'recent', year: '', month: '' };
 let checksGroupOpen = { receive: false, pay: false };
 let checksOpenIds = new Set();
-let checksShowCount = 50;
+let checksLoadingMore = false;
+let checksYearsKey = '';
 let checksSearchTimer = null;
 let checksAutoRetried = false; // v373 中8
 let checksRetryTimer = null;
@@ -7121,12 +7155,15 @@ function clearChecksPage() {
   }
   checksData = null;
   checksLoading = false;
+  checksLoadingMore = false;
   checksFailed = false;
   checksDirty = true;
   checksOpenIds = new Set();
+  checksYearsKey = '';
   clearEls(['checksSummary', 'checksList']);
   if ($('checksSearchInput')) $('checksSearchInput').value = '';
-  checksFilter = { direction: 'all', status: 'all', search: '' };
+  checksFilter = { direction: 'all', status: 'all', search: '',
+    scope: 'recent', year: '', month: '' };
 }
 function chkStatusLabel(status) {
   return status === 'cleared' ? t('checkCleared')
@@ -7272,14 +7309,37 @@ function renderChecksPage() {
   }
   const dirSel = $('checksDirectionFilter');
   const stSel = $('checksStatusFilter');
+  const scopeSel = $('checksScopeFilter');
+  const yearSel = $('checksYearFilter');
+  const monthSel = $('checksMonthFilter');
   const searchInput = $('checksSearchInput');
   if (dirSel) dirSel.value = checksFilter.direction;
   if (stSel) stSel.value = checksFilter.status;
+  if (scopeSel) scopeSel.value = checksFilter.scope;
+  if (monthSel) monthSel.value = checksFilter.month;
+  // 年份選項由後端全量年份清單建立；清單未變不重建，
+  // 避免重繪打斷使用者正在操作的下拉
+  const years = checksData && Array.isArray(checksData.years)
+    ? checksData.years : [];
+  const yearsKey = years.join(',');
+  if (yearSel && yearsKey !== checksYearsKey) {
+    checksYearsKey = yearsKey;
+    yearSel.innerHTML = '<option value="">' +
+      escapeHtml(t('checksAllYears')) + '</option>' +
+      years.map(y => '<option value="' + escapeHtml(y) + '">' +
+        escapeHtml(y) + '</option>').join('');
+  }
+  if (yearSel) yearSel.value = checksFilter.year;
   if (searchInput) {
     searchInput.placeholder = t('checksSearchPlaceholder');
     if (document.activeElement !== searchInput) {
       searchInput.value = checksFilter.search;
     }
+  }
+  const noteEl = $('checksScopeNote');
+  if (noteEl) {
+    noteEl.textContent = checksFilter.scope === 'recent'
+      ? t('checksRecentNote') : '';
   }
   const d = checksData;
   if (!d) {
@@ -7297,9 +7357,9 @@ function renderChecksPage() {
   const pay = sm.pay || {};
   const row = (text, cls) => '<div class="cr-row' +
     (cls ? ' ' + cls : '') + '">' + escapeHtml(text) + '</div>';
-  const groupSummary = (titleKey, g) =>
+  const groupSummary = (titleKey, g, dir) =>
     '<div class="checks-summary-group">' +
-    row(t(titleKey), 'cr-main') +
+    row(t(titleKey), 'cr-main cr-title-' + dir) +
     row(t('checksPendingSummary',
       { n: fmt(g.pendingCount || 0),
         amount: crMoney(g.pendingTotal || 0) })) +
@@ -7311,16 +7371,21 @@ function renderChecksPage() {
         amount: crMoney(g.overdueTotal || 0) }),
       g.overdueCount ? 'cr-overdue-text' : '') + '</div>';
   // v385：摘要只顯示待兌現/7 天內/逾期（收款與支付皆然，
-  // 飼料已併入支付摘要、不另列累計張數/總額）；歷史已兌現/
-  // 已退票在下方清單以狀態篩選查詢，不進摘要累計
+  // 飼料已併入支付摘要、不另列累計張數/總額）；v386 摘要
+  // 仍為後端全量聚合，不套範圍/篩選/分頁
+  const loadedCount = Array.isArray(d.checks) ? d.checks.length : 0;
+  const totalCount = d.page && d.page.total != null
+    ? d.page.total : (d.filteredCount != null
+      ? d.filteredCount : loadedCount);
+  const hasMore = !!(d.page && d.page.hasMore);
   let sum = row(t('checksSummaryScope')) +
-    groupSummary('checkReminderReceiveGroup', recv) +
-    groupSummary('checkReminderPayGroup', pay);
-  if (d.truncated) {
-    sum += row(t('checkReminderTruncated',
-      { n: fmt((d.checks || []).length) }));
+    groupSummary('checkReminderReceiveGroup', recv, 'receive') +
+    groupSummary('checkReminderPayGroup', pay, 'pay') +
+    row(t('checksLoadedCount',
+      { shown: fmt(loadedCount), total: fmt(totalCount) }));
+  if (checksLoading && !checksLoadingMore) {
+    sum += row(t('checksLoading'));
   }
-  if (checksLoading) sum += row(t('checksLoading'));
   if (checksFailed) sum += row(t('checksLoadFailed'), 'cr-failed');
   summaryEl.innerHTML = '<div class="cr-summary">' + sum + '</div>' +
     checksRetryHtml();
@@ -7336,17 +7401,26 @@ function renderChecksPage() {
       const na = String(a.number || ''), nb = String(b.number || '');
       return na < nb ? -1 : na > nb ? 1 : 0;
     });
+  const byDir = d.filteredByDirection || {};
   let html = '';
   ['receive', 'pay'].forEach(dir => {
-    // 每組各取 checksShowCount 筆，避免先切總量造成某組假空
-    const items = all.filter(c => c.direction === dir)
-      .slice(0, checksShowCount);
-    const totalInFilter = all.filter(c => c.direction === dir).length;
     if (checksFilter.direction !== 'all' &&
         checksFilter.direction !== dir) return;
+    const items = all.filter(c => c.direction === dir);
+    const totalInFilter = byDir[dir] != null
+      ? byDir[dir] : items.length;
     const bodyId = dir === 'receive' ? 'checksReceiveBody'
       : 'checksPayBody';
     const open = checksGroupOpen[dir] === true;
+    const moreBtn = hasMore && items.length < totalInFilter
+      ? '<button type="button" class="secondary block checks-more" ' +
+        'data-checks-more' +
+        (checksLoadingMore ? ' disabled aria-busy="true"' : '') +
+        '>' + escapeHtml(t(checksLoadingMore
+          ? 'checksLoading' : 'showMore')) + '（' +
+        escapeHtml(t('checksLoadedCount',
+          { shown: fmt(loadedCount), total: fmt(totalCount) })) +
+        '）</button>' : '';
     html += '<div class="cr-group cr-group-' + dir + '">' +
       '<div class="cr-group-head"><div class="cr-group-top">' +
       '<span class="cr-group-title">' +
@@ -7363,39 +7437,57 @@ function renderChecksPage() {
       '" id="' + bodyId + '">' +
       (items.length ? items.map(chkItemHtml).join('')
         : '<div class="empty-state">' +
-          escapeHtml(t('checksNone')) + '</div>') +
+          escapeHtml(t(totalInFilter > 0
+            ? 'checksGroupNotLoaded' : 'checksNone')) + '</div>') +
+      moreBtn +
       '</div></div>';
   });
-  const shownCount = ['receive', 'pay'].reduce((sum, dir) =>
-    sum + Math.min(checksShowCount,
-      all.filter(c => c.direction === dir).length), 0);
-  if (shownCount < all.length) {
-    html += '<button type="button" class="secondary block" ' +
-      'id="checksMoreBtn">' + escapeHtml(t('showMore')) + '（' +
-      fmt(shownCount) + ' / ' + fmt(all.length) + '）</button>';
-  }
   listEl.innerHTML = html;
-  const moreBtn = $('checksMoreBtn');
-  if (moreBtn) {
-    moreBtn.addEventListener('click', () => {
-      checksShowCount += 50;
-      renderChecksPage();
+  listEl.querySelectorAll('[data-checks-more]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (checksLoading || checksLoadingMore) return;
+      loadChecksPage(false, true);
     });
-  }
+  });
 }
-async function loadChecksPage(manual) {
+async function loadChecksPage(manual, append, preserveCount) {
   if (!checksAllowed()) { clearChecksPage(); return; }
   if (checksLoading) return;
   checksLoading = true;
+  checksLoadingMore = !!append;
   checksDirty = false;
   renderChecksPage();
   const gen = ++checksGen;
+  const target = preserveCount && checksData &&
+      Array.isArray(checksData.checks)
+    ? Math.max(30, checksData.checks.length) : 30;
   try {
-    const d = await api('getChecks', {
-      direction: checksFilter.direction,
-      status: checksFilter.status,
-      search: checksFilter.search });
-    if (gen !== checksGen || !checksAllowed()) return;
+    let offset = append && checksData &&
+        Array.isArray(checksData.checks)
+      ? checksData.checks.length : 0;
+    let merged = append && checksData &&
+        Array.isArray(checksData.checks)
+      ? checksData.checks.slice() : null;
+    let d = null;
+    // v386：每批 30 筆後端分頁；append 只抓下一批，
+    // preserveCount（寫入後刷新）逐批補回已載入筆數
+    do {
+      d = await api('getChecks', {
+        direction: checksFilter.direction,
+        status: checksFilter.status,
+        search: checksFilter.search,
+        scope: checksFilter.scope,
+        year: checksFilter.year ? Number(checksFilter.year) : null,
+        month: checksFilter.month
+          ? Number(checksFilter.month) : null,
+        limit: 30, offset: offset });
+      if (gen !== checksGen || !checksAllowed()) return;
+      const pageChecks = Array.isArray(d.checks) ? d.checks : [];
+      merged = merged ? merged.concat(pageChecks) : pageChecks;
+      offset += pageChecks.length;
+    } while (preserveCount && d.page && d.page.hasMore &&
+      merged.length < target);
+    d.checks = merged;
     checksData = d;
     checksFailed = false;
     checksAutoRetried = false;
@@ -7420,9 +7512,10 @@ async function loadChecksPage(manual) {
   } finally {
     if (gen === checksGen) {
       checksLoading = false;
+      checksLoadingMore = false;
       renderChecksPage();
       if (checksDirty && checksAllowed()) {
-        loadChecksPage();
+        loadChecksPage(false, false, true);
       }
     }
   }
@@ -7432,7 +7525,7 @@ function refreshChecksAfterWrite() {
   checkReminderDirty = true;
   scheduleCheckReminderRefresh();
   if (currentTab === 'finance' && currentFinanceTab === 'checks') {
-    loadChecksPage();
+    loadChecksPage(false, false, true);
   }
   // 預存支票狀態/更正連動預存餘額：財務結算/預存一併刷新
   if (typeof markDirty === 'function') markDirty('sales');
@@ -20729,19 +20822,43 @@ $('finTabSettle').addEventListener('click', () => switchFinanceTab('settle'));
 $('finTabDeposit').addEventListener('click', () => switchFinanceTab('deposit'));
 $('finTabChecks').addEventListener('click', () => switchFinanceTab('checks'));
 $('finTabHR').addEventListener('click', () => switchFinanceTab('hr'));
+// v386：查歷史（已兌現/已退票、年份、月份、搜尋）自動切
+// 「全部歷史」，避免近期範圍把舊支票藏起來找不到；
+// 使用者仍可手動切回近期（篩選保留、只套近期範圍）
+function checksAutoAllScope() {
+  if (checksFilter.scope !== 'all') {
+    checksFilter.scope = 'all';
+    const sel = $('checksScopeFilter');
+    if (sel) sel.value = 'all';
+  }
+}
+$('checksScopeFilter').addEventListener('change', e => {
+  checksFilter.scope = e.target.value;
+  loadChecksPage();
+});
 $('checksDirectionFilter').addEventListener('change', e => {
   checksFilter.direction = e.target.value;
-  checksShowCount = 50;
   loadChecksPage();
 });
 $('checksStatusFilter').addEventListener('change', e => {
   checksFilter.status = e.target.value;
-  checksShowCount = 50;
+  if (e.target.value === 'cleared' ||
+      e.target.value === 'bounced') checksAutoAllScope();
+  loadChecksPage();
+});
+$('checksYearFilter').addEventListener('change', e => {
+  checksFilter.year = e.target.value;
+  if (e.target.value) checksAutoAllScope();
+  loadChecksPage();
+});
+$('checksMonthFilter').addEventListener('change', e => {
+  checksFilter.month = e.target.value;
+  if (e.target.value) checksAutoAllScope();
   loadChecksPage();
 });
 $('checksSearchInput').addEventListener('input', e => {
   checksFilter.search = e.target.value.trim();
-  checksShowCount = 50;
+  if (checksFilter.search) checksAutoAllScope();
   if (checksSearchTimer) clearTimeout(checksSearchTimer);
   checksSearchTimer = setTimeout(() => {
     checksSearchTimer = null;
