@@ -210,6 +210,9 @@
     background: #fff; border-radius: 10px; cursor: pointer; color: var(--text);
     flex: 0 0 auto; white-space: nowrap;
   }
+  /* v379 銷售刪除鈕：紅框紅字與編輯區分；封存鎖定鈕停用明示 */
+  button.ghost.danger { color: #b91c1c; border-color: #b91c1c; font-weight: 700; }
+  button.ghost[disabled] { opacity: .55; cursor: not-allowed; }
   .banner {
     position: fixed; left: 50%; transform: translateX(-50%);
     bottom: calc(var(--tabbar-h, 112px) + 10px);
@@ -2848,8 +2851,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v378';
-const EXPECTED_API_BUILD = '2026-12-31-worker-v87-a11y-fix';
+const APP_VERSION = 'v379';
+const EXPECTED_API_BUILD = '2026-12-31-worker-v88-sale-delete';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -4055,7 +4058,7 @@ const OFFLINE_QUEUE_ACTIONS = {
 // 寫入 action 清單：供唯讀角色（viewer）前端攔截，後端白名單
 // 為最終防線（見 api()）。
 const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
-  'submitReport', 'saveSale', 'updateSale', 'saveWeeklySettlement',
+  'submitReport', 'saveSale', 'updateSale', 'deleteSale', 'saveWeeklySettlement',
   'saveDeposit', 'saveFeed', 'updateFeed', 'saveExpense', 'updateExpense',
   'saveIncome', 'updateIncome', 'savePrice', 'saveBatch', 'saveTransfer',
   'updateTransfer', 'deleteTransfer', 'saveEmployee', 'saveAttendance',
@@ -4115,7 +4118,7 @@ async function api(action, payload, opts) {
   payload = payload || {};
   // B-M3：所有寫入 action 統一帶 clientId 冪等鍵（逾時重送去重）；
   // submitReport 自帶 clientId（佇列確認重送），一併列入不重複產生
-  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','saveReminderSettings','resetReminderMusic','subscribePush','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
+  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','deleteSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','saveReminderSettings','resetReminderMusic','subscribePush','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
   if (IDEMPOTENT_ACTIONS.indexOf(action) >= 0 && !payload.clientId) {
     payload = Object.assign({}, payload, { clientId: clientIdFor(action, payload) });
   }
@@ -4246,6 +4249,7 @@ async function api(action, payload, opts) {
     // 為逐列 adjustmentReason，correctionReason 不能替代，不彈窗。
     const corrKind = err.detail && err.detail.kind;
     if (!opts.correctionRetried && WRITE_ACTIONS.has(action) &&
+        action !== 'deleteSale' &&
         (corrKind === 'periodLocked' ||
          (corrKind === 'correctionReasonRequired' &&
           action !== 'savePayroll')) &&
@@ -10118,6 +10122,7 @@ const VALIDATION_KEYS = {
   badPath: 'errGeneric', cors: 'errGeneric',
   retiredAction: 'errGeneric',
   periodLocked: 'errPeriodLocked',
+  saleArchivedLocked: 'errSaleArchivedLocked',
   correctionReasonRequired: 'errCorrectionReasonRequired',
   alreadyVoided: 'errAlreadyVoided',
   invalidCustomer: 'customerRequired',
@@ -10821,9 +10826,19 @@ function renderRecentFilter(key, containerId, filtered, amountOf) {
   $(containerId).innerHTML = html;
 }
 
-function recentRow(mainHtml, subLines, amtHtml, editType, recordId) {
+function recentRow(mainHtml, subLines, amtHtml, editType, recordId, opts) {
   const docType = { sale: 'sale', feed: 'feed',
     expense: 'misc_expense', income: 'misc_income' }[editType];
+  // v379 銷售刪除：僅管理者；已封存週顯示停用鎖定鈕明示不可刪
+  const saleDeleteBtn = editType === 'sale' && userRole === 'admin'
+    ? (opts && opts.archived
+      ? '<button class="ghost" disabled aria-disabled="true" title="' +
+        escapeHtml(t('saleArchivedLocked')) + '">' +
+        escapeHtml(t('saleArchivedLocked')) + '</button>'
+      : '<button class="ghost danger" data-delete-sale="' +
+        escapeHtml(recordId) + '">' + escapeHtml(t('delete')) +
+        '</button>')
+    : '';
   return '<div class="sale-row"><div style="min-width:0">' +
     '<div class="s-main">' + mainHtml + '</div>' +
     '<div class="s-sub">' +
@@ -10834,7 +10849,7 @@ function recentRow(mainHtml, subLines, amtHtml, editType, recordId) {
     (userRole === 'admin'
       ? '<button class="ghost" data-edit-rec="' + escapeHtml(editType + ':' + recordId) + '">' +
         t('edit') + '</button>'
-      : '') + '</div></div>';
+      : '') + saleDeleteBtn + '</div></div>';
 }
 
 function subLine(labelKey, valueHtml) {
@@ -11148,6 +11163,87 @@ function openSaleEdit(id) {
     efNote('efNote', 'note', s.note));
 }
 
+
+// v379 銷售刪除：管理者、未封存可刪、已封存鎖定明示。
+// 確認彈窗逐行列日期/客戶/箱數/金額/狀態/單據連動，danger
+// 預設焦點取消；刪除後重抓銷售清單並 markDirty('sales')
+// 刷新銷售統計/結算試算/總覽（金額由後端即時彙總重算）。
+let saleDeleteBusy = false;
+async function doDeleteSale(id, btn) {
+  if (saleDeleteBusy) return;
+  if (userRole !== 'admin') {
+    showBanner('error', t('adminEditOnly')); return;
+  }
+  const sale = ((saleContext && saleContext.recentSales) || [])
+    .find(r => r.id === id);
+  if (!sale) { showBanner('error', t('errNotFound')); return; }
+  if (sale.archived) {
+    showBanner('error', t('errSaleArchivedLocked')); return;
+  }
+  const docCount = typeof docCountsCache !== 'undefined' &&
+      docCountsCache['sale:' + id] !== undefined
+    ? Number(docCountsCache['sale:' + id]) || 0 : 0;
+  const lines = [
+    t('confirmDeleteSale'),
+    t('date') + ' ' + sale.date,
+    t('customer') + ' ' + dispVal(sale.customer),
+    sale.driver ? t('driver') + ' ' + sale.driver : '',
+    t('normalEggs') + ' ' + fmt(sale.normalBoxes) + ' ' + t('boxes'),
+    sale.brokenBoxes
+      ? t('brokenEggs') + ' ' + fmt(sale.brokenBoxes) + ' ' +
+        t('boxes') : '',
+    t('amount') + ' $' + fmt(sale.amount),
+    t('statusGeneric') + ' ' + dispVal(sale.status),
+    docCount > 0
+      ? t('confirmDeleteSaleDocs', { n: fmt(docCount) })
+      : t('confirmDeleteSaleNoDocs')
+  ].filter(Boolean);
+  if (!await zxConfirm(lines.join('\n'), { danger: true })) return;
+  saleDeleteBusy = true;
+  setBtnBusy(btn, true, 'processing');
+  showBanner('', '');
+  try {
+    const result = await api('deleteSale', { id: id });
+    if (editingRecord && editingRecord.type === 'sale' &&
+        editingRecord.id === id) closeRecordEdit();
+    saleContext = null;
+    markDirty('sales');
+    refreshStatsCaches().catch(() => {});
+    await loadSaleContext();
+    if (result && result.deleteFailedCount > 0) {
+      showBanner('warn', t('saleDeletedDocFailed', {
+        n: fmt(result.deleteFailedCount) }));
+    } else if (result && result.deleteQueued) {
+      showBanner('warn', t('saleDeletedDocQueued', {
+        n: fmt(result.deleteQueuedCount || 0) }));
+    } else {
+      showBanner('ok', t('saleDeleted', {
+        date: sale.date, amount: fmt(sale.amount) }));
+    }
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') {
+      showBanner('error', err.detail &&
+        err.detail.kind === 'adminEditOnly'
+        ? t('adminEditOnly') : t('noPermissionPage'));
+    } else if (err.code === 'BUSY') {
+      showBanner('error', t('busyError'));
+    } else if (err.detail && err.detail.kind) {
+      showBanner('error', localizeValidation(err));
+      // 封存狀態可能剛被他人封存：重抓清單顯示鎖定
+      if (err.detail.kind === 'saleArchivedLocked') {
+        saleContext = null;
+        loadSaleContext().catch(() => {});
+      }
+    } else {
+      showBanner('error', errText(err));
+    }
+  } finally {
+    saleDeleteBusy = false;
+    setBtnBusy(btn, false);
+  }
+}
+
 function openFeedEdit(id) {
   if (!feedContext) return;
   const f = (feedContext.recentFeeds || []).find(r => r.id === id);
@@ -11260,6 +11356,8 @@ document.addEventListener('click', e => {
     if (recentRenderers[parts[0]]) recentRenderers[parts[0]]();
     return;
   }
+  const delSale = e.target.closest('[data-delete-sale]');
+  if (delSale) { doDeleteSale(delSale.dataset.deleteSale, delSale); return; }
   const ed = e.target.closest('[data-edit-rec]');
   if (ed) {
     const parts = ed.dataset.editRec.split(':');
@@ -11373,8 +11471,11 @@ function renderRecentSales() {
      s.price ? subLine('eggPrice', fmt(s.price, 1)) : '',
      s.driver ? subLine('driver', escapeHtml(s.driver)) : '',
      statusChipHtml(s.status, null, true),
+     s.archived ? '<span class="status-chip warn solo">' +
+       escapeHtml(t('saleArchivedLocked')) + '</span>' : '',
      s.note ? subLine('note', escapeHtml(s.note)) : ''],
-    '$' + fmt(s.amount), 'sale', s.id)).join('')
+    '$' + fmt(s.amount), 'sale', s.id,
+    { archived: !!s.archived })).join('')
     : '<div style="color:var(--muted)">' +
       t(all.length ? 'noRecordsInRange' : 'noSales') + '</div>';
   docFillCounts($('recentSales'));
@@ -15027,7 +15128,8 @@ const SUMMARY_TERM_KEYS = [
   ['出勤登錄', 'actSaveAttendance'], ['出勤刪除', 'actDeleteAttendance'],
   ['批次編輯', 'actSaveBatch'], ['批次登錄', 'actSaveBatch'],
   ['飼料進貨', 'actSaveFeed'], ['飼料編輯', 'actUpdateFeed'],
-  ['銷售編輯', 'actUpdateSale'], ['移入雞隻', 'actSaveTransfer'],
+  ['銷售編輯', 'actUpdateSale'], ['銷售刪除', 'actDeleteSale'],
+  ['連動刪除單據', 'logDeleteSaleDocs'], ['移入雞隻', 'actSaveTransfer'],
   ['飼料折讓', 'feedDiscount'], ['參數變更', 'actSaveParams'],
   ['天氣參數', 'wxSettingsTitle'], ['破蛋扣款', 'brokenDeductLine'],
   ['日結現領', 'actDailySettle'], ['現領', 'actDailySettle'],

@@ -1,13 +1,14 @@
 // 振馨畜牧場管理系統 — 六語介面文字（B-M9 自 index.html 拆分，v344）
 // 載入順序：index.html 主 script 之前；SW CORE_SHELL 快取本檔。
 // 六語鍵須對齊（zh-TW/vi/id/en/th/fil；鍵數口徑＝每語
-// Object.keys(I18N[lang]).length，v378 基準 1547 鍵/語，
+// Object.keys(I18N[lang]).length，v379 基準 1557 鍵/語，
 // 新增鍵六語同步增加，smoke 以六語相等為準不寫死總數），
 // 專有名稱顯示原文、
 // 寫入資料一律繁體中文（顯示語言與儲存資料分離）。
 'use strict';
 window.I18N = {
   'zh-TW': {
+    actDeleteSale: "銷售刪除", logDeleteSaleDocs: "連動刪除單據", saleArchivedLocked: "已封存・不可刪除", errSaleArchivedLocked: "該週蛋款已封存結算，銷售紀錄已鎖定不可刪除；如需刪除，請先作廢該週結算", confirmDeleteSale: "確定刪除這筆銷售？刪除後無法復原，銷售統計與總覽金額將重新計算", confirmDeleteSaleDocs: "連動刪除單據 {n} 張", confirmDeleteSaleNoDocs: "無連動單據", saleDeleted: "銷售已刪除（{date}，${amount}），統計與總覽已重新計算", saleDeletedDocQueued: "銷售已刪除；單據儲存檔刪除失敗 {n} 張，已排入系統自動重試刪除", saleDeletedDocFailed: "銷售已刪除；單據儲存檔刪除失敗 {n} 張且未能排入重試，請通知管理者檢查儲存空間",
     docDeleteConfirm: "確定刪除單據「{name}」？刪除後無法復原", usageFreshLive: "即時查詢（剛更新）", usageFreshSnapshot: "快照資料（{n} 分鐘前更新）；資料庫大小與物件列舉為本次即時查詢，按手動更新可即時重查", usageBucketListedAt: "物件列舉時間：{time}（即時列舉）",
     reminderWarnContinuousMidnight: "注意：{time} 起一直提醒到填完，當日提醒到午夜停止（實際保留 {kept} 次，不會延到隔天；隔天依新一天填報狀態）",
     logWeatherAutoDetail: "系統自動天氣登錄（每日台北 05:39）：新增 {inserted} 天、更新 {updated} 天、未變 {unchanged} 天；期間 {from}～{to}",
@@ -501,6 +502,7 @@ window.I18N = {
     actCorrectFeedCheck: "飼料支票更正"
   },
   'vi': {
+    actDeleteSale: "Xóa bán hàng", logDeleteSaleDocs: "Xóa kèm chứng từ", saleArchivedLocked: "Đã chốt・không thể xóa", errSaleArchivedLocked: "Tuần này đã chốt thanh toán, bản ghi bán hàng đã khóa không thể xóa; muốn xóa hãy hủy chốt tuần đó trước", confirmDeleteSale: "Chắc chắn xóa bản ghi bán hàng này? Không thể khôi phục, thống kê bán hàng và tổng quan sẽ tính lại", confirmDeleteSaleDocs: "Xóa kèm {n} chứng từ", confirmDeleteSaleNoDocs: "Không có chứng từ kèm theo", saleDeleted: "Đã xóa bán hàng ({date}, ${amount}), thống kê và tổng quan đã tính lại", saleDeletedDocQueued: "Đã xóa bán hàng; {n} tệp chứng từ xóa thất bại, đã xếp hàng tự động thử lại", saleDeletedDocFailed: "Đã xóa bán hàng; {n} tệp chứng từ xóa thất bại và không xếp hàng được, hãy báo quản trị viên kiểm tra lưu trữ",
     docDeleteConfirm: "Xóa chứng từ \"{name}\"? Không thể khôi phục sau khi xóa", usageFreshLive: "Truy vấn trực tiếp (vừa cập nhật)", usageFreshSnapshot: "Dữ liệu snapshot (cập nhật {n} phút trước); dung lượng DB và liệt kê đối tượng là truy vấn trực tiếp lần này, nhấn cập nhật thủ công để truy vấn lại", usageBucketListedAt: "Thời gian liệt kê đối tượng: {time} (liệt kê trực tiếp)",
     reminderWarnContinuousMidnight: "Lưu ý: nhắc liên tục từ {time} đến khi điền xong, dừng lúc nửa đêm cùng ngày (giữ {kept} lần, không kéo sang hôm sau; hôm sau theo trạng thái ngày mới)",
     logWeatherAutoDetail: "Ghi thời tiết tự động (05:39 Đài Bắc mỗi ngày): thêm {inserted} ngày, cập nhật {updated} ngày, không đổi {unchanged} ngày; kỳ {from}–{to}",
@@ -997,6 +999,7 @@ window.I18N = {
     actCorrectFeedCheck: "Sửa séc thức ăn"
   },
   'id': {
+    actDeleteSale: "Hapus Penjualan", logDeleteSaleDocs: "Hapus dokumen terkait", saleArchivedLocked: "Sudah diarsipkan・tidak bisa dihapus", errSaleArchivedLocked: "Minggu ini sudah diarsipkan, data penjualan terkunci dan tidak bisa dihapus; batalkan arsip minggu itu dulu jika ingin menghapus", confirmDeleteSale: "Yakin hapus penjualan ini? Tidak bisa dipulihkan, statistik penjualan dan ringkasan akan dihitung ulang", confirmDeleteSaleDocs: "Hapus {n} dokumen terkait", confirmDeleteSaleNoDocs: "Tidak ada dokumen terkait", saleDeleted: "Penjualan dihapus ({date}, ${amount}), statistik dan ringkasan dihitung ulang", saleDeletedDocQueued: "Penjualan dihapus; {n} berkas dokumen gagal dihapus, sudah diantrekan untuk dicoba lagi otomatis", saleDeletedDocFailed: "Penjualan dihapus; {n} berkas dokumen gagal dihapus dan tidak bisa diantrekan, beri tahu admin untuk memeriksa penyimpanan",
     docDeleteConfirm: "Hapus dokumen \"{name}\"? Tidak dapat dipulihkan setelah dihapus", usageFreshLive: "Kueri langsung (baru diperbarui)", usageFreshSnapshot: "Data snapshot (diperbarui {n} menit lalu); ukuran DB dan daftar objek adalah kueri langsung kali ini, tekan perbarui manual untuk kueri ulang", usageBucketListedAt: "Waktu daftar objek: {time} (daftar langsung)",
     reminderWarnContinuousMidnight: "Perhatian: pengingat terus-menerus dari {time} sampai terisi, berhenti tengah malam hari yang sama (tersisa {kept} kali, tidak lanjut ke besok; besok mengikuti status hari baru)",
     logWeatherAutoDetail: "Pencatatan cuaca otomatis (05:39 Taipei setiap hari): tambah {inserted} hari, perbarui {updated} hari, tidak berubah {unchanged} hari; periode {from}–{to}",
@@ -1494,6 +1497,7 @@ window.I18N = {
     actCorrectFeedCheck: "Koreksi cek pakan"
   },
   'en': {
+    actDeleteSale: "Sale Deleted", logDeleteSaleDocs: "Linked documents deleted", saleArchivedLocked: "Archived・cannot delete", errSaleArchivedLocked: "That week is archived/settled, so this sale is locked and cannot be deleted; void that week's settlement first if deletion is needed", confirmDeleteSale: "Delete this sale? This cannot be undone; sales statistics and overview amounts will be recalculated", confirmDeleteSaleDocs: "Also deletes {n} document(s)", confirmDeleteSaleNoDocs: "No linked documents", saleDeleted: "Sale deleted ({date}, ${amount}); statistics and overview recalculated", saleDeletedDocQueued: "Sale deleted; {n} document file(s) could not be deleted and are queued for automatic retry", saleDeletedDocFailed: "Sale deleted; {n} document file(s) could not be deleted or queued, please ask the admin to check storage",
     docDeleteConfirm: "Delete document \"{name}\"? This cannot be undone", usageFreshLive: "Live query (just updated)", usageFreshSnapshot: "Snapshot data (updated {n} minutes ago); database size and object listing are live for this view, tap manual refresh to re-query", usageBucketListedAt: "Object listing time: {time} (live listing)",
     reminderWarnContinuousMidnight: "Note: continuous reminders from {time} until filed stop at midnight the same day ({kept} kept, not carried to tomorrow; tomorrow follows the new day's report status)",
     logWeatherAutoDetail: "Automatic weather logging (daily 05:39 Taipei): {inserted} days added, {updated} updated, {unchanged} unchanged; period {from}–{to}",
@@ -1991,6 +1995,7 @@ window.I18N = {
     actCorrectFeedCheck: "Feed check correction"
   },
   'th': {
+    actDeleteSale: "ลบการขาย", logDeleteSaleDocs: "ลบเอกสารที่เกี่ยวข้อง", saleArchivedLocked: "ปิดงวดแล้ว・ลบไม่ได้", errSaleArchivedLocked: "สัปดาห์นั้นปิดงวดชำระแล้ว รายการขายถูกล็อกและลบไม่ได้ หากต้องลบให้ยกเลิกการปิดงวดสัปดาห์นั้นก่อน", confirmDeleteSale: "ยืนยันลบรายการขายนี้? กู้คืนไม่ได้ สถิติการขายและภาพรวมจะคำนวณใหม่", confirmDeleteSaleDocs: "ลบเอกสารที่เกี่ยวข้อง {n} ฉบับด้วย", confirmDeleteSaleNoDocs: "ไม่มีเอกสารที่เกี่ยวข้อง", saleDeleted: "ลบการขายแล้ว ({date}, ${amount}) สถิติและภาพรวมคำนวณใหม่แล้ว", saleDeletedDocQueued: "ลบการขายแล้ว ไฟล์เอกสาร {n} ฉบับลบไม่สำเร็จ อยู่ในคิวลองลบอัตโนมัติ", saleDeletedDocFailed: "ลบการขายแล้ว ไฟล์เอกสาร {n} ฉบับลบไม่สำเร็จและเข้าคิวไม่ได้ โปรดแจ้งผู้ดูแลตรวจพื้นที่จัดเก็บ",
     docDeleteConfirm: "ลบเอกสาร \"{name}\"? ลบแล้วกู้คืนไม่ได้", usageFreshLive: "ค้นหาแบบเรียลไทม์ (เพิ่งอัปเดต)", usageFreshSnapshot: "ข้อมูลสแนปช็อต (อัปเดตเมื่อ {n} นาทีที่แล้ว); ขนาดฐานข้อมูลและรายการวัตถุเป็นการค้นหาแบบเรียลไทม์ครั้งนี้ กดอัปเดตด้วยตนเองเพื่อค้นหาใหม่", usageBucketListedAt: "เวลารายการวัตถุ: {time} (รายการแบบเรียลไทม์)",
     reminderWarnContinuousMidnight: "หมายเหตุ: เตือนต่อเนื่องตั้งแต่ {time} จนกว่าจะกรอก จะหยุดเที่ยงคืนวันเดียวกัน (เหลือ {kept} ครั้ง ไม่เลื่อนไปพรุ่งนี้; พรุ่งนี้ตามสถานะวันใหม่)",
     logWeatherAutoDetail: "บันทึกสภาพอากาศอัตโนมัติ (ทุกวัน 05:39 ไทเป): เพิ่ม {inserted} วัน อัปเดต {updated} วัน ไม่เปลี่ยน {unchanged} วัน; ช่วง {from}–{to}",
@@ -2487,6 +2492,7 @@ window.I18N = {
     actCorrectFeedCheck: "แก้ไขเช็คอาหารสัตว์"
   },
   'fil': {
+    actDeleteSale: "Binura ang Benta", logDeleteSaleDocs: "Binura ang kaugnay na dokumento", saleArchivedLocked: "Naka-archive・hindi mabubura", errSaleArchivedLocked: "Naka-archive na ang linggong iyon, naka-lock ang benta at hindi mabubura; i-void muna ang settlement ng linggong iyon kung kailangang burahin", confirmDeleteSale: "Burahin ang bentang ito? Hindi na maibabalik; muling kakalkulahin ang estadistika ng benta at overview", confirmDeleteSaleDocs: "Buburahin din ang {n} dokumento", confirmDeleteSaleNoDocs: "Walang kaugnay na dokumento", saleDeleted: "Binura ang benta ({date}, ${amount}); muling kinalkula ang estadistika at overview", saleDeletedDocQueued: "Binura ang benta; {n} file ng dokumento ang hindi nabura at naka-queue para sa awtomatikong retry", saleDeletedDocFailed: "Binura ang benta; {n} file ng dokumento ang hindi nabura o na-queue, pakisabi sa admin na suriin ang storage",
     docDeleteConfirm: "Burahin ang dokumentong \"{name}\"? Hindi na ito maibabalik", usageFreshLive: "Live na query (kakaa-update lang)", usageFreshSnapshot: "Snapshot na data (na-update {n} minuto ang nakalipas); ang laki ng DB at listahan ng object ay live para sa view na ito, i-tap ang manual refresh upang mag-query muli", usageBucketListedAt: "Oras ng listahan ng object: {time} (live na listahan)",
     reminderWarnContinuousMidnight: "Paalala: tuloy-tuloy na paalala mula {time} hanggang ma-file, hihinto sa hatinggabi ng parehong araw ({kept} ang mananatili, hindi dadalhin bukas; bukas ay ayon sa bagong araw)",
     logWeatherAutoDetail: "Awtomatikong pag-log ng panahon (araw-araw 05:39 Taipei): {inserted} araw idinagdag, {updated} na-update, {unchanged} hindi nagbago; panahon {from}–{to}",
