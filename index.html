@@ -2859,8 +2859,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v380';
-const EXPECTED_API_BUILD = '2026-12-31-worker-v89-feed-misc-delete';
+const APP_VERSION = 'v381';
+const EXPECTED_API_BUILD = '2026-12-31-worker-v90-payroll-saved-status';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -21900,7 +21900,36 @@ function renderPayroll() {
       safeDateStr(hrData.serverDate).slice(0, 7))
     .replace('-', '/');
   const rows = calcPayrollRows(month);
-  $('hrPayrollList').innerHTML = rows.length ? rows.map(r =>
+  // v381：已結算狀態一眼可見。已存檔月份顯示「✓ 已結算存檔」徽章、
+  // 結算時間/操作者/付款狀態逐行，按鈕改「重新結算存檔」並在確認
+  // 彈窗明示將覆寫；未存檔顯示「! 未結算」。試算與已存檔金額不同
+  // 時逐人標示，避免看不出畫面是試算還是已存檔結果。
+  const savedRows = ((hrData && hrData.payrolls) || [])
+    .filter(x => x.month === month);
+  const savedByName = {};
+  savedRows.forEach(x => { savedByName[x.name] = x; });
+  const isSaved = savedRows.length > 0;
+  const latestSaved = savedRows.slice().sort((a, b) =>
+    String(b.savedAt || b.date || '').localeCompare(
+      String(a.savedAt || a.date || '')))[0];
+  const statusBanner = isSaved
+    ? '<div class="deposit-entry"><div class="de-detail">' +
+      statusChipHtml('已結算存檔', t('hrPayrollSavedBadge'), true) +
+      (latestSaved && latestSaved.savedAt
+        ? '<br>' + t('hrPayrollSavedAt') + ' ' +
+          escapeHtml(latestSaved.savedAt) : '') +
+      (latestSaved && latestSaved.savedBy
+        ? '<br>' + t('hrPayrollSavedBy') + ' ' +
+          escapeHtml(latestSaved.savedBy) : '') +
+      savedRows.map(x => '<br>' + escapeHtml(x.name) + '：' +
+        escapeHtml(dispVal(x.status || '待請款/未付'))).join('') +
+      '<br>' + t('hrPayrollResaveHint') +
+      '</div></div>'
+    : '<div class="deposit-entry"><div class="de-detail">' +
+      statusChipHtml('待請款/未付', t('hrPayrollNotSavedBadge'), true) +
+      '<br>' + t('hrPayrollNotSavedHint') +
+      '</div></div>';
+  $('hrPayrollList').innerHTML = statusBanner + (rows.length ? rows.map(r =>
     '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
     escapeHtml(r.name) + '</span><span class="de-amount">$' + fmt(r.net) +
     '</span></div><div class="de-detail">' +
@@ -21921,10 +21950,27 @@ function renderPayroll() {
     '<br>' + t('hrAttendanceDays', { n: r.days }) +
     (['時薪', '日薪'].includes(r.payType) ?
       '／' + escapeHtml(r.hours) + ' ' + t('hrHoursUnit') : '') +
+    (savedByName[r.name]
+      ? '<br>' + statusChipHtml('已結算存檔',
+          t('hrPayrollSavedBadge'), true) +
+        '<br>' + t('hrPayrollSavedNet') + ' $' +
+        fmt(savedByName[r.name].net) +
+        '<br>' + escapeHtml(dispVal(
+          savedByName[r.name].status || '待請款/未付')) +
+        (Math.abs(Number(savedByName[r.name].net) - r.net) > 0.005
+          ? '<br>' + t('hrPayrollTrialDiffers')
+          : '<br>' + t('hrPayrollTrialSame'))
+      : '<br>' + statusChipHtml('待請款/未付',
+          t('hrPayrollNotSavedBadge'), true)) +
     '</div></div>').join('') :
-    '<div class="empty-state">' + t('hrNoEmployees') + '</div>';
-  // 改年月/重繪後按鈕恢復可用（儲存中除外），成功後可再存其他月份
-  $('payrollSaveBtn').disabled = payrollSaving;
+    '<div class="empty-state">' + t('hrNoEmployees') + '</div>');
+  // 改年月/重繪後按鈕恢復可用（儲存中除外），成功後可再存其他月份。
+  // v381：已結算月份按鈕改「重新結算存檔」，未結算維持「結算存檔」；
+  // data-i18n 移除避免切語言時被通用套用覆寫回結算存檔
+  const saveBtn = $('payrollSaveBtn');
+  saveBtn.removeAttribute('data-i18n');
+  saveBtn.textContent = t(isSaved ? 'hrPayrollResave' : 'hrPayrollSave');
+  saveBtn.disabled = payrollSaving;
   $('payrollSaveBtn').onclick = async () => {
     const btn = $('payrollSaveBtn');
     if (btn.disabled || payrollSaving) return;
@@ -21933,7 +21979,8 @@ function renderPayroll() {
       showBanner('error', t('noPermissionPage'));
       return;
     }
-    if (!await zxConfirm(t('hrConfirmPayroll', { month: month }),
+    if (!await zxConfirm(t(isSaved ? 'hrConfirmPayrollResave'
+        : 'hrConfirmPayroll', { month: month }),
         { danger: true })) return;
     payrollSaving = true;
     setBtnBusy(btn, true, 'processing');

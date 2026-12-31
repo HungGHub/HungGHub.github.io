@@ -1,7 +1,7 @@
 // 振馨畜牧場管理系統 — 六語介面文字（B-M9 自 index.html 拆分，v344）
 // 載入順序：index.html 主 script 之前；SW CORE_SHELL 快取本檔。
 // 六語鍵須對齊（zh-TW/vi/id/en/th/fil；鍵數口徑＝每語
-// Object.keys(I18N[lang]).length，v380 基準 1580 鍵/語，
+// Object.keys(I18N[lang]).length，v381 基準 1591 鍵/語，
 // 新增鍵六語同步增加，smoke 以六語相等為準不寫死總數），
 // 專有名稱顯示原文、
 // 寫入資料一律繁體中文（顯示語言與儲存資料分離）。
@@ -202,6 +202,7 @@ window.I18N = {
     hrAttendanceDays: '出勤 {n} 天',
     hrConfirmPayroll: '{month} 薪資結算存檔並寫入雜項支出？',
     hrPayrollSaved: '薪資已結算',
+    hrPayrollSavedBadge: "已結算存檔", hrPayrollNotSavedBadge: "未結算", hrPayrollSavedAt: "結算時間", hrPayrollSavedBy: "操作者", hrPayrollResave: "重新結算存檔", hrPayrollResaveHint: "本月已結算存檔；重新結算會覆寫已存檔金額與雜項支出", hrPayrollNotSavedHint: "本月尚未結算存檔，下方為試算金額", hrPayrollSavedNet: "已結算實領", hrPayrollTrialDiffers: "試算與已結算金額不同，重新結算後才會更新", hrConfirmPayrollResave: "{month} 已結算存檔，確定重新結算並覆寫雜項支出？", hrPayrollTrialSame: "試算與已結算金額相同",
     hrPayMonthly: '月薪',
     hrPayHourly: '時薪',
     hrPayDaily: '日薪',
@@ -700,6 +701,7 @@ window.I18N = {
     hrAttendanceDays: 'Đi làm {n} ngày',
     hrConfirmPayroll: 'Lưu quyết toán lương {month} và ghi vào chi phí khác?',
     hrPayrollSaved: 'Đã quyết toán lương',
+    hrPayrollSavedBadge: "Đã lưu quyết toán", hrPayrollNotSavedBadge: "Chưa quyết toán", hrPayrollSavedAt: "Thời gian quyết toán", hrPayrollSavedBy: "Người thực hiện", hrPayrollResave: "Quyết toán lại", hrPayrollResaveHint: "Tháng này đã lưu quyết toán; quyết toán lại sẽ ghi đè số tiền và chi phí khác đã lưu", hrPayrollNotSavedHint: "Tháng này chưa lưu quyết toán, bên dưới là số tạm tính", hrPayrollSavedNet: "Thực lĩnh đã quyết toán", hrPayrollTrialDiffers: "Tạm tính khác số đã quyết toán, chỉ cập nhật sau khi quyết toán lại", hrConfirmPayrollResave: "{month} đã lưu quyết toán, chắc chắn quyết toán lại và ghi đè chi phí khác?", hrPayrollTrialSame: "Tạm tính bằng số đã quyết toán",
     hrPayMonthly: 'Lương tháng',
     hrPayHourly: 'Lương giờ',
     hrPayDaily: 'Lương ngày',
@@ -1199,6 +1201,7 @@ window.I18N = {
     hrAttendanceDays: 'Masuk {n} hari',
     hrConfirmPayroll: 'Simpan penggajian {month} dan catat ke pengeluaran lain?',
     hrPayrollSaved: 'Penggajian tersimpan',
+    hrPayrollSavedBadge: "Penggajian tersimpan", hrPayrollNotSavedBadge: "Belum disimpan", hrPayrollSavedAt: "Waktu simpan", hrPayrollSavedBy: "Operator", hrPayrollResave: "Simpan ulang penggajian", hrPayrollResaveHint: "Bulan ini sudah tersimpan; simpan ulang akan menimpa jumlah dan pengeluaran lain yang tersimpan", hrPayrollNotSavedHint: "Bulan ini belum tersimpan, di bawah adalah perkiraan", hrPayrollSavedNet: "Gaji bersih tersimpan", hrPayrollTrialDiffers: "Perkiraan berbeda dari yang tersimpan, baru diperbarui setelah simpan ulang", hrConfirmPayrollResave: "{month} sudah tersimpan, yakin simpan ulang dan timpa pengeluaran lain?", hrPayrollTrialSame: "Perkiraan sama dengan yang tersimpan",
     hrPayMonthly: 'Bulanan',
     hrPayHourly: 'Per Jam',
     hrPayDaily: 'Harian',
@@ -1698,6 +1701,7 @@ window.I18N = {
     hrAttendanceDays: 'Worked {n} days',
     hrConfirmPayroll: 'Save {month} payroll and record as misc expense?',
     hrPayrollSaved: 'Payroll saved',
+    hrPayrollSavedBadge: "Payroll saved", hrPayrollNotSavedBadge: "Not saved yet", hrPayrollSavedAt: "Saved at", hrPayrollSavedBy: "Saved by", hrPayrollResave: "Re-save payroll", hrPayrollResaveHint: "This month is already saved; re-saving overwrites the saved amounts and misc expense", hrPayrollNotSavedHint: "This month is not saved yet; amounts below are estimates", hrPayrollSavedNet: "Saved net pay", hrPayrollTrialDiffers: "Estimate differs from saved amount; updates only after re-saving", hrConfirmPayrollResave: "{month} payroll is already saved. Re-save and overwrite the misc expense?", hrPayrollTrialSame: "Estimate matches saved amount",
     hrPayMonthly: 'Monthly',
     hrPayHourly: 'Hourly',
     hrPayDaily: 'Daily',
@@ -2196,6 +2200,7 @@ window.I18N = {
     hrAttendanceDays: 'มาทำงาน {n} วัน',
     hrConfirmPayroll: 'บันทึกสรุปเงินเดือน {month} และลงค่าใช้จ่ายอื่นหรือไม่?',
     hrPayrollSaved: 'สรุปเงินเดือนแล้ว',
+    hrPayrollSavedBadge: "บันทึกสรุปเงินเดือนแล้ว", hrPayrollNotSavedBadge: "ยังไม่บันทึก", hrPayrollSavedAt: "เวลาบันทึก", hrPayrollSavedBy: "ผู้บันทึก", hrPayrollResave: "บันทึกสรุปเงินเดือนอีกครั้ง", hrPayrollResaveHint: "เดือนนี้บันทึกแล้ว การบันทึกอีกครั้งจะเขียนทับยอดและค่าใช้จ่ายอื่นที่บันทึกไว้", hrPayrollNotSavedHint: "เดือนนี้ยังไม่บันทึก ด้านล่างเป็นยอดประมาณ", hrPayrollSavedNet: "เงินสุทธิที่บันทึกแล้ว", hrPayrollTrialDiffers: "ยอดประมาณต่างจากยอดที่บันทึก จะอัปเดตเมื่อบันทึกอีกครั้ง", hrConfirmPayrollResave: "{month} บันทึกสรุปเงินเดือนแล้ว ยืนยันบันทึกอีกครั้งและเขียนทับค่าใช้จ่ายอื่นหรือไม่?", hrPayrollTrialSame: "ยอดประมาณเท่ากับยอดที่บันทึกแล้ว",
     hrPayMonthly: 'รายเดือน',
     hrPayHourly: 'รายชั่วโมง',
     hrPayDaily: 'รายวัน',
@@ -2695,6 +2700,7 @@ window.I18N = {
     hrAttendanceDays: 'Pumasok ng {n} araw',
     hrConfirmPayroll: 'I-save ang payroll ng {month} at itala sa misc expense?',
     hrPayrollSaved: 'Na-save ang payroll',
+    hrPayrollSavedBadge: "Na-save ang payroll", hrPayrollNotSavedBadge: "Hindi pa na-save", hrPayrollSavedAt: "Oras ng pag-save", hrPayrollSavedBy: "Nag-save", hrPayrollResave: "I-save ulit ang payroll", hrPayrollResaveHint: "Na-save na ang buwang ito; ang pag-save ulit ay mag-o-overwrite sa na-save na halaga at misc expense", hrPayrollNotSavedHint: "Hindi pa na-save ang buwang ito; tantiya ang mga halaga sa ibaba", hrPayrollSavedNet: "Na-save na net pay", hrPayrollTrialDiffers: "Iba ang tantiya sa na-save; mag-a-update lang pagkatapos i-save ulit", hrConfirmPayrollResave: "Na-save na ang payroll ng {month}. I-save ulit at i-overwrite ang misc expense?", hrPayrollTrialSame: "Pareho ang tantiya at na-save na halaga",
     hrPayMonthly: 'Buwanan',
     hrPayHourly: 'Orasan',
     hrPayDaily: 'Arawan',
