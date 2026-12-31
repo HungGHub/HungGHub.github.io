@@ -186,10 +186,16 @@
     display: flex; justify-content: space-between; font-size: 18px; font-weight: 700;
     padding-top: 12px; margin-top: 12px; border-top: 2px dashed var(--border); color: var(--green-dark);
   }
+  /* v380 按鈕統一規格：全站 button 字型/行高一致；
+     primary 與 secondary 同字級、同 padding、同 min-height、
+     同 1px border（primary 透明框），並排/上下排列皆等高 */
+  button { font-family: inherit; line-height: 1.35; }
   button.primary {
-    width: 100%; font-size: 20px; font-weight: 700; padding: 16px;
+    width: 100%; font-size: 19px; font-weight: 700; padding: 14px 16px;
+    min-height: 56px;
     background: linear-gradient(135deg, #1a7a3c, var(--green-dark));
-    color: #fff; border: none; border-radius: 14px; cursor: pointer;
+    color: #fff; border: 1px solid transparent; border-radius: 14px;
+    cursor: pointer;
     box-shadow: 0 3px 10px rgba(20, 83, 45, .3);
   }
   button.primary:active { transform: translateY(1px); }
@@ -201,12 +207,13 @@
   /* B-L1：secondary 預設 width:auto（flex/grid 列內不撐滿蓋標題，
      v340 教訓）；整寬須明示 .secondary.block */
   button.secondary {
-    width: auto; font-size: 18px; font-weight: 600; padding: 14px;
+    width: auto; font-size: 19px; font-weight: 600; padding: 14px 16px;
+    min-height: 56px;
     border: 1px solid var(--green); border-radius: 14px;
     background: #fff; color: var(--green-dark); cursor: pointer;
   }
   button.ghost {
-    font-size: 15px; padding: 12px 16px; min-height: 44px; border: 1px solid var(--border);
+    font-size: 15px; padding: 10px 16px; min-height: 48px; border: 1px solid var(--border);
     background: #fff; border-radius: 10px; cursor: pointer; color: var(--text);
     flex: 0 0 auto; white-space: nowrap;
   }
@@ -282,7 +289,7 @@
   .tabbar button {
     flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center;
     gap: 6px; min-width: 0;
-    font-size: 17px; font-weight: 700; padding: 11px 14px; white-space: nowrap;
+    font-size: 17px; font-weight: 700; padding: 11px 14px; white-space: nowrap; min-height: 48px;
     border: none; border-radius: 11px;
     background: transparent; color: var(--muted); cursor: pointer;
   }
@@ -322,7 +329,7 @@
   }
   /* 雜項收入/支出模式列併入卡片頂部，不再 sticky 佔高 */
   #expenseModeBar { margin: 0 0 12px; box-shadow: none; }
-  #expenseModeBar button { min-height: 44px; padding: 8px 2px; }
+  #expenseModeBar button { min-height: 48px; padding: 8px 2px; }
   header .title { display: flex; align-items: center; gap: 6px; }
   header .title svg { width: 24px; height: 24px; }
   header .title svg { flex: none; }
@@ -421,7 +428,7 @@
   .up { color: #15803d; } .down { color: #b91c1c; }
   .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .seg button {
-    font-size: 15px; padding: 8px 13px; min-height: 44px; border: 1px solid var(--border);
+    font-size: 15px; padding: 8px 13px; min-height: 48px; border: 1px solid var(--border);
     border-radius: 999px; background: #fff; color: var(--muted); cursor: pointer;
   }
   .seg button.active { background: var(--green); color: #fff; border-color: var(--green); }
@@ -766,12 +773,13 @@
   .sale-row .s-sub { font-size: 15px; color: var(--muted); }
   .sale-row .s-sub span { display: block; min-width: 0; overflow-wrap: break-word; }
   .sale-row .s-amt { font-size: clamp(15px, 5vw, 19px); font-weight: 800; color: var(--green-dark); white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
-  .sale-row .s-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
+  .sale-row .s-side { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex: none; width: 124px; }
+  .sale-row .s-side button { width: 100%; white-space: normal; overflow-wrap: anywhere; margin-top: 0; padding: 10px 8px; }
   .recent-filter { margin-bottom: 10px; }
   /* 最近紀錄篩選列無橫捲：三鈕等寬、長標籤斷行不截斷 */
   .recent-filter .tabbar { margin-bottom: 8px; overflow: visible; }
   .recent-filter .tabbar button {
-    flex: 1 1 0; min-width: 0; min-height: 44px; font-size: 16px;
+    flex: 1 1 0; min-width: 0; min-height: 48px; font-size: 16px;
     padding: 10px 2px; white-space: normal; overflow-wrap: anywhere;
     line-height: 1.25;
   }
@@ -887,7 +895,7 @@
   .wx-loc-head .collapse-toggle { margin-left:auto; }
   .wx-loc-body { margin-top:10px; }
   .wx-loc-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
-  .wx-loc-actions button { min-height:48px; margin-top:0; }
+  .wx-loc-actions button { min-height:56px; margin-top:0; width:100%; height:100%; }
   .wx-map-overlay { position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; flex-direction:column; }
   .wx-map-head { padding:14px; background:linear-gradient(135deg,#1a7a3c,var(--green-dark)); color:#fff; }
   .wx-map-head h2 { color:#fff; margin:0; font-size:20px; overflow-wrap:anywhere; word-break:keep-all; }
@@ -1150,7 +1158,7 @@
   }
   .collapse-head h2 { margin-bottom: 0; min-width: 0; }
   .collapse-toggle {
-    flex: none; min-height: 44px; padding: 8px 14px; border-radius: 999px;
+    flex: none; min-height: 48px; padding: 8px 14px; border-radius: 999px;
     border: 1.5px solid var(--green); background: #f0fdf4;
     color: var(--green-dark); font-size: 16px; font-weight: 700;
     font-family: inherit; cursor: pointer; white-space: nowrap;
@@ -1189,7 +1197,7 @@
   .doc-hint { font-size: 15px; color: var(--muted); overflow-wrap: break-word; }
   .doc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
   .doc-actions button, .doc-thumb-actions button, .doc-panel-actions button {
-    min-height: 44px; font-size: 17px; font-weight: 600; padding: 10px 16px;
+    min-height: 48px; font-size: 17px; font-weight: 600; padding: 10px 16px;
     border: 1px solid var(--green); border-radius: 12px; background: #fff;
     color: var(--green-dark); cursor: pointer; }
   .doc-actions button:disabled, .doc-thumb-actions button:disabled { opacity: .55; }
@@ -1328,7 +1336,7 @@
   .rpt-controls{display:grid;gap:10px;margin:12px 0}
   .rpt-controls .field input,.rpt-controls .field select{width:100%;min-height:56px;font-size:17px;box-sizing:border-box}
   .rpt-actions{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
-  .rpt-actions button.secondary{flex:1 1 100px;min-width:0;width:auto;margin-top:0;min-height:52px;white-space:normal;overflow-wrap:anywhere}
+  .rpt-actions button.secondary{flex:1 1 100px;min-width:0;width:auto;margin-top:0;min-height:56px;padding:12px 6px;font-size:17px;white-space:normal;overflow-wrap:anywhere}
   .rpt-zoom-bar{display:flex;align-items:center;gap:6px;margin:10px 0;flex-wrap:nowrap}
   .rpt-zoom-bar .rpt-zoom-label{font-size:16px;font-weight:700;word-break:keep-all}
   .rpt-zoom-btn{min-width:48px;min-height:52px;padding:6px 8px;flex:0 0 auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:20px;font-weight:700;touch-action:manipulation}
@@ -1435,8 +1443,8 @@
   .zx-dialog-title{font-size:20px;font-weight:800;margin-bottom:12px;word-break:keep-all}
   .zx-dialog-msg{font-size:18px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
   .zx-dialog-input{width:100%;box-sizing:border-box;font-size:18px;padding:14px;border:1.5px solid var(--border,#bbb);border-radius:10px;margin-bottom:16px;background:var(--surface,#fff);color:var(--text,#111)}
-  .zx-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .zx-dialog-actions button{min-height:56px;font-size:18px;font-weight:800;border-radius:12px;word-break:keep-all;overflow-wrap:anywhere}
+  .zx-dialog-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+  .zx-dialog-actions button{width:100%;height:100%;min-height:56px;margin:0;padding:12px 8px;font-size:18px;font-weight:800;line-height:1.35;border-radius:12px;word-break:keep-all;overflow-wrap:anywhere}
   .zx-dialog-actions button.single{grid-column:1/-1}
   /* v373 中7/中8：重試入口大按鈕 */
   .retry-row{margin:10px 0}
@@ -2851,8 +2859,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v379';
-const EXPECTED_API_BUILD = '2026-12-31-worker-v88-sale-delete';
+const APP_VERSION = 'v380';
+const EXPECTED_API_BUILD = '2026-12-31-worker-v89-feed-misc-delete';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -4058,7 +4066,8 @@ const OFFLINE_QUEUE_ACTIONS = {
 // 寫入 action 清單：供唯讀角色（viewer）前端攔截，後端白名單
 // 為最終防線（見 api()）。
 const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
-  'submitReport', 'saveSale', 'updateSale', 'deleteSale', 'saveWeeklySettlement',
+  'submitReport', 'saveSale', 'updateSale', 'deleteSale', 'deleteFeed',
+  'deleteExpense', 'deleteIncome', 'saveWeeklySettlement',
   'saveDeposit', 'saveFeed', 'updateFeed', 'saveExpense', 'updateExpense',
   'saveIncome', 'updateIncome', 'savePrice', 'saveBatch', 'saveTransfer',
   'updateTransfer', 'deleteTransfer', 'saveEmployee', 'saveAttendance',
@@ -4118,7 +4127,7 @@ async function api(action, payload, opts) {
   payload = payload || {};
   // B-M3：所有寫入 action 統一帶 clientId 冪等鍵（逾時重送去重）；
   // submitReport 自帶 clientId（佇列確認重送），一併列入不重複產生
-  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','deleteSale','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','saveReminderSettings','resetReminderMusic','subscribePush','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
+  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','deleteSale','deleteFeed','deleteExpense','deleteIncome','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','saveReminderSettings','resetReminderMusic','subscribePush','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
   if (IDEMPOTENT_ACTIONS.indexOf(action) >= 0 && !payload.clientId) {
     payload = Object.assign({}, payload, { clientId: clientIdFor(action, payload) });
   }
@@ -4249,7 +4258,8 @@ async function api(action, payload, opts) {
     // 為逐列 adjustmentReason，correctionReason 不能替代，不彈窗。
     const corrKind = err.detail && err.detail.kind;
     if (!opts.correctionRetried && WRITE_ACTIONS.has(action) &&
-        action !== 'deleteSale' &&
+        ['deleteSale', 'deleteFeed', 'deleteExpense',
+         'deleteIncome'].indexOf(action) < 0 &&
         (corrKind === 'periodLocked' ||
          (corrKind === 'correctionReasonRequired' &&
           action !== 'savePayroll')) &&
@@ -10123,6 +10133,12 @@ const VALIDATION_KEYS = {
   retiredAction: 'errGeneric',
   periodLocked: 'errPeriodLocked',
   saleArchivedLocked: 'errSaleArchivedLocked',
+  feedMonthPaidLocked: 'errFeedMonthPaidLocked',
+  feedSettledLocked: 'errFeedSettledLocked',
+  miscCheckSettledLocked: 'errMiscCheckSettledLocked',
+  miscHrLocked: 'errMiscHrLocked',
+  miscEggArchivedLocked: 'errMiscEggArchivedLocked',
+  miscFeedPaidLocked: 'errMiscFeedPaidLocked',
   correctionReasonRequired: 'errCorrectionReasonRequired',
   alreadyVoided: 'errAlreadyVoided',
   invalidCustomer: 'customerRequired',
@@ -10829,15 +10845,25 @@ function renderRecentFilter(key, containerId, filtered, amountOf) {
 function recentRow(mainHtml, subLines, amtHtml, editType, recordId, opts) {
   const docType = { sale: 'sale', feed: 'feed',
     expense: 'misc_expense', income: 'misc_income' }[editType];
-  // v379 銷售刪除：僅管理者；已封存週顯示停用鎖定鈕明示不可刪
-  const saleDeleteBtn = editType === 'sale' && userRole === 'admin'
-    ? (opts && opts.archived
+  // v379 銷售刪除/v380 飼料・雜項刪除：刪除鈕在最近紀錄外面
+  // （不在編輯裡面），僅管理者紅框鈕；鎖定者顯示停用鎖定鈕
+  // 明示不可刪原因（後端 deleteLockKind，銷售為 archived）。
+  const lockKind = editType === 'sale'
+    ? (opts && opts.archived ? 'saleArchivedLocked' : null)
+    : (opts && opts.deleteLockKind) || null;
+  const deletable = ['sale', 'feed', 'expense', 'income']
+    .indexOf(editType) >= 0;
+  const saleDeleteBtn = deletable && userRole === 'admin'
+    ? (lockKind
       ? '<button class="ghost" disabled aria-disabled="true" title="' +
-        escapeHtml(t('saleArchivedLocked')) + '">' +
-        escapeHtml(t('saleArchivedLocked')) + '</button>'
-      : '<button class="ghost danger" data-delete-sale="' +
-        escapeHtml(recordId) + '">' + escapeHtml(t('delete')) +
-        '</button>')
+        escapeHtml(t(lockKind)) + '">' +
+        escapeHtml(t(lockKind)) + '</button>'
+      : '<button class="ghost danger" ' +
+        (editType === 'sale'
+          ? 'data-delete-sale="' + escapeHtml(recordId) + '"'
+          : 'data-delete-rec="' +
+            escapeHtml(editType + ':' + recordId) + '"') +
+        '>' + escapeHtml(t('delete')) + '</button>')
     : '';
   return '<div class="sale-row"><div style="min-width:0">' +
     '<div class="s-main">' + mainHtml + '</div>' +
@@ -11244,6 +11270,148 @@ async function doDeleteSale(id, btn) {
   }
 }
 
+// v380 飼料/雜項刪除：管理者、未鎖定可刪、鎖定明示不可刪。
+// 確認彈窗逐行列關鍵欄位與單據連動，danger 預設焦點取消；
+// 防重複送出（recordDeleteBusy＋按鈕 busy）；刪除後重抓清單
+// 並 markDirty 刷新統計/總覽（金額後端即時彙總重算）。
+let recordDeleteBusy = false;
+const DELETE_LOCK_ERR_KEYS = {
+  feedMonthPaidLocked: 'errFeedMonthPaidLocked',
+  feedSettledLocked: 'errFeedSettledLocked',
+  miscCheckSettledLocked: 'errMiscCheckSettledLocked',
+  miscHrLocked: 'errMiscHrLocked',
+  miscEggArchivedLocked: 'errMiscEggArchivedLocked',
+  miscFeedPaidLocked: 'errMiscFeedPaidLocked'
+};
+async function doDeleteRecord(type, id, btn) {
+  if (recordDeleteBusy) return;
+  if (userRole !== 'admin') {
+    showBanner('error', t('adminEditOnly')); return;
+  }
+  const isFeed = type === 'feed';
+  const isIncome = type === 'income';
+  const ctx = isFeed ? feedContext
+    : isIncome ? incomeContext : expenseContext;
+  const list = !ctx ? [] : isFeed ? (ctx.recentFeeds || [])
+    : isIncome ? (ctx.recentIncomes || []) : (ctx.recentExpenses || []);
+  const rec = list.find(r => r.id === id);
+  if (!rec) { showBanner('error', t('errNotFound')); return; }
+  if (rec.deleteLocked && rec.deleteLockKind) {
+    showBanner('error',
+      t(DELETE_LOCK_ERR_KEYS[rec.deleteLockKind] || 'errGeneric'));
+    return;
+  }
+  const docType = isFeed ? 'feed'
+    : isIncome ? 'misc_income' : 'misc_expense';
+  const docCount = typeof docCountsCache !== 'undefined' &&
+      docCountsCache[docType + ':' + id] !== undefined
+    ? Number(docCountsCache[docType + ':' + id]) || 0 : 0;
+  const docLine = docCount > 0
+    ? t('confirmDeleteSaleDocs', { n: fmt(docCount) })
+    : t('confirmDeleteSaleNoDocs');
+  const lines = isFeed ? [
+    t('confirmDeleteFeed'),
+    t('date') + ' ' + rec.date,
+    t('vendorGeneric') + ' ' + dispVal(rec.vendor),
+    t('product') + ' ' + dispVal(rec.product),
+    rec.deliveryNo
+      ? t('deliveryNo') + ' ' + rec.deliveryNo : '',
+    t('logWeight') + ' ' + fmt(rec.weight) + ' ' + t('kgUnit'),
+    t('amount') + ' $' + fmt(rec.amount),
+    rec.specialNo
+      ? t('feedGroupSpecial') + ' ' + rec.specialNo : '',
+    rec.specialNo
+      ? t('specialTotal') + ' $' + fmt(rec.specialTotal) : '',
+    t('statusGeneric') + ' ' + dispVal(rec.status),
+    docLine
+  ] : [
+    t(isIncome ? 'confirmDeleteIncome' : 'confirmDeleteExpense'),
+    t('date') + ' ' + rec.date,
+    t('logCategory') + ' ' + dispVal(rec.category),
+    rec.item ? t('rptItem') + ' ' + rec.item : '',
+    rec.vendor
+      ? t(isIncome ? 'incomeSource' : 'vendorTarget') + ' ' +
+        rec.vendor : '',
+    t('amount') + ' $' + fmt(rec.amount),
+    rec.payment
+      ? t(isIncome ? 'receiveMethod' : 'paymentMethod') + ' ' +
+        dispVal(rec.payment) : '',
+    rec.check
+      ? t('checkNo') + ' ' +
+        (rec.check.number || rec.check.no || '') : '',
+    rec.check
+      ? t('checkDue') + ' ' +
+        (rec.check.dueDate || rec.check.due || '') : '',
+    rec.check
+      ? t('checkAmount') + ' $' + fmt(rec.check.amount) : '',
+    t('statusGeneric') + ' ' + dispVal(rec.status),
+    docLine
+  ];
+  if (!await zxConfirm(lines.filter(Boolean).join('\n'),
+      { danger: true })) return;
+  recordDeleteBusy = true;
+  setBtnBusy(btn, true, 'processing');
+  showBanner('', '');
+  try {
+    const action = isFeed ? 'deleteFeed'
+      : isIncome ? 'deleteIncome' : 'deleteExpense';
+    const result = await api(action, { id: id });
+    if (editingRecord && editingRecord.type === type &&
+        editingRecord.id === id) closeRecordEdit();
+    let reloadContext = null;
+    if (isFeed) {
+      feedContext = null; markDirty('feed');
+      reloadContext = loadFeedContext;
+    } else if (isIncome) {
+      incomeContext = null; markDirty('income');
+      reloadContext = loadIncomeContext;
+    } else {
+      // 雜項支出可能含蛋款/飼料款扣抵，結算與飼料統計一併刷新
+      expenseContext = null; markDirty('expense', 'sales', 'feed');
+      reloadContext = loadExpenseContext;
+    }
+    refreshStatsCaches().catch(() => {});
+    if (reloadContext) await reloadContext();
+    if (result && result.deleteFailedCount > 0) {
+      showBanner('warn', t('recordDeletedDocFailed', {
+        n: fmt(result.deleteFailedCount) }));
+    } else if (result && result.deleteQueued) {
+      showBanner('warn', t('recordDeletedDocQueued', {
+        n: fmt(result.deleteQueuedCount || 0) }));
+    } else {
+      showBanner('ok', t(isFeed ? 'feedDeleted'
+        : isIncome ? 'incomeDeleted' : 'expenseDeleted', {
+        date: rec.date, amount: fmt(rec.amount) }));
+    }
+  } catch (err) {
+    if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
+    else if (err.code === 'FORBIDDEN') {
+      showBanner('error', err.detail &&
+        err.detail.kind === 'adminEditOnly'
+        ? t('adminEditOnly') : t('noPermissionPage'));
+    } else if (err.code === 'BUSY') {
+      showBanner('error', t('busyError'));
+    } else if (err.detail && err.detail.kind) {
+      showBanner('error', localizeValidation(err));
+      // 鎖定狀態可能剛被他人變更（已付款/已封存/支票兌現）：
+      // 重抓清單顯示鎖定
+      if (DELETE_LOCK_ERR_KEYS[err.detail.kind]) {
+        if (isFeed) { feedContext = null; loadFeedContext().catch(() => {}); }
+        else if (isIncome) {
+          incomeContext = null; loadIncomeContext().catch(() => {});
+        } else {
+          expenseContext = null; loadExpenseContext().catch(() => {});
+        }
+      }
+    } else {
+      showBanner('error', errText(err));
+    }
+  } finally {
+    recordDeleteBusy = false;
+    setBtnBusy(btn, false);
+  }
+}
+
 function openFeedEdit(id) {
   if (!feedContext) return;
   const f = (feedContext.recentFeeds || []).find(r => r.id === id);
@@ -11358,6 +11526,12 @@ document.addEventListener('click', e => {
   }
   const delSale = e.target.closest('[data-delete-sale]');
   if (delSale) { doDeleteSale(delSale.dataset.deleteSale, delSale); return; }
+  const delRec = e.target.closest('[data-delete-rec]');
+  if (delRec) {
+    const parts = delRec.dataset.deleteRec.split(':');
+    doDeleteRecord(parts[0], parts.slice(1).join(':'), delRec);
+    return;
+  }
   const ed = e.target.closest('[data-edit-rec]');
   if (ed) {
     const parts = ed.dataset.editRec.split(':');
@@ -13322,8 +13496,12 @@ function renderRecentFeeds() {
      subLine('netWeight', fmt(f.weight)),
      f.freight ? subLine('freight', '$' + fmt(f.freight)) : '',
      statusChipHtml(f.status, null, true),
+     f.deleteLocked && f.deleteLockKind
+       ? '<span class="status-chip warn solo">' +
+         escapeHtml(t(f.deleteLockKind)) + '</span>' : '',
      f.note ? subLine('note', escapeHtml(f.note)) : ''],
-    '$' + fmt(f.amount), 'feed', f.id)).join('')
+    '$' + fmt(f.amount), 'feed', f.id,
+    { deleteLockKind: f.deleteLockKind || null })).join('')
     : '<div style="color:var(--muted)">' +
       t(all.length ? 'noRecordsInRange' : 'noFeeds') + '</div>';
   docFillCounts($('recentFeeds'));
@@ -14149,8 +14327,12 @@ function miscRecentRow(e, type) {
      e.check ? subLine('checkDue', escapeHtml(e.check.dueDate || e.check.due || '')) : '',
      e.check ? subLine('checkAmount', '$' + fmt(e.check.amount)) : '',
      statusChipHtml(e.status, null, true),
+     e.deleteLocked && e.deleteLockKind
+       ? '<span class="status-chip warn solo">' +
+         escapeHtml(t(e.deleteLockKind)) + '</span>' : '',
      e.note ? subLine('note', escapeHtml(e.note)) : ''],
-    '$' + fmt(e.amount), type, e.id);
+    '$' + fmt(e.amount), type, e.id,
+    { deleteLockKind: e.deleteLockKind || null });
 }
 
 async function doSaveExpense() {
@@ -15129,6 +15311,9 @@ const SUMMARY_TERM_KEYS = [
   ['批次編輯', 'actSaveBatch'], ['批次登錄', 'actSaveBatch'],
   ['飼料進貨', 'actSaveFeed'], ['飼料編輯', 'actUpdateFeed'],
   ['銷售編輯', 'actUpdateSale'], ['銷售刪除', 'actDeleteSale'],
+  ['飼料刪除', 'actDeleteFeed'],
+  ['雜項支出刪除', 'actDeleteExpense'],
+  ['雜項收入刪除', 'actDeleteIncome'],
   ['連動刪除單據', 'logDeleteSaleDocs'], ['移入雞隻', 'actSaveTransfer'],
   ['飼料折讓', 'feedDiscount'], ['參數變更', 'actSaveParams'],
   ['天氣參數', 'wxSettingsTitle'], ['破蛋扣款', 'brokenDeductLine'],
@@ -21267,7 +21452,7 @@ function renderHR() {
   $('hrEmployeeList').innerHTML = emps.length ? emps.map(e =>
     '<div class="deposit-entry"><div class="de-head"><span class="de-title">' +
     escapeHtml(e.name) + '　' + escapeHtml(dispVal(e.payType)) + '</span>' +
-    '<button class="secondary" data-emp="' + escapeHtml(e.id) + '" style="width:auto;padding:6px 18px;margin:0;min-height:44px">' + t('edit') + '</button></div>' +
+    '<button class="secondary" data-emp="' + escapeHtml(e.id) + '" style="width:auto;padding:10px 18px;margin:0;min-height:48px">' + t('edit') + '</button></div>' +
     '<div class="de-detail">' + t('hrHireDate') + ' ' + escapeHtml(e.hireDate || '—') +
     '<br>' + t('hrPayDayLabel') + ' ' + escapeHtml(t('hrPayDayValue', { n: e.payDay })) +
     '<br>' + t('hrStatus') + ' ' + statusChipHtml(e.status) +
