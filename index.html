@@ -2848,7 +2848,7 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v377';
+const APP_VERSION = 'v378';
 const EXPECTED_API_BUILD = '2026-12-31-worker-v87-a11y-fix';
 let apiBuildSeen = '';
 
@@ -2965,6 +2965,7 @@ let checkReminderTimer = null;
 let overviewRetryTimer = null;
 let overviewStatsFailed = false; // v374 低2 總覽統計手動重試
 let overviewLoading = false;
+let overviewGen = 0; // v378 總覽載入世代（並行載入不互相清旗標）
 let overviewAutoRetried = false;
 let checkReminderRetryTimer = null;
 let checkReminderAutoRetried = false;
@@ -3736,6 +3737,12 @@ function showBanner(kind, message, opts) {
   opts = opts || {};
   const b = $('banner');
   if (!kind) {
+    // v378：清除指定 owner 時，連佇列中同 owner 的過期提示一併
+    // 移除，避免進度/結果 banner 在錯誤消失後才跳出常駐擋住 ok
+    if (opts.owner) {
+      bannerQueue = bannerQueue.filter(q =>
+        !(q.opts && q.opts.owner === opts.owner));
+    }
     if (opts.owner && bannerOwner && opts.owner !== bannerOwner) {
       return; // 不是自己的 banner，不清除別人的
     }
@@ -3777,7 +3784,8 @@ function showBanner(kind, message, opts) {
   // v376 低5：警告/錯誤以 role=alert 即時播報，其餘 status
   // v377 中7：載入進度每秒更新，以 polite status 播報，
   // 不當警告 assertive 反覆打斷；錯誤/警告維持 alert
-  const isProgress = opts.owner === 'progress';
+  const isProgress = opts.owner === 'progress' ||
+    opts.owner === 'doc-upload'; // v378 上傳進度同 polite
   b.setAttribute('role',
     (!isProgress && (kind === 'error' || kind === 'warn'))
       ? 'alert' : 'status');
@@ -3811,6 +3819,20 @@ function showAppUpdateBanner() {
     { persistent: true, reloadOnClick: true });
 }
 function showToast(message, kind) { showBanner(kind || 'ok', message); }
+// v378：只清自己擁有的 banner（含佇列中的同 owner 過期提示），
+// 不吞其他操作錯誤；上傳進度/單據結果/離線待傳各有 owner，
+// 成功後先清自己的常駐 warn/error，ok 才不會被排隊擋住不消失
+function clearBannerOwner(owner) {
+  if (!owner) return;
+  bannerQueue = bannerQueue.filter(q =>
+    !(q.opts && q.opts.owner === owner));
+  if (bannerOwner === owner) showBanner('', '', { owner: owner });
+}
+function clearDocBanners() {
+  clearBannerOwner('doc-upload');
+  clearBannerOwner('doc-result');
+  clearBannerOwner('doc-queued');
+}
 // v373 低1：重抓成功立即清除載入失敗 banner，不等 8 秒；
 // 只清載入類錯誤，不吞其他操作錯誤。
 function clearLoadErrorBanner() {
@@ -4475,20 +4497,30 @@ async function fetchModules(mods) {
   const errors = {};
   let pending = mods.filter(m => moduleAllowed(m) &&
     (!moduleData(m) || dirtyModules.has(m)));
-  while (pending.length) {
+  // v378 重抓上限：抓取途中反覆 markDirty 不得無限迴圈重抓
+  // （畫面停在載入中）；最多 3 輪，仍 dirty 者保留標記並排
+  // 延遲背景刷新收斂，不在同一呼叫內緊迴圈
+  const MAX_REFETCH_ROUNDS = 3;
+  let rounds = 0;
+  while (pending.length && rounds < MAX_REFETCH_ROUNDS) {
+    rounds++;
     const round = pending;
     pending = [];
     await Promise.all(round.map(m => fetchModule(m)
       .then(() => {
         fetched.push(m);
         // 抓取途中又有登錄：資料可能早於該登錄，再抓一次
-        if (dirtyModules.has(m) && !errors[m]) pending.push(m);
+        if (dirtyModules.has(m) && !errors[m] &&
+            pending.indexOf(m) < 0) pending.push(m);
       })
       .catch(err => { errors[m] = err; })));
   }
+  const capped = pending.length > 0;
+  if (capped) scheduleStatsRefresh(10000);
   const authErr = Object.values(errors).find(e => e.code === 'AUTH_REQUIRED');
   if (authErr) handleSessionExpired();
-  return { ok: !Object.keys(errors).length, fetched: fetched, errors: errors };
+  return { ok: !Object.keys(errors).length, fetched: fetched,
+    errors: errors, capped: capped, rounds: rounds };
 }
 // 重繪已載入的總覽/財務/目前統計子分頁（快取先渲染，抓到新資料再呼叫一次）
 function renderCachedViews(fetched, forceFinance) {
@@ -6491,9 +6523,10 @@ async function loadWeather(force, isAutoRetry) {
       weatherStale = true;
     }
   }
-  renderWeather();
+  // v378 重繪順序：先標載入中再重繪，按鈕才顯示載入中並停用
   weatherLoading = true;
   const gen = ++weatherGen;
+  renderWeather();
   const stillValid = () => gen === weatherGen && token &&
     tabAllowed('overview');
   let params = null;
@@ -6581,7 +6614,12 @@ async function loadWeather(force, isAutoRetry) {
     renderWeather();
     scheduleWeatherAutoRetry();
   } finally {
-    if (gen === weatherGen) weatherLoading = false;
+    // v378：finally 清載入旗標後必須重繪，否則按鈕停在
+    // 「載入中」停用狀態（try 內重繪時旗標仍為 true）
+    if (gen === weatherGen) {
+      weatherLoading = false;
+      renderWeather();
+    }
   }
 }
 // ---------- 支票到期提醒卡（v348，總覽天氣卡之後） ----------
@@ -8139,6 +8177,8 @@ function renderOverviewRetry() {
 }
 async function loadOverview(autoRetry) {
   if (!tabAllowed('overview')) {
+    overviewGen++; // 作廢進行中載入，其 finally 不得回填旗標
+    overviewLoading = false;
     renderDashboardOverview(); renderWeather();
     renderCheckReminders(); return;
   }
@@ -8150,8 +8190,9 @@ async function loadOverview(autoRetry) {
     }
   }
   // 自動重抓時天氣強制重抓（繞過 30 秒節流，瞬斷恢復即更新）
-  loadWeather(!!autoRetry); // 天氣獨立載入，不阻塞總覽統計
-  loadCheckReminders(); // 支票到期提醒即時查詢，不阻塞總覽統計
+  // v378：獨立載入失敗不拖垮總覽（各自有失敗提示/重試入口）
+  loadWeather(!!autoRetry).catch(() => {}); // 天氣獨立載入
+  loadCheckReminders().catch(() => {}); // 支票提醒即時查詢
   // stale-while-revalidate：有快取先渲染，dirty/缺漏模組背景平行重抓後再更新
   if (statsData || salesStatsData || feedStatsData || expenseStatsData) {
     renderDashboardOverview();
@@ -8159,15 +8200,33 @@ async function loadOverview(autoRetry) {
     $('dashOverview').innerHTML =
       '<div style="color:var(--muted)">' + escapeHtml(t('loading')) + '</div>';
   }
+  const gen = ++overviewGen;
   overviewLoading = true;
   renderOverviewRetry();
-  const statsResult = await fetchStatsData();
-  overviewLoading = false;
-  overviewStatsFailed = !(statsResult && statsResult.ok) &&
-    !Object.values((statsResult && statsResult.errors) || {})
-      .some(e => e && (e.code === 'AUTH_REQUIRED' ||
-        e.code === 'FORBIDDEN'));
-  renderOverviewRetry();
+  let statsResult = null;
+  try {
+    statsResult = await fetchStatsData();
+  } catch (err) {
+    // v378：抓取拋錯也走失敗路徑（重試入口+自動重抓一次），
+    // 不讓 overviewLoading 卡在 true、按鈕永遠停在載入中
+    statsResult = { ok: false, errors: { overview: err } };
+    if (err && err.code === 'AUTH_REQUIRED') {
+      handleSessionExpired();
+    } else if (gen === overviewGen) {
+      showBanner('error', t('dashboardLoadFailed'),
+        { loadError: true });
+    }
+  } finally {
+    if (gen === overviewGen) {
+      overviewLoading = false;
+      overviewStatsFailed = !(statsResult && statsResult.ok) &&
+        !Object.values((statsResult && statsResult.errors) || {})
+          .some(e => e && (e.code === 'AUTH_REQUIRED' ||
+            e.code === 'FORBIDDEN'));
+      renderOverviewRetry(); // 旗標清除後重繪，按鈕恢復可按
+    }
+  }
+  if (gen !== overviewGen) return; // 較新的載入接管畫面
   renderDashboardOverview();
   if (statsResult && statsResult.ok) clearLoadErrorBanner();
   if (statsResult && statsResult.ok) {
@@ -8670,8 +8729,10 @@ async function flushEntryQueue() {
     }
     if (sent > 0 && sameIdentity()) {
       if (docFlushDocNotice) {
+        clearDocBanners(); // v378 先清待傳/進度常駐提示再顯示結果
         showBanner(docFlushDocNotice.kind, docFlushDocNotice.message,
-          { persistent: docFlushDocNotice.kind === 'error' });
+          { persistent: docFlushDocNotice.kind === 'error',
+            owner: 'doc-result' });
         docFlushDocNotice = null;
       } else {
         showBanner('ok', t('entryQueueSent', { n: sent }));
@@ -17771,6 +17832,7 @@ function newDocPickerState(key, entityType, formKey) {
   return {
     key: key, entityType: entityType, formKey: formKey || null,
     items: [], ocr: null, busy: false, ocrDownloadHint: false,
+    uploadProgress: null, // v378 {i,total,attempt} 上傳進度（可見）
     pendingEntityId: null, // 紀錄已儲存、上傳失敗待重試的 entityId
     queuedClientId: null   // 紀錄在離線佇列待送出的 clientId
   };
@@ -17786,6 +17848,7 @@ function docClearPicker(state) {
   state.items.forEach(it => { if (it.url) URL.revokeObjectURL(it.url); });
   state.items = [];
   state.ocr = null;
+  state.uploadProgress = null;
   state.pendingEntityId = null;
   state.queuedClientId = null;
 }
@@ -19366,6 +19429,18 @@ function renderDocPicker(container, state, opts) {
   });
   root.appendChild(countLine);
 
+  if (state.uploadProgress) {
+    // v378 上傳進度可見：第幾張/共幾張/第幾次嘗試，獨立一行
+    const prog = document.createElement('div');
+    prog.className = 'doc-pending';
+    prog.setAttribute('role', 'status');
+    prog.setAttribute('aria-live', 'polite');
+    prog.textContent = t('docUploadProgress', {
+      i: fmt(state.uploadProgress.i),
+      total: fmt(state.uploadProgress.total),
+      n: fmt(state.uploadProgress.attempt) });
+    root.appendChild(prog);
+  }
   if (state.busy && state.ocrDownloadHint) {
     // 首次下載約 43MB 提示，單獨一行（OCR-6，v347）
     const dlHint = document.createElement('div');
@@ -19438,16 +19513,26 @@ function renderDocPicker(container, state, opts) {
     retryBtn.textContent = state.busy ? t('docUploading') : t('docRetryUpload');
     retryBtn.disabled = state.busy;
     retryBtn.addEventListener('click', async () => {
-      const res = await docUploadPickerItems(state, state.pendingEntityId, 0);
-      rerender();
-      if (res.failed) {
-        showBanner('error', t('docUploadFailed', { n: fmt(res.failed) }) +
-          (state.lastDocError ? '\n' + t('docErrReason',
-            { reason: docErrText(state.lastDocError) }) : ''),
-          { persistent: true });
-      } else if (res.uploaded) {
-        showBanner('ok', t('docUploaded', { n: fmt(res.uploaded) }));
-        docRefreshCountsIn(document);
+      try {
+        const res = await docUploadPickerItems(state,
+          state.pendingEntityId, 0, { onProgress: rerender });
+        if (res.busy) return; // 已有上傳進行中，進度 banner 顯示中
+        if (res.failed) {
+          showBanner('error', t('docUploadFailed', { n: fmt(res.failed) }) +
+            (state.lastDocError ? '\n' + t('docErrReason',
+              { reason: docErrText(state.lastDocError) }) : ''),
+            { persistent: true, owner: 'doc-result' });
+        } else if (res.uploaded) {
+          clearDocBanners(); // v378 先清常駐失敗提示，ok 不被擋
+          showBanner('ok', t('docUploaded', { n: fmt(res.uploaded) }));
+          docRefreshCountsIn(document);
+        }
+      } catch (err) {
+        showBanner('error', t('docUploadFailed',
+          { n: fmt(state.items.length) }),
+          { persistent: true, owner: 'doc-result' });
+      } finally {
+        rerender(); // v378 無論成敗按鈕恢復（busy 已由上傳清除）
       }
     });
     box.append(line, retryBtn);
@@ -19646,9 +19731,11 @@ function docErrRetryable(err) {
 }
 // 暫時性失敗自動重試（共 3 次）；sha256 去重保證不重複入庫，
 // 逾時後伺服器其實成功時重試回 duplicate 視為成功
-async function docUploadWithRetry(state, entityId, item) {
+async function docUploadWithRetry(state, entityId, item, onAttempt) {
   let lastErr = null;
   for (let attempt = 0; attempt < 3; attempt++) {
+    // v378：每次嘗試（含重試等待期間）都回報進度，不靜默等待
+    if (onAttempt) onAttempt(attempt + 1);
     if (attempt) {
       state.retryNote = t('docRetrying', { n: fmt(attempt + 1) });
       await new Promise(r => setTimeout(r, attempt * 3000));
@@ -19667,33 +19754,61 @@ async function docUploadWithRetry(state, entityId, item) {
   throw lastErr;
 }
 // 逐張上傳；成功者移除，失敗者保留待重試（sortOrder 固定不重編）
-async function docUploadPickerItems(state, entityId, sortBase) {
+async function docUploadPickerItems(state, entityId, sortBase, opts) {
   const total = state.items.length;
   if (!total) return { uploaded: 0, failed: 0 };
   if (state.uploading) {
     return { uploaded: 0, failed: total, busy: true };
   }
+  const onProgress = opts && opts.onProgress;
+  const reportProgress = (i, attempt) => {
+    state.uploadProgress = { i: i, total: total, attempt: attempt };
+    // v378 進度 banner 有 owner：結束時只清自己的，不擋 ok，
+    // 也不吞其他錯誤（錯誤顯示中時進度排隊，結束時一併移除）
+    showBanner('warn', t('docUploadProgress', {
+      i: fmt(i), total: fmt(total), n: fmt(attempt) }),
+      { persistent: true, owner: 'doc-upload' });
+    if (onProgress) {
+      try { onProgress(); } catch (e) { /* 重繪失敗不中斷上傳 */ }
+    }
+  };
   state.uploading = true;
   state.busy = true;
   let uploaded = 0;
   const snapshot = state.items.slice();
-  for (let i = 0; i < snapshot.length; i++) {
-    const item = snapshot[i];
-    if (item.sortOrder === null) item.sortOrder = (sortBase || 0) + i;
-    try {
-      await docUploadWithRetry(state, entityId, item);
-      URL.revokeObjectURL(item.url);
-      state.items = state.items.filter(x => x.uid !== item.uid);
-      docOcrRemoveSource(state, item.uid);
-      uploaded++;
-    } catch (err) {
-      state.lastDocError = err;
-      if (err && err.code === 'AUTH_REQUIRED') handleSessionExpired();
-      // 其餘失敗保留該張，繼續試其餘張數
+  try {
+    for (let i = 0; i < snapshot.length; i++) {
+      const item = snapshot[i];
+      if (item.sortOrder === null) item.sortOrder = (sortBase || 0) + i;
+      try {
+        await docUploadWithRetry(state, entityId, item,
+          attempt => reportProgress(i + 1, attempt));
+        uploaded++;
+        try {
+          URL.revokeObjectURL(item.url);
+          state.items = state.items.filter(x => x.uid !== item.uid);
+          docOcrRemoveSource(state, item.uid);
+        } catch (e) { /* 已上傳成功，清理失敗不改判失敗 */ }
+      } catch (err) {
+        state.lastDocError = err;
+        if (err && err.code === 'AUTH_REQUIRED') {
+          try { handleSessionExpired(); } catch (e) {}
+        }
+        // 其餘失敗保留該張，繼續試其餘張數
+      }
+    }
+  } finally {
+    // v378 try/finally：任何拋錯都清 busy/進度/自己的 banner，
+    // 按鈕與畫面不卡在上傳中，後續 ok/error 不被常駐 warn 擋
+    state.busy = false;
+    state.uploading = false;
+    state.uploadProgress = null;
+    state.retryNote = null;
+    clearBannerOwner('doc-upload');
+    if (onProgress) {
+      try { onProgress(); } catch (e) {}
     }
   }
-  state.busy = false;
-  state.uploading = false;
   const failed = state.items.length;
   if (!failed) state.lastDocError = null;
   if (!failed) {
@@ -19722,17 +19837,31 @@ async function docAfterFormSave(key, entityId) {
     mountDocPickers();
     return { had: true, uploaded: 0, failed: state.items.length, noId: true };
   }
-  showBanner('warn', t('docUploading'), { persistent: true });
-  const res = await docUploadPickerItems(state, entityId, 0);
-  mountDocPickers();
-  return { had: true, uploaded: res.uploaded, failed: res.failed,
-    error: state.lastDocError || null };
+  try {
+    const res = await docUploadPickerItems(state, entityId, 0,
+      { onProgress: mountDocPickers });
+    if (!res.failed && res.uploaded) clearDocBanners();
+    return { had: true, uploaded: res.uploaded, failed: res.failed,
+      busy: !!res.busy, error: state.lastDocError || null };
+  } catch (err) {
+    // v378：紀錄已儲存，上傳拋錯不得冒充儲存失敗/重複入帳；
+    // 回報失敗張數供提示重試，圖保留待重試
+    state.lastDocError = err;
+    if (state.items.length) state.pendingEntityId = entityId;
+    return { had: true, uploaded: 0, failed: state.items.length,
+      error: err };
+  } finally {
+    clearBannerOwner('doc-upload');
+    mountDocPickers();
+  }
 }
 function docSaveResultBanner(docRes) {
   // 回傳 true 表示已顯示單據失敗/待傳提示，呼叫端不再覆蓋成功提示
   if (!docRes || !docRes.had) return false;
+  if (docRes.busy) return true; // 上傳進行中，進度提示已顯示
   if (docRes.skipped) {
-    showBanner('warn', t('docQueuedOffline'), { persistent: true });
+    showBanner('warn', t('docQueuedOffline'),
+      { persistent: true, owner: 'doc-queued' });
     return true;
   }
   if (docRes.failed) {
@@ -19740,7 +19869,7 @@ function docSaveResultBanner(docRes) {
       t('docUploadFailed', { n: fmt(docRes.failed) }) +
       (docRes.error ? '\n' + t('docErrReason',
         { reason: docErrText(docRes.error) }) : ''),
-      { persistent: true });
+      { persistent: true, owner: 'doc-result' });
     return true;
   }
   return false;
@@ -19753,7 +19882,8 @@ function docMarkQueued(key, clientId) {
   }
   state.queuedClientId = clientId || 'queued';
   mountDocPickers();
-  showBanner('warn', t('docQueuedOffline'), { persistent: true });
+  showBanner('warn', t('docQueuedOffline'),
+    { persistent: true, owner: 'doc-queued' });
   return true;
 }
 const DOC_ACTION_PICKER = {
@@ -19785,12 +19915,21 @@ async function docAfterQueuedFlush(action, clientId, result) {
     mountDocPickers();
     return;
   }
-  const res = await docUploadPickerItems(state, entityId, 0);
-  mountDocPickers();
-  docFlushDocNotice = res.failed
-    ? { kind: 'error',
-        message: t('docUploadFailed', { n: fmt(res.failed) }) }
-    : { kind: 'ok', message: t('docUploaded', { n: fmt(res.uploaded) }) };
+  try {
+    const res = await docUploadPickerItems(state, entityId, 0,
+      { onProgress: mountDocPickers });
+    docFlushDocNotice = res.failed
+      ? { kind: 'error',
+          message: t('docUploadFailed', { n: fmt(res.failed) }) }
+      : { kind: 'ok',
+          message: t('docUploaded', { n: fmt(res.uploaded) }) };
+  } catch (err) {
+    docFlushDocNotice = { kind: 'error',
+      message: t('docUploadFailed', { n: fmt(state.items.length) }) };
+  } finally {
+    clearBannerOwner('doc-upload');
+    mountDocPickers();
+  }
 }
 
 // ---------- 張數與查看面板 ----------
@@ -20068,18 +20207,32 @@ function renderDocPanel() {
       hintKey: 'docAddHint',
       maxTotal: () => Math.max(0, docMaxFiles() - panel.docs.length),
       onUploadNow: async () => {
-        const res = await docUploadPickerItems(
-          panel.picker, panel.entityId, panel.docs.length);
-        if (res.failed) {
+        try {
+          const res = await docUploadPickerItems(
+            panel.picker, panel.entityId, panel.docs.length,
+            { onProgress: renderDocPanel });
+          if (res.busy) return;
+          if (res.failed) {
+            showBanner('error',
+              t('docUploadPanelFailed', { n: fmt(res.failed) }) +
+              (panel.picker.lastDocError ? '\n' + t('docErrReason',
+                { reason: docErrText(panel.picker.lastDocError) }) : ''),
+              { persistent: true, owner: 'doc-result' });
+          } else if (res.uploaded) {
+            clearDocBanners(); // v378 先清常駐失敗提示，ok 不被擋
+            showBanner('ok', t('docUploaded', { n: fmt(res.uploaded) }));
+            await docPanelReload();
+          }
+        } catch (err) {
           showBanner('error',
-            t('docUploadPanelFailed', { n: fmt(res.failed) }) +
-            (panel.picker.lastDocError ? '\n' + t('docErrReason',
-              { reason: docErrText(panel.picker.lastDocError) }) : ''),
-            { persistent: true });
-          renderDocPanel();
-        } else if (res.uploaded) {
-          showBanner('ok', t('docUploaded', { n: fmt(res.uploaded) }));
-          await docPanelReload();
+            t('docUploadPanelFailed',
+              { n: fmt(panel.picker.items.length) }),
+            { persistent: true, owner: 'doc-result' });
+        } finally {
+          clearBannerOwner('doc-upload');
+          if (docPanelState === panel && !panel.loading) {
+            renderDocPanel(); // 按鈕/進度恢復，不卡上傳中
+          }
         }
       }
     });
