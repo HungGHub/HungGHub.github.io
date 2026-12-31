@@ -1258,6 +1258,33 @@
      後端白名單另行封鎖所有寫入（前端攔截見 api()） */
   body.role-viewer button.primary:not(#savePwBtn):not(#loginBtn):not(#refreshUsageBtn) { display: none !important; }
   body.role-viewer .doc-actions { display: none !important; }
+  /* v387 高1：深色選中狀態明確（權限開關/分段/晶片） */
+  html[data-theme="dark"] .perm-chip.on,
+  html[data-theme="dark"] .seg button.active,
+  html[data-theme="dark"] .seg button[aria-pressed="true"],
+  html[data-theme="dark"] .chip.on,
+  html[data-theme="dark"] button[aria-pressed="true"].perm-chip {
+    background:#15803d !important; color:#fff !important;
+    border:2px solid #86efac !important; font-weight:800 !important;
+    box-shadow:0 0 0 2px rgba(134,239,172,.35) !important;
+  }
+  .perm-chip.on::before{content:"✓ "}
+  .seg button.active::before{content:"✓ "}
+  /* v387 高2：唯讀隱藏/停用寫入控件（後端仍為最終防線） */
+  body.role-viewer [data-emp], body.role-viewer [data-daily],
+  body.role-viewer [data-attdel], body.role-viewer [data-settle-status],
+  body.role-viewer [data-settle-week], body.role-viewer .doc-actions,
+  body.role-viewer button.danger {display:none !important}
+  body.role-viewer .viewer-disabled{opacity:.55}
+  /* v387 中6/低4：支票篩選收合與小卡緊湊 */
+  .checks-filters-wrap{margin:10px 0}
+  .cr-item{padding:10px 12px}
+  .account-actions{display:flex;gap:10px;margin-top:10px}
+  .account-actions button{flex:1 1 0;min-height:56px;font-size:17px;font-weight:700}
+  .account-search{margin:10px 0}
+  .perm-summary{font-weight:700;margin:8px 0}
+  .retry-inline{margin:10px 0}
+
 
   /* ===== v334 全面美化＋深色模式 ===== */
   :root { --surface:#ffffff; --surface2:#f4f9f4; --input-bg:#ffffff; --shadow:0 2px 10px rgba(26,43,30,.08),0 1px 3px rgba(26,43,30,.06); --accent-blue:#2563eb; --accent-orange:#ea580c; --accent-red:#dc2626; }
@@ -1621,11 +1648,12 @@
     <div id="applyForm" class="hidden">
       <label class="field">
         <span data-i18n="username">帳號</span>
-        <input type="text" id="applyUsername" autocomplete="username" />
+        <input type="text" id="applyUsername" autocomplete="username" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" autocapitalize="none" autocorrect="off" spellcheck="false" />
+        <div class="shared-note" data-i18n="applyUsernameHint">帳號 3–20 個英文字母、數字或底線</div>
       </label>
       <label class="field">
         <span data-i18n="displayName">顯示名稱</span>
-        <input type="text" id="applyName" />
+        <input type="text" id="applyName" maxlength="50" autocomplete="name" />
       </label>
       <label class="field">
         <span data-i18n="password">密碼</span>
@@ -2380,7 +2408,8 @@
       <div class="card">
         <h2 data-i18n="checksTitle">全部支票</h2>
         <div id="checksSummary"></div>
-        <div class="checks-filters">
+        <div class="checks-filters-wrap"><button type="button" class="collapse-toggle" data-collapse="checksFiltersBody" aria-expanded="false" aria-controls="checksFiltersBody">▸ <span data-i18n="checksFiltersToggle">篩選條件</span></button>
+        <div class="checks-filters collapse-body hidden" id="checksFiltersBody">
           <label class="field checks-filter-wide"><span data-i18n="checksScope">範圍</span>
             <select class="field-input" id="checksScopeFilter">
               <option value="recent" data-i18n="checksScopeRecent">近期（待兌現＋近 90 天）</option>
@@ -2418,7 +2447,7 @@
               data-i18n-placeholder="checksSearchPlaceholder"
               placeholder="輸入號碼關鍵字"></label>
         </div>
-        <div class="checks-scope-note" id="checksScopeNote"></div>
+        </div><div class="checks-scope-note" id="checksScopeNote"></div>
         <div id="checksList"></div>
       </div>
     </div>
@@ -2511,7 +2540,7 @@
         <div id="permToggles"></div>
         <button class="primary" id="saveAccountBtn" style="margin-top:14px" data-i18n="saveAccount">儲存帳號</button>
         <button class="secondary block" id="resetPwBtn" style="margin-top:10px" data-i18n="resetPassword">重設密碼</button>
-        <button class="secondary block" id="deleteAccountBtn" style="margin-top:10px;color:#dc2626;border-color:#dc2626" data-i18n="deleteAccount">刪除帳號</button>
+        <button class="secondary block" id="deleteAccountBtn" style="margin-top:10px;color:#dc2626;border-color:#dc2626" data-i18n="disableAccountLabel">停用帳號</button>
         <button class="secondary block" id="cancelEditAccountBtn" style="margin-top:10px" data-i18n="backToList">返回列表</button>
       </div>
       <div class="card hidden" id="resetPwView">
@@ -2900,8 +2929,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v386';
-const EXPECTED_API_BUILD = '2027-01-01-worker-v95-checks-paging';
+const APP_VERSION = 'v387';
+const EXPECTED_API_BUILD = '2027-01-01-worker-v96-full-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -2947,6 +2976,7 @@ let userRole = lsGet(apiKey('zx_role')) || '';
 function syncRoleClass() {
   if (document.body) {
     document.body.classList.toggle('role-viewer', userRole === 'viewer');
+    if (typeof applyViewerReadOnly === 'function') applyViewerReadOnly();
   }
 }
 let currentUsername = lsGet(apiKey('zx_username')) || '';
@@ -3035,6 +3065,7 @@ function loadCheckReminderGroupPrefs() {
   });
 }
 loadCheckReminderGroupPrefs();
+startViewerObserver();
 // 財務／支票頁狀態（v357，宣告提前：applyPermissions/clear 需存取）；
 // 篩選/搜尋保留跨重繪，收款/支付組與逐張卡預設收合
 let checksData = null;
@@ -3051,6 +3082,7 @@ let checksYearsKey = '';
 let checksSearchTimer = null;
 let checksAutoRetried = false; // v373 中8
 let checksRetryTimer = null;
+let checksPendingReload = false;
 let transferBusy = false;
 
 const $ = id => document.getElementById(id);
@@ -3139,7 +3171,7 @@ const TAB_ICONS = {
 };
 const DATA_VALUE_KEYS = {
   '待對帳': 'valPendingRecon', '已支票結清': 'valCheckSettled',
-  '已匯款結清': 'valTransferSettled', '已轉帳結清': 'valBankTransferSettled', '已現金收款': 'valCashReceived',
+  '已匯款結清': 'valTransferSettled', '已轉帳結清': 'valBankTransferSettled', '轉帳': 'valBankTransfer', '已現金收款': 'valCashReceived',
   '已對帳(未付款)': 'valReconUnpaid', '已對帳（未付款）': 'valReconUnpaid', '待請款/未付': 'valPendingPay', '無需付款': 'hrPayrollNoPay',
   '已現金付款': 'valCashPaid',
   '已賬戶扣款': 'valAccountDebited', '已蛋款扣除': 'valEggDeducted',
@@ -4106,6 +4138,27 @@ const OFFLINE_QUEUE_ACTIONS = {
   saveEmployee: ['finance', 'hr', 'hr'],
   saveAttendance: ['finance', 'hr', 'hr']
 };
+
+function applyViewerReadOnly(){
+  if(userRole!=='viewer') return;
+  const keep=/^(langSelect|theme|.*[Ss]earch.*|.*[Ff]ilter.*|payrollMonth|hrAttMonth|report.*|logSearch|checks.*Filter|checksSearchInput)$/;
+  document.querySelectorAll('input,select,textarea').forEach(el=>{
+    if(keep.test(el.id||'')) return;
+    if(el.closest('header,.tabbar,#loginView,#changePwView')) return;
+    el.disabled=true; el.classList.add('viewer-disabled');
+    el.setAttribute('aria-readonly','true');
+  });
+  document.querySelectorAll('button.primary,button.danger,[data-emp],[data-daily],[data-attdel],[data-settle-status]').forEach(el=>{
+    if(['savePwBtn','loginBtn','refreshUsageBtn'].includes(el.id)) return;
+    el.style.display='none';
+  });
+}
+let viewerObserver=null;
+function startViewerObserver(){
+  if(viewerObserver||!document.body) return;
+  viewerObserver=new MutationObserver(()=>{ if(userRole==='viewer') applyViewerReadOnly(); });
+  viewerObserver.observe(document.body,{childList:true,subtree:true});
+}
 // 寫入 action 清單：供唯讀角色（viewer）前端攔截，後端白名單
 // 為最終防線（見 api()）。
 const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
@@ -7195,6 +7248,11 @@ function chkItemHtml(c) {
     c.status === 'cleared' ? '已兌現'
       : c.status === 'bounced' ? '已退票' : '待兌現',
     statusText, true) + '</span>';
+  if ((c.status || 'pending') === 'pending' && c.dueDate) {
+    const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }).replace(/-/g, '/');
+    if (String(c.dueDate) < todayStr) html += '<span class="cr-line cr-overdue-text"><strong>⚠ ' + escapeHtml(t('checksOverdueBadge')) + '</strong></span>';
+    else if (String(c.dueDate) === todayStr) html += '<span class="cr-line cr-today-text"><strong>⚠ ' + escapeHtml(t('checksDueTodayBadge')) + '</strong></span>';
+  }
   html += '<div class="collapse-body' + (open ? '' : ' hidden') +
     '" id="' + bodyId + '">';
   if (c.party && c.party.trim()) {
@@ -7339,7 +7397,10 @@ function renderChecksPage() {
   const noteEl = $('checksScopeNote');
   if (noteEl) {
     noteEl.textContent = checksFilter.scope === 'recent'
-      ? t('checksRecentNote') : '';
+      ? t('checksRecentNote')
+      : t('checksAllHistoryNote') +
+        (checksFilter.month && !checksFilter.year
+          ? ' ' + t('checksMonthAllYearsNote') : '');
   }
   const d = checksData;
   if (!d) {
@@ -7442,6 +7503,10 @@ function renderChecksPage() {
       moreBtn +
       '</div></div>';
   });
+  if (hasMore) html += '<button type="button" class="secondary block checks-more" data-checks-more' +
+    (checksLoadingMore ? ' disabled aria-busy="true"' : '') + '>' +
+    escapeHtml(t(checksLoadingMore ? 'checksLoading' : 'showMore')) + '（' +
+    escapeHtml(t('checksLoadedCount', { shown: fmt(loadedCount), total: fmt(totalCount) })) + '）</button>';
   listEl.innerHTML = html;
   listEl.querySelectorAll('[data-checks-more]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -7452,12 +7517,13 @@ function renderChecksPage() {
 }
 async function loadChecksPage(manual, append, preserveCount) {
   if (!checksAllowed()) { clearChecksPage(); return; }
-  if (checksLoading) return;
+  if (checksLoading) { checksPendingReload = true; checksDirty = true; return; }
   checksLoading = true;
   checksLoadingMore = !!append;
   checksDirty = false;
   renderChecksPage();
   const gen = ++checksGen;
+  const filterSnap = Object.assign({}, checksFilter);
   const target = preserveCount && checksData &&
       Array.isArray(checksData.checks)
     ? Math.max(30, checksData.checks.length) : 30;
@@ -7473,13 +7539,13 @@ async function loadChecksPage(manual, append, preserveCount) {
     // preserveCount（寫入後刷新）逐批補回已載入筆數
     do {
       d = await api('getChecks', {
-        direction: checksFilter.direction,
-        status: checksFilter.status,
-        search: checksFilter.search,
-        scope: checksFilter.scope,
-        year: checksFilter.year ? Number(checksFilter.year) : null,
-        month: checksFilter.month
-          ? Number(checksFilter.month) : null,
+        direction: filterSnap.direction,
+        status: filterSnap.status,
+        search: filterSnap.search,
+        scope: filterSnap.scope,
+        year: filterSnap.year ? Number(filterSnap.year) : null,
+        month: filterSnap.month
+          ? Number(filterSnap.month) : null,
         limit: 30, offset: offset });
       if (gen !== checksGen || !checksAllowed()) return;
       const pageChecks = Array.isArray(d.checks) ? d.checks : [];
@@ -7514,7 +7580,8 @@ async function loadChecksPage(manual, append, preserveCount) {
       checksLoading = false;
       checksLoadingMore = false;
       renderChecksPage();
-      if (checksDirty && checksAllowed()) {
+      if ((checksDirty || checksPendingReload) && checksAllowed()) {
+        checksPendingReload = false;
         loadChecksPage(false, false, true);
       }
     }
@@ -15123,6 +15190,9 @@ const SETTING_PAGES = [
 ];
 let currentSettingTab = 'accounts';
 let settingsAccounts = null;
+let settingsAccountsTruncated = false;
+let accountSearchTerm = '';
+let accountShowCount = 30;
 let discountLockedPrice = '';
 let discountHintState = null;
 let editingAccount = null;
@@ -15761,43 +15831,71 @@ async function loadAccounts(force) {
       settingsAccounts = null; renderAccounts(); return;
     }
     settingsAccounts = data.accounts;
+    settingsAccountsTruncated = !!data.truncated;
     markSettingsCache('accounts');
     renderAccounts();
   } catch (err) {
     setContextLoading('accountList', false);
     settingsError(err);
+    showInlineRetry('accountList', () => loadAccounts(true));
   }
 }
 
 function renderAccounts() {
   if (guardClear(userRole === 'admin', ['accountList'])) { return; }
   if (!settingsAccounts) return;
-  const sorted = settingsAccounts.slice().sort((a, b) =>
-    (a.status === '待審核' ? 0 : 1) - (b.status === '待審核' ? 0 : 1));
+  const q = accountSearchTerm.trim().toLowerCase();
+  const sortedAll = settingsAccounts.slice().sort((a, b) =>
+    ((a.status === '待審核' ? 0 : 1) - (b.status === '待審核' ? 0 : 1)) ||
+    String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  const filtered = sortedAll.filter(a => !q ||
+    (a.username + ' ' + a.operatorName + ' ' + a.status).toLowerCase().includes(q));
+  const sorted = filtered.slice(0, accountShowCount);
   $('accountList').innerHTML =
     '<div class="de-detail" style="margin-bottom:10px">' +
-    escapeHtml(t('onlineRuleNote')) + '</div>' + sorted.map(a =>
+    escapeHtml(t('onlineRuleNote')) + '</div>' +
+    '<label class="field account-search"><span>' + escapeHtml(t('accountSearch')) +
+    '</span><input type="search" id="accountSearchInput" maxlength="50" value="' +
+    escapeHtml(accountSearchTerm) + '" placeholder="' + escapeHtml(t('accountSearchPlaceholder')) + '"></label>' +
+    (settingsAccountsTruncated ? '<div class="de-detail">' + escapeHtml(t('accountListTruncated')) + '</div>' : '') +
+    '<div class="de-detail">' + escapeHtml(t('accountListCount', { shown: sorted.length, total: filtered.length })) + '</div>' +
+    sorted.map(a =>
     '<div class="house-card account-card"><div class="account-head">' +
     '<div class="account-main">' +
     '<div class="account-name">' + escapeHtml(a.operatorName) + '</div>' +
     '<div class="account-chips">' + statusChipHtml(a.status) +
+    (a.status === '待審核' ? '' :
     '<span class="status-chip ' + (a.online ? 'st-done' : 'st-neutral') + '">' +
-    (a.online ? '● ' : '○ ') + escapeHtml(t(a.online ? 'onlineNow' : 'offlineNow')) + '</span>' +
+    (a.online ? '● ' : '○ ') + escapeHtml(t(a.online ? 'onlineNow' : 'offlineNow')) + '</span>') +
     '<span class="status-chip st-role">' + escapeHtml(t(
       a.role === 'admin' ? 'roleAdmin'
       : a.role === 'viewer' ? 'roleViewer' : 'roleOperator')) + '</span></div>' +
     '<div class="account-username">' + escapeHtml(t('username')) + ' ' +
     escapeHtml(a.username) + '</div>' +
+    (a.createdAt ? '<div class="account-username">' + escapeHtml(t('accountAppliedAt')) + '：' + escapeHtml(a.createdAt) + '</div>' : '') +
+    '<div class="account-username">' + escapeHtml(t('accountPermSummary', { n: Object.values(a.permissions || {}).filter(Boolean).length })) + '</div>' +
     (a.lastSeenAt
       ? '<div class="account-username">' + escapeHtml(t('lastActivity')) + '：' +
         escapeHtml(a.lastSeenAt) + '</div>' : '') + '</div>' +
     '<button class="ghost account-edit" data-edit-account="' + escapeHtml(a.id) + '">' + escapeHtml(t('edit')) + '</button></div>' +
     (a.status === '待審核'
-      ? '<div style="display:flex;gap:8px;margin-top:10px">' +
-        '<button class="ghost" data-approve="' + escapeHtml(a.id) + '">' + escapeHtml(t('approve')) + '</button>' +
-        '<button class="ghost" data-reject="' + escapeHtml(a.id) + '">' + escapeHtml(t('reject')) + '</button></div>'
+      ? '<div class="account-actions">' +
+        '<button class="primary" data-approve="' + escapeHtml(a.id) + '">' + escapeHtml(t('approve')) + '</button>' +
+        '<button class="secondary" style="color:#dc2626;border-color:#dc2626" data-reject="' + escapeHtml(a.id) + '">' + escapeHtml(t('reject')) + '</button></div>'
       : '') +
     '</div>').join('');
+  if (filtered.length > sorted.length) {
+    $('accountList').insertAdjacentHTML('beforeend',
+      '<button type="button" class="secondary block" id="accountMoreBtn">' +
+      escapeHtml(t('showMore')) + '（' + sorted.length + ' / ' + filtered.length + '）</button>');
+    $('accountMoreBtn').addEventListener('click', () => { accountShowCount += 30; renderAccounts(); });
+  }
+  const searchEl = $('accountSearchInput');
+  if (searchEl) searchEl.addEventListener('input', () => {
+    accountSearchTerm = searchEl.value; accountShowCount = 30;
+    const pos = searchEl.selectionStart; renderAccounts();
+    const n = $('accountSearchInput'); if (n) { n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} }
+  });
   document.querySelectorAll('[data-edit-account]').forEach(btn =>
     btn.addEventListener('click', () => openAccountEditor(btn.dataset.editAccount)));
   document.querySelectorAll('[data-approve]').forEach(btn =>
@@ -15818,7 +15916,8 @@ async function approveAccount(id, btn) {
     });
     showBanner('ok', t('approvedHint'));
     invalidateSettingsCache('auditLogs');
-    loadAccounts(true);
+    await loadAccounts(true);
+    openAccountEditor(id);
   } catch (err) { settingsError(err); } finally { setBtnBusy(btn, false); }
 }
 
@@ -15863,6 +15962,7 @@ function openAccountEditor(id) {
   const a = settingsAccounts.find(x => x.id === id);
   if (!a) return;
   editingAccount = JSON.parse(JSON.stringify(a));
+  editingAccount._snapshot = JSON.stringify({n:a.operatorName,r:a.role,s:a.status,p:a.permissions});
   setAccountEditMode(true);
   $('editAccountTitle').textContent = t('editAccountTitle', { name: a.username });
   $('editOperatorName').value = a.operatorName;
@@ -15879,7 +15979,14 @@ function renderPermToggles() {
   const permOpen = new Set(
     [...document.querySelectorAll('#permToggles .collapse-body:not(.hidden)')]
       .map(el => el.id));
+  const permOnCount = Object.values(editingAccount.permissions || {}).filter(Boolean).length;
+  const orphanSubs = PERM_GROUPS.flatMap(g => g.items.slice(1).map(x=>x[0]))
+    .filter(k => editingAccount.permissions[k] &&
+      !editingAccount.permissions[PERM_GROUPS.find(g=>g.items.some(x=>x[0]===k)).items[0][0]]);
   $('permToggles').innerHTML =
+    '<div class="perm-summary">' + escapeHtml(t('permEnabledCount', { n: permOnCount })) + '</div>' +
+    '<div class="de-detail">' + escapeHtml(t('permParentNote')) + '</div>' +
+    (orphanSubs.length ? '<div class="de-detail" style="color:#b45309">' + escapeHtml(t('permOrphanWarning')) + '</div>' : '') +
     (editingAccount.role === 'admin'
       ? '<div class="de-detail" style="margin-bottom:10px">' +
         escapeHtml(t('permAdminNote')) + '</div>' : '') +
@@ -15911,6 +16018,7 @@ function renderPermToggles() {
       btn.classList.toggle('on', editingAccount.permissions[key]);
       btn.setAttribute('aria-pressed',
         editingAccount.permissions[key] ? 'true' : 'false');
+      renderPermToggles();
     }));
 }
 
@@ -16118,6 +16226,7 @@ async function loadCodeLists(force) {
   } catch (err) {
     setContextLoading('codeItems', false);
     settingsError(err);
+    showInlineRetry('codeItems', () => loadCodeLists(true));
   }
 }
 
@@ -16609,7 +16718,10 @@ async function loadParams(force) {
     markSettingsCache('params');
     applyParamsData(data);
     loadUsage();
-  } catch (err) { settingsError(err); }
+  } catch (err) {
+    settingsError(err);
+    showInlineRetry('discountHint', () => { loadParams(true); loadDiscount(true); });
+  }
 }
 
 // 營運參數與天氣警示分開儲存：各自只送自己的欄位，互不影響
@@ -16775,6 +16887,15 @@ function refreshSettingsLabels() {
   if (auditLogs) renderAuditLogs();
 }
 
+function showInlineRetry(elId, fn) {
+  const el = $(elId); if (!el) return;
+  el.innerHTML = '<div class="retry-inline"><div class="de-detail">' +
+    escapeHtml(t('statRetryHint')) + '</div>' +
+    '<button type="button" class="secondary block" data-inline-retry>' +
+    escapeHtml(t('retryNow')) + '</button></div>';
+  const b = el.querySelector('[data-inline-retry]');
+  if (b) b.addEventListener('click', () => { setBtnBusy(b, true); fn(); });
+}
 function settingsError(err) {
   if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
   else if (err.code === 'FORBIDDEN') {
@@ -20879,7 +21000,14 @@ $('logSearch').addEventListener('input', () => {
   }, 400);
 });
 $('saveAccountBtn').addEventListener('click', saveAccountEditor);
-$('cancelEditAccountBtn').addEventListener('click', () => setAccountEditMode(false));
+$('editRole').addEventListener('change', () => { if(editingAccount){ editingAccount.role=$('editRole').value; renderPermToggles(); }});
+$('cancelEditAccountBtn').addEventListener('click', async () => {
+  if (editingAccount && editingAccount._snapshot) {
+    const now = JSON.stringify({n:$('editOperatorName').value.trim(),r:$('editRole').value,s:$('editStatus').value,p:editingAccount.permissions});
+    if (now !== editingAccount._snapshot && !await zxConfirm(t('permUnsavedLeave'), {danger:true})) return;
+  }
+  setAccountEditMode(false);
+});
 $('resetPwBtn').addEventListener('click', resetAccountPassword);
 $('resetPwSaveBtn').addEventListener('click', saveResetAccountPassword);
 $('resetPwCancelBtn').addEventListener('click', () => setResetPwMode(false));
@@ -21073,6 +21201,8 @@ $('savePwBtn').addEventListener('click', async () => {
   }
 });
 function setApplyMode(on) {
+  if ($('installBtn')) $('installBtn').classList.toggle('hidden', on || !$('installBtn').dataset.canInstall);
+  if ($('installIosHint')) $('installIosHint').classList.toggle('hidden', on);
   $('applyForm').classList.toggle('hidden', !on);
   $('loginForm').classList.toggle('hidden', on);
   $('loginTitle').textContent = t(on ? 'applyAccount' : 'login');
@@ -21101,6 +21231,7 @@ $('applyBtn').addEventListener('click', async () => {
     await api('applyAccount', { username, password, operatorName });
     showBanner('ok', t('applySuccess'));
     setApplyMode(false);
+    $('username').value = username;
     $('applyPassword').value = '';
     $('applyPassword2').value = '';
   } catch (err) {
@@ -21108,6 +21239,9 @@ $('applyBtn').addEventListener('click', async () => {
   } finally {
     setBtnBusy($('applyBtn'), false);
   }
+});
+['applyUsername','applyName','applyPassword','applyPassword2'].forEach(id=>{
+  $(id).addEventListener('keydown', e=>{ if(e.key==='Enter') $('applyBtn').click(); });
 });
 $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 $('username').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
