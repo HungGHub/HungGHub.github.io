@@ -2859,8 +2859,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v383';
-const EXPECTED_API_BUILD = '2026-12-31-worker-v92-feed-check-status';
+const APP_VERSION = 'v384';
+const EXPECTED_API_BUILD = '2026-12-31-worker-v93-hr-employee-target';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -10112,6 +10112,7 @@ const VALIDATION_KEYS = {
   unknownParamField: 'wxErrParams', badJson: 'errGeneric',
   serverError: 'errGeneric',
   invalidVendor: 'vendorRequired', invalidProduct: 'errProductRequired',
+  hrEmployeeRequired: 'errHrEmployeeRequired', hrEmployeeOnly: 'errHrEmployeeOnly',
   invalidCategory: 'categoryRequired', checkDueRequired: 'checkDue',
   duplicateClientId: 'errClientIdConflict',
   brokenDeductionMissing: 'errBrokenDeductionMissing',
@@ -11083,6 +11084,11 @@ async function submitRecordEdit() {
     if (editVal('efVendor') === '__other' && !payload.vendor) {
       showBanner('error', t('vendorManualRequired')); return;
     }
+    if (type === 'expense' && expenseContext &&
+        payload.category === expenseContext.hrCategory &&
+        (expenseContext.employees || []).indexOf(payload.vendor) === -1) {
+      showBanner('error', t('errHrEmployeeOnly')); return;
+    }
     if (payload.amount <= 0) { showBanner('error', t('amountRequired')); return; }
     if (payload.check &&
         payload.check.dueDate !== (editingRecord.origCheckDue || '') &&
@@ -11449,18 +11455,20 @@ function openFeedEdit(id) {
   });
 }
 
-function efMiscVendor(labelKey, vendors, value) {
+function efMiscVendor(labelKey, vendors, value, employeeOnly) {
   const list = (Array.isArray(vendors) ? vendors : []).slice();
   if (value && list.indexOf(value) === -1) list.unshift(value);
-  return efField(labelKey,
+  return '<label class="field"><span id="efVendorLabel">' +
+    escapeHtml(t(labelKey)) + '</span>' +
     '<select class="field-input" id="efVendor">' +
     '<option value=""' + (!value ? ' selected' : '') + '>' +
-    escapeHtml(t('vendorEmpty')) + '</option>' +
+    escapeHtml(t(employeeOnly ? 'selectEmployee' : 'vendorEmpty')) + '</option>' +
     list.map(v => '<option value="' + escapeHtml(v) + '"' +
       (v === value ? ' selected' : '') + '>' + escapeHtml(v) +
       '</option>').join('') +
-    '<option value="__other">' + escapeHtml(t('vendorManualAdd')) +
-    '</option></select>') +
+    (employeeOnly ? '' :
+      '<option value="__other">' + escapeHtml(t('vendorManualAdd')) +
+      '</option>') + '</select></label>' +
     '<label class="field hidden" id="efVendorOtherWrap">' +
     '<span>' + escapeHtml(t('manualInput')) + '</span>' +
     '<input type="text" id="efVendorOther" /></label>';
@@ -11481,7 +11489,11 @@ function openMiscEdit(type, id) {
     efText('efItem', 'itemDetail', e.item) +
     '<div class="grid2" style="margin-top:0">' +
     efSelect('efHouse', 'houseAssign', ctx.houses, e.house) +
-    efMiscVendor(inc ? 'incomeSource' : 'vendorTarget', ctx.vendors, e.vendor) + '</div>' +
+    efMiscVendor(!inc && e.category === ctx.hrCategory ? 'hrEmployees'
+        : inc ? 'incomeSource' : 'vendorTarget',
+      !inc && e.category === ctx.hrCategory ? (ctx.employees || [])
+        : ctx.vendors, e.vendor,
+      !inc && e.category === ctx.hrCategory) + '</div>' +
     '<div class="grid2" style="margin-top:0">' +
     efSelect('efPayment', inc ? 'receiveMethod' : 'paymentMethod',
       inc ? (Array.isArray(ctx.payments) ? ctx.payments : []).filter(v => v !== '賬戶扣款' && v !== '蛋款扣除' && v !== '飼料款扣除')
@@ -11509,6 +11521,28 @@ function openMiscEdit(type, id) {
   if (vendorSel) vendorSel.addEventListener('change', () => {
     const wrap = $('efVendorOtherWrap');
     if (wrap) wrap.classList.toggle('hidden', vendorSel.value !== '__other');
+  });
+  const catSel = $('efCategory');
+  if (catSel && !inc) catSel.addEventListener('change', () => {
+    // v384 切大類即切對象清單：人事只員工、其他廠商（清掉不合值）
+    const hr = catSel.value === ctx.hrCategory;
+    const cur = vendorSel ? vendorSel.value : '';
+    const list = hr ? (ctx.employees || []) : (ctx.vendors || []);
+    if (vendorSel) {
+      vendorSel.innerHTML = '<option value="">' +
+        escapeHtml(t(hr ? 'selectEmployee' : 'vendorEmpty')) + '</option>' +
+        list.map(v => '<option value="' + escapeHtml(v) + '">' +
+          escapeHtml(v) + '</option>').join('') +
+        (hr ? '' : '<option value="__other">' +
+          escapeHtml(t('vendorManualAdd')) + '</option>');
+      vendorSel.value = list.indexOf(cur) !== -1 ? cur : '';
+    }
+    const lab = $('efVendorLabel');
+    if (lab) lab.textContent = t(hr ? 'hrEmployees' : 'vendorTarget');
+    const wrap = $('efVendorOtherWrap');
+    if (wrap) wrap.classList.add('hidden');
+    const other = $('efVendorOther');
+    if (other) other.value = '';
   });
 }
 
@@ -14150,19 +14184,30 @@ async function loadExpenseContext() {
 
 // 雜項廠商／對象：清單可選＋手動新增（收入支出共用清單，
 // 設定／代碼「雜項廠商／對象」管理；手動新增儲存後自動加入清單）
+function isHrExpenseCategory(ctx) {
+  return expenseMode === 'expense' && ctx && ctx.hrCategory &&
+    $('expenseCategory') && $('expenseCategory').value === ctx.hrCategory;
+}
 function fillMiscVendorSelect(ctx) {
   const sel = $('expenseVendor');
   if (!sel) return;
   const cur = sel.value;
-  const vendors = (ctx && Array.isArray(ctx.vendors)) ? ctx.vendors : [];
+  const hr = isHrExpenseCategory(ctx);
+  const vendors = hr ? (ctx.employees || [])
+    : (ctx && Array.isArray(ctx.vendors)) ? ctx.vendors : [];
   const list = vendors.slice();
-  if (cur && cur !== '__other' && list.indexOf(cur) === -1) list.unshift(cur);
-  sel.innerHTML = '<option value="">' + t('vendorEmpty') + '</option>' +
+  // 人事只員工：不合值（廠商/手動）直接清掉，不帶入清單
+  sel.innerHTML = '<option value="">' +
+    t(hr ? 'selectEmployee' : 'vendorEmpty') + '</option>' +
     list.map(v => '<option value="' + escapeHtml(v) + '">' +
       escapeHtml(v) + '</option>').join('') +
-    '<option value="__other">' + t('vendorManualAdd') + '</option>';
-  sel.value = cur;
+    (hr ? '' : '<option value="__other">' + t('vendorManualAdd') + '</option>');
+  sel.value = list.indexOf(cur) !== -1 ? cur : '';
   $('expenseVendorOtherWrap').classList.toggle('hidden', sel.value !== '__other');
+  if (hr) $('expenseVendorOther').value = '';
+  const lab = $('expenseVendorLabel');
+  if (lab) lab.textContent = t(expenseMode === 'income' ? 'incomeSource'
+    : hr ? 'hrEmployees' : 'vendorTarget');
 }
 function miscVendorValue() {
   const sel = $('expenseVendor');
@@ -14293,6 +14338,7 @@ function buildExpenseForm() {
   fillSelect('expensePayment', expenseContext.payments, '');
   fillSelect('expenseStatus', expenseContext.statuses, '待請款/未付');
   applyMiscForm('expense');
+  fillMiscVendorSelect(expenseContext);
   miscBuiltMode = 'expense';
   syncMiscCheckFields();
   renderRecentExpenses();
@@ -14351,6 +14397,10 @@ async function doSaveExpense() {
   if (!validateNumberFields([['expenseAmount', 'expenseAmount']])) return;
   if (num('expenseAmount') <= 0) { showBanner('error', t('amountRequired')); return; }
   if (miscVendorManualMissing()) { showBanner('error', t('vendorManualRequired')); return; }
+  if (isHrExpenseCategory(expenseContext) &&
+      (expenseContext.employees || []).indexOf(miscVendorValue()) === -1) {
+    showBanner('error', t('errHrEmployeeOnly')); return;
+  }
   const checkErr = miscCheckMissing();
   if (checkErr) { showBanner('error', checkErr); return; }
   const miscCheck = miscCheckPayload();
@@ -20976,6 +21026,10 @@ document.querySelectorAll('#salesTrendSeg button[data-range]').forEach(btn => {
 });
 $('saleCustomer').addEventListener('change', () => {
   $('saleCustomerOtherWrap').classList.toggle('hidden', $('saleCustomer').value !== '__other');
+});
+$('expenseCategory').addEventListener('change', () => {
+  if (expenseMode === 'expense' && expenseContext)
+    fillMiscVendorSelect(expenseContext);
 });
 $('expenseVendor').addEventListener('change', () => {
   $('expenseVendorOtherWrap').classList.toggle('hidden', $('expenseVendor').value !== '__other');
