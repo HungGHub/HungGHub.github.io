@@ -2859,8 +2859,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v382';
-const EXPECTED_API_BUILD = '2026-12-31-worker-v91-payroll-vendor';
+const APP_VERSION = 'v383';
+const EXPECTED_API_BUILD = '2026-12-31-worker-v92-feed-check-status';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -4075,7 +4075,7 @@ const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   'createAccount', 'deleteAccount', 'resetAccountPassword',
   'saveCodeList', 'saveDiscount', 'saveParams', 'saveReminderSettings', 'resetReminderMusic', 'uploadReminderMusic',
   'voidWeeklySettlement', 'adjustDeposit', 'transferDeposit', 'updateCheckStatus',
-  'correctDepositCheck', 'correctMiscCheck', 'correctFeedCheck',
+  'updateFeedCheckStatus', 'correctDepositCheck', 'correctMiscCheck', 'correctFeedCheck',
   'saveFeedMonthPayment',
   'deleteDocument', 'parseOcrText',
   // 天氣每日紀錄寫入 action（saveWeatherDaily，含回補）與
@@ -4127,7 +4127,7 @@ async function api(action, payload, opts) {
   payload = payload || {};
   // B-M3：所有寫入 action 統一帶 clientId 冪等鍵（逾時重送去重）；
   // submitReport 自帶 clientId（佇列確認重送），一併列入不重複產生
-  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','deleteSale','deleteFeed','deleteExpense','deleteIncome','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','saveReminderSettings','resetReminderMusic','subscribePush','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
+  const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','deleteSale','deleteFeed','deleteExpense','deleteIncome','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','updateFeedCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','saveReminderSettings','resetReminderMusic','subscribePush','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
   if (IDEMPOTENT_ACTIONS.indexOf(action) >= 0 && !payload.clientId) {
     payload = Object.assign({}, payload, { clientId: clientIdFor(action, payload) });
   }
@@ -4269,8 +4269,8 @@ async function api(action, payload, opts) {
         const retryPayload = Object.assign({}, payload,
           { correctionReason: reason.trim().slice(0, 500) });
         if (['voidWeeklySettlement', 'adjustDeposit', 'transferDeposit',
-             'updateCheckStatus', 'correctDepositCheck',
-             'correctMiscCheck', 'correctFeedCheck'].indexOf(action) >= 0) {
+             'updateCheckStatus', 'updateFeedCheckStatus',
+             'correctDepositCheck', 'correctMiscCheck', 'correctFeedCheck'].indexOf(action) >= 0) {
           retryPayload.reason = retryPayload.correctionReason;
         }
         return api(action, retryPayload,
@@ -7093,7 +7093,7 @@ async function loadCheckReminders(autoRetry) {
 // ---------- 財務／支票集中頁（v357） ----------
 // 四來源全部支票（後端 getChecks，權限 finance+checks）：
 // 收款（預存/雜項收入）與支付（飼料/雜項支出）分組、預設收合；
-// 飼料無兌現狀態欄，明示不假造、不可改狀態（僅管理者更正）。
+// v383 飼料有兌現狀態欄，管理者可改狀態與更正。
 function checksAllowed() {
   return !!token && can('finance', 'checks');
 }
@@ -7132,8 +7132,7 @@ function chkItemHtml(c) {
     '<span class="cr-line' + (cls ? ' ' + cls : '') + '">' +
     '<span class="cr-label">' + escapeHtml(label) + '：</span>' +
     '<span class="cr-value">' + escapeHtml(value) + '</span></span>';
-  const statusText = c.source === 'feed'
-    ? t('checksFeedNoStatus') : chkStatusLabel(c.status);
+  const statusText = chkStatusLabel(c.status);
   let html = '<div class="cr-item"><div class="cr-item-head">' +
     '<span class="cr-source">' + escapeHtml(srcLabel) + '</span>' +
     '<button type="button" class="collapse-toggle" data-collapse="' +
@@ -7145,8 +7144,7 @@ function chkItemHtml(c) {
   html += line(t('checkDue'), dispText(c.dueDate));
   html += line(t('amount'), crMoney(c.amount), 'cr-amount');
   html += '<span class="cr-line">' + statusChipHtml(
-    c.source === 'feed' ? '待兌現'
-      : c.status === 'cleared' ? '已兌現'
+    c.status === 'cleared' ? '已兌現'
       : c.status === 'bounced' ? '已退票' : '待兌現',
     statusText, true) + '</span>';
   html += '<div class="collapse-body' + (open ? '' : ' hidden') +
@@ -7172,14 +7170,15 @@ function chkItemHtml(c) {
   if (readOnly) {
     html += '<div class="chk-note">' + escapeHtml(t('readOnlyAccount')) +
       '</div>';
-  } else if (c.source === 'feed') {
+  } else if (c.source === 'feed' && userRole !== 'admin') {
     html += '<div class="chk-note">' +
-      escapeHtml(t('checksFeedNoStatusNote')) + '</div>';
+      escapeHtml(t('checksFeedStatusAdminNote')) + '</div>';
   } else {
     html += '<div class="chk-actions"><label class="field"><span>' +
       escapeHtml(t('checkStatus')) + '</span>' +
       '<select class="field-input" data-chk-status="' +
-      escapeHtml(c.id) + '" data-prev-status="' +
+      escapeHtml(c.id) + '" data-chk-source="' +
+      escapeHtml(c.source) + '" data-prev-status="' +
       escapeHtml(c.status || 'pending') + '" data-check-no="' +
       escapeHtml(c.number || '') + '">' +
       [['pending', 'checkPending'], ['cleared', 'checkCleared'],
@@ -7192,7 +7191,7 @@ function chkItemHtml(c) {
   // 更正（管理者）：預存沿用 correctDepositCheck、雜項
   // correctMiscCheck（已兌現/退票不可改）、飼料 correctFeedCheck
   const correctable = userRole === 'admin' &&
-    (c.source === 'deposit' || c.source === 'feed' ||
+    (c.source === 'deposit' ||
      (c.status || 'pending') === 'pending');
   if (correctable) {
     const formId = 'chkCorrect-' +
@@ -7221,7 +7220,7 @@ function chkItemHtml(c) {
       escapeHtml(c.id) + '" data-chk-source="' +
       escapeHtml(c.source) + '">' +
       escapeHtml(t('correctCheckSave')) + '</button></div></div>';
-  } else if (userRole === 'admin' && c.source !== 'feed' &&
+  } else if (userRole === 'admin' &&
       (c.status === 'cleared' || c.status === 'bounced')) {
     html += '<div class="chk-note">' +
       escapeHtml(t('checksImmutableNote')) + '</div>';
@@ -7285,7 +7284,7 @@ function renderChecksPage() {
   const sm = d.summary || {};
   const recv = sm.receive || {};
   const pay = sm.pay || {};
-  const feed = sm.feedNoStatus || {};
+  const feed = sm.feed || sm.feedNoStatus || {};
   const row = (text, cls) => '<div class="cr-row' +
     (cls ? ' ' + cls : '') + '">' + escapeHtml(text) + '</div>';
   const groupSummary = (titleKey, g) =>
@@ -7302,14 +7301,19 @@ function renderChecksPage() {
         amount: crMoney(g.overdueTotal || 0) }),
       g.overdueCount ? 'cr-overdue-text' : '') + '</div>';
   let sum = row(t('checksSummaryScope')) +
-    (checksFilter.status === 'pending'
-      ? row(t('checksFeedPendingNote')) : '') +
     groupSummary('checkReminderReceiveGroup', recv) +
     groupSummary('checkReminderPayGroup', pay) +
     '<div class="checks-summary-group">' +
     row(t('checksFeedSummary',
-      { n: fmt(feed.count || 0), amount: crMoney(feed.total || 0) })) +
-    row(t('checksFeedNoStatusNote')) + '</div>';
+      { n: fmt(feed.count != null ? feed.count
+          : (feed.pendingCount || 0) + (feed.clearedCount || 0) +
+            (feed.bouncedCount || 0)),
+        amount: crMoney(feed.total != null ? feed.total
+          : (feed.pendingTotal || 0) + (feed.clearedTotal || 0) +
+            (feed.bouncedTotal || 0)) })) +
+    row(t('checksPendingSummary',
+      { n: fmt(feed.pendingCount || 0),
+        amount: crMoney(feed.pendingTotal || 0) })) + '</div>';
   if (d.truncated) {
     sum += row(t('checkReminderTruncated',
       { n: fmt((d.checks || []).length) }));
@@ -7443,7 +7447,9 @@ document.addEventListener('change', async e => {
     reason = reason.trim().slice(0, 500);
   }
   const statusLabel = chkStatusLabel(sel.value);
-  if (!await zxConfirm(t('confirmCheckStatus',
+  const isFeed = sel.dataset.chkSource === 'feed';
+  if (!await zxConfirm(t(isFeed ? 'confirmFeedCheckStatus'
+        : 'confirmCheckStatus',
       { no: sel.dataset.checkNo || '', status: statusLabel }),
       { danger: true })) {
     sel.value = prevStatus;
@@ -7451,7 +7457,7 @@ document.addEventListener('change', async e => {
   }
   sel.disabled = true;
   try {
-    await api('updateCheckStatus',
+    await api(isFeed ? 'updateFeedCheckStatus' : 'updateCheckStatus',
       { id: sel.dataset.chkStatus, status: sel.value, reason: reason });
     showBanner('ok', t('checkStatusSaved') + '（' + statusLabel + '）');
     refreshChecksAfterWrite();
@@ -14026,6 +14032,8 @@ function feedMonthPaymentHtml(m, payable) {
   if (pay && pay.method === '支票') {
     if (pay.checkNo) lines.push(t('checkNo') + '：' + pay.checkNo);
     if (pay.checkDue) lines.push(t('checkDue') + '：' + pay.checkDue);
+    lines.push(t('checkStatus') + '：' +
+      chkStatusLabel(pay.checkStatus || 'pending'));
   }
   if (pay && pay.amount !== null && pay.amount !== undefined) {
     lines.push(t('amount') + '：$' + fmt(pay.amount));
@@ -15345,6 +15353,7 @@ const SUMMARY_TERM_KEYS = [
   ['雜項支出支票更正', 'actCorrectMiscCheck'],
   ['雜項收入支票更正', 'actCorrectMiscCheck'],
   ['飼料支票更正', 'actCorrectFeedCheck'],
+  ['飼料支票', 'checkSrcFeed'], ['狀態', 'checkStatus'],
   ['雜項金額同步調整', 'logDepositTotalAdjusted'],
   ['支票退票取消沖回', 'actUpdateCheckStatus'],
   ['支票退票扣回', 'logCheckBounced'],
@@ -16376,7 +16385,12 @@ function renderUsage(u) {
         u.bucketObjectCount == null ? t('usageUnavailable')
           : fmtBytes(u.bucketBytes || 0),
         u.bucketObjectCount == null
-          ? t('usageBucketListFailed')
+          ? t('usageBucketListFailed') +
+            (u.bucketListErrorCode
+              ? '（' + u.bucketListErrorCode +
+                (u.bucketListErrorStatus
+                  ? ' / HTTP ' + u.bucketListErrorStatus : '') + '）'
+              : '')
           : t('usageBucketBreakdown', {
               n: u.bucketObjectCount,
               docs: (u.bucketBreakdown &&
