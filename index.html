@@ -995,12 +995,18 @@
   .cr-summary.warn .cr-row.cr-meta, .cr-summary.bad .cr-row.cr-meta { color: inherit; }
   .cr-meta-line { margin-bottom: 8px; }
   .cr-note { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
-  /* v350 分收款/支付：組標題大字逐行，收款綠/支付棕明顯區別 */
-  .cr-group { margin-bottom: 14px; min-width: 0; border: 1px solid var(--border);
-    border-radius: 12px; padding: 10px; background: var(--surface); }
+  /* v350 分收款/支付：組標題大字逐行，收款綠/支付棕明顯區別。
+     v385 大卡明顯包住小卡：大卡粗色框＋ tint 底＋內距，組頭與
+     小卡改白底（深色為深卡面）浮在大卡內，body 縮排＋左虛線
+     導引層級；總覽與財務／支票頁共用同一組 class */
+  .cr-group { margin-bottom: 16px; min-width: 0;
+    border: 2.5px solid var(--green); border-left: 10px solid var(--green);
+    border-radius: 16px; padding: 12px; background: var(--surface2);
+    box-shadow: var(--shadow); }
+  .cr-group-pay { border-color: #d97706; }
   .cr-group-head {
     border-left: 8px solid var(--green); border-radius: 10px;
-    background: var(--surface2); border-top: 1px solid var(--border);
+    background: var(--surface); border-top: 1px solid var(--border);
     border-right: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
     padding: 9px 11px; margin-bottom: 0; min-width: 0;
@@ -1008,7 +1014,8 @@
   .cr-group-top { display: flex; align-items: flex-start;
     justify-content: space-between; gap: 10px; min-width: 0; }
   .cr-group-top .cr-group-title { flex: 1 1 auto; min-width: 0; }
-  .cr-group-body { margin-top: 10px; min-width: 0; }
+  .cr-group-body { margin: 10px 0 2px 8px; padding-left: 8px;
+    border-left: 3px dashed var(--border); min-width: 0; }
   .cr-group-meta.cr-overdue-text { color: #b91c1c; font-weight: 900; }
   .cr-group-meta.cr-today-text { color: #c2410c; font-weight: 900; }
   .cr-group-pay .cr-group-head { border-left-color: #d97706; }
@@ -1022,9 +1029,11 @@
   html[data-theme="dark"] .cr-group-pay .cr-group-title { color: #fbbf24; }
   .cr-item {
     border: 1.5px solid var(--border); border-left: 6px solid var(--green);
-    border-radius: 14px; background: var(--surface2);
+    border-radius: 14px; background: var(--surface);
+    box-shadow: 0 1px 4px rgba(26,43,30,.10);
     padding: 11px 12px; margin-bottom: 10px; min-width: 0;
   }
+  .cr-group-body .cr-item:last-child { margin-bottom: 2px; }
   .cr-item.cr-item-overdue { border-color: #dc2626; border-left: 10px solid #dc2626; background: var(--error-bg); }
   .cr-item.cr-item-today { border-color: #ea580c; border-left: 10px solid #ea580c; background: var(--warn-bg); }
   .cr-item-head {
@@ -2859,8 +2868,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v384';
-const EXPECTED_API_BUILD = '2026-12-31-worker-v93-hr-employee-target';
+const APP_VERSION = 'v385';
+const EXPECTED_API_BUILD = '2026-12-31-worker-v94-checks-sort-desc';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -6727,11 +6736,13 @@ function normalizeCheckReminders(d) {
           ? '' : String(c.detail)
       };
     });
+  // v385：與後端一致到期日新到舊（daysToDue 大者在前、未知
+  // 殿後）；同日來源/號碼穩定次序。摘要全量與截斷提示不變
   checks.sort((a, b) => {
-    const da = a.daysToDue === null ? Infinity : a.daysToDue;
-    const db = b.daysToDue === null ? Infinity : b.daysToDue;
-    if (da !== db) return da - db;
-    if (a.dueDate !== b.dueDate) return a.dueDate < b.dueDate ? -1 : 1;
+    const da = a.daysToDue === null ? -Infinity : a.daysToDue;
+    const db = b.daysToDue === null ? -Infinity : b.daysToDue;
+    if (da !== db) return db - da;
+    if (a.dueDate !== b.dueDate) return a.dueDate > b.dueDate ? -1 : 1;
     if (a.source !== b.source) return a.source < b.source ? -1 : 1;
     return a.number < b.number ? -1 : a.number > b.number ? 1 : 0;
   });
@@ -7284,7 +7295,6 @@ function renderChecksPage() {
   const sm = d.summary || {};
   const recv = sm.receive || {};
   const pay = sm.pay || {};
-  const feed = sm.feed || sm.feedNoStatus || {};
   const row = (text, cls) => '<div class="cr-row' +
     (cls ? ' ' + cls : '') + '">' + escapeHtml(text) + '</div>';
   const groupSummary = (titleKey, g) =>
@@ -7300,20 +7310,12 @@ function renderChecksPage() {
       { n: fmt(g.overdueCount || 0),
         amount: crMoney(g.overdueTotal || 0) }),
       g.overdueCount ? 'cr-overdue-text' : '') + '</div>';
+  // v385：摘要只顯示待兌現/7 天內/逾期（收款與支付皆然，
+  // 飼料已併入支付摘要、不另列累計張數/總額）；歷史已兌現/
+  // 已退票在下方清單以狀態篩選查詢，不進摘要累計
   let sum = row(t('checksSummaryScope')) +
     groupSummary('checkReminderReceiveGroup', recv) +
-    groupSummary('checkReminderPayGroup', pay) +
-    '<div class="checks-summary-group">' +
-    row(t('checksFeedSummary',
-      { n: fmt(feed.count != null ? feed.count
-          : (feed.pendingCount || 0) + (feed.clearedCount || 0) +
-            (feed.bouncedCount || 0)),
-        amount: crMoney(feed.total != null ? feed.total
-          : (feed.pendingTotal || 0) + (feed.clearedTotal || 0) +
-            (feed.bouncedTotal || 0)) })) +
-    row(t('checksPendingSummary',
-      { n: fmt(feed.pendingCount || 0),
-        amount: crMoney(feed.pendingTotal || 0) })) + '</div>';
+    groupSummary('checkReminderPayGroup', pay);
   if (d.truncated) {
     sum += row(t('checkReminderTruncated',
       { n: fmt((d.checks || []).length) }));
@@ -7323,7 +7325,17 @@ function renderChecksPage() {
   summaryEl.innerHTML = '<div class="cr-summary">' + sum + '</div>' +
     checksRetryHtml();
   bindChecksRetry();
-  const all = Array.isArray(d.checks) ? d.checks : [];
+  // v385 防禦排序：不信任回傳順序（舊快取/舊後端），一律
+  // 到期日新到舊、同日來源/號碼穩定次序；複製後排序不動原資料
+  const all = (Array.isArray(d.checks) ? d.checks.slice() : [])
+    .sort((a, b) => {
+      const da = String(a.dueDate || ''), db = String(b.dueDate || '');
+      if (da !== db) return da > db ? -1 : 1;
+      const sa = String(a.source || ''), sb = String(b.source || '');
+      if (sa !== sb) return sa < sb ? -1 : 1;
+      const na = String(a.number || ''), nb = String(b.number || '');
+      return na < nb ? -1 : na > nb ? 1 : 0;
+    });
   let html = '';
   ['receive', 'pay'].forEach(dir => {
     // 每組各取 checksShowCount 筆，避免先切總量造成某組假空
