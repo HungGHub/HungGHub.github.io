@@ -3,7 +3,7 @@
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v393';
+const CACHE_NAME = 'zx-farm-v394';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -149,14 +149,27 @@ self.addEventListener('fetch', event => {
       { ignoreSearch: true });
     const isShellFile = /(?:^|\/)(?:index\.html|i18n\.js|manifest\.json)$/
       .test(url.pathname);
-    if (cached && (event.request.mode === 'navigate' ||
-        isShellFile)) {
+    // v394 中2：只有 shell 導覽（SW scope 根路徑 './' 與
+    // './index.html'）cache-first 不回填，更新只經原子安裝
+    // 整包換版防混版；非 shell 頁面的 navigate（如
+    // privacy.html）不再被 navigate 一律 cache-first 擋下，
+    // 改走下方 stale-while-revalidate 更新。
+    let scopePath = '/';
+    try {
+      scopePath = new URL(self.registration.scope).pathname;
+    } catch (e) { /* scope 不可得時以根路徑判定 */ }
+    const relPath = url.pathname.startsWith(scopePath)
+      ? url.pathname.slice(scopePath.length) : null;
+    const isShellNavigate = event.request.mode === 'navigate' &&
+      (relPath === '' || relPath === 'index.html');
+    if (cached && (isShellNavigate || isShellFile)) {
       return cached;
     }
-    // v392 中4：非 shell 同源檔（privacy.html/圖示等）改
+    // v392 中4＋v394 中2：非 shell 同源檔（privacy.html 等
+    // 非 shell 頁面 navigate、圖示等子資源）改
     // stale-while-revalidate——先回快取、背景抓新版回填，
-    // 不再首次抓取後在該版快取內永不更新；shell 檔仍只經
-    // 原子安裝整包換版，不背景回填防混版。
+    // 不再首次抓取後在該版快取內永不更新；shell 檔與 shell
+    // 導覽仍只經原子安裝整包換版，不背景回填防混版。
     if (cached && url.origin === self.location.origin) {
       const revalidate = fetch(event.request.url,
         { cache: 'no-cache' }).then(async response => {
@@ -178,9 +191,16 @@ self.addEventListener('fetch', event => {
           { ignoreSearch: true });
         if (shell) return shell;
       }
-      // 非 shell 同源資源（圖示等）可回填；shell 檔不回填
+      // 非 shell 同源資源可回填，含非 shell 頁面 navigate
+      // 首次抓取（privacy.html，之後走上方 SWR 更新）；shell
+      // 檔/shell 導覽不回填防混版。navigate 只回填 .html/.htm
+      // 頁面，避免任意路徑或 SPA fallback 內容污染快取。
+      const isNonShellPageNavigate =
+        event.request.mode === 'navigate' && !isShellNavigate &&
+        /\.html?$/i.test(url.pathname);
       if (response && response.ok && !isShellFile &&
-          event.request.mode !== 'navigate' &&
+          (event.request.mode !== 'navigate' ||
+            isNonShellPageNavigate) &&
           url.origin === self.location.origin) {
         try {
           await ownCache.put(url.origin + url.pathname,

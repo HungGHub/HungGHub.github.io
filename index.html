@@ -998,7 +998,7 @@ window.addEventListener('unhandledrejection', function (e) {
   .wx-toggle {
     flex: none; min-height: 48px; padding: 8px 14px; border-radius: 999px;
     border: 1.5px solid var(--green); background: #f0fdf4;
-    color: var(--green-dark); font-size: 16px; font-weight: 700;
+    color: var(--green-dark); font-size: 17px; font-weight: 700;
     font-family: inherit; cursor: pointer; white-space: nowrap;
   }
   .wx-summary {
@@ -1436,7 +1436,7 @@ window.addEventListener('unhandledrejection', function (e) {
   .rpt-actions button.secondary{flex:1 1 100px;min-width:0;width:auto;margin-top:0;min-height:56px;padding:12px 6px;font-size:17px;white-space:normal;overflow-wrap:anywhere}
   .rpt-zoom-bar{display:flex;align-items:center;gap:6px;margin:10px 0;flex-wrap:nowrap}
   .rpt-zoom-bar .rpt-zoom-label{font-size:16px;font-weight:700;word-break:keep-all}
-  .rpt-zoom-btn{min-width:48px;min-height:52px;padding:6px 8px;flex:0 0 auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:20px;font-weight:700;touch-action:manipulation}
+  .rpt-zoom-btn{min-width:48px;min-height:52px;padding:6px 8px;flex:0 0 auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:17px;font-weight:700;touch-action:manipulation}
   .rpt-zoom-btn:disabled{opacity:.4}
   .rpt-zoom-pct{min-width:60px;flex:0 0 auto;text-align:center;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
   .rpt-zoom-reset{min-height:52px;padding:6px 10px;flex:0 1 auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:16px;word-break:keep-all;touch-action:manipulation}
@@ -1479,7 +1479,7 @@ window.addEventListener('unhandledrejection', function (e) {
   .rpt-chart-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--muted);margin:4px 0}
   .rpt-legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
   .rpt-metric-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-  .rpt-metric-btn{min-height:48px;padding:8px 14px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text);font-size:15px;word-break:keep-all}
+  .rpt-metric-btn{min-height:48px;padding:8px 14px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text);font-size:17px;word-break:keep-all}
   .rpt-metric-btn.active{background:#2f6b3f;color:#fff;border-color:#2f6b3f;font-weight:700}
   .rpt-chart-title{font-size:16px;font-weight:800;margin:14px 0 4px;word-break:keep-all}
   /* v361 系統內列印預覽：全螢幕專用頁，A4 白頁分頁呈現。
@@ -1489,7 +1489,7 @@ window.addEventListener('unhandledrejection', function (e) {
   #rptPvOverlay.hidden{display:none!important}
   .rpt-pv-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap}
   .rpt-pv-title{flex:1 1 120px;min-width:0;font-size:17px;font-weight:800;word-break:keep-all;overflow-wrap:anywhere;color:var(--text)}
-  .rpt-pv-btn{min-width:48px;min-height:52px;padding:6px 10px;flex:0 0 auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:16px;font-weight:700;word-break:keep-all;touch-action:manipulation}
+  .rpt-pv-btn{min-width:48px;min-height:52px;padding:6px 10px;flex:0 0 auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:17px;font-weight:700;word-break:keep-all;touch-action:manipulation}
   .rpt-pv-btn:disabled{opacity:.4}
   .rpt-pv-btn.rpt-pv-print{background:#2f6b3f;border-color:#2f6b3f;color:#fff}
   .rpt-pv-pct{min-width:58px;flex:0 0 auto;text-align:center;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
@@ -3029,8 +3029,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v393';
-const EXPECTED_API_BUILD = '2027-01-02-worker-v100-doc-cors-fix';
+const APP_VERSION = 'v394';
+const EXPECTED_API_BUILD = '2027-01-02-worker-v101-full-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -3541,7 +3541,7 @@ const ZX_I18N_FALLBACK = {
 const t = (key, vars) => {
   let s = (I18N[lang] && I18N[lang][key]) ||
     (I18N['zh-TW'] && I18N['zh-TW'][key]) ||
-    (!I18N_OK ? (ZX_I18N_FALLBACK[key] || '') : key);
+    (!I18N_OK ? (ZX_I18N_FALLBACK[key] || key) : key); // v394 低7：未列鍵回退鍵名不空白（常用鍵已繁中回退）
   if (vars) for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k])); // split/join 避免 $& 等特殊模式被改寫，且換全部
   return s;
 };
@@ -4813,7 +4813,11 @@ function clientIdFingerprint(payload) {
   // 呼叫端槽位，舊鍵留存誤擋同內容新登錄）。
   const copy = {};
   Object.keys(payload || {}).forEach(k => {
-    if (k !== 'clientId' && k !== 'correctionReason' && k !== 'reason' &&
+    // v394 低5：reason/correctionReason 納入指紋與後端
+    // canonicalRequestHash 對齊——改原因重送換新鍵可送出，
+    // 同原因逾時重送同鍵去重（原前端排除、後端不排除，
+    // 改原因被 clientIdConflict 拒且訊息不清）。
+    if (k !== 'clientId' &&
         k !== 'clientVersion' && k !== 'frontendVersion' &&
         k !== 'userActivityAt' && k !== 'userActivity' &&
         k !== 'backgroundRefresh' && k !== 'heartbeat' &&
@@ -5009,11 +5013,12 @@ function zxStatsRowGuard(m, d) {
   });
   if (rows >= ZX_STATS_ROW_GUARD || d.truncated) {
     zxStatsGuardWarned[m] = true;
-    if (d.truncated) {
-      setTimeout(() => showBanner('warn',
-        t('truncatedHint', { n: fmt(rows) }),
-        { persistent: true, owner: 'stats-truncated' }), 0);
-    }
+    // v394 低3：達門檻未截斷也提示一次（原只設 warned 不顯示，
+    // 與註解不符）；截斷用截斷文案、大資料量用 statsLargeHint。
+    setTimeout(() => showBanner('warn',
+      d.truncated ? t('truncatedHint', { n: fmt(rows) })
+        : t('statsLargeHint', { n: fmt(rows) }),
+      { persistent: true, owner: 'stats-truncated' }), 0);
   }
 }
 function fetchModule(m) {
@@ -7918,7 +7923,6 @@ function renderChecksPage() {
     const open = checksGroupOpen[dir] === true;
     // v392 低：顯示更多只留清單底部一顆（原分組內與底部各一顆，
     // 展開後兩顆同文字/計數/動作並列）
-    const moreBtn = '';
     html += '<div class="cr-group cr-group-' + dir + '">' +
       '<div class="cr-group-head"><div class="cr-group-top">' +
       '<span class="cr-group-title">' +
@@ -7938,7 +7942,6 @@ function renderChecksPage() {
         : '<div class="empty-state">' +
           escapeHtml(t(totalInFilter > 0
             ? 'checksGroupNotLoaded' : 'checksNone')) + '</div>') +
-      moreBtn +
       '</div></div>';
   });
   if (hasMore) html += '<button type="button" class="secondary block checks-more" data-checks-more' +
@@ -9390,7 +9393,11 @@ function removeEntryQueueItem(item) {
 // （原 flush 遇 VERSION_MISMATCH 直接 break、只顯示筆數）；
 // 更新後以現行版號重送自癒，佇列內容不刪不改。
 function queueVersionBlockedNotice(hasItems) {
-  if (!hasItems || !versionWriteBlocked()) return false;
+  if (!hasItems || !versionWriteBlocked()) {
+    // v394 低9：版本恢復/佇列清空時清常駐橫幅，不靠重載收斂
+    try { clearBannerOwner('queue-version'); } catch (e) {}
+    return false;
+  }
   showBanner('error', t('queueVersionMismatch'),
     { persistent: true, owner: 'queue-version' });
   return true;
@@ -12569,7 +12576,10 @@ function calcWeeklySettlement(range, list, customer) {
     // 全數週五價（v_weekly_settlement_trial）；原前端取週內
     // 最早價走舊價分拆，畫面試算與封存金額分歧。現行價格
     // 連續紀錄下金額不變。
-    oldPrice = newPrice || (list[0] && list[0].price) || 0;
+    // v394 低6：週內與週前皆無蛋價時與 DB 一致——不以銷售列
+    // 價格試算（DB trial receivable NULL、封存擋下），amount
+    // 回 null 顯示 —，避免畫面試算與封存分歧。
+    oldPrice = newPrice || 0;
   }
   if (!newPrice) newPrice = oldPrice;
   let oldBoxes = totalBoxes, newBoxes = 0;
@@ -12648,7 +12658,8 @@ function calcWeeklySettlement(range, list, customer) {
         sum + (x.brokenBoxes || 0) * saleDeduction(x), 0);
   let deduction = brokenDeductionMissing ? null
     : brokenBoxes > 0 ? brokenDeductTotal / brokenBoxes : topDeduction;
-  let amount = brokenDeductionMissing ? null
+  const priceMissing = !saved && totalBoxes > 0 && !oldPrice && !newPrice;
+  let amount = (brokenDeductionMissing || priceMissing) ? null
     : Math.round(oldBoxes * oldPrice * 20 + newBoxes * newPrice * 20 -
         brokenDeductTotal) - eggDeductTotal;
   if (saved) {
@@ -12689,6 +12700,7 @@ function calcWeeklySettlement(range, list, customer) {
     newBoxes: newBoxes, newPrice: newPrice, brokenDeduction: deduction,
     brokenDeductTotal: brokenDeductTotal,
     brokenDeductionMissing: brokenDeductionMissing,
+    priceMissing: priceMissing,
     eggDeductTotal: eggDeductTotal, eggDeductions: eggDeductions,
     amount: amount, saved: false, status: '', id: '',
     customer: customer || '',
@@ -13723,7 +13735,10 @@ function renderWeeklySettlements(sales) {
             t('boxesUnit') + ' × ' + fmtPrice(st.oldPrice) + ' × 20',
             '$' + fmt(((st.oldBoxes || 0) + (st.newBoxes || 0)) *
               st.oldPrice * 20))) +
-      (st.brokenDeductionMissing
+      (st.priceMissing
+        ? '<div class="de-detail">' +
+            escapeHtml(t('errMissingPrice')) + '</div>'
+        : st.brokenDeductionMissing
         ? '<div class="de-detail">' +
             escapeHtml(t('errBrokenDeductionMissing')) + '</div>'
         : st.brokenBoxes > 0
@@ -13776,9 +13791,10 @@ function renderWeeklySettlements(sales) {
               escapeHtml(st.customer || settleCustomer) +
               '" style="margin-top:10px;color:#dc2626;border-color:#dc2626">' +
               escapeHtml(t('voidSettlement')) + '</button>' : '')
-        : st.brokenDeductionMissing
+        : (st.brokenDeductionMissing || st.priceMissing)
         ? '<button class="primary" disabled style="margin-top:10px">' +
-            escapeHtml(t('errBrokenDeductionMissing')) + '</button>'
+            escapeHtml(t(st.priceMissing ? 'errMissingPrice'
+              : 'errBrokenDeductionMissing')) + '</button>'
         : '<button class="primary" data-settle-week="' + escapeHtml(ws) +
           '" data-settle-customer="' + escapeHtml(settleCustomer) +
           '" data-i18n="settleSave" style="margin-top:10px">' +
@@ -14718,8 +14734,13 @@ function feedActualPaid(month, list, beforeTail) {
     .forEach(p => {
       mainFlag[p.vendor + '|' + p.product] = !!p.isMainProduct;
     });
-  const hasFlagInfo = Object.keys(mainFlag).length > 0 ||
-    (list || []).some(f => typeof f.isMainProduct === 'boolean');
+  // v394 低2：productDetails 截斷時清單不完整，未列產品不得
+  // 一律當非主產品——截斷且無逐筆旗標者退回舊名相容判定。
+  const detailsTruncated = !!(feedStatsData &&
+    feedStatsData.productDetailsTruncated);
+  const hasFlagInfo = !detailsTruncated &&
+    (Object.keys(mainFlag).length > 0 ||
+    (list || []).some(f => typeof f.isMainProduct === 'boolean'));
   const isMain = f => {
     if (typeof f.isMainProduct === 'boolean') return f.isMainProduct;
     const k = f.vendor + '|' + f.product;
@@ -22207,10 +22228,19 @@ function zxIsDirtyField(el) {
   if (/Search|Filter|langSelect|theme|username|password|payrollMonth|hrAttMonth|discountMonth|trendHouse|logSearch|nodirty/.test(ident)) {
     return false;
   }
+  // v394 中1：報表參數（純篩選）、對話框輸入、即時存檔狀態
+  // 下拉（成功即存/取消還原）不算未儲存編輯，避免誤擋 SW
+  // 更新重載與跨日預設日期套用（v392 新迴歸）。
   if (el.closest && el.closest(
-      '#loginView, header, .tabbar, .recent-filter, [data-zx-nodirty]')) {
+      '#loginView, header, .tabbar, .recent-filter, [data-zx-nodirty],' +
+      ' [data-rpt], #zxDialogOverlay, [data-chk-status],' +
+      ' [data-check-status], [data-settle-status]')) {
     return false;
   }
+  if (el.hasAttribute && (el.hasAttribute('data-rpt') ||
+      el.hasAttribute('data-chk-status') ||
+      el.hasAttribute('data-check-status') ||
+      el.hasAttribute('data-settle-status'))) return false;
   return true;
 }
 document.addEventListener('input', e => {
