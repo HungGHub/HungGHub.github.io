@@ -1,9 +1,9 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v380，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v390，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v389';
+const CACHE_NAME = 'zx-farm-v390';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -45,8 +45,18 @@ self.addEventListener('install', event => {
       if (!res || !res.ok) throw new Error('shell fetch failed: ' + url);
       await cache.put(url, res);
     };
-    await Promise.all(CORE_SHELL.map(putFresh));
+    // v390 低：安裝容錯——單一資產失敗不讓 install 全失敗。
+    // 僅 index.html（或 ./）全失敗且無既有快取 shell 時才中止
+    // 安裝（避免裝入無殼新版）；i18n/manifest/圖示失敗由頁面
+    // 版本檢查（重載上限＋擋寫入）與背景更新收斂。OCR 資產
+    // 不在 CORE_SHELL，邏輯不變（獨立快取、首次使用下載）。
+    const results = await Promise.allSettled(CORE_SHELL.map(putFresh));
     await Promise.allSettled(OPTIONAL_SHELL.map(putFresh));
+    const shellOk = results[0].status === 'fulfilled' ||
+      results[1].status === 'fulfilled' ||
+      !!(await cache.match('./index.html', { ignoreSearch: true })) ||
+      !!(await cache.match('./', { ignoreSearch: true }));
+    if (!shellOk) throw new Error('shell fetch failed: index');
     await self.skipWaiting();
   })());
 });
@@ -136,8 +146,13 @@ self.addEventListener('fetch', event => {
       }
       return new Response('', { status: 504, statusText: 'Offline' });
     });
-    if (event.request.mode === 'navigate') {
-      // 導覽 network-first（3 秒逾時回快取）：重開即拿新版，不被舊 shell 卡住
+    // v390 高3：index/i18n 與導覽同為 network-first（3 秒逾時
+    // 回快取），避免新 index 配舊 i18n（或反之）新舊混版；
+    // 圖示/manifest 維持 cache-first。逾時回舊殼時頁面以
+    // 版號檢查＋更新提示收斂，不靜默混版寫入。
+    const isShellFile = /(?:^|\/)(?:index\.html|i18n\.js)$/
+      .test(url.pathname);
+    if (event.request.mode === 'navigate' || isShellFile) {
       return Promise.race([network,
         new Promise(r => setTimeout(() => r(cached), 3000))])
         .then(r => r || network);

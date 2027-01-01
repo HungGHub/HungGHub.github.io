@@ -29,6 +29,33 @@
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://zx-farm-api.h-kuofeng.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wmts.nlsc.gov.tw; connect-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev https://api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self' blob: https://zx-farm-api.h-kuofeng.workers.dev; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
 <script>try{var _th=localStorage.getItem("zx_theme")||"light";var _dark=_th==="dark"||(_th==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=_dark?"dark":"light";document.documentElement.dataset.themePref=_th;}catch(e){}</script>
+<script>
+// v390 高2 啟動錯誤邊界：主 script 任一頂層錯誤不得空白頁。
+// 本段在主程式前註冊；主程式成功啟動後設 window.__zxBooted，
+// 之後一般錯誤只提示不遮畫面。未啟動即錯誤時顯示可見錯誤
+// 訊息＋重新載入按鈕（此時 i18n 可能未載入，故繁中＋英文）。
+window.__zxBooted = false;
+window.__zxBootErrorShown = false;
+window.__zxShowBootError = function () {
+  if (window.__zxBootErrorShown) return;
+  window.__zxBootErrorShown = true;
+  var show = function () {
+    var el = document.getElementById('bootError');
+    if (el) { el.classList.remove('hidden'); el.style.display = 'block'; }
+    var lv = document.getElementById('loginView');
+    if (lv && !window.__zxBooted) lv.classList.remove('hidden');
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', show);
+  } else show();
+};
+window.addEventListener('error', function () {
+  if (!window.__zxBooted) window.__zxShowBootError();
+});
+window.addEventListener('unhandledrejection', function () {
+  if (!window.__zxBooted) window.__zxShowBootError();
+});
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#166534" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1553,6 +1580,28 @@
     #reportPrintArea .rpt-grid2{grid-template-columns:1fr 1fr}
     #reportPrintArea .de-detail,#reportPrintArea .sub{font-size:10pt;color:#444}
   }
+
+  /* v390 低：觸控目標補齊 48px（原 44/46px 者） */
+  #langSelect, .seg select, #themeBtn, .collapse-toggle,
+  .check-card-del, .doc-pending button, .doc-full button,
+  .reminder-banner button.ghost-btn, .doc-ocr details summary {
+    min-height: 48px;
+  }
+  button { min-height: 48px; }
+  .rpt-zoom-btn, .rpt-pv-btn { min-height: 48px; min-width: 48px; }
+  /* v390 低：320px 主導覽六語橫捲（不擠壓/不碎行） */
+  @media (max-width: 360px) {
+    #tabbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch; justify-content: flex-start; }
+    #tabbar::-webkit-scrollbar { display: none; }
+    #tabbar button { flex: 0 0 auto; min-width: 56px; }
+    #reportTabbar, #entryTabbar, #statTabbar, #settingsTabbar,
+    #financeTabbar { overflow-x: auto; overflow-y: hidden;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    #reportTabbar button, #entryTabbar button, #statTabbar button,
+    #settingsTabbar button, #financeTabbar button {
+      flex: 0 0 auto; min-width: 64px; }
+  }
 </style>
 </head>
 <body>
@@ -1631,7 +1680,12 @@
     <div class="empty-state" data-i18n="noPermAutoRefresh">權限開通後會自動進入，不需重新登入</div>
   </section>
 
-  <section id="loginView" class="card hidden">
+  <div id="bootError" class="card hidden" role="alert" style="display:none;border:2px solid #b91c1c">
+      <h2 data-i18n="appErrorTitle">系統載入發生錯誤</h2>
+      <div style="font-size:17px;line-height:1.6;margin-bottom:12px" data-i18n="appErrorHint">請按下方按鈕重新載入；若仍無法使用，請稍後再試</div>
+      <button type="button" class="primary" style="min-height:56px" onclick="location.reload()" data-i18n="appErrorReload">重新載入</button>
+    </div>
+    <section id="loginView" class="card hidden">
     <h2 id="loginTitle" data-i18n="login">登入</h2>
     <div id="loginForm">
       <label class="field">
@@ -2929,13 +2983,81 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v389';
-const EXPECTED_API_BUILD = '2027-01-01-worker-v96-full-fix';
+const APP_VERSION = 'v390';
+const EXPECTED_API_BUILD = '2027-01-01-worker-v97-full-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
 // 載入失敗時退回空表，t() 以鍵名顯示不空白崩潰
 const I18N = window.I18N || { 'zh-TW': {} };
+// v390 高1/高3/中13：台北日期口徑（與伺服器一致，不用裝置本地
+// 日期）；Intl 不可用時退回 UTC+8 固定偏移（台灣無夏令時間）
+function taipeiParts(date) {
+  const d = date || new Date();
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit',
+      day: '2-digit', hour: '2-digit', minute: '2-digit',
+      hour12: false }).formatToParts(d);
+    const o = {};
+    parts.forEach(x => { o[x.type] = x.value; });
+    if (o.year && o.month && o.day) {
+      return { y: o.year, m: o.month, d: o.day,
+        hh: o.hour === '24' ? '00' : (o.hour || '00'),
+        mm: o.minute || '00' };
+    }
+  } catch (e) {}
+  const t8 = new Date(d.getTime() + 8 * 3600 * 1000);
+  const pad = n => String(n).padStart(2, '0');
+  return { y: String(t8.getUTCFullYear()), m: pad(t8.getUTCMonth() + 1),
+    d: pad(t8.getUTCDate()), hh: pad(t8.getUTCHours()),
+    mm: pad(t8.getUTCMinutes()) };
+}
+function taipeiTodayStr() {
+  const p = taipeiParts();
+  return p.y + '/' + p.m + '/' + p.d;
+}
+function taipeiNowStr() {
+  const p = taipeiParts();
+  return p.y + '/' + p.m + '/' + p.d + ' ' + p.hh + ':' + p.mm;
+}
+// v390 中3/中13：任意時間值安全轉台北時間顯示；無效日期回傳
+// fallback（預設 —），絕不拋錯中斷渲染。無時區的
+// YYYY/MM/DD HH:mm 視為台北牆上時間原樣顯示，不二次位移。
+function fmtTaipeiSafe(v, fallback) {
+  const fb = fallback === undefined ? '—' : fallback;
+  if (v === null || v === undefined || v === '') return fb;
+  if (typeof v === 'string') {
+    const m = v.trim().match(
+      /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?$/);
+    if (m) {
+      const mo = Number(m[2]), da = Number(m[3]);
+      const hh = m[4] == null ? 0 : Number(m[4]);
+      const mm = m[5] == null ? 0 : Number(m[5]);
+      const chk = new Date(Date.UTC(Number(m[1]), mo - 1, da));
+      if (chk.getUTCFullYear() !== Number(m[1]) ||
+          chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== da ||
+          hh > 23 || mm > 59) return fb;
+      const pad = n => String(n).padStart(2, '0');
+      return m[1] + '/' + pad(mo) + '/' + pad(da) +
+        (m[4] == null ? '' : ' ' + pad(hh) + ':' + pad(mm));
+    }
+  }
+  const d = v instanceof Date ? v : new Date(v);
+  if (isNaN(d.getTime())) return fb;
+  const p = taipeiParts(d);
+  return p.y + '/' + p.m + '/' + p.d + ' ' + p.hh + ':' + p.mm;
+}
+// v390 高3：版本不一致（i18n 或 API build）擋寫入，不只頁尾小字
+let i18nVersionMismatch = false;
+let apiVersionMismatch = false;
+function versionWriteBlocked() {
+  return i18nVersionMismatch || apiVersionMismatch;
+}
+// v390 高1：未儲存編輯追蹤（跨日不默默覆寫）
+let zxFormDirty = false;
+let zxLastTaipeiDate = taipeiTodayStr();
+let zxPendingDayRollover = '';
 
 // localStorage 安全存取：配額滿/私密模式/不可寫時不拋例外中斷登入、
 // 切語言、切登錄子頁、權限刷新等流程；寫入失敗回傳 false，
@@ -3086,9 +3208,19 @@ let checksSearchTimer = null;
 let checksAutoRetried = false; // v373 中8
 let checksRetryTimer = null;
 let checksPendingReload = false;
+let checksStaleFilter = false; // v390 低：篩選變更後舊筆數不顯示
 let transferBusy = false;
 
 const $ = id => document.getElementById(id);
+// v390 高2：按鈕/元素綁定防呆——元素不存在只跳過該綁定，
+// 不中斷整體初始化（單點全滅防線）
+function safeOn(elOrId, ev, fn, opts) {
+  try {
+    const el = typeof elOrId === 'string'
+      ? document.getElementById(elOrId) : elOrId;
+    if (el && el.addEventListener) el.addEventListener(ev, fn, opts);
+  } catch (e) {}
+}
 const escapeHtml = s => String(s === null || s === undefined ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -3811,6 +3943,30 @@ let appUpdatePending = false;
 let bannerOwner = '';
 let bannerQueue = [];
 let bannerSeq = 0;
+let bannerMessage = '';
+// v390 中12：提示佇列化（原只留一槽，錯誤/警告會被一般提示
+// 擠掉）。依優先級排隊、去重；上限時先丟最低優先的 ok，
+// error/warn 不被 ok 擠掉。
+function enqueueBanner(item) {
+  const dup = bannerQueue.some(q => q.kind === item.kind &&
+    q.message === item.message &&
+    (q.opts && q.opts.owner) === (item.opts && item.opts.owner));
+  if (dup) return;
+  item._seq = ++bannerSeq;
+  bannerQueue.push(item);
+  bannerQueue.sort((a, b) =>
+    bannerPriority(b.kind, b.opts) - bannerPriority(a.kind, a.opts) ||
+    a._seq - b._seq);
+  while (bannerQueue.length > 8) {
+    let idx = -1;
+    for (let i = bannerQueue.length - 1; i >= 0; i--) {
+      if (bannerQueue[i].kind !== 'error' &&
+          bannerQueue[i].kind !== 'warn') { idx = i; break; }
+    }
+    if (idx < 0) break; // 全為錯誤/警告時保留，不丟
+    bannerQueue.splice(idx, 1);
+  }
+}
 function bannerPriority(kind, opts) {
   // v377 中3：錯誤最高優先。常駐新版提示/常駐警告不得蓋掉
   // 儲存失敗等錯誤（舊版更新提示優先級高於錯誤，錯誤排隊
@@ -3837,7 +3993,7 @@ function showBanner(kind, message, opts) {
     }
     if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
     b.style.display = 'none';
-    bannerKind = ''; bannerOwner = '';
+    bannerKind = ''; bannerOwner = ''; bannerMessage = '';
     bannerLoadError = false; bannerIsUpdate = false;
     if (bannerQueue.length) {
       const next = bannerQueue.shift();
@@ -3856,17 +4012,23 @@ function showBanner(kind, message, opts) {
     return; // 進度不蓋掉錯誤/結果提示
   }
   if (showing && bannerOwner !== 'progress' && prio < curPrio) {
-    // v377 中3：低優先提示排隊（只留最新一則），常駐提示
-    // （新版/容量警告等）同樣不覆蓋目前較高優先提示
-    bannerQueue = [{ kind: kind, message: message, opts: opts }];
+    // v390 中12：低優先提示進佇列（多則保留、錯誤不被擠掉）
+    enqueueBanner({ kind: kind, message: message, opts: opts });
     return;
   }
   if (showing && bannerOwner !== 'progress' &&
       prio === curPrio && kind !== 'error' &&
       bannerOwner && opts.owner && bannerOwner !== opts.owner &&
       !opts.persistent) {
-    bannerQueue = [{ kind: kind, message: message, opts: opts }];
+    enqueueBanner({ kind: kind, message: message, opts: opts });
     return;
+  }
+  // v390 中12：高優先（error）取代顯示中提示時，原提示回佇列
+  // 之後再顯示，不遺失（progress/更新提示除外）
+  if (showing && bannerOwner !== 'progress' && !bannerIsUpdate &&
+      bannerMessage && prio > curPrio) {
+    enqueueBanner({ kind: bannerKind === 'progress' ? 'ok' : bannerKind,
+      message: bannerMessage, opts: { owner: bannerOwner } });
   }
   b.className = 'banner' + (kind ? ' ' + kind : '');
   b.textContent = message || '';
@@ -3881,6 +4043,7 @@ function showBanner(kind, message, opts) {
   b.setAttribute('aria-live',
     (!isProgress && (kind === 'error' || kind === 'warn'))
       ? 'assertive' : 'polite');
+  bannerMessage = message || '';
   bannerKind = opts.owner === 'progress' ? 'progress' : kind;
   bannerOwner = opts.owner || ('banner' + (++bannerSeq));
   bannerLoadError = !!(kind === 'error' && opts.loadError);
@@ -4222,6 +4385,16 @@ async function api(action, payload, opts) {
     err.code = 'READ_ONLY';
     throw err;
   }
+  // v390 高3：版本不一致擋寫入（改密碼除外，避免鎖死帳號），
+  // 明確提示更新，不靜默混版寫入
+  if (versionWriteBlocked() && WRITE_ACTIONS.has(action) &&
+      action !== 'changePassword') {
+    showBanner('error', t('versionMismatchWriteBlocked'),
+      { persistent: true, owner: 'version' });
+    const verr = new Error('VERSION_MISMATCH');
+    verr.code = 'VERSION_MISMATCH';
+    throw verr;
+  }
   payload = payload || {};
   // B-M3：所有寫入 action 統一帶 clientId 冪等鍵（逾時重送去重）；
   // submitReport 自帶 clientId（佇列確認重送），一併列入不重複產生
@@ -4307,7 +4480,21 @@ async function api(action, payload, opts) {
     if (data.data && data.data.build &&
         data.data.build !== apiBuildSeen) {
       apiBuildSeen = String(data.data.build);
+      apiVersionMismatch = apiBuildSeen !== EXPECTED_API_BUILD;
       renderAppVersion();
+      if (apiVersionMismatch) {
+        showBanner('error', t('versionMismatchWriteBlocked'),
+          { persistent: true, owner: 'version' });
+      } else if (bannerOwner === 'version') {
+        showBanner('', '', { owner: 'version' });
+      }
+    }
+    if (WRITE_ACTIONS.has(action)) {
+      zxFormDirty = false;
+      if (zxPendingDayRollover &&
+          typeof applyPendingDayRollover === 'function') {
+        setTimeout(applyPendingDayRollover, 0);
+      }
     }
     if (data.data && data.data.capacityWarning &&
         data.data.capacityWarning.length) {
@@ -7358,6 +7545,21 @@ function bindChecksRetry() {
     loadChecksPage(true);
   });
 }
+// v390 中7：支票以 id 去重（無 id 以來源+號碼+到期+金額），
+// 分頁 offset 位移造成重複時不重複顯示、不漏計筆數
+function dedupeChecks(list) {
+  const seen = new Set();
+  return (list || []).filter(c => {
+    if (!c || typeof c !== 'object') return false;
+    const key = c.id != null && c.id !== ''
+      ? 'id:' + c.id
+      : [c.source || '', c.number || '', c.dueDate || '',
+         c.amount == null ? '' : c.amount].join('|');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 function renderChecksPage() {
   const summaryEl = $('checksSummary');
   const listEl = $('checksList');
@@ -7436,7 +7638,9 @@ function renderChecksPage() {
   // v385：摘要只顯示待兌現/7 天內/逾期（收款與支付皆然，
   // 飼料已併入支付摘要、不另列累計張數/總額）；v386 摘要
   // 仍為後端全量聚合，不套範圍/篩選/分頁
-  const loadedCount = Array.isArray(d.checks) ? d.checks.length : 0;
+  // v390 中7：以 id 去重後計數（分頁位移重複不重複顯示）
+  const dedupedChecks = dedupeChecks(Array.isArray(d.checks) ? d.checks : []);
+  const loadedCount = dedupedChecks.length;
   const totalCount = d.page && d.page.total != null
     ? d.page.total : (d.filteredCount != null
       ? d.filteredCount : loadedCount);
@@ -7444,8 +7648,9 @@ function renderChecksPage() {
   let sum = row(t('checksSummaryScope')) +
     groupSummary('checkReminderReceiveGroup', recv, 'receive') +
     groupSummary('checkReminderPayGroup', pay, 'pay') +
-    row(t('checksLoadedCount',
-      { shown: fmt(loadedCount), total: fmt(totalCount) }));
+    row(checksStaleFilter ? t('checksLoading')
+      : t('checksLoadedCount',
+        { shown: fmt(loadedCount), total: fmt(totalCount) }));
   if (checksLoading && !checksLoadingMore) {
     sum += row(t('checksLoading'));
   }
@@ -7455,7 +7660,7 @@ function renderChecksPage() {
   bindChecksRetry();
   // v385 防禦排序：不信任回傳順序（舊快取/舊後端），一律
   // 到期日新到舊、同日來源/號碼穩定次序；複製後排序不動原資料
-  const all = (Array.isArray(d.checks) ? d.checks.slice() : [])
+  const all = dedupedChecks.slice()
     .sort((a, b) => {
       const da = String(a.dueDate || ''), db = String(b.dueDate || '');
       if (da !== db) return da > db ? -1 : 1;
@@ -7494,7 +7699,8 @@ function renderChecksPage() {
       (open ? '▾ ' + t('wxCollapse') : '▸ ' + t('wxExpand')) +
       '</button></div>' +
       '<span class="cr-group-meta">' +
-      escapeHtml(t('checkReminderCount', { n: fmt(totalInFilter) })) +
+      escapeHtml(checksStaleFilter ? t('checksLoading')
+        : t('checkReminderCount', { n: fmt(totalInFilter) })) +
       '</span></div>' +
       '<div class="cr-group-body' + (open ? '' : ' hidden') +
       '" id="' + bodyId + '">' +
@@ -7535,12 +7741,18 @@ async function loadChecksPage(manual, append, preserveCount) {
       ? checksData.checks.length : 0;
     let merged = append && checksData &&
         Array.isArray(checksData.checks)
-      ? checksData.checks.slice() : null;
+      ? dedupeChecks(checksData.checks) : null;
+    // v390 中7：後端若提供 cursor 則用 cursor 續抓（位移不重複/
+    // 不漏）；未提供才用 offset，前端一律以 id 去重
+    let cursor = append && checksData && checksData.page &&
+      checksData.page.nextCursor != null
+      ? checksData.page.nextCursor : null;
     let d = null;
+    let batches = 0;
     // v386：每批 30 筆後端分頁；append 只抓下一批，
     // preserveCount（寫入後刷新）逐批補回已載入筆數
     do {
-      d = await api('getChecks', {
+      const req = {
         direction: filterSnap.direction,
         status: filterSnap.status,
         search: filterSnap.search,
@@ -7548,15 +7760,27 @@ async function loadChecksPage(manual, append, preserveCount) {
         year: filterSnap.year ? Number(filterSnap.year) : null,
         month: filterSnap.month
           ? Number(filterSnap.month) : null,
-        limit: 30, offset: offset });
+        limit: 30, offset: offset };
+      if (cursor != null) req.cursor = cursor;
+      d = await api('getChecks', req);
       if (gen !== checksGen || !checksAllowed()) return;
       const pageChecks = Array.isArray(d.checks) ? d.checks : [];
-      merged = merged ? merged.concat(pageChecks) : pageChecks;
+      const before = merged ? merged.length : 0;
+      merged = dedupeChecks(merged ? merged.concat(pageChecks)
+        : pageChecks);
       offset += pageChecks.length;
+      cursor = d.page && d.page.nextCursor != null
+        ? d.page.nextCursor : null;
+      batches++;
+      // append 整批皆重複（位移）且尚有下一批：自動續抓一批，
+      // 上限 10 批防迴圈，避免使用者按顯示更多卻無新筆
+      if (append && !preserveCount && d.page && d.page.hasMore &&
+          merged.length === before && batches < 10) continue;
     } while (preserveCount && d.page && d.page.hasMore &&
-      merged.length < target);
+      merged.length < target && batches < 100);
     d.checks = merged;
     checksData = d;
+    checksStaleFilter = false;
     checksFailed = false;
     checksAutoRetried = false;
     clearLoadErrorBanner();
@@ -8733,11 +8957,28 @@ function queueExpiredCount(q) {
     return isFinite(t) && now - t > QUEUE_MAX_AGE_MS;
   }).length;
 }
+// v390 中10：佇列解析失敗保留備份並警告，不靜默清空/覆寫原值
+const zxQueueCorruptWarned = {};
+function backupCorruptQueue(key, raw) {
+  try {
+    const bk = apiKey(key + '_corrupt');
+    if (!lsGet(bk)) lsSet(bk, String(raw).slice(0, 200000));
+  } catch (e) {}
+  if (!zxQueueCorruptWarned[key]) {
+    zxQueueCorruptWarned[key] = true;
+    setTimeout(() => showBanner('error', t('queueCorruptWarning'),
+      { persistent: true, owner: 'queue-corrupt' }), 0);
+  }
+}
 function loadQueue() {
   // 過期項目不靜默刪除：保留並在待送出提示警告，由使用者決定刪除
+  const rawQueue = lsGet(apiKey('zx_queue'));
   try {
-    const q = JSON.parse(lsGet(apiKey('zx_queue')) || '[]');
-    if (!Array.isArray(q)) return [];
+    const q = JSON.parse(rawQueue || '[]');
+    if (!Array.isArray(q)) {
+      if (rawQueue) backupCorruptQueue('zx_queue', rawQueue);
+      return [];
+    }
     // 舊佇列項目補唯一 id 並立即存回，之後刪除/更新可精確比對單筆
     let changed = false;
     q.forEach(item => {
@@ -8747,7 +8988,10 @@ function loadQueue() {
       lsSet(apiKey('zx_queue'), JSON.stringify(q)); // 失敗時 id 不穩定，flush 的 patch 會擋下送出
     }
     return q;
-  } catch (e) { return []; }
+  } catch (e) {
+    if (rawQueue) backupCorruptQueue('zx_queue', rawQueue);
+    return [];
+  }
 }
 function newClientId() {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -8807,10 +9051,18 @@ function saveQueue(q) {
 // 他人項目不顯示、不可刪（共用手機）
 // 登錄離線佇列（與填報佇列分開儲存，皆分後端+綁帳號）
 function loadEntryQueue() {
+  const raw = lsGet(apiKey('zx_entry_queue'));
   try {
-    const q = JSON.parse(lsGet(apiKey('zx_entry_queue')) || '[]');
-    return Array.isArray(q) ? q : [];
-  } catch (e) { return []; }
+    const q = JSON.parse(raw || '[]');
+    if (!Array.isArray(q)) {
+      if (raw) backupCorruptQueue('zx_entry_queue', raw);
+      return [];
+    }
+    return q;
+  } catch (e) {
+    if (raw) backupCorruptQueue('zx_entry_queue', raw);
+    return [];
+  }
 }
 function saveEntryQueue(q) {
   if (!lsSet(apiKey('zx_entry_queue'), JSON.stringify(q))) {
@@ -8940,14 +9192,20 @@ async function flushEntryQueue() {
 }
 function queueVisibleItems(q) {
   if (!token || !currentUsername) return [];
-  return q.filter(item =>
-    !item.username || item.username === currentUsername);
+  // v390 低：舊版未綁帳號佇列不對任何帳號顯示內容/不自動送出，
+  // 須經佇列管理明確綁定目前帳號後才可見（共用手機防跨帳號）
+  return q.filter(item => item.username === currentUsername);
+}
+function legacyQueueCount() {
+  if (!token || !currentUsername) return 0;
+  return loadQueue().filter(item => item && !item.username).length +
+    loadEntryQueue().filter(item => item && !item.username).length;
 }
 function updatePendingInfo() {
   const q = queueVisibleItems(loadQueue());
   const eq = entryQueueVisibleItems();
   const all = q.concat(eq);
-  const legacy = q.filter(item => !item.username).length;
+  const legacy = 0; // v390 低：未綁帳號舊佇列不計入任何帳號待送出
   const expired = queueExpiredCount(all);
   const failed = all.filter(item => item.failedPermanent &&
     item.failCode !== 'FORBIDDEN').length;
@@ -8963,7 +9221,10 @@ function updatePendingInfo() {
   const btn = $('pendingManageBtn');
   if (btn) {
     btn.textContent = t('queueManage') + (failed > 0 ? '（' + failed + '）' : '');
-    btn.classList.toggle('hidden', all.length === 0);
+    // 未綁帳號舊佇列存在時仍顯示管理入口（不顯示筆數/內容，
+    // 點入後經確認才綁定目前帳號）
+    btn.classList.toggle('hidden',
+      all.length === 0 && legacyQueueCount() === 0);
   }
 }
 function queueItemKey(item) {
@@ -8995,6 +9256,26 @@ async function manageQueue() {
   // 不逐筆重複詢問/彈錯，項目原樣保留待儲存恢復後再處理。
   let retry = false;
   let storageFailed = false;
+  // v390 低：未綁帳號舊佇列先經確認綁定目前帳號才顯示/處理
+  const legacyN = legacyQueueCount();
+  if (legacyN > 0) {
+    if (await zxConfirm(t('queueLegacyClaim', { n: legacyN }),
+        { danger: true })) {
+      const q0 = loadQueue();
+      q0.forEach(item => {
+        if (item && !item.username) item.username = currentUsername;
+      });
+      if (!saveQueue(q0)) storageFailed = true;
+      if (!storageFailed) {
+        const eq0 = loadEntryQueue();
+        eq0.forEach(item => {
+          if (item && !item.username) item.username = currentUsername;
+        });
+        if (!saveEntryQueue(eq0)) storageFailed = true;
+      }
+      updatePendingInfo();
+    }
+  }
   for (const item of queueVisibleItems(loadQueue())) {
     const part = item.payload && item.payload.part === 'loss'
       ? t('tabLoss') : t('tabStats');
@@ -9628,6 +9909,8 @@ function updateSubtitle() {
   $('pageSubtitle').textContent = text;
 }
 let lastPermRefreshAt = 0;
+let lastUserActivityAt = 0;
+['pointerdown','keydown','input','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{lastUserActivityAt=Date.now();},{passive:true,capture:true}));
 let permRefreshInFlight = false;
 // 切頁/定時背景刷新權限（getPermissions，30 秒節流＋防重入）：任何有效
 // session（含無任何權限）都可查，後端回讀帳號表刷新 session 快照，
@@ -9647,7 +9930,7 @@ async function refreshPermissions(force) {
   const hadEgg = can('report', 'reportEgg');
   const hadLoss = can('report', 'reportLoss');
   try {
-    const data = await api('getPermissions', {});
+    const data = await api('getPermissions', { userActivity: Date.now()-lastUserActivityAt < 6*60*1000 });
     if (data.username && data.username !== currentUsername) {
       currentUsername = data.username;
       lsSet(apiKey('zx_username'), currentUsername);
@@ -12826,11 +13109,11 @@ function renderEggDeposit() {
       t('checksUnit') + '，$' + fmt(amts.reduce((a, v) => a + v, 0));
   };
   updateDepositCheckTotal();
-  $('depositChecks').addEventListener('input', updateDepositCheckTotal);
+  safeOn('depositChecks', 'input', updateDepositCheckTotal);
   $('depositAddCheck').onclick = () => {
     addCheckRow(); updateDepositCheckTotal();
   };
-  $('depositChecks').addEventListener('click', e => {
+  safeOn('depositChecks', 'click', e => {
     const btn = e.target.closest('.dc-del');
     if (!btn) return;
     const rows = document.querySelectorAll('.deposit-check-row');
@@ -15199,6 +15482,7 @@ let discountLockedPrice = '';
 let discountHintState = null;
 let editingAccount = null;
 let codeLists = null;
+let codeListsTruncated = false;
 let currentCodeKey = 'breed';
 
 const PERM_GROUPS = [
@@ -15334,11 +15618,10 @@ function actLabel(action) {
   return label === key ? t('actUnknown') : label;
 }
 function fmtLogTime(s) {
-  const d = new Date(s);
-  if (isNaN(d)) return s;
-  const p = n => String(n).padStart(2, '0');
-  return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) +
-    ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  // v390 中13：稽核時間以台北時間顯示（不用裝置本地時間）；
+  // 無時區字串視為台北牆上時間、異常值原樣顯示不中斷
+  if (s === null || s === undefined || s === '') return '';
+  return fmtTaipeiSafe(s, String(s));
 }
 // 操作紀錄工作表名六語對照（重用既有 i18n key；未知工作表顯示原文）
 const SHEET_NAME_KEYS = {
@@ -15874,7 +16157,7 @@ function renderAccounts() {
       : a.role === 'viewer' ? 'roleViewer' : 'roleOperator')) + '</span></div>' +
     '<div class="account-username">' + escapeHtml(t('username')) + ' ' +
     escapeHtml(a.username) + '</div>' +
-    (a.createdAt ? '<div class="account-username">' + escapeHtml(t('accountAppliedAt')) + '：' + escapeHtml(a.createdAt) + '</div>' : '') +
+    (a.createdAt ? '<div class="account-username">' + escapeHtml(t('accountAppliedAt')) + '：' + escapeHtml(fmtTaipeiSafe(a.createdAt, String(a.createdAt))) + '</div>' : '') +
     '<div class="account-username">' + escapeHtml(t('accountPermSummary', { n: Object.values(a.permissions || {}).filter(Boolean).length })) + '</div>' +
     (a.lastSeenAt
       ? '<div class="account-username">' + escapeHtml(t('lastActivity')) + '：' +
@@ -15890,7 +16173,7 @@ function renderAccounts() {
     $('accountList').insertAdjacentHTML('beforeend',
       '<button type="button" class="secondary block" id="accountMoreBtn">' +
       escapeHtml(t('showMore')) + '（' + sorted.length + ' / ' + filtered.length + '）</button>');
-    $('accountMoreBtn').addEventListener('click', () => { accountShowCount += 30; renderAccounts(); });
+    safeOn('accountMoreBtn', 'click', () => { accountShowCount += 30; renderAccounts(); });
   }
   const searchEl = $('accountSearchInput');
   if (searchEl) searchEl.addEventListener('input', () => {
@@ -16218,6 +16501,7 @@ async function loadCodeLists(force) {
     const data = await fetchContextOnce('codeLists', 'getCodeLists');
     if (userRole !== 'admin') { codeLists = null; renderCodeItems(); return; }
     codeLists = data && data.lists && typeof data.lists === 'object' ? data.lists : {};
+    codeListsTruncated = !!(data && (data.listsTruncated || data.truncated));
     markSettingsCache('codeLists');
     Object.keys(CODE_LIST_LABELS).forEach(k => {
       if (!Array.isArray(codeLists[k])) codeLists[k] = [];
@@ -16252,7 +16536,7 @@ function renderCodeItems() {
     { name: t(CODE_LIST_LABELS[currentCodeKey]) });
   $('codeDirty').classList.toggle('hidden', !codeDirtyKeys[currentCodeKey]);
   // 輸入框顯示儲存的原始名稱（繁體中文），不用 dispVal 翻譯，避免存回譯名
-  $('codeItems').innerHTML = items.map((v, i) => {
+  $('codeItems').innerHTML = (codeListsTruncated ? '<div class="de-detail">' + escapeHtml(t('truncatedHint', { n: items.length })) + '</div>' : '') + items.map((v, i) => {
     const origin = (codeItemOrigins[currentCodeKey] || [])[i];
     const prot = CODE_PROTECTED_VALUES.has(origin || v);
     return '<div class="house-card" style="padding:10px 14px;border-left:4px solid var(--green)">' +
@@ -16422,8 +16706,12 @@ async function loadDiscount(force, retried) {
   if (userRole !== 'admin') return;
   const monthInput = $('discountMonth');
   if (!monthInput.value) {
-    const now = new Date();
-    monthInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    // v390 中5：折讓月份改伺服器日期口徑（台北時間，與全站
+    // serverDate 一致），不用裝置本地月份（跨月/時區差不誤判）
+    const srv = (statusData && statusData.serverDate) ||
+      (statsData && statsData.serverDate) ||
+      (hrData && hrData.serverDate) || taipeiTodayStr();
+    monthInput.value = safeDateStr(srv).slice(0, 7).replace('/', '-');
   }
   const month = monthInput.value.replace('-', '/');
   // 廠商未選時先帶上次廠商（或已載入代碼表的第一廠商），
@@ -16565,9 +16853,14 @@ function fmtBytes(n) {
   return n + ' B';
 }
 function fmtTaipei(d) {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  // v390 中3：異常日期字串防呆，不拋錯中斷用量渲染
+  const dt = d instanceof Date ? d : new Date(d);
+  if (isNaN(dt.getTime())) return t('usageUnavailable');
+  return fmtTaipeiSafe(dt, t('usageUnavailable'));
+}
+function usageNum(v) {
+  const n = Number(v);
+  return v == null || v === '' || !isFinite(n) ? null : n;
 }
 function nextWorkersDailyReset() {
   const d = new Date(); d.setUTCHours(24, 0, 0, 0); return fmtTaipei(d);
@@ -16600,7 +16893,8 @@ function renderUsage(u) {
   const pWorkers = pctNum(u.workersRequestsToday, u.workersDailyLimit);
   const pDoc = pctNum(u.docStorageBytes || 0, docLim);
   const updated = u.updatedAt ?
-    String(u.updatedAt).slice(0, 16).replace('T', ' ') : t('usageUnavailable');
+    fmtTaipeiSafe(u.updatedAt, t('usageUnavailable'))
+    : t('usageUnavailable');
   // v377 低12：明示即時查詢或快照（多久前），不讓舊時間戳
   // 被誤認即時；資料庫大小/物件列舉為本次即時查詢
   const freshLine = u.live
@@ -16618,8 +16912,8 @@ function renderUsage(u) {
     (u.bucketListedAt
       ? '<div class="usage-updated"><span>' +
         escapeHtml(t('usageBucketListedAt', {
-          time: String(u.bucketListedAt).slice(0, 16)
-            .replace('T', ' ') })) + '</span></div>'
+          time: fmtTaipeiSafe(u.bucketListedAt,
+            t('usageUnavailable')) })) + '</span></div>'
       : '') +
     group(t('usageGroupDb'), [
       metric(t('usageStorage'), fmtBytes(u.storageBytes),
@@ -16641,12 +16935,19 @@ function renderUsage(u) {
         null, 'date')
     ]) +
     group(t('usageGroupApi'), [
-      metric(t('usageWorkersToday'), u.workersRequestsToday == null ?
-        t('usageUnavailable') : u.workersRequestsToday.toLocaleString(),
-        u.workersRequestsToday == null ? '' :
-          limSub('/ ' + u.workersDailyLimit.toLocaleString(), pWorkers), pWorkers),
-      metric(t('usageWorkersMonth'), u.workersRequestsMonth == null ?
-        t('usageUnavailable') : u.workersRequestsMonth.toLocaleString(), '', null),
+      metric(t('usageWorkersToday'),
+        usageNum(u.workersRequestsToday) == null ?
+        t('usageUnavailable')
+        : usageNum(u.workersRequestsToday).toLocaleString(),
+        usageNum(u.workersRequestsToday) == null ? '' :
+          limSub('/ ' + (usageNum(u.workersDailyLimit) == null
+            ? t('usageUnavailable')
+            : usageNum(u.workersDailyLimit).toLocaleString()),
+            pWorkers), pWorkers),
+      metric(t('usageWorkersMonth'),
+        usageNum(u.workersRequestsMonth) == null ?
+        t('usageUnavailable')
+        : usageNum(u.workersRequestsMonth).toLocaleString(), '', null),
       metric(t('usageResetWorkersDaily'), nextWorkersDailyReset(), '', null, 'date'),
       metric(t('usageResetWorkersMonth'), nextWorkersMonthReset(), '', null, 'date')
     ]) +
@@ -16680,21 +16981,35 @@ function renderUsage(u) {
       metric(t('usageOcrLocal'), t('usageOcrFree'), '', null),
       metric(t('usageCleanupLast'),
         u.scheduledCleanupLast && u.scheduledCleanupLast.at
-          ? String(u.scheduledCleanupLast.at).slice(0, 16)
-              .replace('T', ' ')
+          ? fmtTaipeiSafe(u.scheduledCleanupLast.at,
+              t('usageUnavailable'))
           : t('usageCleanupNone'), '', null, 'date')
     ]) +
-    (u.periodEnd && Date.parse(u.periodEnd) <= Date.now()
+    (u.periodEnd && isFinite(Date.parse(u.periodEnd)) &&
+        Date.parse(u.periodEnd) <= Date.now()
       ? '<div class="usage-updated"><span class="usage-stale">! ' +
-        escapeHtml(t('usageResetPending')) + '</span></div>' : '') +
+        escapeHtml(t('usageResetPending')) + '</span></div>' +
+        '<div class="usage-updated"><span class="usage-stale">! ' +
+        escapeHtml(t('usageSnapshotOldPeriod')) + '</span></div>'
+      : '') +
     '<div class="usage-updated"><span>' +
     escapeHtml(t('usageBucketScopeNote')) + '</span></div>';
 }
+let usageAutoRefreshedFor = '';
 async function loadUsage() {
   if (userRole !== 'admin') return;
   try {
     usageCacheData = await api('getUsage', {});
     renderUsage(usageCacheData);
+    // v390 低：快照跨帳期自動偵測並自動更新一次（同帳期不重複）
+    const u = usageCacheData;
+    const periodEndMs = u && u.periodEnd ? Date.parse(u.periodEnd) : NaN;
+    if (u && !u.live && isFinite(periodEndMs) &&
+        periodEndMs <= Date.now() &&
+        usageAutoRefreshedFor !== String(u.periodEnd)) {
+      usageAutoRefreshedFor = String(u.periodEnd);
+      refreshUsage();
+    }
   } catch (err) { renderUsage(usageCacheData); }
 }
 let usageRefreshing = false;
@@ -16975,18 +17290,29 @@ function reminderTaipeiNow() {
 // 與後端 reminderSlotsForDay 同口徑（多組時間各自起算）
 function reminderSlots(config) {
   const slots = [];
+  // v390 中4：間隔 0/負數/非數字夾值 1–720，次數/持續夾值，
+  // 迴圈加硬上限，異常設定不無限迴圈卡死前景
+  const clampNum = (v, lo, hi, dflt) => {
+    const n = Number(v);
+    return isFinite(n) ? Math.min(hi, Math.max(lo, Math.floor(n))) : dflt;
+  };
+  const interval = clampNum(config && config.intervalMinutes, 1, 720, 60);
+  const duration = clampNum(config && config.durationMinutes, 0, 1440, 0);
+  const count = clampNum(config && config.count, 1, 100, 1);
   (config.times || []).forEach(time => {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time || ''))) return;
     const start = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
     let n;
-    if (config.mode === 'count') n = config.count;
+    if (config.mode === 'count') n = count;
     else if (config.mode === 'duration') {
-      n = Math.floor(config.durationMinutes / config.intervalMinutes) + 1;
-    } else n = Math.floor((1439 - start) / config.intervalMinutes) + 1;
-    for (let seq = 0; seq < n; seq++) {
-      const minute = start + seq * config.intervalMinutes;
+      n = Math.floor(duration / interval) + 1;
+    } else n = Math.floor((1439 - start) / interval) + 1;
+    n = Math.min(n, 1440);
+    for (let seq = 0; seq < n && slots.length < 2000; seq++) {
+      const minute = start + seq * interval;
       if (minute > 1439) break;
       if (config.mode === 'duration' &&
-          minute > start + config.durationMinutes) break;
+          minute > start + duration) break;
       slots.push({ time: time, seq: seq, minute: minute });
     }
   });
@@ -17156,16 +17482,25 @@ function reminderMusicRepeatOf(cfg) {
 // 涵蓋 [起, 起+次數×間隔)（末槽含一整個間隔）。
 function reminderRepeatWindowActive(config, minute) {
   if (!config || !Array.isArray(config.times)) return false;
+  // v390 中4：同 reminderSlots 夾值，間隔 0 不產生異常窗口
+  const clampNum = (v, lo, hi, dflt) => {
+    const n = Number(v);
+    return isFinite(n) ? Math.min(hi, Math.max(lo, Math.floor(n))) : dflt;
+  };
+  const interval = clampNum(config.intervalMinutes, 1, 720, 60);
+  const duration = clampNum(config.durationMinutes, 0, 1440, 0);
+  const count = clampNum(config.count, 1, 100, 1);
   return config.times.some(time => {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time || ''))) {
+      return false;
+    }
     const start = Number(time.slice(0, 2)) * 60 +
       Number(time.slice(3, 5));
     if (config.mode === 'duration') {
-      return minute >= start &&
-        minute <= start + config.durationMinutes;
+      return minute >= start && minute <= start + duration;
     }
     if (config.mode === 'count') {
-      return minute >= start &&
-        minute < start + config.count * config.intervalMinutes;
+      return minute >= start && minute < start + count * interval;
     }
     return minute >= start;
   });
@@ -17956,7 +18291,7 @@ function updateReminderModeWarn() {
   if (!el) return;
   const mode = (document.querySelector(
     'input[name="reminderMode"]:checked') || {}).value || 'continuous';
-  const interval = Number($('reminderInterval').value) || 0;
+  const interval = Math.min(720, Math.max(0, Number($('reminderInterval').value) || 0)); // v390 中4 夾值
   const duration = Number($('reminderDuration').value) || 0;
   const count = Number($('reminderCount').value) || 0;
   const times = Array.from(
@@ -20893,10 +21228,10 @@ function onLangChange(e) {
   if (docPanelState) renderDocPanel();
   syncHeaderHeight(); // 語言切換完成後表頭高度可能改變
 }
-$('langSelect').addEventListener('change', onLangChange);
-$('loginBtn').addEventListener('click', doLogin);
-$('refreshUsageBtn').addEventListener('click', refreshUsage);
-$('tabFinance').addEventListener('click', () => switchTab('finance'));
+safeOn('langSelect', 'change', onLangChange);
+safeOn('loginBtn', 'click', doLogin);
+safeOn('refreshUsageBtn', 'click', refreshUsage);
+safeOn('tabFinance', 'click', () => switchTab('finance'));
 function switchFinanceTab(key) {
   clearErrorBanner();
   if (typeof capturePageScroll === 'function') capturePageScroll();
@@ -20952,10 +21287,10 @@ function switchFinanceTab(key) {
   }
   updateSubtitle();
 }
-$('finTabSettle').addEventListener('click', () => switchFinanceTab('settle'));
-$('finTabDeposit').addEventListener('click', () => switchFinanceTab('deposit'));
-$('finTabChecks').addEventListener('click', () => switchFinanceTab('checks'));
-$('finTabHR').addEventListener('click', () => switchFinanceTab('hr'));
+safeOn('finTabSettle', 'click', () => switchFinanceTab('settle'));
+safeOn('finTabDeposit', 'click', () => switchFinanceTab('deposit'));
+safeOn('finTabChecks', 'click', () => switchFinanceTab('checks'));
+safeOn('finTabHR', 'click', () => switchFinanceTab('hr'));
 // v386：查歷史（已兌現/已退票、年份、月份、搜尋）自動切
 // 「全部歷史」，避免近期範圍把舊支票藏起來找不到；
 // 使用者仍可手動切回近期（篩選保留、只套近期範圍）
@@ -20966,31 +21301,37 @@ function checksAutoAllScope() {
     if (sel) sel.value = 'all';
   }
 }
-$('checksScopeFilter').addEventListener('change', e => {
+safeOn('checksScopeFilter', 'change', e => {
+  checksStaleFilter = true;
   checksFilter.scope = e.target.value;
   loadChecksPage();
 });
-$('checksDirectionFilter').addEventListener('change', e => {
+safeOn('checksDirectionFilter', 'change', e => {
+  checksStaleFilter = true;
   checksFilter.direction = e.target.value;
   loadChecksPage();
 });
-$('checksStatusFilter').addEventListener('change', e => {
+safeOn('checksStatusFilter', 'change', e => {
+  checksStaleFilter = true;
   checksFilter.status = e.target.value;
   if (e.target.value === 'cleared' ||
       e.target.value === 'bounced') checksAutoAllScope();
   loadChecksPage();
 });
-$('checksYearFilter').addEventListener('change', e => {
+safeOn('checksYearFilter', 'change', e => {
+  checksStaleFilter = true;
   checksFilter.year = e.target.value;
   if (e.target.value) checksAutoAllScope();
   loadChecksPage();
 });
-$('checksMonthFilter').addEventListener('change', e => {
+safeOn('checksMonthFilter', 'change', e => {
+  checksStaleFilter = true;
   checksFilter.month = e.target.value;
   if (e.target.value) checksAutoAllScope();
   loadChecksPage();
 });
-$('checksSearchInput').addEventListener('input', e => {
+safeOn('checksSearchInput', 'input', e => {
+  checksStaleFilter = true;
   checksFilter.search = e.target.value.trim();
   if (checksFilter.search) checksAutoAllScope();
   if (checksSearchTimer) clearTimeout(checksSearchTimer);
@@ -20999,11 +21340,11 @@ $('checksSearchInput').addEventListener('input', e => {
     loadChecksPage();
   }, 400);
 });
-$('payrollMonth').addEventListener('change', () => { if (hrData) renderPayroll(); });
-$('tabSettings').addEventListener('click', () => switchTab('settings'));
+safeOn('payrollMonth', 'change', () => { if (hrData) renderPayroll(); });
+safeOn('tabSettings', 'click', () => switchTab('settings'));
 SETTING_PAGES.forEach(p =>
-  $(p.btn).addEventListener('click', () => switchSettingTab(p.key)));
-$('logSearch').addEventListener('input', () => {
+  safeOn(p.btn, 'click', () => switchSettingTab(p.key)));
+safeOn('logSearch', 'input', () => {
   // 後端搜尋全量稽核（不只已載入 1000 筆），輸入停頓 400ms 後查詢
   clearTimeout(auditSearchTimer);
   auditSearchTimer = setTimeout(() => {
@@ -21012,29 +21353,29 @@ $('logSearch').addEventListener('input', () => {
     loadAuditLogs(true);
   }, 400);
 });
-$('saveAccountBtn').addEventListener('click', saveAccountEditor);
-$('editRole').addEventListener('change', () => { if(editingAccount){ editingAccount.role=$('editRole').value; renderPermToggles(); }});
-$('cancelEditAccountBtn').addEventListener('click', async () => {
+safeOn('saveAccountBtn', 'click', saveAccountEditor);
+safeOn('editRole', 'change', () => { if(editingAccount){ editingAccount.role=$('editRole').value; renderPermToggles(); }});
+safeOn('cancelEditAccountBtn', 'click', async () => {
   if (editingAccount && editingAccount._snapshot) {
     const now = JSON.stringify({n:$('editOperatorName').value.trim(),r:$('editRole').value,s:$('editStatus').value,p:editingAccount.permissions});
     if (now !== editingAccount._snapshot && !await zxConfirm(t('permUnsavedLeave'), {danger:true})) return;
   }
   setAccountEditMode(false);
 });
-$('resetPwBtn').addEventListener('click', resetAccountPassword);
-$('resetPwSaveBtn').addEventListener('click', saveResetAccountPassword);
-$('resetPwCancelBtn').addEventListener('click', () => setResetPwMode(false));
+safeOn('resetPwBtn', 'click', resetAccountPassword);
+safeOn('resetPwSaveBtn', 'click', saveResetAccountPassword);
+safeOn('resetPwCancelBtn', 'click', () => setResetPwMode(false));
 ['resetPwNew', 'resetPwConfirm'].forEach(id =>
-  $(id).addEventListener('keydown', e => {
+  safeOn(id, 'keydown', e => {
     if (e.key === 'Enter') saveResetAccountPassword();
   }));
-$('deleteAccountBtn').addEventListener('click', () => {
+safeOn('deleteAccountBtn', 'click', () => {
   if (editingAccount) {
     deleteAccount(editingAccount.id, false, $('deleteAccountBtn'));
   }
 });
-$('createAccountBtn').addEventListener('click', createAccount);
-$('codeListSelect').addEventListener('click', e => {
+safeOn('createAccountBtn', 'click', createAccount);
+safeOn('codeListSelect', 'click', e => {
   const head = e.target.closest('[data-code-group-toggle]');
   if (head) {
     const gi = Number(head.dataset.codeGroupToggle);
@@ -21048,7 +21389,7 @@ $('codeListSelect').addEventListener('click', e => {
   codeOpenGroup = null; // 選完收合小項，只留大項，版面留給項目編輯
   renderCodeItems();
 });
-$('addCodeItemBtn').addEventListener('click', () => {
+safeOn('addCodeItemBtn', 'click', () => {
   const v = $('newCodeItem').value.trim();
   if (!codeLists) return;
   if (!v) { showBanner('error', t('codeEmptyItem')); return; }
@@ -21064,12 +21405,12 @@ $('addCodeItemBtn').addEventListener('click', () => {
   codeDirtyKeys[currentCodeKey] = true;
   renderCodeItems();
 });
-$('saveCodeListBtn').addEventListener('click', saveCodeList);
-$('discountMonth').addEventListener('change', () => loadDiscount());
-$('discountVendor').addEventListener('change', () => loadDiscount());
-$('saveDiscountBtn').addEventListener('click', saveDiscount);
-$('saveParamsBtn').addEventListener('click', saveWeatherParams);
-$('wxAddLocationBtn').addEventListener('click', () => {
+safeOn('saveCodeListBtn', 'click', saveCodeList);
+safeOn('discountMonth', 'change', () => loadDiscount());
+safeOn('discountVendor', 'change', () => loadDiscount());
+safeOn('saveDiscountBtn', 'click', saveDiscount);
+safeOn('saveParamsBtn', 'click', saveWeatherParams);
+safeOn('wxAddLocationBtn', 'click', () => {
   if (!requireAdmin()) return;
   wxSyncDraftFromDom();
   if (!wxLocationsDraft) wxLocationsDraft = [];
@@ -21087,41 +21428,41 @@ $('wxAddLocationBtn').addEventListener('click', () => {
   const nameEl = $('wxLocName-' + (wxLocationsDraft.length - 1));
   if (nameEl) nameEl.focus();
 });
-if ($('saveOpsParamsBtn')) $('saveOpsParamsBtn').addEventListener('click', saveOpsParams);
-$('saveReminderBtn').addEventListener('click', saveReminderSettings);
-$('reminderEnablePushBtn').addEventListener('click', enableReminderPush);
-$('reminderDisablePushBtn').addEventListener('click', disableReminderPush);
-$('reminderTestBtn').addEventListener('click', testReminder);
-$('reminderMusicPickBtn').addEventListener('click', reminderMusicPick);
-$('reminderMusicPreviewBtn').addEventListener('click',
+if ($('saveOpsParamsBtn')) safeOn('saveOpsParamsBtn', 'click', saveOpsParams);
+safeOn('saveReminderBtn', 'click', saveReminderSettings);
+safeOn('reminderEnablePushBtn', 'click', enableReminderPush);
+safeOn('reminderDisablePushBtn', 'click', disableReminderPush);
+safeOn('reminderTestBtn', 'click', testReminder);
+safeOn('reminderMusicPickBtn', 'click', reminderMusicPick);
+safeOn('reminderMusicPreviewBtn', 'click',
   reminderMusicPreview);
-$('reminderMusicUploadBtn').addEventListener('click',
+safeOn('reminderMusicUploadBtn', 'click',
   reminderMusicUpload);
-$('reminderMusicResetBtn').addEventListener('click', reminderMusicReset);
-$('reminderMusicFile').addEventListener('change', e => {
+safeOn('reminderMusicResetBtn', 'click', reminderMusicReset);
+safeOn('reminderMusicFile', 'change', e => {
   reminderMusicFileChosen(e.target.files && e.target.files[0]);
 });
-$('reminderSubscribeBtn').addEventListener('click', enableReminderPush);
-$('reminderSubscribeDismissBtn').addEventListener('click', () => {
+safeOn('reminderSubscribeBtn', 'click', enableReminderPush);
+safeOn('reminderSubscribeDismissBtn', 'click', () => {
   try { sessionStorage.setItem('zx_reminder_sub_dismissed', '1'); } catch (e) {}
   renderReminderBanner();
 });
-$('reminderGoReportBtn').addEventListener('click', () => {
+safeOn('reminderGoReportBtn', 'click', () => {
   reminderStopAndDismiss();
   if (tabAllowed('report')) switchTab('report');
 });
-$('reminderPlayMusicBtn').addEventListener('click',
+safeOn('reminderPlayMusicBtn', 'click',
   reminderPlayPending);
-$('reminderStopSoundBtn').addEventListener('click',
+safeOn('reminderStopSoundBtn', 'click',
   reminderStopAndDismiss);
-$('reminderStopSoundBtn2').addEventListener('click',
+safeOn('reminderStopSoundBtn2', 'click',
   reminderStopAndDismiss);
-$('reminderVolumeRange').addEventListener('input', e => {
+safeOn('reminderVolumeRange', 'input', e => {
   const v = Math.min(100, Math.max(0, Number(e.target.value) || 0));
   lsSet(reminderVolumeKey(), String(v));
   $('reminderVolumeValue').textContent = v + '%';
 });
-$('reminderVolumeRange').addEventListener('change', e => {
+safeOn('reminderVolumeRange', 'change', e => {
   // 調整完成即試聽一輪聲音（同時授權聲音；試聽只播音不震動）
   lsSet(reminderSoundKey(), '1');
   if (reminderMusicAudio) {
@@ -21132,18 +21473,18 @@ $('reminderVolumeRange').addEventListener('change', e => {
   } else reminderPlaySound(1, false);
   updateReminderDeviceStatus();
 });
-$('reminderAddTimeBtn').addEventListener('click', () => {
+safeOn('reminderAddTimeBtn', 'click', () => {
   const list = $('reminderTimesList');
   if (list.querySelectorAll('.reminder-time-input').length >= 10) return;
   list.insertAdjacentHTML('beforeend', reminderTimeRow('19:00'));
   updateReminderModeWarn();
 });
 ['reminderInterval', 'reminderDuration', 'reminderCount']
-  .forEach(id => $(id).addEventListener('input',
+  .forEach(id => safeOn(id, 'input',
     updateReminderModeWarn));
-$('reminderTimesList').addEventListener('input',
+safeOn('reminderTimesList', 'input',
   updateReminderModeWarn);
-$('reminderTimesList').addEventListener('click', e => {
+safeOn('reminderTimesList', 'click', e => {
   const btn = e.target.closest('.reminder-time-remove');
   if (!btn) return;
   const rows = $('reminderTimesList')
@@ -21180,9 +21521,9 @@ function setChangePwMode(on) {
     else showReport();
   }
 }
-$('changePwBtn').addEventListener('click', () => setChangePwMode(true));
-$('cancelPwBtn').addEventListener('click', () => setChangePwMode(false));
-$('savePwBtn').addEventListener('click', async () => {
+safeOn('changePwBtn', 'click', () => setChangePwMode(true));
+safeOn('cancelPwBtn', 'click', () => setChangePwMode(false));
+safeOn('savePwBtn', 'click', async () => {
   if (!requireField('currentPassword', 'currentPassword')) return;
   if (!requireField('newPassword', 'newPassword')) return;
   const newPassword = $('newPassword').value;
@@ -21221,9 +21562,9 @@ function setApplyMode(on) {
   $('loginTitle').textContent = t(on ? 'applyAccount' : 'login');
   $('pageSubtitle').textContent = t(on ? 'applyAccount' : 'login');
 }
-$('showApplyBtn').addEventListener('click', () => setApplyMode(true));
-$('hideApplyBtn').addEventListener('click', () => setApplyMode(false));
-$('applyBtn').addEventListener('click', async () => {
+safeOn('showApplyBtn', 'click', () => setApplyMode(true));
+safeOn('hideApplyBtn', 'click', () => setApplyMode(false));
+safeOn('applyBtn', 'click', async () => {
   if (!requireField('applyUsername', 'username')) return;
   if (!requireField('applyName', 'displayName')) return;
   if (!requireField('applyPassword', 'password')) return;
@@ -21254,11 +21595,11 @@ $('applyBtn').addEventListener('click', async () => {
   }
 });
 ['applyUsername','applyName','applyPassword','applyPassword2'].forEach(id=>{
-  $(id).addEventListener('keydown', e=>{ if(e.key==='Enter') $('applyBtn').click(); });
+  safeOn(id, 'keydown', e=>{ if(e.key==='Enter') $('applyBtn').click(); });
 });
-$('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
-$('username').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
-$('logoutBtn').addEventListener('click', () => {
+safeOn('password', 'keydown', e => { if (e.key === 'Enter') doLogin(); });
+safeOn('username', 'keydown', e => { if (e.key === 'Enter') doLogin(); });
+safeOn('logoutBtn', 'click', () => {
   const btn = $('logoutBtn');
   const oldToken = token;
   // 不等伺服器回應即清本地；登出請求短逾時背景送出（帶舊 token 失效 session）
@@ -21289,9 +21630,9 @@ $('logoutBtn').addEventListener('click', () => {
   showLogin();
   btn.disabled = false;
 });
-$('pendingManageBtn').addEventListener('click', manageQueue);
-$('tabOverview').addEventListener('click', () => switchTab('overview'));
-$('tabReport').addEventListener('click', () => switchTab('report'));
+safeOn('pendingManageBtn', 'click', manageQueue);
+safeOn('tabOverview', 'click', () => switchTab('overview'));
+safeOn('tabReport', 'click', () => switchTab('report'));
 document.querySelectorAll('#salesTrendSeg button[data-range]').forEach(btn => {
   btn.addEventListener('click', () => {
     salesTrendRange = btn.dataset.range;
@@ -21300,61 +21641,61 @@ document.querySelectorAll('#salesTrendSeg button[data-range]').forEach(btn => {
     renderSalesTrend();
   });
 });
-$('saleCustomer').addEventListener('change', () => {
+safeOn('saleCustomer', 'change', () => {
   $('saleCustomerOtherWrap').classList.toggle('hidden', $('saleCustomer').value !== '__other');
 });
-$('expenseCategory').addEventListener('change', () => {
+safeOn('expenseCategory', 'change', () => {
   if (expenseMode === 'expense' && expenseContext)
     fillMiscVendorSelect(expenseContext);
 });
-$('expenseVendor').addEventListener('change', () => {
+safeOn('expenseVendor', 'change', () => {
   $('expenseVendorOtherWrap').classList.toggle('hidden', $('expenseVendor').value !== '__other');
 });
-$('expensePayment').addEventListener('change', syncMiscCheckFields);
-$('expenseAmount').addEventListener('input', syncMiscCheckFields);
+safeOn('expensePayment', 'change', syncMiscCheckFields);
+safeOn('expenseAmount', 'input', syncMiscCheckFields);
 ['saleNormal', 'saleBroken'].forEach(id => {
-  $(id).addEventListener('input', updateSaleEst);
-  $(id).addEventListener('focus', () => $(id).select());
+  safeOn(id, 'input', updateSaleEst);
+  safeOn(id, 'focus', () => $(id).select());
 });
-$('saveSaleBtn').addEventListener('click', doSaveSale);
+safeOn('saveSaleBtn', 'click', doSaveSale);
 ['feedPrice', 'feedWeight', 'feedFreight'].forEach(id => {
-  $(id).addEventListener('input', updateFeedEst);
-  $(id).addEventListener('focus', () => $(id).select());
+  safeOn(id, 'input', updateFeedEst);
+  safeOn(id, 'focus', () => $(id).select());
 });
-$('saveFeedBtn').addEventListener('click', doSaveFeed);
-$('feedSpecialNo').addEventListener('input', toggleSpecialFields);
-$('tabEntry').addEventListener('click', () => switchTab('entry'));
-$('entryTabSales').addEventListener('click', () => switchEntryTab('sales'));
-$('entryTabFeed').addEventListener('click', () => switchEntryTab('feed'));
-$('entryTabExpense').addEventListener('click', () => switchEntryTab('expense'));
-$('entryTabPrice').addEventListener('click', () => switchEntryTab('price'));
-$('entryTabBatch').addEventListener('click', () => switchEntryTab('batch'));
-$('batchSelect').addEventListener('change', fillBatchForm);
-$('batchEntryCount').addEventListener('focus', () => $('batchEntryCount').select());
-$('batchCullCount').addEventListener('focus', () => $('batchCullCount').select());
-$('saveBatchBtn').addEventListener('click', doSaveBatch);
-$('saveTransferBtn').addEventListener('click', doSaveTransfer);
-$('cancelTransferBtn').addEventListener('click', () => {
+safeOn('saveFeedBtn', 'click', doSaveFeed);
+safeOn('feedSpecialNo', 'input', toggleSpecialFields);
+safeOn('tabEntry', 'click', () => switchTab('entry'));
+safeOn('entryTabSales', 'click', () => switchEntryTab('sales'));
+safeOn('entryTabFeed', 'click', () => switchEntryTab('feed'));
+safeOn('entryTabExpense', 'click', () => switchEntryTab('expense'));
+safeOn('entryTabPrice', 'click', () => switchEntryTab('price'));
+safeOn('entryTabBatch', 'click', () => switchEntryTab('batch'));
+safeOn('batchSelect', 'change', fillBatchForm);
+safeOn('batchEntryCount', 'focus', () => $('batchEntryCount').select());
+safeOn('batchCullCount', 'focus', () => $('batchCullCount').select());
+safeOn('saveBatchBtn', 'click', doSaveBatch);
+safeOn('saveTransferBtn', 'click', doSaveTransfer);
+safeOn('cancelTransferBtn', 'click', () => {
   if (!transferBusy) resetTransferForm();
 });
-$('transferSource').addEventListener('change', syncTransferFormUi);
-$('transferCount').addEventListener('focus', () => $('transferCount').select());
-$('priceValue').addEventListener('focus', () => $('priceValue').select());
-$('savePriceBtn').addEventListener('click', doSavePrice);
-$('tabDashboard').addEventListener('click', () => switchTab('dashboard'));
-$('subTabStats').addEventListener('click', () => switchStatTab('stats'));
-$('subTabLoss').addEventListener('click', () => switchStatTab('loss'));
-$('subTabSalesStats').addEventListener('click', () => switchStatTab('salesStats'));
-$('subTabFeedStats').addEventListener('click', () => switchStatTab('feedStats'));
-$('subTabExpenseStats').addEventListener('click', () => switchStatTab('expenseStats'));
-$('subTabReports').addEventListener('click', () => switchStatTab('reports'));
-$('expenseAmount').addEventListener('focus', () => $('expenseAmount').select());
-$('saveExpenseBtn').addEventListener('click', () =>
+safeOn('transferSource', 'change', syncTransferFormUi);
+safeOn('transferCount', 'focus', () => $('transferCount').select());
+safeOn('priceValue', 'focus', () => $('priceValue').select());
+safeOn('savePriceBtn', 'click', doSavePrice);
+safeOn('tabDashboard', 'click', () => switchTab('dashboard'));
+safeOn('subTabStats', 'click', () => switchStatTab('stats'));
+safeOn('subTabLoss', 'click', () => switchStatTab('loss'));
+safeOn('subTabSalesStats', 'click', () => switchStatTab('salesStats'));
+safeOn('subTabFeedStats', 'click', () => switchStatTab('feedStats'));
+safeOn('subTabExpenseStats', 'click', () => switchStatTab('expenseStats'));
+safeOn('subTabReports', 'click', () => switchStatTab('reports'));
+safeOn('expenseAmount', 'focus', () => $('expenseAmount').select());
+safeOn('saveExpenseBtn', 'click', () =>
   expenseMode === 'income' ? doSaveIncome() : doSaveExpense());
-$('modeExpense').addEventListener('click', () => setExpenseMode('expense'));
-$('modeIncome').addEventListener('click', () => setExpenseMode('income'));
+safeOn('modeExpense', 'click', () => setExpenseMode('expense'));
+safeOn('modeIncome', 'click', () => setExpenseMode('income'));
 ['feedSpecialTotal', 'feedSpecialDeduction'].forEach(id => {
-  $(id).addEventListener('focus', () => $(id).select());
+  safeOn(id, 'focus', () => $(id).select());
 });
 document.querySelectorAll('#trendSeg button[data-range]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -21364,14 +21705,14 @@ document.querySelectorAll('#trendSeg button[data-range]').forEach(btn => {
     renderTrend();
   });
 });
-$('trendHouse').addEventListener('change', e => {
+safeOn('trendHouse', 'change', e => {
   trendHouse = e.target.value;
   renderTrend();
 });
-$('submitBtn').addEventListener('click', doSubmit);
-$('subTabReportEgg').addEventListener('click', () => switchReportTab('egg'));
-$('subTabReportLoss').addEventListener('click', () => switchReportTab('loss'));
-$('reportDate').addEventListener('change', () => {
+safeOn('submitBtn', 'click', doSubmit);
+safeOn('subTabReportEgg', 'click', () => switchReportTab('egg'));
+safeOn('subTabReportLoss', 'click', () => switchReportTab('loss'));
+safeOn('reportDate', 'change', () => {
   // 切到非今天的日期先清空，避免把今天的數字誤寫到歷史日期
   const isToday = statusData &&
     $('reportDate').value === inputDateStr(statusData.serverDate);
@@ -21396,6 +21737,7 @@ window.addEventListener('online', () => {
 });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
+    checkDayRollover();
     flushQueue();
     // 回到前景一律立即刷新權限（開通/收回免重新登入）
     if (token) { refreshPermissions(true); checkReminderStatus(); }
@@ -21413,6 +21755,7 @@ document.addEventListener('visibilitychange', () => {
 // 在線），帳號列表說明 onlineRuleNote 六語同步此口徑。
 const PERM_HEARTBEAT_MS = 6 * 60 * 1000;
 setInterval(() => {
+  checkDayRollover();
   if (!token || document.hidden) return;
   if (Date.now() - lastPermRefreshAt >= PERM_HEARTBEAT_MS - 5000) {
     refreshPermissions(true);
@@ -21423,6 +21766,7 @@ setInterval(() => {
 // v367 同時預熱 AudioContext：已授權聲音但 ctx 被系統
 // suspended 時先 resume，避免到期那一刻才發現沒聲音
 setInterval(() => {
+  checkDayRollover();
   if (!token) return;
   if (lsGet(reminderSoundKey()) === '1' && reminderAudioCtx &&
       reminderAudioCtx.state !== 'running' &&
@@ -21445,13 +21789,118 @@ document.addEventListener('pointerdown', () => {
   }
 }, { passive: true });
 
-$('banner').addEventListener('click', () => {
+// v390 高1：未儲存編輯追蹤——搜尋/篩選/月份導覽/登入欄不算編輯
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el || !el.id) return;
+  if (/Search|Filter|langSelect|theme|username|password|payrollMonth|hrAttMonth|discountMonth|trendHouse|logSearch/.test(el.id)) return;
+  if (el.closest && el.closest('#loginView, header, .tabbar')) return;
+  zxFormDirty = true;
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (!el || !el.id) return;
+  if (/Search|Filter|langSelect|theme|username|password|payrollMonth|hrAttMonth|discountMonth|trendHouse|logSearch/.test(el.id)) return;
+  if (el.closest && el.closest('#loginView, header, .tabbar')) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(el.tagName || '')) zxFormDirty = true;
+});
+// v390 高1：PWA 跨日常開換日——回前景/心跳比對台北日期，
+// 換日重抓總覽/填報/登錄預設日期/薪資月份/折讓月份；
+// 有未儲存編輯時保留不覆寫並標示，儲存後再套用。
+function zxUpdateDefaultDates(oldDate, newDate) {
+  const oldInput = oldDate.replace(/\//g, '-');
+  const newInput = newDate.replace(/\//g, '-');
+  ['reportDate', 'saleDate', 'feedDate', 'expenseDate', 'priceDate',
+   'transferDate'].forEach(id => {
+    const el = $(id);
+    if (el && el.value === oldInput) el.value = newInput;
+  });
+  const oldMonth = oldDate.slice(0, 7).replace('/', '-');
+  const newMonth = newDate.slice(0, 7).replace('/', '-');
+  if (oldMonth !== newMonth) {
+    ['payrollMonth', 'discountMonth', 'hrAttMonth'].forEach(id => {
+      const el = $(id);
+      if (el && el.value === oldMonth) el.value = newMonth;
+    });
+  }
+}
+function zxDayRolloverRefresh() {
+  if (!token) return;
+  try { markDirty('egg', 'sales', 'feed', 'expense', 'income', 'hr'); } catch (e) {}
+  checksDirty = true; checkReminderDirty = true;
+  discountCache = {};
+  Object.keys(settingsCacheAt).forEach(k => {
+    if (k.indexOf('discount:') === 0) delete settingsCacheAt[k];
+  });
+  saleContext = null; feedContext = null; expenseContext = null;
+  incomeContext = null; priceContext = null; batchContext = null;
+  if (typeof loadCheckReminders === 'function') {
+    loadCheckReminders().catch(() => {});
+  }
+  if (typeof checkReminderStatus === 'function') checkReminderStatus();
+  if (tabAllowed('overview') && typeof loadOverview === 'function') {
+    loadOverview();
+  } else if (typeof refreshStatsCaches === 'function') {
+    refreshStatsCaches(null, { silent: true }).catch(() => {});
+  }
+  if (currentTab === 'finance' && currentFinanceTab === 'hr' &&
+      typeof loadHR === 'function') loadHR();
+  if (currentTab === 'finance' && currentFinanceTab === 'checks' &&
+      typeof loadChecksPage === 'function') loadChecksPage();
+  if (userRole === 'admin' && currentTab === 'settings' &&
+      typeof loadDiscount === 'function') loadDiscount(true);
+}
+function handleDayRollover(oldDate, newDate) {
+  if (zxFormDirty) {
+    zxPendingDayRollover = newDate;
+    showBanner('warn', t('dayRolloverUnsaved', { date: newDate }),
+      { persistent: true, owner: 'dayrollover' });
+    // 資料面仍更新（總覽/提醒），表單欄位不覆寫
+    zxDayRolloverRefresh();
+    return;
+  }
+  zxUpdateDefaultDates(oldDate, newDate);
+  showBanner('ok', t('dayRolloverDone', { date: newDate }));
+  if (token && tabAllowed('report') &&
+      typeof loadStatus === 'function') {
+    loadStatus(true).catch(() => {});
+  }
+  zxDayRolloverRefresh();
+}
+function applyPendingDayRollover() {
+  if (!zxPendingDayRollover || zxFormDirty) return;
+  const newDate = zxPendingDayRollover;
+  zxPendingDayRollover = '';
+  const prev = typeof shiftDate === 'function'
+    ? shiftDate(newDate, -1) : newDate;
+  zxUpdateDefaultDates(prev, newDate);
+  if (bannerOwner === 'dayrollover') {
+    showBanner('', '', { owner: 'dayrollover' });
+  }
+  showBanner('ok', t('dayRolloverDone', { date: newDate }));
+  if (token && tabAllowed('report') &&
+      typeof loadStatus === 'function') {
+    loadStatus(true).catch(() => {});
+  }
+  zxDayRolloverRefresh();
+}
+function checkDayRollover() {
+  const today = taipeiTodayStr();
+  if (today === zxLastTaipeiDate) return;
+  const old = zxLastTaipeiDate;
+  zxLastTaipeiDate = today;
+  handleDayRollover(old, today);
+}
+window.addEventListener('pageshow', checkDayRollover);
+window.addEventListener('focus', checkDayRollover);
+window.addEventListener('online', checkDayRollover);
+safeOn('banner', 'click', () => {
   if (bannerIsUpdate) { location.reload(); return; }
   if (OLD_API_REQUESTED) oldBackendBannerDismissed = true;
   showBanner('', '');
   if (appUpdatePending) showAppUpdateBanner();
 });
-$('banner').addEventListener('keydown', e => {
+safeOn('banner', 'keydown', e => {
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
     $('banner').click();
@@ -21502,8 +21951,43 @@ if ('serviceWorker' in navigator) {
 }
 // 空白頁（v338 教訓）；新增定義一律放在 initApp() 呼叫之前。
 function initApp() {
+// v390 高3：i18n 版號與 APP_VERSION 不一致＝新舊混版，
+// 自動重載最多 2 次（防迴圈）；仍不一致則擋寫入並提示
+try {
+  const i18nVer = window.I18N_VERSION || '';
+  if (i18nVer && i18nVer !== APP_VERSION) {
+    i18nVersionMismatch = true;
+    const k = 'zx_i18n_reload_' + APP_VERSION;
+    const n = Number(sessionStorage.getItem(k) || 0);
+    if (n < 2) {
+      sessionStorage.setItem(k, String(n + 1));
+      location.reload();
+      return;
+    }
+  }
+} catch (e) {}
 syncRoleClass();
 applyI18n();
+if (i18nVersionMismatch) {
+  showBanner('error', t('versionMismatchWriteBlocked'),
+    { persistent: true, owner: 'version' });
+}
+// v390 中2：更新重載後明示已更新（舊殼/慢網路不再無提示）
+try {
+  if (sessionStorage.getItem('zx_update_reloaded')) {
+    sessionStorage.removeItem('zx_update_reloaded');
+    setTimeout(() => showBanner('ok', t('appUpdatedReady')), 600);
+  }
+} catch (e) {}
+// v390 高2：啟動後一般錯誤只提示（節流），不遮畫面不空白
+let zxLastErrBannerAt = 0;
+window.addEventListener('error', () => {
+  if (!window.__zxBooted) return;
+  const now = Date.now();
+  if (now - zxLastErrBannerAt < 10000) return;
+  zxLastErrBannerAt = now;
+  showBanner('error', t('appErrorHint'));
+});
 if (token) {
   showReport();
   checkReminderStatus();
@@ -21533,6 +22017,11 @@ if (OLD_API_REQUESTED) {
   showBanner('warn', t('oldBackendRetired'), { persistent: true });
 }
 renderAppVersion();
+window.__zxBooted = true;
+try {
+  const be = $('bootError');
+  if (be) { be.classList.add('hidden'); be.style.display = 'none'; }
+} catch (e) {}
 // 安裝引導：Android/桌面攔 beforeinstallprompt 顯示安裝鈕；
  // iOS 無此事件且未以主畫面模式開啟時顯示加入主畫面說明
 (function () {
@@ -21572,7 +22061,20 @@ if ('serviceWorker' in navigator) {
   let swHadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!swHadController) { swHadController = true; return; }
-    const k='swReloaded-'+APP_VERSION;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.reload();}
+    // v390 中2：更新自動重載有上限（2 次）＋重載後提示；
+    // 達上限改常駐提示由使用者手動重新整理，不無限迴圈
+    try {
+      const k = 'swReloadCount-' + APP_VERSION;
+      const n = Number(sessionStorage.getItem(k) || 0);
+      if (n < 2) {
+        sessionStorage.setItem(k, String(n + 1));
+        sessionStorage.setItem('zx_update_reloaded', '1');
+        location.reload();
+        return;
+      }
+    } catch (e) {}
+    showBanner('warn', t('updateReloadLimit'),
+      { persistent: true, reloadOnClick: true });
   });
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg => {
     // 主動檢查新版：啟動立即查一次，回前景/恢復連線再查，前景
@@ -21580,6 +22082,9 @@ if ('serviceWorker' in navigator) {
     // 導覽檢查（最長約 24 小時）；60 秒節流避免事件連發重複查
     let lastSwCheckAt = 0;
     const checkSwUpdate = () => {
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        showAppUpdateBanner();
+      }
       if (document.hidden || navigator.onLine === false) return;
       if (Date.now() - lastSwCheckAt < 60000) return;
       lastSwCheckAt = Date.now();
@@ -22261,7 +22766,7 @@ function renderPayroll() {
       statusChipHtml('已結算存檔', t('hrPayrollSavedBadge'), true) +
       (latestSaved && latestSaved.savedAt
         ? '<br>' + t('hrPayrollSavedAt') + ' ' +
-          escapeHtml(latestSaved.savedAt) : '') +
+          escapeHtml(fmtTaipeiSafe(latestSaved.savedAt, String(latestSaved.savedAt))) : '') +
       (latestSaved && latestSaved.savedBy
         ? '<br>' + t('hrPayrollSavedBy') + ' ' +
           escapeHtml(latestSaved.savedBy) : '') +
@@ -22670,10 +23175,7 @@ async function generateReport(type, btn) {
       if (['egg', 'sales', 'feed', 'expense', 'income', 'hr']
           .indexOf(m) >= 0) markDirty(m);
     });
-    const now = new Date();
-    const gen = now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0') +
-      '/' + String(now.getDate()).padStart(2, '0') + ' ' +
-      String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const gen = taipeiNowStr(); // v390 中13 報表產生時間台北時間
     st.show = 30;
     st.result = { generatedAt: gen, data: data,
       truncated: reportDataTruncated(data),
@@ -22707,15 +23209,20 @@ function rptPrintDocHtml(type) {
   return { def: def, built: built, html: html, title: t(def.titleKey) };
 }
 let printCleanupTimer = null;
+let printBusyUntil = 0;
 function printReport(type) {
+  // v390 低：列印連點守衛（列印中/短時間內不重複觸發）
+  if (Date.now() < printBusyUntil) return;
+  printBusyUntil = Date.now() + 3000;
   const doc = rptPrintDocHtml(type);
-  if (!doc) return;
+  if (!doc) { printBusyUntil = 0; return; }
   $('reportPrintArea').innerHTML = doc.html;
   document.body.classList.add('printing-report');
   // v373 中6：afterprint 才還原（慢手機列印預覽開啟較久也不
   // 會印出整個 App）；定時器只作保險上限，beforeprint 取消
   // 保險，避免列印中途還原。
   const cleanup = () => {
+    printBusyUntil = 0;
     document.body.classList.remove('printing-report');
     window.removeEventListener('afterprint', cleanup);
     window.removeEventListener('beforeprint', onBeforePrint);
@@ -24118,7 +24625,13 @@ function buildBatch(v, data) {
   zxApplyTheme();
 })();
 // B-M10：全部定義就緒後才初始化（已登入啟動路徑亦在此）
-initApp();
+// v390 高2：initApp 拋錯時顯示錯誤邊界＋登入頁，不空白
+try {
+  initApp();
+} catch (e) {
+  if (window.__zxShowBootError) window.__zxShowBootError();
+  try { showLogin(); } catch (e2) {}
+}
 </script>
 <div id="rptPvOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rptPvTitle">
   <div class="rpt-pv-bar">
