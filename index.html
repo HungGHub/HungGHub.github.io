@@ -49,11 +49,33 @@ window.__zxShowBootError = function () {
     document.addEventListener('DOMContentLoaded', show);
   } else show();
 };
-window.addEventListener('error', function () {
-  if (!window.__zxBooted) window.__zxShowBootError();
-});
-window.addEventListener('unhandledrejection', function () {
-  if (!window.__zxBooted) window.__zxShowBootError();
+// v391 低：benign error 不誤報啟動失敗——資源載入失敗（圖示/
+// 圖片）、ResizeObserver loop、跨來源 Script error、瀏覽器
+// 擴充注入錯誤皆非主程式崩潰，不顯示 bootError 遮畫面。
+window.__zxIsBenignError = function (e) {
+  try {
+    if (!e) return true;
+    var target = e.target;
+    if (target && target !== window &&
+        (target.tagName === 'IMG' || target.tagName === 'LINK' ||
+         target.tagName === 'SCRIPT' && !e.message)) return true;
+    var msg = String((e && (e.message ||
+      (e.reason && e.reason.message) || e.reason)) || '');
+    if (/ResizeObserver loop|Script error\.?$|chrome-extension:|moz-extension:|safari-extension:/i.test(msg)) return true;
+    if (e.filename && e.filename.indexOf(location.origin) !== 0 &&
+        e.filename.indexOf('blob:') !== 0) return true;
+    return false;
+  } catch (err) { return false; }
+};
+window.addEventListener('error', function (e) {
+  if (!window.__zxBooted && !window.__zxIsBenignError(e)) {
+    window.__zxShowBootError();
+  }
+}, true);
+window.addEventListener('unhandledrejection', function (e) {
+  if (!window.__zxBooted && !window.__zxIsBenignError(e)) {
+    window.__zxShowBootError();
+  }
 });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -110,7 +132,7 @@ window.addEventListener('unhandledrejection', function () {
   }
   #langSelect {
     /* 寬度依目前選項文字自動縮放（JS fitLangSelect 量測），不留大片空白 */
-    width: auto; max-width: min(52vw, 172px); min-height: 44px;
+    width: auto; max-width: min(52vw, 172px); min-height: 48px;
     font-size: 15px; padding: 8px 6px 8px 10px; border: none; border-radius: 10px;
     background: rgba(255,255,255,.18); color: #fff; cursor: pointer;
   }
@@ -276,7 +298,7 @@ window.addEventListener('unhandledrejection', function () {
     box-shadow: none; border: 1px solid var(--border); }
   .reminder-banner.sub button { background: var(--green); color: #fff; }
   .reminder-banner.sub button.ghost-btn { background: transparent;
-    color: var(--warn-text); border: 1px solid var(--border); min-height: 46px;
+    color: var(--warn-text); border: 1px solid var(--border); min-height: 48px;
     font-size: 16px; }
   .reminder-time-row { display: flex; gap: 10px; align-items: stretch;
     margin-bottom: 10px; }
@@ -462,7 +484,7 @@ window.addEventListener('unhandledrejection', function () {
   }
   .seg button.active { background: var(--green); color: #fff; border-color: var(--green); }
   .seg select {
-    font-size: 15px; padding: 8px 11px; min-height: 44px; border: 1px solid var(--border);
+    font-size: 15px; padding: 8px 11px; min-height: 48px; border: 1px solid var(--border);
     border-radius: 999px; background: #fff; color: var(--text);
   }
   .chart { width: 100%; height: auto; display: block; }
@@ -837,7 +859,7 @@ window.addEventListener('unhandledrejection', function () {
   }
   label.check-row {
     display: flex; align-items: center; gap: 10px;
-    min-height: 44px; cursor: pointer; font-size: 16px;
+    min-height: 48px; cursor: pointer; font-size: 16px;
   }
   input[type="checkbox"] {
     width: 22px; height: 22px; flex: none; accent-color: var(--green);
@@ -974,7 +996,7 @@ window.addEventListener('unhandledrejection', function () {
   }
   .wx-head h2 { margin-bottom: 0; }
   .wx-toggle {
-    flex: none; min-height: 44px; padding: 8px 14px; border-radius: 999px;
+    flex: none; min-height: 48px; padding: 8px 14px; border-radius: 999px;
     border: 1.5px solid var(--green); background: #f0fdf4;
     color: var(--green-dark); font-size: 16px; font-weight: 700;
     font-family: inherit; cursor: pointer; white-space: nowrap;
@@ -1161,7 +1183,7 @@ window.addEventListener('unhandledrejection', function () {
     display: inline-flex; align-items: center; justify-content: center;
     font-size: 17px; font-weight: 800; }
   .check-card .field input, .check-card .field select { background: #fff; }
-  .check-card-del { margin-left: auto; flex: none; min-height: 44px;
+  .check-card-del { margin-left: auto; flex: none; min-height: 48px;
     padding: 0 16px; border: 2px solid #dc2626; border-radius: 10px;
     background: #fff; color: #dc2626; font-size: 16px; font-weight: 800;
     cursor: pointer; white-space: nowrap; }
@@ -1257,7 +1279,7 @@ window.addEventListener('unhandledrejection', function () {
   .doc-thumb-actions button { flex: 1 1 auto; padding: 10px 8px; }
   .doc-thumb-actions button.doc-danger { border-color: #dc2626; color: #dc2626; }
   .doc-pending { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--warn-bg); color: var(--warn-text); font-size: 16px; overflow-wrap: break-word; }
-  .doc-pending button { min-height: 44px; width: 100%; margin-top: 10px; font-size: 17px; font-weight: 700;
+  .doc-pending button { min-height: 48px; width: 100%; margin-top: 10px; font-size: 17px; font-weight: 700;
     border: 1px solid var(--warn-text); border-radius: 12px; background: #fff; color: var(--warn-text); cursor: pointer; }
   .doc-ocr { margin-top: 12px; padding: 12px; border: 1.5px solid var(--green); border-radius: 12px; background: #f0fdf4; }
   .doc-ocr h4 { font-size: 18px; margin-bottom: 6px; color: var(--green-dark); }
@@ -1266,7 +1288,7 @@ window.addEventListener('unhandledrejection', function () {
   .doc-ocr-row .doc-ocr-label { font-weight: 700; }
   .doc-ocr-row .doc-ocr-vals { display: block; margin: 4px 0 0 32px; overflow-wrap: anywhere; }
   .doc-ocr details { margin-top: 10px; font-size: 15px; }
-  .doc-ocr details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  .doc-ocr details summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
   .doc-ocr pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; margin-top: 6px; }
   .doc-count-btn { margin-top: 8px; }
   .doc-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.55);
@@ -1279,7 +1301,7 @@ window.addEventListener('unhandledrejection', function () {
   .doc-full { position: fixed; inset: 0; z-index: 210; background: rgba(0,0,0,.92);
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
   .doc-full img { max-width: 100%; max-height: calc(100vh - 90px); object-fit: contain; }
-  .doc-full button { min-height: 44px; margin-top: 12px; font-size: 17px; font-weight: 700;
+  .doc-full button { min-height: 48px; margin-top: 12px; font-size: 17px; font-weight: 700;
     padding: 10px 24px; border: none; border-radius: 12px; background: #fff; color: var(--text); cursor: pointer; }
   /* 唯讀角色（viewer）：隱藏儲存/送出主按鈕與單據上傳操作，
      後端白名單另行封鎖所有寫入（前端攔截見 api()） */
@@ -1334,7 +1356,7 @@ window.addEventListener('unhandledrejection', function () {
   .wx-loc-summary .wx-loc-sum-temp { display:inline; }
   .empty-state::before { content:"○"; display:block; font-size:26px; line-height:1.2; color:var(--muted); opacity:.65; }
   .stat .value, .uvalue { font-variant-numeric: tabular-nums; }
-  #themeBtn { min-height:44px; padding:10px 12px; white-space:nowrap; flex:none; }
+  #themeBtn { min-height:48px; padding:10px 12px; white-space:nowrap; flex:none; }
   section:not(.hidden) { animation: zxFade .18s ease; }
   @keyframes zxFade { from { opacity:.55; } to { opacity:1; } }
   @media (prefers-reduced-motion: reduce) { section:not(.hidden) { animation:none; } }
@@ -2983,13 +3005,18 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v390';
-const EXPECTED_API_BUILD = '2027-01-01-worker-v97-full-fix';
+const APP_VERSION = 'v391';
+const EXPECTED_API_BUILD = '2027-01-01-worker-v98-full-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
 // 載入失敗時退回空表，t() 以鍵名顯示不空白崩潰
 const I18N = window.I18N || { 'zh-TW': {} };
+// v391 高2：i18n 載入失敗（檔案缺失/損壞/鍵數異常）視同混版
+// 擋寫入，靜態繁中文字保留不被鍵名覆寫（見 applyI18n 守衛）。
+const I18N_OK = !!(window.I18N && window.I18N['zh-TW'] &&
+  Object.keys(window.I18N['zh-TW']).length > 500 &&
+  window.I18N_VERSION);
 // v390 高1/高3/中13：台北日期口徑（與伺服器一致，不用裝置本地
 // 日期）；Intl 不可用時退回 UTC+8 固定偏移（台灣無夏令時間）
 function taipeiParts(date) {
@@ -3049,15 +3076,51 @@ function fmtTaipeiSafe(v, fallback) {
   return p.y + '/' + p.m + '/' + p.d + ' ' + p.hh + ':' + p.mm;
 }
 // v390 高3：版本不一致（i18n 或 API build）擋寫入，不只頁尾小字
-let i18nVersionMismatch = false;
+let i18nVersionMismatch = !I18N_OK;
 let apiVersionMismatch = false;
 function versionWriteBlocked() {
   return i18nVersionMismatch || apiVersionMismatch;
 }
-// v390 高1：未儲存編輯追蹤（跨日不默默覆寫）
+// v391 高4：未儲存編輯分區追蹤（跨日/更新不覆寫；任一處存檔
+// 只清該分區，不全域清除其他表單未儲存狀態）。
 let zxFormDirty = false;
+const zxDirtySections = new Map();
+let zxLastDirtySection = '';
+function zxSyncFormDirty() {
+  zxFormDirty = zxDirtySections.size > 0;
+  return zxFormDirty;
+}
+function zxMarkDirtySection(key) {
+  if (!key) key = 'form';
+  zxDirtySections.set(key, true);
+  zxLastDirtySection = key;
+  zxSyncFormDirty();
+}
+function zxClearDirtySection(key) {
+  if (key) zxDirtySections.delete(key);
+  zxSyncFormDirty();
+}
+function zxSectionKeyOf(el) {
+  if (!el) return 'form';
+  const host = el.closest && el.closest(
+    '[data-zx-form], section.card, .card, section[id], div[id]');
+  if (host) {
+    if (host.dataset && host.dataset.zxForm) {
+      return host.dataset.zxForm;
+    }
+    if (host.id) return host.id;
+    // 無 id 卡片：用最近祖先 id（如 subSales）區分分區，
+    // 避免所有表單都撞 'form' 互相誤清未儲存標記
+    const anc = host.parentElement && host.parentElement.closest &&
+      host.parentElement.closest('div[id], section[id]');
+    return anc ? anc.id : 'form';
+  }
+  return el.id || 'form';
+}
 let zxLastTaipeiDate = taipeiTodayStr();
 let zxPendingDayRollover = '';
+// 最後真人操作時刻（心跳/背景刷新以此判定閒置，見 api/loadSession）
+let lastUserActivityAt = 0;
 
 // localStorage 安全存取：配額滿/私密模式/不可寫時不拋例外中斷登入、
 // 切語言、切登錄子頁、權限刷新等流程；寫入失敗回傳 false，
@@ -3243,10 +3306,7 @@ function safeDateStr(v) {
     return p[0] + '/' + p[1].padStart(2, '0') + '/' +
       p[2].padStart(2, '0');
   }
-  const d = new Date();
-  return d.getFullYear() + '/' +
-    String(d.getMonth() + 1).padStart(2, '0') + '/' +
-    String(d.getDate()).padStart(2, '0');
+  return taipeiTodayStr();
 }
 // 表單日期欄位（YYYY-MM-DD）預填/比對：serverDate 缺漏/格式錯誤退回
 // 本機日期，不直接 .replace 崩潰（後端違反契約時表單仍可建置）
@@ -3429,7 +3489,8 @@ function applyTabIcons() {
   });
 }
 const t = (key, vars) => {
-  let s = (I18N[lang] && I18N[lang][key]) || I18N['zh-TW'][key] || key;
+  let s = (I18N[lang] && I18N[lang][key]) ||
+    (I18N['zh-TW'] && I18N['zh-TW'][key]) || key;
   if (vars) for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k])); // split/join 避免 $& 等特殊模式被改寫，且換全部
   return s;
 };
@@ -3884,6 +3945,11 @@ document.addEventListener('click', e => {
   }
 });
 function applyI18n() {
+  if (!I18N_OK) {
+    // 語言檔損壞：保留 HTML 靜態繁中，不以鍵名覆寫成空白/代碼
+    renderAppVersion();
+    return;
+  }
   renderAppVersion();
   syncHeaderHeight();
   document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant' : lang;
@@ -3957,14 +4023,23 @@ function enqueueBanner(item) {
   bannerQueue.sort((a, b) =>
     bannerPriority(b.kind, b.opts) - bannerPriority(a.kind, a.opts) ||
     a._seq - b._seq);
+  // v391 中：佇列硬上限 8（全錯誤時不無上限累積）；超限先丟
+  // 最低優先 ok，其次把最舊錯誤/警告合併計數進保留項訊息，
+  // 錯誤不靜默遺失、佇列不爆量。
   while (bannerQueue.length > 8) {
     let idx = -1;
     for (let i = bannerQueue.length - 1; i >= 0; i--) {
       if (bannerQueue[i].kind !== 'error' &&
           bannerQueue[i].kind !== 'warn') { idx = i; break; }
     }
-    if (idx < 0) break; // 全為錯誤/警告時保留，不丟
-    bannerQueue.splice(idx, 1);
+    if (idx >= 0) { bannerQueue.splice(idx, 1); continue; }
+    const dropped = bannerQueue.pop();
+    const keep = bannerQueue[bannerQueue.length - 1];
+    if (!keep._baseMessage) keep._baseMessage = keep.message;
+    keep._merged = (keep._merged || 0) + 1 +
+      (dropped._merged || 0);
+    keep.message = keep._baseMessage + '（' +
+      t('bannerOverflow', { n: keep._merged }) + '）';
   }
 }
 function bannerPriority(kind, opts) {
@@ -4017,11 +4092,18 @@ function showBanner(kind, message, opts) {
     return;
   }
   if (showing && bannerOwner !== 'progress' &&
-      prio === curPrio && kind !== 'error' &&
+      prio === curPrio &&
       bannerOwner && opts.owner && bannerOwner !== opts.owner &&
       !opts.persistent) {
     enqueueBanner({ kind: kind, message: message, opts: opts });
     return;
+  }
+  // v391 中：同優先錯誤取代顯示中錯誤時，原錯誤回佇列不遺失
+  if (showing && bannerOwner !== 'progress' && !bannerIsUpdate &&
+      bannerMessage && prio === curPrio && kind === 'error' &&
+      bannerMessage !== message) {
+    enqueueBanner({ kind: 'error', message: bannerMessage,
+      opts: { owner: bannerOwner } });
   }
   // v390 中12：高優先（error）取代顯示中提示時，原提示回佇列
   // 之後再顯示，不遺失（progress/更新提示除外）
@@ -4371,6 +4453,35 @@ function apiTimeoutMs(action, opts) {
   }
   return [20000, 20000, 45000][opts.readRetryAttempt || 0] || 45000;
 }
+// action -> 未儲存分區對照（分區鍵為卡片/section id 或
+// data-zx-form；以關鍵字比對涵蓋動態產生的分區 id）
+function zxDirtyKeysForAction(action) {
+  const map = {
+    saveEmployee: /hr|employee/i, saveAttendance: /hr|att/i,
+    deleteAttendance: /hr|att/i, dailySettle: /hr|payroll/i,
+    savePayroll: /hr|payroll/i, saveDiscount: /discount/i,
+    correctDepositCheck: /check/i, correctMiscCheck: /check/i,
+    correctFeedCheck: /check/i, updateCheckStatus: /check/i,
+    updateFeedCheckStatus: /check/i,
+    saveReminderSettings: /reminder/i, saveParams: /param|weather/i,
+    saveCodeList: /code/i, saveAccount: /account/i,
+    createAccount: /account/i, submitReport: /report/i,
+    saveSale: /sale/i, updateSale: /sale/i,
+    saveFeed: /feed/i, updateFeed: /feed/i,
+    saveExpense: /expense|misc/i, updateExpense: /expense|misc/i,
+    saveIncome: /expense|misc|income/i,
+    updateIncome: /expense|misc|income/i,
+    savePrice: /price/i, saveBatch: /batch/i,
+    saveTransfer: /batch|transfer/i, updateTransfer: /batch|transfer/i,
+    saveDeposit: /deposit/i, saveWeeklySettlement: /settle/i
+  };
+  const re = map[action];
+  if (!re) return [];
+  // 有對應分區但目前無該分區未儲存：回 null，呼叫端不得
+  // fallback 清最後操作分區（曾誤清其他表單未儲存標記）
+  const hit = [...zxDirtySections.keys()].filter(k => re.test(k));
+  return hit.length ? hit : null;
+}
 let apiProgressActive = 0;
 let apiProgressStartedAt = 0;
 let apiProgressAttempt = 0;
@@ -4396,6 +4507,13 @@ async function api(action, payload, opts) {
     throw verr;
   }
   payload = payload || {};
+  // v391 高2/高3：所有請求帶前端版號（後端寫入強制最低版，
+  // 缺版本舊版攔截）與最後真人操作時刻（閒置期限只依此延長，
+  // 背景刷新帶舊時刻不續命）。
+  payload = Object.assign({}, payload, {
+    clientVersion: APP_VERSION,
+    userActivityAt: lastUserActivityAt || undefined
+  });
   // B-M3：所有寫入 action 統一帶 clientId 冪等鍵（逾時重送去重）；
   // submitReport 自帶 clientId（佇列確認重送），一併列入不重複產生
   const IDEMPOTENT_ACTIONS = ['submitReport','saveSale','saveFeed','saveExpense','saveIncome','saveTransfer','saveDeposit','saveBatch','savePrice','updateSale','deleteSale','deleteFeed','deleteExpense','deleteIncome','updateFeed','updateExpense','updateIncome','updateTransfer','deleteTransfer','saveWeeklySettlement','saveEmployee','saveAttendance','deleteAttendance','dailySettle','savePayroll','voidWeeklySettlement','adjustDeposit','transferDeposit','updateCheckStatus','updateFeedCheckStatus','correctDepositCheck','correctMiscCheck','correctFeedCheck','saveFeedMonthPayment','saveAccount','createAccount','deleteAccount','resetAccountPassword','saveCodeList','saveDiscount','saveParams','saveReminderSettings','resetReminderMusic','subscribePush','deleteDocument','changePassword','applyAccount','saveWeatherDaily'];
@@ -4490,8 +4608,19 @@ async function api(action, payload, opts) {
       }
     }
     if (WRITE_ACTIONS.has(action)) {
-      zxFormDirty = false;
-      if (zxPendingDayRollover &&
+      // v391 高4：只清本次存檔所屬分區（opts.formKey 優先，
+      // 次依 action 對照、最後操作分區），其他表單未儲存保留。
+      const mapped = zxDirtyKeysForAction(action);
+      const clearKeys = opts.formKey ? [opts.formKey] : mapped;
+      if (clearKeys && clearKeys.length) {
+        clearKeys.forEach(k => zxDirtySections.delete(k));
+      } else if (!opts.formKey && mapped === null) {
+        // 對應分區無未儲存：不清其他分區
+      } else if (zxLastDirtySection) {
+        zxDirtySections.delete(zxLastDirtySection);
+      }
+      zxSyncFormDirty();
+      if (!zxFormDirty && zxPendingDayRollover &&
           typeof applyPendingDayRollover === 'function') {
         setTimeout(applyPendingDayRollover, 0);
       }
@@ -5340,12 +5469,7 @@ async function confirmFuturePriceDate(dateStr) {
   const date = norm(dateStr);
   if (!date) return true;
   let today = norm(priceContext && priceContext.serverDate);
-  if (!today) {
-    const d = new Date();
-    today = d.getFullYear() + '/' +
-      String(d.getMonth() + 1).padStart(2, '0') + '/' +
-      String(d.getDate()).padStart(2, '0');
-  }
+  if (!today) today = taipeiTodayStr();
   return date <= today ||
     await zxConfirm(t('priceFutureDateWarn', { date: date }));
 }
@@ -7438,7 +7562,7 @@ function chkItemHtml(c) {
       : c.status === 'bounced' ? '已退票' : '待兌現',
     statusText, true) + '</span>';
   if ((c.status || 'pending') === 'pending' && c.dueDate) {
-    const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }).replace(/-/g, '/');
+    const todayStr = taipeiTodayStr();
     if (String(c.dueDate) < todayStr) html += '<span class="cr-line cr-overdue-text"><strong>⚠ ' + escapeHtml(t('checksOverdueBadge')) + '</strong></span>';
     else if (String(c.dueDate) === todayStr) html += '<span class="cr-line cr-today-text"><strong>⚠ ' + escapeHtml(t('checksDueTodayBadge')) + '</strong></span>';
   }
@@ -7552,7 +7676,7 @@ function dedupeChecks(list) {
   return (list || []).filter(c => {
     if (!c || typeof c !== 'object') return false;
     const key = c.id != null && c.id !== ''
-      ? 'id:' + c.id
+      ? 'id:' + (c.source || '') + ':' + c.id
       : [c.source || '', c.number || '', c.dueDate || '',
          c.amount == null ? '' : c.amount].join('|');
     if (seen.has(key)) return false;
@@ -8959,16 +9083,37 @@ function queueExpiredCount(q) {
 }
 // v390 中10：佇列解析失敗保留備份並警告，不靜默清空/覆寫原值
 const zxQueueCorruptWarned = {};
+const zxQueueCorruptUnbacked = {};
 function backupCorruptQueue(key, raw) {
+  // v391 中：損壞備份多槽保留（同內容不重複、最多 3 份輪替），
+  // 第二次損壞不被第一份擋下遺失；備份寫入失敗標記未備份，
+  // saveQueue/saveEntryQueue 拒絕覆寫原損壞值。
+  const text = String(raw).slice(0, 200000);
+  let backed = false;
   try {
-    const bk = apiKey(key + '_corrupt');
-    if (!lsGet(bk)) lsSet(bk, String(raw).slice(0, 200000));
-  } catch (e) {}
+    for (let i = 0; i < 3; i++) {
+      const bk = apiKey(key + '_corrupt' + (i ? '_' + i : ''));
+      const existing = lsGet(bk);
+      if (existing === text) { backed = true; break; }
+      if (!existing) { backed = lsSet(bk, text); break; }
+      if (i === 2) {
+        // 三槽皆滿且內容不同：輪替最舊槽（_corrupt 主槽保留首份）
+        backed = lsSet(apiKey(key + '_corrupt_1'), text);
+      }
+    }
+  } catch (e) { backed = false; }
+  if (!backed) zxQueueCorruptUnbacked[key] = true;
+  else delete zxQueueCorruptUnbacked[key];
   if (!zxQueueCorruptWarned[key]) {
     zxQueueCorruptWarned[key] = true;
     setTimeout(() => showBanner('error', t('queueCorruptWarning'),
       { persistent: true, owner: 'queue-corrupt' }), 0);
   }
+  return backed;
+}
+function queueItemExpired(item) {
+  const tms = Date.parse((item && item.queuedAt) || '');
+  return isFinite(tms) && Date.now() - tms > QUEUE_MAX_AGE_MS;
 }
 function loadQueue() {
   // 過期項目不靜默刪除：保留並在待送出提示警告，由使用者決定刪除
@@ -9038,6 +9183,11 @@ function enqueueReport(payload) {
 // 佇列寫入防例外（配額滿/不可寫）：失敗明確提示且回傳 false，
 // 呼叫端不得再顯示「已先存在手機」造成誤認已保存
 function saveQueue(q) {
+  if (zxQueueCorruptUnbacked['zx_queue']) {
+    showBanner('error', t('queueCorruptWarning'),
+      { persistent: true, owner: 'queue-corrupt' });
+    return false;
+  }
   if (!lsSet(apiKey('zx_queue'), JSON.stringify(q))) {
     updatePendingInfo();
     showBanner('error', t('queueSaveFailed'));
@@ -9058,6 +9208,22 @@ function loadEntryQueue() {
       if (raw) backupCorruptQueue('zx_entry_queue', raw);
       return [];
     }
+    // v391 中：形狀損壞項目保留標記待處理、不自動送出不崩潰；
+    // 缺 id 補 id 並存回，刪除/更新可精確比對
+    let changed = false;
+    q.forEach(item => {
+      if (!item || typeof item !== 'object') return;
+      if (!item.id) { item.id = newClientId(); changed = true; }
+      if (typeof item.action !== 'string' || !item.payload ||
+          typeof item.payload !== 'object') {
+        if (!item.failedPermanent) {
+          item.failedPermanent = true;
+          item.failCode = 'CORRUPT_ITEM';
+          changed = true;
+        }
+      }
+    });
+    if (changed) lsSet(apiKey('zx_entry_queue'), JSON.stringify(q));
     return q;
   } catch (e) {
     if (raw) backupCorruptQueue('zx_entry_queue', raw);
@@ -9065,6 +9231,11 @@ function loadEntryQueue() {
   }
 }
 function saveEntryQueue(q) {
+  if (zxQueueCorruptUnbacked['zx_entry_queue']) {
+    showBanner('error', t('queueCorruptWarning'),
+      { persistent: true, owner: 'queue-corrupt' });
+    return false;
+  }
   if (!lsSet(apiKey('zx_entry_queue'), JSON.stringify(q))) {
     showBanner('error', t('queueSaveFailed'));
     return false;
@@ -9114,6 +9285,9 @@ async function flushEntryQueue() {
   try {
     for (const item of entryQueueVisibleItems()) {
       if (!sameIdentity()) break;
+      // v391 中：過期項目不自動送出（保留待使用者於佇列管理
+      // 確認重送或刪除），避免舊資料跨期默默入帳
+      if (queueItemExpired(item) && !item.expiredConfirmed) continue;
       if (item.failedPermanent && item.failCode !== 'FORBIDDEN') continue;
       const cfg = OFFLINE_QUEUE_ACTIONS[item.action];
       if (!cfg) continue;
@@ -9282,6 +9456,8 @@ async function manageQueue() {
     const date = (item.payload && item.payload.date) || '';
     const prefix = (!item.username
         ? t('queueLegacyItem') + '\n' : '') +
+      (queueItemExpired(item) && !item.expiredConfirmed
+        ? t('queueExpiredManual') + '\n' : '') +
       (item.forbiddenPaused ||
           (item.failedPermanent && item.failCode === 'FORBIDDEN')
         ? t('queueForbiddenPaused') + '\n'
@@ -9292,12 +9468,13 @@ async function manageQueue() {
       // 取消刪除＝保留並解除待處理（跳過確認/權限暫停/永久失敗），
       // 下一步立即重試；仍失敗會重新標記，不會遺失
       if (item.confirmSkipped || item.forbiddenPaused ||
-          item.failedPermanent) {
+          item.failedPermanent || queueItemExpired(item)) {
         if (!patchQueueItem(item, x => {
           delete x.confirmSkipped;
           delete x.forbiddenPaused;
           delete x.failedPermanent;
           delete x.failCode;
+          x.expiredConfirmed = true;
         })) { storageFailed = true; break; }
         retry = true;
       }
@@ -9307,11 +9484,17 @@ async function manageQueue() {
   }
   if (!storageFailed) {
     for (const item of entryQueueVisibleItems()) {
-      const actKey = 'act' + item.action.charAt(0).toUpperCase() +
-        item.action.slice(1);
+      const actName = typeof item.action === 'string'
+        ? item.action : '';
+      const actKey = actName
+        ? 'act' + actName.charAt(0).toUpperCase() + actName.slice(1)
+        : 'queueFailedPermanent';
       const date = (item.payload && (item.payload.date ||
         item.payload.entryDate || item.payload.attendanceDate)) || '';
-      const prefix = (item.forbiddenPaused ||
+      const prefix = (queueItemExpired(item) &&
+            !item.expiredConfirmed
+          ? t('queueExpiredManual') + '\n' : '') +
+        (item.forbiddenPaused ||
             (item.failedPermanent && item.failCode === 'FORBIDDEN')
           ? t('queueForbiddenPaused') + '\n'
           : item.failedPermanent
@@ -9319,11 +9502,13 @@ async function manageQueue() {
           : '');
       if (!await zxConfirm(prefix + t('queueEntryDeleteConfirm',
           { action: t(actKey), date: date }), { danger: true })) {
-        if (item.forbiddenPaused || item.failedPermanent) {
+        if (item.forbiddenPaused || item.failedPermanent ||
+            queueItemExpired(item)) {
           if (!patchEntryQueueItem(item, x => {
             delete x.forbiddenPaused;
             delete x.failedPermanent;
             delete x.failCode;
+            x.expiredConfirmed = true;
           })) { storageFailed = true; break; }
           retry = true;
         }
@@ -9363,6 +9548,7 @@ async function flushQueue() {
   const mine = queueVisibleItems(loadQueue()).filter(item =>
     !attempted.has(queueItemKey(item)) &&
     !item.confirmSkipped &&
+    !(queueItemExpired(item) && !item.expiredConfirmed) &&
     !(item.failedPermanent && item.failCode !== 'FORBIDDEN'));
   if (!mine.length) break;
   for (const item of mine) {
@@ -9909,7 +10095,6 @@ function updateSubtitle() {
   $('pageSubtitle').textContent = text;
 }
 let lastPermRefreshAt = 0;
-let lastUserActivityAt = 0;
 ['pointerdown','keydown','input','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{lastUserActivityAt=Date.now();},{passive:true,capture:true}));
 let permRefreshInFlight = false;
 // 切頁/定時背景刷新權限（getPermissions，30 秒節流＋防重入）：任何有效
@@ -9930,7 +10115,8 @@ async function refreshPermissions(force) {
   const hadEgg = can('report', 'reportEgg');
   const hadLoss = can('report', 'reportLoss');
   try {
-    const data = await api('getPermissions', { userActivity: Date.now()-lastUserActivityAt < 6*60*1000 });
+    const data = await api('getPermissions',
+      { userActivityAt: lastUserActivityAt || undefined });
     if (data.username && data.username !== currentUsername) {
       currentUsername = data.username;
       lsSet(apiKey('zx_username'), currentUsername);
@@ -10347,10 +10533,9 @@ function updateStatusAfterSubmit(payload, result) {
       statusData.todaySubmitTimes = result.todaySubmitTimes;
     } else {
       if (!statusData.todaySubmitTimes) statusData.todaySubmitTimes = {};
-      const now = new Date();
-      const p2 = n => String(n).padStart(2, '0');
+      const tpNow = taipeiParts();
       statusData.todaySubmitTimes[payload.part] = {
-        time: p2(now.getHours()) + ':' + p2(now.getMinutes()),
+        time: tpNow.hh + ':' + tpNow.mm,
         operatorName: operatorName
       };
     }
@@ -13110,7 +13295,7 @@ function renderEggDeposit() {
   };
   updateDepositCheckTotal();
   safeOn('depositChecks', 'input', updateDepositCheckTotal);
-  $('depositAddCheck').onclick = () => {
+  if ($('depositAddCheck')) $('depositAddCheck').onclick = () => {
     addCheckRow(); updateDepositCheckTotal();
   };
   safeOn('depositChecks', 'click', e => {
@@ -13133,7 +13318,7 @@ function renderEggDeposit() {
         depositMethod === '全支票');
     };
   });
-  $('depositSaveBtn').onclick = async () => {
+  if ($('depositSaveBtn')) $('depositSaveBtn').onclick = async () => {
     if (!can('finance', 'deposit') || depositSaving) return;
     if (!depositCustomer) {
       showBanner('error', t('errSelectDepositCustomer')); return;
@@ -16996,6 +17181,8 @@ function renderUsage(u) {
     escapeHtml(t('usageBucketScopeNote')) + '</span></div>';
 }
 let usageAutoRefreshedFor = '';
+let usageAutoRetryCount = 0;
+let usageAutoRetryTimer = null;
 async function loadUsage() {
   if (userRole !== 'admin') return;
   try {
@@ -17008,12 +17195,13 @@ async function loadUsage() {
         periodEndMs <= Date.now() &&
         usageAutoRefreshedFor !== String(u.periodEnd)) {
       usageAutoRefreshedFor = String(u.periodEnd);
-      refreshUsage();
+      usageAutoRetryCount = 0;
+      refreshUsage(true);
     }
   } catch (err) { renderUsage(usageCacheData); }
 }
 let usageRefreshing = false;
-async function refreshUsage() {
+async function refreshUsage(autoRetry) {
   if (userRole !== 'admin' || usageRefreshing) return;
   usageRefreshing = true;
   const btn = $('refreshUsageBtn');
@@ -17022,12 +17210,37 @@ async function refreshUsage() {
     // refresh=true：後端即時查 Neon 並寫回快照（只重讀快照會看起來沒變）
     usageCacheData = await api('getUsage', { refresh: true });
     renderUsage(usageCacheData);
-    if (usageCacheData && usageCacheData.refreshFailed) {
+    const stillOldPeriod = usageCacheData &&
+      usageCacheData.periodEnd &&
+      Date.parse(usageCacheData.periodEnd) <= Date.now();
+    if ((usageCacheData && usageCacheData.refreshFailed) ||
+        stillOldPeriod) {
+      // v391 中：跨帳期刷新失敗/仍舊帳期有界重試（最多 3 次、
+      // 間隔 60 秒），不一次失敗就放棄、也不無限打 API
+      if (autoRetry && usageAutoRetryCount < 3) {
+        usageAutoRetryCount++;
+        if (usageAutoRetryTimer) clearTimeout(usageAutoRetryTimer);
+        usageAutoRetryTimer = setTimeout(() => {
+          usageAutoRetryTimer = null;
+          if (userRole === 'admin') refreshUsage(true);
+        }, 60000);
+      }
       showToast(t('usageRefreshFailed'), 'error');
     } else {
+      usageAutoRetryCount = 0;
       showToast(t('usageRefreshed'));
     }
-  } catch (err) { showToast(t('usageRefreshFailed'), 'error'); }
+  } catch (err) {
+    if (autoRetry && usageAutoRetryCount < 3) {
+      usageAutoRetryCount++;
+      if (usageAutoRetryTimer) clearTimeout(usageAutoRetryTimer);
+      usageAutoRetryTimer = setTimeout(() => {
+        usageAutoRetryTimer = null;
+        if (userRole === 'admin') refreshUsage(true);
+      }, 60000);
+    }
+    showToast(t('usageRefreshFailed'), 'error');
+  }
   finally { usageRefreshing = false; setBtnBusy(btn, false); }
 }
 
@@ -17297,8 +17510,8 @@ function reminderSlots(config) {
     return isFinite(n) ? Math.min(hi, Math.max(lo, Math.floor(n))) : dflt;
   };
   const interval = clampNum(config && config.intervalMinutes, 1, 720, 60);
-  const duration = clampNum(config && config.durationMinutes, 0, 1440, 0);
-  const count = clampNum(config && config.count, 1, 100, 1);
+  const duration = clampNum(config && config.durationMinutes, 1, 1440, 60);
+  const count = clampNum(config && config.count, 1, 50, 3);
   (config.times || []).forEach(time => {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time || ''))) return;
     const start = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
@@ -17488,8 +17701,8 @@ function reminderRepeatWindowActive(config, minute) {
     return isFinite(n) ? Math.min(hi, Math.max(lo, Math.floor(n))) : dflt;
   };
   const interval = clampNum(config.intervalMinutes, 1, 720, 60);
-  const duration = clampNum(config.durationMinutes, 0, 1440, 0);
-  const count = clampNum(config.count, 1, 100, 1);
+  const duration = clampNum(config.durationMinutes, 1, 1440, 60);
+  const count = clampNum(config.count, 1, 50, 3);
   return config.times.some(time => {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time || ''))) {
       return false;
@@ -18291,9 +18504,14 @@ function updateReminderModeWarn() {
   if (!el) return;
   const mode = (document.querySelector(
     'input[name="reminderMode"]:checked') || {}).value || 'continuous';
-  const interval = Math.min(720, Math.max(0, Number($('reminderInterval').value) || 0)); // v390 中4 夾值
-  const duration = Number($('reminderDuration').value) || 0;
-  const count = Number($('reminderCount').value) || 0;
+  // v391 中：警告計算夾值與前後端槽位口徑一致
+  const clampWarn = (v, lo, hi) => {
+    const n = Number(v);
+    return isFinite(n) ? Math.min(hi, Math.max(lo, Math.floor(n))) : lo;
+  };
+  const interval = clampWarn($('reminderInterval').value, 1, 720);
+  const duration = clampWarn($('reminderDuration').value, 1, 1440);
+  const count = clampWarn($('reminderCount').value, 1, 50);
   const times = Array.from(
     document.querySelectorAll('.reminder-time-input'))
     .map(i => i.value.trim()).filter(v =>
@@ -18616,6 +18834,11 @@ async function reminderMusicPreview() {
 async function reminderMusicUpload() {
   if (!requireAdmin() || reminderMusicBusy ||
       !reminderMusicPendingFile) return;
+  if (versionWriteBlocked()) {
+    showBanner('error', t('versionMismatchWriteBlocked'),
+      { persistent: true, owner: 'version' });
+    return;
+  }
   if (!await zxConfirm(t('reminderMusicConfirmUpload',
       { name: reminderMusicPendingFile.name }))) return;
   reminderMusicBusy = true;
@@ -18625,10 +18848,12 @@ async function reminderMusicUpload() {
     const form = new FormData();
     form.append('file', reminderMusicPendingFile,
       reminderMusicPendingFile.name);
+    form.append('clientVersion', APP_VERSION);
     const res = await fetch(docApiOrigin() +
       '/api/reminder/music/upload', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + token },
+      headers: { Authorization: 'Bearer ' + token,
+        'X-Client-Version': APP_VERSION },
       body: form,
       signal: AbortSignal.timeout(120000)
     });
@@ -19997,10 +20222,7 @@ async function docRecognizeOne(state, item) {
       const no = f.checkNo || (one && one.number) || '';
       const due = String(f.checkDue || (one && one.dueDate) || '')
         .replace(/\//g, '-');
-      const today = new Date();
-      const todayStr = today.getFullYear() + '-' +
-        String(today.getMonth() + 1).padStart(2, '0') + '-' +
-        String(today.getDate()).padStart(2, '0');
+      const todayStr = taipeiTodayStr().replace(/\//g, '-');
       // 純數字票號多半誤抓帳號（3072410）、到期日<=今天多半
       // 誤抓收款日期（2026-12-22 手機實測）：視為不完整，
       // 繼續跑裁切備援找 FA 開頭票號與真正到期日
@@ -20571,7 +20793,14 @@ function docOcrPanel(state, rerender) {
 
 // ---------- 上傳（multipart，Authorization Bearer） ----------
 async function docUploadOne(entityType, entityId, item, sortOrder) {
+  if (versionWriteBlocked()) {
+    const verr = new Error('VERSION_MISMATCH');
+    verr.code = 'VERSION_MISMATCH';
+    verr.detail = { kind: 'versionMismatch' };
+    throw verr;
+  }
   const form = new FormData();
+  form.append('clientVersion', APP_VERSION);
   form.append('entityType', entityType);
   form.append('entityId', String(entityId));
   form.append('file', item.blob, item.name);
@@ -20588,7 +20817,8 @@ async function docUploadOne(entityType, entityId, item, sortOrder) {
   try {
     res = await fetch(docApiOrigin() + '/api/documents/upload', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + token },
+      headers: { Authorization: 'Bearer ' + token,
+        'X-Client-Version': APP_VERSION },
       body: form,
       signal: AbortSignal.timeout(90000)
     });
@@ -21795,15 +22025,28 @@ document.addEventListener('input', e => {
   if (!el || !el.id) return;
   if (/Search|Filter|langSelect|theme|username|password|payrollMonth|hrAttMonth|discountMonth|trendHouse|logSearch/.test(el.id)) return;
   if (el.closest && el.closest('#loginView, header, .tabbar')) return;
-  zxFormDirty = true;
+  zxMarkDirtySection(zxSectionKeyOf(el));
 });
 document.addEventListener('change', e => {
   const el = e.target;
   if (!el || !el.id) return;
   if (/Search|Filter|langSelect|theme|username|password|payrollMonth|hrAttMonth|discountMonth|trendHouse|logSearch/.test(el.id)) return;
   if (el.closest && el.closest('#loginView, header, .tabbar')) return;
-  if (/INPUT|TEXTAREA|SELECT/.test(el.tagName || '')) zxFormDirty = true;
+  if (/INPUT|TEXTAREA|SELECT/.test(el.tagName || '')) {
+    zxMarkDirtySection(zxSectionKeyOf(el));
+  }
 });
+// 更新重載守衛：有未儲存編輯不自動重載，先警告保留，
+// 使用者確認後才重載（banner 點按路徑同守衛）。
+async function zxReloadGuarded() {
+  if (zxSyncFormDirty()) {
+    const ok = await zxConfirm(t('reloadUnsavedConfirm'),
+      { danger: true });
+    if (!ok) return false;
+  }
+  location.reload();
+  return true;
+}
 // v390 高1：PWA 跨日常開換日——回前景/心跳比對台北日期，
 // 換日重抓總覽/填報/登錄預設日期/薪資月份/折讓月份；
 // 有未儲存編輯時保留不覆寫並標示，儲存後再套用。
@@ -21811,7 +22054,7 @@ function zxUpdateDefaultDates(oldDate, newDate) {
   const oldInput = oldDate.replace(/\//g, '-');
   const newInput = newDate.replace(/\//g, '-');
   ['reportDate', 'saleDate', 'feedDate', 'expenseDate', 'priceDate',
-   'transferDate'].forEach(id => {
+   'transferDate', 'depositAdjustDate'].forEach(id => {
     const el = $(id);
     if (el && el.value === oldInput) el.value = newInput;
   });
@@ -21823,6 +22066,25 @@ function zxUpdateDefaultDates(oldDate, newDate) {
       if (el && el.value === oldMonth) el.value = newMonth;
     });
   }
+  // 報表預設期間：仍為舊預設值（未被使用者改過）才跟著跨日/
+  // 跨月更新，已選期間不覆寫
+  try {
+    if (typeof reportState === 'object' && reportState) {
+      Object.values(reportState).forEach(st => {
+        if (!st || !st.vals) return;
+        const v = st.vals;
+        if (v.to === oldInput) v.to = newInput;
+        if (v.from === shiftDate(oldDate, -29).replace(/\//g, '-')) {
+          v.from = shiftDate(newDate, -29).replace(/\//g, '-');
+        }
+        if (oldMonth !== newMonth) {
+          if (v.month === oldMonth) v.month = newMonth;
+          if (v.toMonth === oldMonth) v.toMonth = newMonth;
+          if (v.fromMonth === oldMonth) v.fromMonth = newMonth;
+        }
+      });
+    }
+  } catch (e) {}
 }
 function zxDayRolloverRefresh() {
   if (!token) return;
@@ -21843,12 +22105,19 @@ function zxDayRolloverRefresh() {
   } else if (typeof refreshStatsCaches === 'function') {
     refreshStatsCaches(null, { silent: true }).catch(() => {});
   }
+  // v391 高4：人事/支票/折讓有未儲存編輯時不重繪表單覆寫，
+  // 只標記資料待刷新，儲存後（分區清除）再套用跨日更新
+  const dirtyKeys = [...zxDirtySections.keys()];
+  const sectionDirty = re => dirtyKeys.some(k => re.test(k));
   if (currentTab === 'finance' && currentFinanceTab === 'hr' &&
-      typeof loadHR === 'function') loadHR();
+      typeof loadHR === 'function' &&
+      !sectionDirty(/hr|employee|payroll|att/i)) loadHR();
   if (currentTab === 'finance' && currentFinanceTab === 'checks' &&
-      typeof loadChecksPage === 'function') loadChecksPage();
+      typeof loadChecksPage === 'function' &&
+      !sectionDirty(/check/i)) loadChecksPage();
   if (userRole === 'admin' && currentTab === 'settings' &&
-      typeof loadDiscount === 'function') loadDiscount(true);
+      typeof loadDiscount === 'function' &&
+      !sectionDirty(/discount/i)) loadDiscount(true);
 }
 function handleDayRollover(oldDate, newDate) {
   if (zxFormDirty) {
@@ -21862,7 +22131,8 @@ function handleDayRollover(oldDate, newDate) {
   zxUpdateDefaultDates(oldDate, newDate);
   showBanner('ok', t('dayRolloverDone', { date: newDate }));
   if (token && tabAllowed('report') &&
-      typeof loadStatus === 'function') {
+      typeof loadStatus === 'function' &&
+      ![...zxDirtySections.keys()].some(k => /report/i.test(k))) {
     loadStatus(true).catch(() => {});
   }
   zxDayRolloverRefresh();
@@ -21879,7 +22149,8 @@ function applyPendingDayRollover() {
   }
   showBanner('ok', t('dayRolloverDone', { date: newDate }));
   if (token && tabAllowed('report') &&
-      typeof loadStatus === 'function') {
+      typeof loadStatus === 'function' &&
+      ![...zxDirtySections.keys()].some(k => /report/i.test(k))) {
     loadStatus(true).catch(() => {});
   }
   zxDayRolloverRefresh();
@@ -21895,7 +22166,7 @@ window.addEventListener('pageshow', checkDayRollover);
 window.addEventListener('focus', checkDayRollover);
 window.addEventListener('online', checkDayRollover);
 safeOn('banner', 'click', () => {
-  if (bannerIsUpdate) { location.reload(); return; }
+  if (bannerIsUpdate) { zxReloadGuarded(); return; }
   if (OLD_API_REQUESTED) oldBackendBannerDismissed = true;
   showBanner('', '');
   if (appUpdatePending) showAppUpdateBanner();
@@ -21910,6 +22181,7 @@ safeOn('banner', 'keydown', e => {
 // aria-pressed，隨 active class 同步（含動態產生的最近紀錄篩選、
 // 預存方式列）；MutationObserver 監看 class 與新增節點
 function syncAriaStates() {
+  if (!document || !document.body) return;
   document.querySelectorAll('.tabbar').forEach(bar => {
     if (!bar.getAttribute('role')) bar.setAttribute('role', 'tablist');
     bar.querySelectorAll('button').forEach(btn => {
@@ -21955,11 +22227,13 @@ function initApp() {
 // 自動重載最多 2 次（防迴圈）；仍不一致則擋寫入並提示
 try {
   const i18nVer = window.I18N_VERSION || '';
-  if (i18nVer && i18nVer !== APP_VERSION) {
+  if (!I18N_OK || i18nVer !== APP_VERSION) {
     i18nVersionMismatch = true;
     const k = 'zx_i18n_reload_' + APP_VERSION;
     const n = Number(sessionStorage.getItem(k) || 0);
-    if (n < 2) {
+    // 啟動當下尚無未儲存編輯，可自動重載收斂混版（上限 2 次）；
+    // 仍不一致則擋寫入並提示，不空白（靜態繁中保留）
+    if (n < 2 && !zxSyncFormDirty()) {
       sessionStorage.setItem(k, String(n + 1));
       location.reload();
       return;
@@ -21969,7 +22243,11 @@ try {
 syncRoleClass();
 applyI18n();
 if (i18nVersionMismatch) {
-  showBanner('error', t('versionMismatchWriteBlocked'),
+  showBanner('error', I18N_OK
+    ? t('versionMismatchWriteBlocked')
+    : '語言檔載入失敗，已暫停儲存，請重新整理更新後再操作' +
+      ' / Language file failed to load; saving is paused, ' +
+      'please reload to update.',
     { persistent: true, owner: 'version' });
 }
 // v390 中2：更新重載後明示已更新（舊殼/慢網路不再無提示）
@@ -21981,8 +22259,10 @@ try {
 } catch (e) {}
 // v390 高2：啟動後一般錯誤只提示（節流），不遮畫面不空白
 let zxLastErrBannerAt = 0;
-window.addEventListener('error', () => {
+window.addEventListener('error', e => {
   if (!window.__zxBooted) return;
+  if (window.__zxIsBenignError &&
+      window.__zxIsBenignError(e)) return;
   const now = Date.now();
   if (now - zxLastErrBannerAt < 10000) return;
   zxLastErrBannerAt = now;
@@ -22063,6 +22343,13 @@ if ('serviceWorker' in navigator) {
     if (!swHadController) { swHadController = true; return; }
     // v390 中2：更新自動重載有上限（2 次）＋重載後提示；
     // 達上限改常駐提示由使用者手動重新整理，不無限迴圈
+    // v391 高4：有未儲存編輯不自動重載，改常駐提示由使用者
+    // 確認（zxReloadGuarded）後重載，未儲存內容不遺失
+    if (zxSyncFormDirty()) {
+      showBanner('warn', t('reloadUnsavedConfirm'),
+        { persistent: true, reloadOnClick: true });
+      return;
+    }
     try {
       const k = 'swReloadCount-' + APP_VERSION;
       const n = Number(sessionStorage.getItem(k) || 0);
@@ -22877,11 +23164,7 @@ function zxApplyTheme() {
   }
 }
 // ---------- 報表（統計子頁；資料由 getReport 依權限回傳） ----------
-function rptToday() {
-  const d = new Date();
-  return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') +
-    '/' + String(d.getDate()).padStart(2, '0');
-}
+function rptToday() { return taipeiTodayStr(); }
 function rptDefaults(type) {
   const today = rptToday(), month = today.slice(0, 7);
   const from = shiftDate(today, -29);

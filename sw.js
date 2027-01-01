@@ -1,9 +1,9 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v390，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v391，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v390';
+const CACHE_NAME = 'zx-farm-v391';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -38,25 +38,34 @@ const OPTIONAL_SHELL = ['./icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    // cache:'reload' 繞過 HTTP 快取，避免新版 SW 裝入舊 shell（F-04）
-    const putFresh = async url => {
+    // v391 中：shell 原子安裝——index/i18n/manifest 全部抓齊且
+    // 版號與 CACHE_NAME 一致後才一次寫入新快取；任一失敗/混版
+    // （GitHub Pages 傳播未齊）中止安裝、保留舊版 SW 繼續服務，
+    // 下次更新檢查再試。逐檔寫入曾造成新 index 配舊 i18n。
+    const version = CACHE_NAME.replace('zx-farm-', '');
+    const fetchFresh = async url => {
       const res = await fetch(new Request(url, { cache: 'reload' }));
       if (!res || !res.ok) throw new Error('shell fetch failed: ' + url);
-      await cache.put(url, res);
+      return res;
     };
-    // v390 低：安裝容錯——單一資產失敗不讓 install 全失敗。
-    // 僅 index.html（或 ./）全失敗且無既有快取 shell 時才中止
-    // 安裝（避免裝入無殼新版）；i18n/manifest/圖示失敗由頁面
-    // 版本檢查（重載上限＋擋寫入）與背景更新收斂。OCR 資產
-    // 不在 CORE_SHELL，邏輯不變（獨立快取、首次使用下載）。
-    const results = await Promise.allSettled(CORE_SHELL.map(putFresh));
-    await Promise.allSettled(OPTIONAL_SHELL.map(putFresh));
-    const shellOk = results[0].status === 'fulfilled' ||
-      results[1].status === 'fulfilled' ||
-      !!(await cache.match('./index.html', { ignoreSearch: true })) ||
-      !!(await cache.match('./', { ignoreSearch: true }));
-    if (!shellOk) throw new Error('shell fetch failed: index');
+    const [rootRes, indexRes, i18nRes, manifestRes] =
+      await Promise.all(CORE_SHELL.map(fetchFresh));
+    const indexText = await indexRes.clone().text();
+    const i18nText = await i18nRes.clone().text();
+    if (!indexText.includes("APP_VERSION = '" + version + "'") ||
+        !i18nText.includes("I18N_VERSION = '" + version + "'")) {
+      throw new Error('shell version mismatch: ' + version);
+    }
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put('./', rootRes);
+    await cache.put('./index.html', indexRes);
+    await cache.put('./i18n.js', i18nRes);
+    await cache.put('./manifest.json', manifestRes);
+    // 圖示非核心：失敗不中止安裝（頁面仍可用）
+    await Promise.allSettled(OPTIONAL_SHELL.map(async url => {
+      const res = await fetchFresh(url);
+      await cache.put(url, res);
+    }));
     await self.skipWaiting();
   })());
 });
@@ -112,32 +121,39 @@ self.addEventListener('fetch', event => {
     return;
   }
   event.respondWith((async () => {
-    // ignoreSearch：帶 query string 的入口（如 /?api=neon）也命中 app shell
+    // v391 中：shell（導覽/index/i18n/manifest）cache-first 且
+    // 不背景回填——更新只經新版 SW 原子安裝整包換版，逐檔
+    // network-first 競速與背景 put 曾造成新舊混版。快取缺失
+    // （首次/被清除）才走網路，且不寫回 shell 檔（避免半套）。
     const ownCache = await caches.open(CACHE_NAME);
     const cached = await ownCache.match(event.request,
       { ignoreSearch: true });
-    // 背景更新以 no-cache 重新驗證，避免 HTTP 快取舊 shell 回填（F-04）
-    const network = fetch(event.request.url, { cache: 'no-cache' })
-      .then(async response => {
-      if (response && response.ok &&
-          url.origin === self.location.origin) {
-        try {
-          const cache = await caches.open(CACHE_NAME);
-          // 以去 query 的路徑為 key，避免 query 變體塞滿快取
-          await cache.put(url.origin + url.pathname, response.clone());
-        } catch (e) { /* 快取寫入失敗不影響本次回應 */ }
-      }
-      // 未快取路徑導覽（如舊書籤/錯誤路徑）：回 app shell 而非 404 頁
+    const isShellFile = /(?:^|\/)(?:index\.html|i18n\.js|manifest\.json)$/
+      .test(url.pathname);
+    if (cached && (event.request.mode === 'navigate' ||
+        isShellFile || url.origin === self.location.origin)) {
+      return cached;
+    }
+    try {
+      const response = await fetch(event.request.url,
+        { cache: 'no-cache' });
       if (!response.ok && event.request.mode === 'navigate') {
         const shell = await ownCache.match('./index.html',
           { ignoreSearch: true });
         if (shell) return shell;
       }
+      // 非 shell 同源資源（圖示等）可回填；shell 檔不回填
+      if (response && response.ok && !isShellFile &&
+          event.request.mode !== 'navigate' &&
+          url.origin === self.location.origin) {
+        try {
+          await ownCache.put(url.origin + url.pathname,
+            response.clone());
+        } catch (e) { /* 快取寫入失敗不影響本次回應 */ }
+      }
       return response;
-    }).catch(async () => {
+    } catch (e) {
       if (cached) return cached;
-      // 離線且未快取：導覽回 app shell；其他資源回明確 504，
-      // 不以 undefined 結案造成載入失敗無訊息
       if (event.request.mode === 'navigate') {
         const shell = await ownCache.match('./index.html',
           { ignoreSearch: true }) ||
@@ -145,19 +161,7 @@ self.addEventListener('fetch', event => {
         if (shell) return shell;
       }
       return new Response('', { status: 504, statusText: 'Offline' });
-    });
-    // v390 高3：index/i18n 與導覽同為 network-first（3 秒逾時
-    // 回快取），避免新 index 配舊 i18n（或反之）新舊混版；
-    // 圖示/manifest 維持 cache-first。逾時回舊殼時頁面以
-    // 版號檢查＋更新提示收斂，不靜默混版寫入。
-    const isShellFile = /(?:^|\/)(?:index\.html|i18n\.js)$/
-      .test(url.pathname);
-    if (event.request.mode === 'navigate' || isShellFile) {
-      return Promise.race([network,
-        new Promise(r => setTimeout(() => r(cached), 3000))])
-        .then(r => r || network);
     }
-    return cached || network;
   })());
 });
 
