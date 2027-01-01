@@ -1612,17 +1612,41 @@ window.addEventListener('unhandledrejection', function (e) {
   button { min-height: 48px; }
   .rpt-zoom-btn, .rpt-pv-btn { min-height: 48px; min-width: 48px; }
   /* v390 低：320px 主導覽六語橫捲（不擠壓/不碎行） */
+  /* v392 低：320/390 六語不橫捲——主導覽/子頁籤等寬分配、
+     長標籤斷行（overflow-wrap:anywhere 既有），不以橫捲換不碎行 */
   @media (max-width: 360px) {
-    #tabbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-      -webkit-overflow-scrolling: touch; justify-content: flex-start; }
-    #tabbar::-webkit-scrollbar { display: none; }
-    #tabbar button { flex: 0 0 auto; min-width: 56px; }
+    #tabbar { overflow: visible; justify-content: flex-start; }
+    #tabbar button { flex: 1 1 0; min-width: 0; }
     #reportTabbar, #entryTabbar, #statTabbar, #settingsTabbar,
-    #financeTabbar { overflow-x: auto; overflow-y: hidden;
-      scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    #financeTabbar { overflow: visible; }
     #reportTabbar button, #entryTabbar button, #statTabbar button,
     #settingsTabbar button, #financeTabbar button {
-      flex: 0 0 auto; min-width: 64px; }
+      flex: 1 1 0; min-width: 0; }
+  }
+  /* v392 低：按鈕字級全站統一 17px（護眼大字；原 primary/
+     secondary 19、ghost/主導覽 15、子頁籤 16、對話框 18、
+     seg 15、提醒播放 22 分層）。高度層級保留（primary 56、
+     ghost/tab 48-60，皆 >=48 觸控），同組等高不變；長標籤
+     允許斷行不橫捲。地圖縮放 +/- 為圖示字元非標籤，一併 17。 */
+  button, button.primary, button.secondary, button.ghost,
+  .tabbar button, #tabbar button, .seg button, .mode-bar button,
+  .collapse-toggle, .zx-dialog-actions button,
+  .reminder-banner button, .reminder-banner button.play-btn,
+  .reminder-banner button.ghost-btn, .reminder-time-row button,
+  .doc-actions button, .doc-thumb-actions button,
+  .doc-panel-actions button, .doc-pending button, .doc-full button,
+  .account-actions button, .add-check-btn, .wx-map-zoom button,
+  .wx-map-layer button, .wx-map-actions button,
+  header button.ghost, .recent-filter .tabbar button,
+  #reportTabbar button, #entryTabbar button, #statTabbar button,
+  #settingsTabbar button, #financeTabbar button, #expenseModeBar button {
+    font-size: 17px;
+  }
+  button { min-height: 48px; overflow-wrap: anywhere; }
+  /* 長清單渲染效能護欄（v392 低統計上限）：離屏卡片跳過渲染，
+     內容/總計不變、不截斷 */
+  .month-card, .house-card, .cr-item, .deposit-entry {
+    content-visibility: auto; contain-intrinsic-size: auto 120px;
   }
 </style>
 </head>
@@ -3005,8 +3029,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v391';
-const EXPECTED_API_BUILD = '2027-01-01-worker-v98-full-fix';
+const APP_VERSION = 'v392';
+const EXPECTED_API_BUILD = '2027-01-02-worker-v99-full-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -3096,10 +3120,6 @@ function zxMarkDirtySection(key) {
   zxLastDirtySection = key;
   zxSyncFormDirty();
 }
-function zxClearDirtySection(key) {
-  if (key) zxDirtySections.delete(key);
-  zxSyncFormDirty();
-}
 function zxSectionKeyOf(el) {
   if (!el) return 'form';
   const host = el.closest && el.closest(
@@ -3119,6 +3139,7 @@ function zxSectionKeyOf(el) {
 }
 let zxLastTaipeiDate = taipeiTodayStr();
 let zxPendingDayRollover = '';
+let zxPendingDayRolloverFrom = '';
 // 最後真人操作時刻（心跳/背景刷新以此判定閒置，見 api/loadSession）
 let lastUserActivityAt = 0;
 
@@ -3402,6 +3423,8 @@ const DATA_VALUE_KEYS = {
   '利息收入': 'valIncInterest',
   '廢品出售': 'valIncScrap',
   '其他收入': 'valIncOther',
+  // 歷史值顯示對照保留（v392 低評估）：後端已不提供此客戶選項，
+  // 僅供舊紀錄/稽核摘要顯示六語，勿當可選客戶加回下拉
   '散客/其他': 'valRetailOther',
   '良好': 'valHouseGood', '正常': 'valHouseNormal',
   '已過淘汰日': 'valHousePastCull', '即將淘汰': 'valHouseCullSoon',
@@ -3481,6 +3504,7 @@ function statusChipLine(value, label) {
   return '\u0001' + statusChipHtml(value, label, true);
 }
 function applyTabIcons() {
+  if (!I18N_OK) return; // v392 中2：保留靜態繁中頁籤
   Object.keys(TAB_ICONS).forEach(id => {
     const btn = $(id);
     if (!btn) return;
@@ -3488,9 +3512,36 @@ function applyTabIcons() {
     btn.innerHTML = ICONS[icon] + '<span>' + escapeHtml(key ? t(key) : fixed) + '</span>';
   });
 }
+// v392 中2：i18n 缺失/損壞且自動重載達上限後，動態文字不變
+// 鍵名——常用動態鍵（登入/橫幅/按鈕/狀態）內建靜態繁中回退，
+// 未列鍵回退空字串（靜態 HTML 繁中由 applyI18n 守衛保留、
+// setBtnBusy 還原原文字，不以鍵名或空字串覆寫既有文字）。
+const ZX_I18N_FALLBACK = {
+  login: '登入', logout: '登出', processing: '處理中…',
+  saving: '儲存中…', submitting: '送出中…', loading: '載入中…',
+  save: '儲存', cancel: '取消', confirm: '確定', delete: '刪除',
+  edit: '編輯', showMore: '顯示更多', retryNow: '立即重試',
+  versionMismatchWriteBlocked:
+    '版本不一致，已暫停儲存；請重新整理更新後再操作',
+  apiBuildMismatch: '前後端版本不一致，請重新整理更新',
+  appUpdateReady: '有新版可用，點此更新',
+  readOnlyAccount: '唯讀帳號不可修改資料',
+  networkError: '網路連線失敗，請確認連線後再試',
+  errGeneric: '操作失敗，請確認資料後再試',
+  errSystemUnavailable: '系統暫時無法使用，請稍後再試',
+  sessionExpired: '登入已逾時，請重新登入',
+  loginFailed: '帳號或密碼不正確',
+  noPermissionPage: '沒有此頁面權限',
+  todaySubmitted: '今日已填報', todayNotSubmitted: '今日尚未填報',
+  queueVersionMismatch:
+    '版本不一致，待送出資料已暫停送出；請重新整理更新後再送',
+  wxExpand: '展開', wxCollapse: '收合', noData: '尚無資料',
+  house: '第{n}棟', boxes: '箱', recordsUnit: '筆'
+};
 const t = (key, vars) => {
   let s = (I18N[lang] && I18N[lang][key]) ||
-    (I18N['zh-TW'] && I18N['zh-TW'][key]) || key;
+    (I18N['zh-TW'] && I18N['zh-TW'][key]) ||
+    (!I18N_OK ? (ZX_I18N_FALLBACK[key] || '') : key);
   if (vars) for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k])); // split/join 避免 $& 等特殊模式被改寫，且換全部
   return s;
 };
@@ -3523,6 +3574,9 @@ function renderAppVersion() {
 // BUSY／逾時／後端驗證／一般網路錯誤分開顯示（六語）；
 // 驗證錯誤一律在地化，不誤報為網路錯誤（批次/預存/結算等共用）
 function errText(err) {
+  if (err && err.code === 'VERSION_MISMATCH') {
+    return t('versionMismatchWriteBlocked');
+  }
   if (err && err.code === 'READ_ONLY') return t('readOnlyAccount');
   if (err && err.code === 'BUSY') return t('busyError');
   if (err && (err.code === 'TIMEOUT' || err.isTimeout)) {
@@ -3594,8 +3648,10 @@ function setBtnBusy(btn, busy, labelKey) {
     btn.disabled = false;
     delete btn.dataset.busyKey;
     if (btn.dataset.origText !== undefined) {
-      // 還原文字依目前語言（data-i18n 優先），忙碌中切語言不還原舊語言
-      btn.textContent = btn.id === 'saveExpenseBtn'
+      // 還原文字依目前語言（data-i18n 優先），忙碌中切語言不還原舊語言；
+      // v392 中2：i18n 缺失時還原原文字，不以鍵名覆寫靜態繁中
+      btn.textContent = !I18N_OK ? btn.dataset.origText
+        : btn.id === 'saveExpenseBtn'
         ? t(expenseMode === 'income' ? 'saveIncome' : 'saveExpense')
         : btn.dataset.i18n ? t(btn.dataset.i18n)
         : btn.dataset.origText;
@@ -3842,6 +3898,7 @@ function collapseSectionTitle(btn) {
   return ch ? ch.textContent.trim() : '';
 }
 function syncCollapseLabels() {
+  if (!I18N_OK) return; // v392 中2：保留靜態繁中展開/收合
   document.querySelectorAll('[data-collapse]').forEach(btn => {
     const body = $(btn.dataset.collapse);
     const open = body && !body.classList.contains('hidden');
@@ -4424,7 +4481,11 @@ const WRITE_ACTIONS = new Set(['applyAccount', 'changePassword',
   // 天氣每日紀錄寫入 action（saveWeatherDaily，含回補）與
   // 單據上傳偽 action（viewer 唯讀攔截）
   'saveWeatherDaily',
-  'uploadDocument']);
+  'uploadDocument',
+  // v392 中1：推播訂閱/測試推播屬寫入（後端版本閘門含
+  // subscribePush/testPush），混版前端先擋；unsubscribePush
+  // 後端刻意放行（安全動作），不納入、不擋。
+  'subscribePush', 'testPush']);
 // v372 唯讀自動重試：手機瞬斷（fetch 失敗無 code）、
 // SYSTEM_UNAVAILABLE，或後端標記 retryable 的暫時性錯誤
 // （detail.retryable，如 Neon HTTP 間歇 dbError，2026-12-30
@@ -4499,7 +4560,7 @@ async function api(action, payload, opts) {
   // v390 高3：版本不一致擋寫入（改密碼除外，避免鎖死帳號），
   // 明確提示更新，不靜默混版寫入
   if (versionWriteBlocked() && WRITE_ACTIONS.has(action) &&
-      action !== 'changePassword') {
+      action !== 'changePassword' && action !== 'parseOcrText') {
     showBanner('error', t('versionMismatchWriteBlocked'),
       { persistent: true, owner: 'version' });
     const verr = new Error('VERSION_MISMATCH');
@@ -4593,6 +4654,23 @@ async function api(action, payload, opts) {
       const err = new Error(data.error || 'ERROR');
       err.code = data.code || 'SYSTEM_UNAVAILABLE';
       err.detail = data.detail || null;
+      // v392 中1：錯誤回應 detail 內的 build/minFrontendVersion
+      // 一併消費——舊版手機第一次寫入被擋即觸發更新橫幅，
+      // 不只成功回應才偵測混版
+      const dBuild = err.detail && err.detail.build;
+      const dMin = err.detail && err.detail.minFrontendVersion;
+      const minNum = dMin && /^v?(\d+)$/.exec(String(dMin));
+      const appNum = /^v(\d+)$/.exec(APP_VERSION);
+      if ((dBuild && dBuild !== EXPECTED_API_BUILD) ||
+          (minNum && appNum &&
+            Number(minNum[1]) > Number(appNum[1])) ||
+          err.code === 'VERSION_MISMATCH') {
+        if (dBuild) apiBuildSeen = String(dBuild);
+        apiVersionMismatch = true;
+        renderAppVersion();
+        showBanner('error', t('versionMismatchWriteBlocked'),
+          { persistent: true, owner: 'version' });
+      }
       throw err;
     }
     if (data.data && data.data.build &&
@@ -4727,15 +4805,25 @@ function pendingClientIdStore() {
   } catch (e) { return {}; }
 }
 function clientIdFingerprint(payload) {
+  // v392 高1：排除每請求變動的共同欄位（clientVersion/
+  // userActivityAt 等，與後端 canonicalRequestHash 對齊）——
+  // 逾時重送時活動時刻已更新，指紋不變、沿用同一 clientId
+  // 供後端去重；呼叫端預先產生與 api() 成功清除的槽位鍵
+  // 因此一致（原 api() 以含活動時刻 payload 清除、清不到
+  // 呼叫端槽位，舊鍵留存誤擋同內容新登錄）。
   const copy = {};
   Object.keys(payload || {}).forEach(k => {
     if (k !== 'clientId' && k !== 'correctionReason' && k !== 'reason' &&
+        k !== 'clientVersion' && k !== 'frontendVersion' &&
+        k !== 'userActivityAt' && k !== 'userActivity' &&
+        k !== 'backgroundRefresh' && k !== 'heartbeat' &&
+        k !== 'background' && k !== 'token' && k !== 'action' &&
         k.indexOf('confirm') !== 0) copy[k] = payload[k];
   });
   return stableStringify(copy);
 }
 // 指紋只存雜湊（cyrb53 雙種子），不把金額/對象等 payload 明文留
-// localStorage；多槽（action:帳號:雜湊）互不覆寫，24 小時自動修剪
+// localStorage；多槽（action:帳號:雜湊）互不覆寫，7 天自動修剪
 function fingerprintHash(str) {
   const cyrb = seed => {
     let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
@@ -4754,7 +4842,9 @@ function fingerprintHash(str) {
   return cyrb(1) + cyrb(2);
 }
 function pruneClientIdStore(store) {
-  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  // v392 低：槽位保留 7 天與離線佇列過期口徑一致（後端冪等鍵
+  // completed 保留 90 天涵蓋此窗）；原 24 小時隔日重送換鍵
+  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
   Object.keys(store).forEach(k => {
     const v = store[k];
     // 舊版明文 fingerprint 槽一併清除，不再留存 payload
@@ -4763,9 +4853,9 @@ function pruneClientIdStore(store) {
     }
   });
   const keys = Object.keys(store);
-  if (keys.length > 50) {
+  if (keys.length > 200) {
     keys.sort((a, b) => store[a].at - store[b].at)
-      .slice(0, keys.length - 50).forEach(k => delete store[k]);
+      .slice(0, keys.length - 200).forEach(k => delete store[k]);
   }
   return store;
 }
@@ -4905,6 +4995,27 @@ const REPORT_LIMITS = { eggStatsDays: 36500, statsLimit: 200000,
   hrLimit: 200000, weatherLimit: 36500, batchesLimit: 200000,
   transfersLimit: 200000, deductItemsLimit: 200000 };
 // 同模組同時只送一個請求（切頁與背景刷新共用），避免重複抓取與舊回應覆蓋
+// v392 低：統計全歷史上限 200,000 列效能護欄——後端 capped＋
+// truncated 旗標、各頁 setTruncNote 明示不靜默截斷；回應列數
+// 達護欄門檻時每模組每工作階段提示一次（資料量成長先讓使用者
+// 知道畫面僅含上限內資料），不改計算口徑、不截斷總計來源。
+const ZX_STATS_ROW_GUARD = 100000;
+const zxStatsGuardWarned = {};
+function zxStatsRowGuard(m, d) {
+  if (!d || typeof d !== 'object' || zxStatsGuardWarned[m]) return;
+  let rows = 0;
+  Object.values(d).forEach(v => {
+    if (Array.isArray(v)) rows += v.length;
+  });
+  if (rows >= ZX_STATS_ROW_GUARD || d.truncated) {
+    zxStatsGuardWarned[m] = true;
+    if (d.truncated) {
+      setTimeout(() => showBanner('warn',
+        t('truncatedHint', { n: fmt(rows) }),
+        { persistent: true, owner: 'stats-truncated' }), 0);
+    }
+  }
+}
 function fetchModule(m) {
   if (moduleLoading[m]) return moduleLoading[m];
   const gen = moduleGen[m] || 0;
@@ -4912,6 +5023,7 @@ function fetchModule(m) {
     // 抓取途中權限被收回：不寫入快取（dirty 保留，重新開通後重抓），
     // 避免已清除的模組資料被舊請求回填
     if (!moduleAllowed(m)) return moduleData(m);
+    zxStatsRowGuard(m, d);
     setModuleData(m, d);
     if ((moduleGen[m] || 0) === gen) dirtyModules.delete(m);
     return moduleData(m);
@@ -7804,15 +7916,9 @@ function renderChecksPage() {
     const bodyId = dir === 'receive' ? 'checksReceiveBody'
       : 'checksPayBody';
     const open = checksGroupOpen[dir] === true;
-    const moreBtn = hasMore && items.length < totalInFilter
-      ? '<button type="button" class="secondary block checks-more" ' +
-        'data-checks-more' +
-        (checksLoadingMore ? ' disabled aria-busy="true"' : '') +
-        '>' + escapeHtml(t(checksLoadingMore
-          ? 'checksLoading' : 'showMore')) + '（' +
-        escapeHtml(t('checksLoadedCount',
-          { shown: fmt(loadedCount), total: fmt(totalCount) })) +
-        '）</button>' : '';
+    // v392 低：顯示更多只留清單底部一顆（原分組內與底部各一顆，
+    // 展開後兩顆同文字/計數/動作並列）
+    const moreBtn = '';
     html += '<div class="cr-group cr-group-' + dir + '">' +
       '<div class="cr-group-head"><div class="cr-group-top">' +
       '<span class="cr-group-title">' +
@@ -9112,8 +9218,15 @@ function backupCorruptQueue(key, raw) {
   return backed;
 }
 function queueItemExpired(item) {
-  const tms = Date.parse((item && item.queuedAt) || '');
-  return isFinite(tms) && Date.now() - tms > QUEUE_MAX_AGE_MS;
+  // v392 低：queuedAt 缺失/非 ISO/無法解析/異常未來時刻一律
+  // 視為過期需人工確認，不自動送出（原非法值回未過期，
+  // 手改/舊格式殘留的舊佇列會默默入帳）
+  const raw = item && item.queuedAt;
+  if (typeof raw !== 'string' || !raw) return true;
+  const tms = Date.parse(raw);
+  if (!isFinite(tms)) return true;
+  if (tms > Date.now() + 24 * 60 * 60 * 1000) return true;
+  return Date.now() - tms > QUEUE_MAX_AGE_MS;
 }
 function loadQueue() {
   // 過期項目不靜默刪除：保留並在待送出提示警告，由使用者決定刪除
@@ -9273,9 +9386,20 @@ function removeEntryQueueItem(item) {
   q.splice(idx, 1);
   return saveEntryQueue(q);
 }
+// v392 低：離線佇列在版本不一致期間不送出且明示原因
+// （原 flush 遇 VERSION_MISMATCH 直接 break、只顯示筆數）；
+// 更新後以現行版號重送自癒，佇列內容不刪不改。
+function queueVersionBlockedNotice(hasItems) {
+  if (!hasItems || !versionWriteBlocked()) return false;
+  showBanner('error', t('queueVersionMismatch'),
+    { persistent: true, owner: 'queue-version' });
+  return true;
+}
 let flushingEntryQueue = false;
 async function flushEntryQueue() {
   if (!token || flushingEntryQueue) return;
+  if (queueVersionBlockedNotice(
+      entryQueueVisibleItems().length > 0)) return;
   flushingEntryQueue = true;
   const startUsername = currentUsername;
   const startToken = token;
@@ -9334,6 +9458,10 @@ async function flushEntryQueue() {
             delete x.failedPermanent;
             delete x.failCode;
           });
+          break;
+        }
+        if (err.code === 'VERSION_MISMATCH') {
+          queueVersionBlockedNotice(true);
           break;
         }
         if (err.code === 'VALIDATION') {
@@ -9524,6 +9652,8 @@ let flushingQueue = false;
 let flushRequested = false;
 async function flushQueue() {
   if (!token) return;
+  if (queueVersionBlockedNotice(
+      queueVisibleItems(loadQueue()).length > 0)) return;
   // flush 進行中的觸發（online/回前景/權限恢復）不遺失：結束後再跑一輪
   if (flushingQueue) { flushRequested = true; return; }
   flushingQueue = true;
@@ -9626,6 +9756,10 @@ async function flushQueue() {
           delete x.failedPermanent;
           delete x.failCode;
         });
+        stopFlush = true; break;
+      }
+      if (err.code === 'VERSION_MISMATCH') {
+        queueVersionBlockedNotice(true);
         stopFlush = true; break;
       }
       // 驗證永久錯誤：標記待處理停在佇列（佇列管理可解除重試），
@@ -10793,7 +10927,8 @@ const VALIDATION_KEYS = {
   invalidCustomer: 'customerRequired',
   noSettlementData: 'errNoSalesSettle', noPrice: 'errMissingPrice',
   payrollMismatch: 'errPayrollMismatch',
-  unknownField: 'errUnknownField'
+  unknownField: 'errUnknownField',
+  versionMismatch: 'versionMismatchWriteBlocked'
 };
 function localizeValidation(err) {
   if (err && err.code === 'BUSY') return t('busyError');
@@ -12429,9 +12564,12 @@ function calcWeeklySettlement(range, list, customer) {
   let oldPrice = priceOnOrBefore(range.start);
   let newPrice = priceOnOrBefore(range.end);
   if (!oldPrice) {
-    // 週六前無價格紀錄：以該週內最早價格為舊價（無則用銷售列價格）
-    const inWeek = prices.filter(p => p.date >= range.start && p.date <= range.end);
-    oldPrice = inWeek.length ? inWeek[0].price : (list[0] && list[0].price) || 0;
+    // v392 中7：首筆蛋價在週中（週六前無價）與 DB 封存口徑
+    // 統一——old_price=COALESCE(週六價, 週五價)，視為無變價
+    // 全數週五價（v_weekly_settlement_trial）；原前端取週內
+    // 最早價走舊價分拆，畫面試算與封存金額分歧。現行價格
+    // 連續紀錄下金額不變。
+    oldPrice = newPrice || (list[0] && list[0].price) || 0;
   }
   if (!newPrice) newPrice = oldPrice;
   let oldBoxes = totalBoxes, newBoxes = 0;
@@ -14571,6 +14709,24 @@ function renderFeedStatusBars(feeds) {
 
 function feedActualPaid(month, list, beforeTail) {
   const discounts = (feedStatsData && feedStatsData.discounts) || [];
+  // v392 中6：主產品依後端 products.is_main_product 旗標判定
+  // （feedStatsData.productDetails / 逐筆 isMainProduct），
+  // 不硬編產品名——代碼表改名/換主產品畫面與 DB 口徑一致。
+  // 旗標全缺（舊後端）才退回舊名比對相容。
+  const mainFlag = {};
+  ((feedStatsData && feedStatsData.productDetails) || [])
+    .forEach(p => {
+      mainFlag[p.vendor + '|' + p.product] = !!p.isMainProduct;
+    });
+  const hasFlagInfo = Object.keys(mainFlag).length > 0 ||
+    (list || []).some(f => typeof f.isMainProduct === 'boolean');
+  const isMain = f => {
+    if (typeof f.isMainProduct === 'boolean') return f.isMainProduct;
+    const k = f.vendor + '|' + f.product;
+    if (k in mainFlag) return mainFlag[k];
+    if (hasFlagInfo) return false;
+    return !f.product || f.product === '蛋雞嘉J殼好';
+  };
   const byVendor = {};
   const vendorOf = name => {
     if (!byVendor[name]) {
@@ -14581,7 +14737,7 @@ function feedActualPaid(month, list, beforeTail) {
   };
   (list || []).forEach(f => {
     const v = vendorOf(f.vendor);
-    if (f.product && f.product !== '蛋雞嘉J殼好') { v.other += f.amount; return; }
+    if (!isMain(f)) { v.other += f.amount; return; }
     v.hasMain = true;
     v.weight += f.weight; v.amount += f.amount;
     v.freight += f.freight || 0;
@@ -14590,17 +14746,25 @@ function feedActualPaid(month, list, beforeTail) {
   specials.filter(x => String(x.date).slice(0, 7) === month).forEach(x => {
     vendorOf(x.vendor).special += x.amount || 0;
   });
+  // v392 中6：捨入逐廠商對齊 DB v_feed_monthly_actual——
+  // 每廠商 greatest(0, round(主產品實付)) 後加總，非主產品
+  // other 於捨入後另加（actual_paid_incl_other 口徑）；
+  // 原跨廠商加總後 round 一次、對總額 max(0)，多廠商差 1 元。
   let total = 0;
   Object.keys(byVendor).forEach(vendor => {
     const v = byVendor[vendor];
     const d = discounts.find(x => x.month === month && x.vendor === vendor);
-    if (!d) { total += v.amount + v.special + (v.other || 0); return; }
+    if (!d) {
+      total += Math.max(0, Math.round(v.amount + v.special)) +
+        (v.other || 0);
+      return;
+    }
     // 特配折數空白/缺值（後端轉 0）視為 0.5
     const specialRate = Number(d.specialRate) || 0.5;
     const specialPaid = Math.floor(v.special * specialRate);
     if (!v.hasMain) {
       // 該月無主產品：不扣專案/尾數折讓
-      total += specialPaid + (v.other || 0);
+      total += Math.max(0, Math.round(specialPaid)) + (v.other || 0);
       return;
     }
     const unit = d.lockedPrice !== '' && d.lockedPrice != null
@@ -14608,10 +14772,11 @@ function feedActualPaid(month, list, beforeTail) {
       : Math.max(0, (v.weight ? (v.amount - v.freight) / v.weight : 0) -
         ((d.condition || 0) + (d.freight || 0) + (d.priceCut || 0) +
           (d.freeze || 0)));
-    total += v.weight * unit + v.freight + specialPaid -
-      (d.project || 0) - (beforeTail ? 0 : (d.tail || 0)) + (v.other || 0);
+    total += Math.max(0, Math.round(v.weight * unit + v.freight +
+      specialPaid - (d.project || 0) -
+      (beforeTail ? 0 : (d.tail || 0)))) + (v.other || 0);
   });
-  return Math.max(0, Math.round(total));
+  return total;
 }
 
 function feedActualForList(list) {
@@ -15794,12 +15959,17 @@ const ACT_ALIASES = {
   resetAccountPassword: 'resetPassword',
   updatePrice: 'savePrice'
 };
-function actLabel(action) {
+function actLabel(action, log) {
+  // v392 低：優先消費後端 actionLabelKey（AUDIT_ACTION_LABELS），
+  // 次依 act* 六語鍵；未知動作顯示未知操作不顯示英文原文
+  if (log && log.actionLabelKey) {
+    const byKey = t(log.actionLabelKey);
+    if (byKey && byKey !== log.actionLabelKey) return byKey;
+  }
   const name = ACT_ALIASES[action] || String(action || '');
   if (!name) return t('actUnknown');
   const key = 'act' + name.charAt(0).toUpperCase() + name.slice(1);
   const label = t(key);
-  // 未知/歷史動作（如 Muse 直接寫入的 updateNote）不顯示英文原文
   return label === key ? t('actUnknown') : label;
 }
 function fmtLogTime(s) {
@@ -16252,7 +16422,7 @@ function renderAuditLogs() {
   const q = ($('logSearch').value || '').trim().toLowerCase();
   const all = auditLogs.filter(l => !q ||
     (l.operator + ' ' + dispOperator(l.operator) + ' ' + l.action + ' ' +
-     actLabel(l.action) + ' ' + (l.mode || '') + ' ' +
+     actLabel(l.action, l) + ' ' + (l.mode || '') + ' ' +
      (l.mode ? modeLabel(l.mode) : '') + ' ' +
      l.sheet + ' ' + dispSheetName(l.sheet) + ' ' + (l.ref || '') + ' ' +
      dispRef(l.ref) + ' ' + l.summary + ' ' +
@@ -16261,7 +16431,7 @@ function renderAuditLogs() {
   $('auditLogList').innerHTML = (list.length ? list.map(l =>
     '<div class="deposit-entry"><div class="de-head">' +
     '<span class="de-title">' + escapeHtml(fmtLogTime(l.time)) + '</span>' +
-    '<span class="status-chip">' + escapeHtml(actLabel(l.action)) +
+    '<span class="status-chip">' + escapeHtml(actLabel(l.action, l)) +
     (l.mode ? '・' + escapeHtml(modeLabel(l.mode)) : '') +
     '</span></div>' +
     '<div style="margin-top:6px;font-size:16px;line-height:1.6">' +
@@ -22020,21 +22190,36 @@ document.addEventListener('pointerdown', () => {
 }, { passive: true });
 
 // v390 高1：未儲存編輯追蹤——搜尋/篩選/月份導覽/登入欄不算編輯
+// v392 中8：不依賴 id——動態產生的無 id 欄位（支票更正輸入、
+// 預存支票列、飼料月付款支票、代碼表項目、提醒時間/指定人員/
+// 模式 radio）編輯同樣算未儲存，SW 更新重載/跨日重繪不遺失。
+function zxIsDirtyField(el) {
+  if (!el || !/INPUT|TEXTAREA|SELECT/.test(el.tagName || '')) {
+    return false;
+  }
+  const type = String(el.type || '').toLowerCase();
+  if (type === 'hidden' || type === 'file' || type === 'search' ||
+      type === 'button' || type === 'submit') return false;
+  const ident = [el.id || '', el.name || '',
+    typeof el.className === 'string' ? el.className : '',
+    el.getAttribute && el.getAttribute('data-zx-nodirty') !== null
+      ? 'nodirty' : ''].join(' ');
+  if (/Search|Filter|langSelect|theme|username|password|payrollMonth|hrAttMonth|discountMonth|trendHouse|logSearch|nodirty/.test(ident)) {
+    return false;
+  }
+  if (el.closest && el.closest(
+      '#loginView, header, .tabbar, .recent-filter, [data-zx-nodirty]')) {
+    return false;
+  }
+  return true;
+}
 document.addEventListener('input', e => {
-  const el = e.target;
-  if (!el || !el.id) return;
-  if (/Search|Filter|langSelect|theme|username|password|payrollMonth|hrAttMonth|discountMonth|trendHouse|logSearch/.test(el.id)) return;
-  if (el.closest && el.closest('#loginView, header, .tabbar')) return;
-  zxMarkDirtySection(zxSectionKeyOf(el));
+  if (!zxIsDirtyField(e.target)) return;
+  zxMarkDirtySection(zxSectionKeyOf(e.target));
 });
 document.addEventListener('change', e => {
-  const el = e.target;
-  if (!el || !el.id) return;
-  if (/Search|Filter|langSelect|theme|username|password|payrollMonth|hrAttMonth|discountMonth|trendHouse|logSearch/.test(el.id)) return;
-  if (el.closest && el.closest('#loginView, header, .tabbar')) return;
-  if (/INPUT|TEXTAREA|SELECT/.test(el.tagName || '')) {
-    zxMarkDirtySection(zxSectionKeyOf(el));
-  }
+  if (!zxIsDirtyField(e.target)) return;
+  zxMarkDirtySection(zxSectionKeyOf(e.target));
 });
 // 更新重載守衛：有未儲存編輯不自動重載，先警告保留，
 // 使用者確認後才重載（banner 點按路徑同守衛）。
@@ -22121,6 +22306,10 @@ function zxDayRolloverRefresh() {
 }
 function handleDayRollover(oldDate, newDate) {
   if (zxFormDirty) {
+    // v392 中8：連續兩天都有未儲存時保留最初舊日期，
+    // 套用時預設日期由最初日逐日更新至新日（原以 newDate-1
+    // 推舊日，第一天的預設日期不再等於 oldInput 而不更新）
+    if (!zxPendingDayRollover) zxPendingDayRolloverFrom = oldDate;
     zxPendingDayRollover = newDate;
     showBanner('warn', t('dayRolloverUnsaved', { date: newDate }),
       { persistent: true, owner: 'dayrollover' });
@@ -22140,10 +22329,18 @@ function handleDayRollover(oldDate, newDate) {
 function applyPendingDayRollover() {
   if (!zxPendingDayRollover || zxFormDirty) return;
   const newDate = zxPendingDayRollover;
+  const fromDate = zxPendingDayRolloverFrom ||
+    (typeof shiftDate === 'function' ? shiftDate(newDate, -1) : newDate);
   zxPendingDayRollover = '';
-  const prev = typeof shiftDate === 'function'
-    ? shiftDate(newDate, -1) : newDate;
-  zxUpdateDefaultDates(prev, newDate);
+  zxPendingDayRolloverFrom = '';
+  // 逐日套用：預設日期停在任一中間日皆更新至新日
+  let cursor = fromDate;
+  for (let i = 0; i < 370 && cursor < newDate; i++) {
+    const next = typeof shiftDate === 'function'
+      ? shiftDate(cursor, 1) : newDate;
+    zxUpdateDefaultDates(cursor, next > newDate ? newDate : next);
+    cursor = next;
+  }
   if (bannerOwner === 'dayrollover') {
     showBanner('', '', { owner: 'dayrollover' });
   }

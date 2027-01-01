@@ -1,9 +1,9 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v391，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版 v392，Neon 後端）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v391';
+const CACHE_NAME = 'zx-farm-v392';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -50,17 +50,36 @@ self.addEventListener('install', event => {
     };
     const [rootRes, indexRes, i18nRes, manifestRes] =
       await Promise.all(CORE_SHELL.map(fetchFresh));
+    const rootText = await rootRes.clone().text();
     const indexText = await indexRes.clone().text();
     const i18nText = await i18nRes.clone().text();
-    if (!indexText.includes("APP_VERSION = '" + version + "'") ||
-        !i18nText.includes("I18N_VERSION = '" + version + "'")) {
+    // v392 中4：根路徑 './' 一併驗版號——Pages 傳播未齊時 './'
+    // 可能仍舊版、'./index.html' 已新版，未驗即整包寫入會
+    // 導覽舊 APP 配新 i18n。manifest 驗 JSON 可解析。
+    let manifestOk = false;
+    try {
+      const mf = JSON.parse(await manifestRes.clone().text());
+      manifestOk = !!(mf && mf.name);
+    } catch (e) { manifestOk = false; }
+    if (!rootText.includes("APP_VERSION = '" + version + "'") ||
+        !indexText.includes("APP_VERSION = '" + version + "'") ||
+        !i18nText.includes("I18N_VERSION = '" + version + "'") ||
+        !manifestOk) {
       throw new Error('shell version mismatch: ' + version);
     }
+    // v392 中4：半套快取收斂——逐檔 put 中途失敗（配額等）時
+    // 刪除整個新版快取並中止安裝，舊 SW 繼續服務完整舊版，
+    // 下次 install 整包重寫，不留半套供 activate 誤用。
     const cache = await caches.open(CACHE_NAME);
-    await cache.put('./', rootRes);
-    await cache.put('./index.html', indexRes);
-    await cache.put('./i18n.js', i18nRes);
-    await cache.put('./manifest.json', manifestRes);
+    try {
+      await cache.put('./', rootRes);
+      await cache.put('./index.html', indexRes);
+      await cache.put('./i18n.js', i18nRes);
+      await cache.put('./manifest.json', manifestRes);
+    } catch (e) {
+      try { await caches.delete(CACHE_NAME); } catch (e2) {}
+      throw e;
+    }
     // 圖示非核心：失敗不中止安裝（頁面仍可用）
     await Promise.allSettled(OPTIONAL_SHELL.map(async url => {
       const res = await fetchFresh(url);
@@ -131,7 +150,24 @@ self.addEventListener('fetch', event => {
     const isShellFile = /(?:^|\/)(?:index\.html|i18n\.js|manifest\.json)$/
       .test(url.pathname);
     if (cached && (event.request.mode === 'navigate' ||
-        isShellFile || url.origin === self.location.origin)) {
+        isShellFile)) {
+      return cached;
+    }
+    // v392 中4：非 shell 同源檔（privacy.html/圖示等）改
+    // stale-while-revalidate——先回快取、背景抓新版回填，
+    // 不再首次抓取後在該版快取內永不更新；shell 檔仍只經
+    // 原子安裝整包換版，不背景回填防混版。
+    if (cached && url.origin === self.location.origin) {
+      const revalidate = fetch(event.request.url,
+        { cache: 'no-cache' }).then(async response => {
+          if (response && response.ok) {
+            try {
+              await ownCache.put(url.origin + url.pathname,
+                response.clone());
+            } catch (e) { /* 回填失敗保留舊快取 */ }
+          }
+        }).catch(() => {});
+      if (event.waitUntil) event.waitUntil(revalidate);
       return cached;
     }
     try {
