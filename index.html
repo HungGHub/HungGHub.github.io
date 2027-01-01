@@ -2929,7 +2929,7 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v388';
+const APP_VERSION = 'v389';
 const EXPECTED_API_BUILD = '2027-01-01-worker-v96-full-fix';
 let apiBuildSeen = '';
 
@@ -16629,8 +16629,16 @@ function renderUsage(u) {
         u.computeSeconds == null ? '' :
           limSub('/ ' + u.computeLimitHours + ' ' + t('usageHours'), pCompute), pCompute),
       metric(t('usageTransfer'), fmtBytes(u.dataTransferBytes), '', null),
+      // v389：Neon 帳期為 UTC 時間，須換台北時間顯示
+      // （原直接切字串，2027-01-01T00:00Z 誤顯示 00:00，
+      // 台北實際 08:00）；重置時刻已過但計數未歸零為
+      // Neon 計數更新延遲（官方：每 15 分鐘更新、最長約
+      // 1 小時才可見），明示處理中不假裝已重置
       metric(t('usageResetNeon'), u.periodEnd ?
-        String(u.periodEnd).slice(0, 16).replace('T', ' ') : t('usageUnavailable'), '', null, 'date')
+        fmtTaipei(new Date(u.periodEnd)) : t('usageUnavailable'),
+        u.periodStart ? t('usagePeriodStart', {
+          time: fmtTaipei(new Date(u.periodStart)) }) : '',
+        null, 'date')
     ]) +
     group(t('usageGroupApi'), [
       metric(t('usageWorkersToday'), u.workersRequestsToday == null ?
@@ -16676,6 +16684,9 @@ function renderUsage(u) {
               .replace('T', ' ')
           : t('usageCleanupNone'), '', null, 'date')
     ]) +
+    (u.periodEnd && Date.parse(u.periodEnd) <= Date.now()
+      ? '<div class="usage-updated"><span class="usage-stale">! ' +
+        escapeHtml(t('usageResetPending')) + '</span></div>' : '') +
     '<div class="usage-updated"><span>' +
     escapeHtml(t('usageBucketScopeNote')) + '</span></div>';
 }
