@@ -2929,7 +2929,7 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v387';
+const APP_VERSION = 'v388';
 const EXPECTED_API_BUILD = '2027-01-01-worker-v96-full-fix';
 let apiBuildSeen = '';
 
@@ -3065,6 +3065,9 @@ function loadCheckReminderGroupPrefs() {
   });
 }
 loadCheckReminderGroupPrefs();
+// v388 登入空白頁修正：viewerObserver 宣告必須在啟動呼叫之前，
+// 否則 let TDZ 拋 ReferenceError 中斷整個主 script，登入表單不顯示
+let viewerObserver = null;
 startViewerObserver();
 // 財務／支票頁狀態（v357，宣告提前：applyPermissions/clear 需存取）；
 // 篩選/搜尋保留跨重繪，收款/支付組與逐張卡預設收合
@@ -4153,7 +4156,6 @@ function applyViewerReadOnly(){
     el.style.display='none';
   });
 }
-let viewerObserver=null;
 function startViewerObserver(){
   if(viewerObserver||!document.body) return;
   viewerObserver=new MutationObserver(()=>{ if(userRole==='viewer') applyViewerReadOnly(); });
