@@ -4,7 +4,7 @@
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v399';
+const CACHE_NAME = 'zx-farm-v400';
 let pruneChain = Promise.resolve(); // v398 低3 模組級修剪序列化鏈
 let pruneScheduled = false; // v398 稽核後續 L5：修剪合併旗標（見 pruneNonShellCache）
 const CACHE_PREFIX = 'zx-farm-v';
@@ -200,11 +200,24 @@ self.addEventListener('fetch', event => {
     // 是合法頁面型態，與 .html 同走 shell 錯頁內容檢查，
     // 不再一律視為 fallback 拒存/刪鍵。有副檔名資源回
     // text/html 才視為 fallback 錯頁。
-    const shellLikeRe =
-      /id="banner"|id="loginView"|id="tabbar"|class="(?:[^"]*\s)?tabbar(?:\s[^"]*)?"/;
+    // v400 低5：shell 判定認單引號/等號空白/無引號屬性形狀
+    const shellLikeRe = new RegExp(
+      '\\bid\\s*=\\s*(?:"(?:banner|loginView|tabbar)"|' +
+      "'(?:banner|loginView|tabbar)'|" +
+      '(?:banner|loginView|tabbar)(?=[\\s>]))' +
+      '|\\bclass\\s*=\\s*(?:"(?:[^"]*\\s)?tabbar(?:\\s[^"]*)?"|' +
+      "'(?:[^']*\\s)?tabbar(?:\\s[^']*)?'|" +
+      'tabbar(?=[\\s>]))');
     const isHtmlPath = /\.html?$/i.test(url.pathname);
     const lastSegment = url.pathname.split('/').pop() || '';
-    const isExtensionless = lastSegment.indexOf('.') <= 0;
+    // v400 低5：副檔名邊界——尾點（/privacy.）、純數字尾段
+    // （/v1.2）、點開頭（/.hidden）、根路徑皆視無副檔名
+    // 合法頁；字母開頭的尾段（.html/.js/.xyz）才算副檔名
+    const dotIdx = lastSegment.lastIndexOf('.');
+    const extPart = dotIdx > 0
+      ? lastSegment.slice(dotIdx + 1) : '';
+    const isExtensionless = dotIdx <= 0 ||
+      !/^[A-Za-z][A-Za-z0-9]{0,9}$/.test(extPart);
     const isCacheableNonShell = async response => {
       if (!response || !response.ok) return false;
       try {

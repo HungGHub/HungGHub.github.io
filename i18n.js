@@ -1,7 +1,7 @@
 // 振馨畜牧場管理系統 — 六語介面文字（B-M9 自 index.html 拆分，v344）
 // 載入順序：index.html 主 script 之前；SW CORE_SHELL 快取本檔。
 // 六語鍵須對齊（zh-TW/vi/id/en/th/fil；鍵數口徑＝每語
-// Object.keys(I18N[lang]).length，v399 基準 1649 鍵/語（v397 無新增鍵）
+// Object.keys(I18N[lang]).length，v400 基準 1649 鍵/語（v397 無新增鍵）
 // （v391 基準 1641 鍵；v392 新增 6 鍵：稽核標籤 5＋佇列版本
 // 提示，1641+6=1647；v394 新增 statsLargeHint 1 鍵，1647+1
 // =1648；v396 新增 errTooManyDecimals 蛋價小數位提示 1 鍵，
@@ -12,7 +12,7 @@
 'use strict';
 // v392：語言檔版號須與 index.html APP_VERSION 一致；
 // 不一致代表新舊混版（SW 快取），前端自動重載（有上限）並擋寫入
-window.I18N_VERSION = 'v399';
+window.I18N_VERSION = 'v400';
 window.I18N = {
   'zh-TW': {bannerOverflow:"另有 {n} 則提示已合併顯示",reloadUnsavedConfirm:"你有未儲存的編輯，重新載入將遺失這些內容。確定要重新載入嗎？取消可先儲存再更新。",queueExpiredManual:"此待送出資料已超過 7 天，未自動送出。取消刪除＝確認仍要送出；確定刪除＝捨棄此筆。",dayRolloverUnsaved:"已跨日（台北時間 {date}）：畫面資料已更新，但你有未儲存的編輯，已保留未覆寫；儲存前請確認日期欄位是否正確",dayRolloverDone:"已跨日（台北時間 {date}），資料與預設日期已更新",appErrorTitle:"系統載入發生錯誤",appErrorHint:"請按下方按鈕重新載入；若仍無法使用，請稍後再試",appErrorReload:"重新載入",versionMismatchWriteBlocked:"版本不一致（前端／語言檔／後端不同版），已暫停儲存以免寫錯資料；請重新整理更新後再操作",queueCorruptWarning:"待送出佇列資料損壞，已保留備份且未自動刪除；請聯絡管理者協助，不要清除瀏覽器資料",queueLegacyClaim:"有 {n} 筆未綁定帳號的舊待送出資料。確定將它們綁定為目前帳號並查看嗎？取消則不顯示、不送出。",usageSnapshotOldPeriod:"用量快照屬於上一帳期，數字可能未重置；已自動更新一次，仍異常請按手動更新",updateReloadLimit:"新版更新重載次數已達上限，請點按此提示手動重新整理",appUpdatedReady:"系統已更新至新版",checksFiltersToggle:"篩選條件",checksOverdueBadge:"逾期未兌現",checksDueTodayBadge:"今天到期",checksAllHistoryNote:"目前顯示全部歷史支票",checksMonthAllYearsNote:"未選年份時，月份篩選包含所有年份的同月份",applyUsernameHint:"帳號 3–20 個英文字母、數字或底線",accountSearch:"搜尋帳號",accountSearchPlaceholder:"輸入帳號或顯示名稱",accountListTruncated:"帳號清單已達顯示上限，部分帳號未顯示，請用搜尋縮小範圍",accountListCount:"顯示 {shown} / {total} 個帳號",accountAppliedAt:"申請／建立時間",accountPermSummary:"已開放權限 {n} 項",permEnabledCount:"已開放 {n} 項權限",permParentNote:"大項與子項都要開放才能使用；只開子項不會生效",permOrphanWarning:"注意：有子項已開但大項未開，該子項目前不能使用",permUnsavedLeave:"權限或帳號資料尚未儲存，確定離開？",disableAccountLabel:"停用帳號",valBankTransfer:"轉帳",
     actDeleteFeed: "飼料刪除", actDeleteExpense: "雜項支出刪除", actDeleteIncome: "雜項收入刪除", feedMonthPaidLocked: "該月已付款・不可刪除", feedSettledLocked: "已結清・不可刪除", miscCheckSettledLocked: "支票已兌現/退票・不可刪除", miscHrLocked: "人事已結算・不可刪除", miscEggArchivedLocked: "蛋款已封存・不可刪除", miscFeedPaidLocked: "飼料已付款・不可刪除", errFeedMonthPaidLocked: "該月飼料已付款，飼料紀錄已鎖定不可刪除；如需刪除，請先處理該月付款紀錄", errFeedSettledLocked: "本筆飼料已結清，紀錄已鎖定不可刪除", errMiscCheckSettledLocked: "支票已兌現或已退票，雜項紀錄已鎖定不可刪除", errMiscHrLocked: "人事薪資自動寫入的雜項已結算，不可刪除；如需更正，請至財務／人事處理薪資結算", errMiscEggArchivedLocked: "該週蛋款已封存結算，蛋款扣除雜項已鎖定不可刪除；如需刪除，請先作廢該週結算", errMiscFeedPaidLocked: "該月飼料已付款，飼料款扣除雜項已鎖定不可刪除；如需刪除，請先處理該月飼料付款紀錄", confirmDeleteFeed: "確定刪除這筆飼料？刪除後無法復原，特配紀錄將一併刪除，飼料統計與總覽金額將重新計算", confirmDeleteExpense: "確定刪除這筆雜項支出？刪除後無法復原，支票紀錄將一併刪除，統計與總覽金額將重新計算", confirmDeleteIncome: "確定刪除這筆雜項收入？刪除後無法復原，支票紀錄將一併刪除，統計與總覽金額將重新計算", feedDeleted: "飼料已刪除（{date}，${amount}），統計與總覽已重新計算", expenseDeleted: "雜項支出已刪除（{date}，${amount}），統計與總覽已重新計算", incomeDeleted: "雜項收入已刪除（{date}，${amount}），統計與總覽已重新計算", recordDeletedDocQueued: "紀錄已刪除；單據儲存檔刪除失敗 {n} 張，已排入系統自動重試刪除", recordDeletedDocFailed: "紀錄已刪除；單據儲存檔刪除失敗 {n} 張且未能排入重試，請通知管理者檢查儲存空間",
