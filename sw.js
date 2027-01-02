@@ -1,9 +1,10 @@
-// 振馨畜牧場管理系統 — Service Worker（正式版 v393，Neon 後端）
+// 振馨畜牧場管理系統 — Service Worker（正式版，Neon 後端；
+// 版號以 CACHE_NAME 為準，本註解不寫死版號避免換版後陳舊）
 // App shell 快取優先；API 請求一律走網路（離線由頁面佇列處理）
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v394';
+const CACHE_NAME = 'zx-farm-v395';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -139,44 +140,100 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
+  // Range 請求（非 OCR）不進快取邏輯：直接走網路，避免部分
+  // 內容或完整回應被存入一般快取鍵污染後續請求。
+  if (event.request.headers.has('range')) return;
   event.respondWith((async () => {
-    // v391 中：shell（導覽/index/i18n/manifest）cache-first 且
-    // 不背景回填——更新只經新版 SW 原子安裝整包換版，逐檔
-    // network-first 競速與背景 put 曾造成新舊混版。快取缺失
-    // （首次/被清除）才走網路，且不寫回 shell 檔（避免半套）。
-    const ownCache = await caches.open(CACHE_NAME);
-    const cached = await ownCache.match(event.request,
-      { ignoreSearch: true });
-    const isShellFile = /(?:^|\/)(?:index\.html|i18n\.js|manifest\.json)$/
-      .test(url.pathname);
-    // v394 中2：只有 shell 導覽（SW scope 根路徑 './' 與
-    // './index.html'）cache-first 不回填，更新只經原子安裝
-    // 整包換版防混版；非 shell 頁面的 navigate（如
-    // privacy.html）不再被 navigate 一律 cache-first 擋下，
-    // 改走下方 stale-while-revalidate 更新。
+    // M3：shell 只認 SW scope 根目錄三檔（index.html／i18n.js／
+    // manifest.json）與根導覽（''／index.html）。子目錄同名檔
+    // （如 sub/index.html）屬非 shell，走 SWR 更新，不再被
+    // 路徑尾段正則誤判為 shell 而 cache-first 永不回填。
     let scopePath = '/';
     try {
       scopePath = new URL(self.registration.scope).pathname;
     } catch (e) { /* scope 不可得時以根路徑判定 */ }
     const relPath = url.pathname.startsWith(scopePath)
       ? url.pathname.slice(scopePath.length) : null;
+    const isShellFile = relPath === 'index.html' ||
+      relPath === 'i18n.js' || relPath === 'manifest.json';
     const isShellNavigate = event.request.mode === 'navigate' &&
       (relPath === '' || relPath === 'index.html');
-    if (cached && (isShellNavigate || isShellFile)) {
-      return cached;
+    const isShell = isShellNavigate || isShellFile;
+    const sameOrigin = url.origin === self.location.origin;
+    // M3：非 shell 快取鍵含查詢字串（origin+pathname+search），
+    // ?v=／?x 變體各自一鍵，不再 ignoreSearch 互相覆寫；shell
+    // 維持 ignoreSearch 命中原子安裝的整包快取。
+    const exactKey = url.origin + url.pathname + url.search;
+    // M3：非 shell 回填前驗證，防 SPA fallback 錯頁入快取——
+    // (1) 最終 URL 路徑須與請求路徑一致（redirect／rewrite 到
+    //     別的路徑不存）；(2) content-type 須與副檔名相符
+    //     （未知副檔名回 text/html 視為 fallback，不存）；
+    // (3) 非 shell .html 內容若含 shell 的 APP_VERSION 標記，
+    //     視為 fallback 供應的 shell 錯頁，不存。
+    const expectedTypes = [
+      [/\.html?$/i, ['text/html']],
+      [/\.js$/i, ['text/javascript', 'application/javascript']],
+      [/\.json$/i, ['application/json']],
+      [/\.css$/i, ['text/css']],
+      [/\.svg$/i, ['image/svg+xml']],
+      [/\.png$/i, ['image/png']],
+      [/\.jpe?g$/i, ['image/jpeg']],
+      [/\.webp$/i, ['image/webp']],
+      [/\.gif$/i, ['image/gif']],
+      [/\.ico$/i, ['image/x-icon', 'image/vnd.microsoft.icon']],
+      [/\.woff2$/i, ['font/woff2']],
+      [/\.woff$/i, ['font/woff']],
+      [/\.txt$/i, ['text/plain']]
+    ];
+    const isCacheableNonShell = async response => {
+      if (!response || !response.ok) return false;
+      try {
+        const finalUrl = new URL(response.url || url.href);
+        if (finalUrl.origin !== url.origin ||
+            finalUrl.pathname !== url.pathname) return false;
+      } catch (e) { return false; }
+      const type = (response.headers.get('content-type') || '')
+        .split(';')[0].trim().toLowerCase();
+      const rule = expectedTypes.find(r => r[0].test(url.pathname));
+      if (rule) {
+        if (rule[1].indexOf(type) === -1) return false;
+      } else if (type === 'text/html') {
+        return false;
+      }
+      if (/\.html?$/i.test(url.pathname)) {
+        try {
+          const text = await response.clone().text();
+          if (/APP_VERSION\s*=\s*'v\d+'/.test(text)) return false;
+        } catch (e) { return false; }
+      }
+      return true;
+    };
+    const ownCache = await caches.open(CACHE_NAME);
+    let cached = null;
+    if (isShell) {
+      cached = await ownCache.match(event.request,
+        { ignoreSearch: true });
+    } else if (sameOrigin && relPath !== null) {
+      cached = await ownCache.match(exactKey);
+      // 舊版已污染的快取（fallback 錯頁存入該鍵）先驗證：
+      // 不合格即刪除並改走網路，不再供應錯頁。
+      if (cached && !(await isCacheableNonShell(cached))) {
+        try { await ownCache.delete(exactKey); } catch (e) {}
+        cached = null;
+      }
     }
-    // v392 中4＋v394 中2：非 shell 同源檔（privacy.html 等
-    // 非 shell 頁面 navigate、圖示等子資源）改
-    // stale-while-revalidate——先回快取、背景抓新版回填，
-    // 不再首次抓取後在該版快取內永不更新；shell 檔與 shell
-    // 導覽仍只經原子安裝整包換版，不背景回填防混版。
-    if (cached && url.origin === self.location.origin) {
+    // shell cache-first 且不背景回填——更新只經新版 SW 原子
+    // 安裝整包換版防混版；快取缺失才走網路且不寫回 shell。
+    if (cached && isShell) return cached;
+    // 非 shell 同源檔 stale-while-revalidate：先回快取、背景
+    // 抓新版驗證後以含查詢字串的鍵回填；驗證不合格（疑似
+    // fallback／暫時錯誤頁）保留舊快取，不覆寫、不刪除。
+    if (cached && sameOrigin && relPath !== null) {
       const revalidate = fetch(event.request.url,
         { cache: 'no-cache' }).then(async response => {
-          if (response && response.ok) {
+          if (await isCacheableNonShell(response)) {
             try {
-              await ownCache.put(url.origin + url.pathname,
-                response.clone());
+              await ownCache.put(exactKey, response.clone());
             } catch (e) { /* 回填失敗保留舊快取 */ }
           }
         }).catch(() => {});
@@ -191,20 +248,19 @@ self.addEventListener('fetch', event => {
           { ignoreSearch: true });
         if (shell) return shell;
       }
-      // 非 shell 同源資源可回填，含非 shell 頁面 navigate
-      // 首次抓取（privacy.html，之後走上方 SWR 更新）；shell
-      // 檔/shell 導覽不回填防混版。navigate 只回填 .html/.htm
-      // 頁面，避免任意路徑或 SPA fallback 內容污染快取。
+      // 非 shell 同源（且在 scope 內）資源首次抓取可回填，
+      // 含非 shell 頁面 navigate（只限 .html/.htm）；shell
+      // 檔／shell 導覽不回填防混版。回填前經上方驗證，
+      // SPA fallback 錯頁不入快取（本次回應仍照伺服器回覆）。
       const isNonShellPageNavigate =
         event.request.mode === 'navigate' && !isShellNavigate &&
         /\.html?$/i.test(url.pathname);
-      if (response && response.ok && !isShellFile &&
+      if (!isShell && sameOrigin && relPath !== null &&
           (event.request.mode !== 'navigate' ||
             isNonShellPageNavigate) &&
-          url.origin === self.location.origin) {
+          await isCacheableNonShell(response)) {
         try {
-          await ownCache.put(url.origin + url.pathname,
-            response.clone());
+          await ownCache.put(exactKey, response.clone());
         } catch (e) { /* 快取寫入失敗不影響本次回應 */ }
       }
       return response;
