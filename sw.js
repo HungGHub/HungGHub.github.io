@@ -4,8 +4,9 @@
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v398';
+const CACHE_NAME = 'zx-farm-v399';
 let pruneChain = Promise.resolve(); // v398 低3 模組級修剪序列化鏈
+let pruneScheduled = false; // v398 稽核後續 L5：修剪合併旗標（見 pruneNonShellCache）
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -158,7 +159,11 @@ self.addEventListener('fetch', event => {
     const sameOrigin = url.origin === self.location.origin;
     // v396 低1：shell 判定併 sameOrigin——跨源同名路徑
     // （/index.html）不得當 shell，改走一般網路/SWR 分支
-    const isShellFile = sameOrigin && (relPath === 'index.html' ||
+    // v398 稽核後續 L5：根路徑（relPath ''）不論 navigate 與否
+    // 皆為 shell（CORE_SHELL './'），非導覽 fetch 不得走
+    // 非 shell 回填/修剪路徑把 shell 根鍵誤刪
+    const isShellFile = sameOrigin && (relPath === '' ||
+      relPath === 'index.html' ||
       relPath === 'i18n.js' || relPath === 'manifest.json');
     const isShellNavigate = sameOrigin &&
       event.request.mode === 'navigate' &&
@@ -189,6 +194,17 @@ self.addEventListener('fetch', event => {
       [/\.woff$/i, ['font/woff']],
       [/\.txt$/i, ['text/plain']]
     ];
+    // v398 稽核後續 L5：shell 結構判定錨定實際 id/class 屬性，
+    // 合法頁面內文提及 tabbar 字樣（或 class="tabbar-notes"）
+    // 不得誤判錯頁；無副檔名路徑（如 /privacy）回 text/html
+    // 是合法頁面型態，與 .html 同走 shell 錯頁內容檢查，
+    // 不再一律視為 fallback 拒存/刪鍵。有副檔名資源回
+    // text/html 才視為 fallback 錯頁。
+    const shellLikeRe =
+      /id="banner"|id="loginView"|id="tabbar"|class="(?:[^"]*\s)?tabbar(?:\s[^"]*)?"/;
+    const isHtmlPath = /\.html?$/i.test(url.pathname);
+    const lastSegment = url.pathname.split('/').pop() || '';
+    const isExtensionless = lastSegment.indexOf('.') <= 0;
     const isCacheableNonShell = async response => {
       if (!response || !response.ok) return false;
       try {
@@ -201,16 +217,16 @@ self.addEventListener('fetch', event => {
       const rule = expectedTypes.find(r => r[0].test(url.pathname));
       if (rule) {
         if (rule[1].indexOf(type) === -1) return false;
-      } else if (type === 'text/html') {
+      } else if (type === 'text/html' && !isExtensionless) {
         return false;
       }
-      if (/\.html?$/i.test(url.pathname)) {
+      if (isHtmlPath ||
+          (isExtensionless && type === 'text/html')) {
         try {
           const text = await response.clone().text();
           const vm2 = /APP_VERSION\s*=\s*'(v\d+)'/.exec(text);
           const cur2 = /zx-farm-(v\d+)/.exec(CACHE_NAME);
-          const shellLike2 = /id="banner"|id="loginView"|tabbar/
-            .test(text);
+          const shellLike2 = shellLikeRe.test(text);
           if (vm2 && (shellLike2 || !cur2 ||
               vm2[1] !== cur2[1])) return false;
         } catch (e) { return false; }
@@ -231,17 +247,20 @@ self.addEventListener('fetch', event => {
       // text/html 錯頁（如 icon.svg 回 shell）亦刪舊鍵
       const ctype = (response.headers.get('content-type') || '')
         .split(';')[0].trim().toLowerCase();
-      if (!/\.html?$/i.test(url.pathname) &&
+      // v398 稽核後續 L5：無副檔名合法頁面回 text/html 不刪鍵，
+      // 改走下方 shell 錯頁內容檢查；有副檔名非 .html 資源
+      // 回 text/html 才判 fallback 刪舊鍵
+      if (!isHtmlPath && !isExtensionless &&
           ctype === 'text/html') return true;
-      if (/\.html?$/i.test(url.pathname)) {
+      if (isHtmlPath ||
+          (isExtensionless && ctype === 'text/html')) {
         try {
           const text = await response.clone().text();
           const vm = /APP_VERSION\s*=\s*'(v\d+)'/.exec(text);
           const cur = /zx-farm-(v\d+)/.exec(CACHE_NAME);
-          // 同版標記須伴隨 shell 結構才判錯頁，合法頁內文
-          // 提及標記字樣不刪快取
-          const shellLike = /id="banner"|id="loginView"|tabbar/
-            .test(text);
+          // 同版標記須伴隨 shell 結構（錨定 id/class）才判
+          // 錯頁，合法頁內文提及標記/tabbar 字樣不刪快取
+          const shellLike = shellLikeRe.test(text);
           if (vm && shellLike) return true;
           if (vm && cur && vm[1] !== cur[1]) return true;
           if (vm && !cur) return true;
@@ -258,32 +277,43 @@ self.addEventListener('fetch', event => {
     // 等 query 變體一律計入非 shell 上限，不得繞過灌爆快取
     const pruneNonShellCache = () => {
       // v398 低3：修剪鏈為模組級全域（見檔頭 pruneChain），
-      // 並行 fetch 事件共用同一鏈真序列化
-      pruneChain = pruneChain.then(async () => {
-      try {
-        if (!ownCache.keys) return;
-        const reqs = await ownCache.keys();
-        const shellPaths = ['/', '/index.html', '/i18n.js',
-          '/manifest.json', '/icon.svg', '/icon-192.png',
-          '/icon-512.png'];
-        const nonShell = reqs.filter(r => {
-          try {
-            const u = new URL(typeof r === 'string' ? r : r.url);
-            const rel = u.pathname.startsWith(scopePath)
-              ? '/' + u.pathname.slice(scopePath.length)
-              : u.pathname;
-            return u.search !== '' ||
-              shellPaths.indexOf(rel) === -1;
-          } catch (e) { return false; }
-        });
-        while (nonShell.length > NON_SHELL_CACHE_MAX) {
-          const old = nonShell.shift();
-          await ownCache.delete(
-            typeof old === 'string' ? old : old.url);
-        }
-      } catch (e) { /* 修剪失敗不影響回應 */ }
+      // 並行 fetch 事件共用同一鏈真序列化。
+      // v398 稽核後續 L5：修剪合併——已排程未執行時後續呼叫共用
+      // 同一環（put 已完成、該環掃描看得到），執行中到來的
+      // 呼叫只再排一環，鏈環不隨 put 次數累積全量掃描，
+      // waitUntil 不被長鏈延長；鏈結算且無新環時重置鏈頭。
+      if (pruneScheduled) return pruneChain;
+      pruneScheduled = true;
+      const run = pruneChain.then(async () => {
+        pruneScheduled = false;
+        try {
+          if (!ownCache.keys) return;
+          const reqs = await ownCache.keys();
+          const shellPaths = ['/', '/index.html', '/i18n.js',
+            '/manifest.json', '/icon.svg', '/icon-192.png',
+            '/icon-512.png'];
+          const nonShell = reqs.filter(r => {
+            try {
+              const u = new URL(typeof r === 'string' ? r : r.url);
+              const rel = u.pathname.startsWith(scopePath)
+                ? '/' + u.pathname.slice(scopePath.length)
+                : u.pathname;
+              return u.search !== '' ||
+                shellPaths.indexOf(rel) === -1;
+            } catch (e) { return false; }
+          });
+          while (nonShell.length > NON_SHELL_CACHE_MAX) {
+            const old = nonShell.shift();
+            await ownCache.delete(
+              typeof old === 'string' ? old : old.url);
+          }
+        } catch (e) { /* 修剪失敗不影響回應 */ }
       }).catch(() => {});
-      return pruneChain;
+      pruneChain = run;
+      run.then(() => {
+        if (pruneChain === run) pruneChain = Promise.resolve();
+      });
+      return run;
     };
     let cached = null;
     if (isShell) {
