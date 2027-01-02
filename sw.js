@@ -4,7 +4,7 @@
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v395';
+const CACHE_NAME = 'zx-farm-v396';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -154,12 +154,15 @@ self.addEventListener('fetch', event => {
     } catch (e) { /* scope 不可得時以根路徑判定 */ }
     const relPath = url.pathname.startsWith(scopePath)
       ? url.pathname.slice(scopePath.length) : null;
-    const isShellFile = relPath === 'index.html' ||
-      relPath === 'i18n.js' || relPath === 'manifest.json';
-    const isShellNavigate = event.request.mode === 'navigate' &&
+    const sameOrigin = url.origin === self.location.origin;
+    // v396 低1：shell 判定併 sameOrigin——跨源同名路徑
+    // （/index.html）不得當 shell，改走一般網路/SWR 分支
+    const isShellFile = sameOrigin && (relPath === 'index.html' ||
+      relPath === 'i18n.js' || relPath === 'manifest.json');
+    const isShellNavigate = sameOrigin &&
+      event.request.mode === 'navigate' &&
       (relPath === '' || relPath === 'index.html');
     const isShell = isShellNavigate || isShellFile;
-    const sameOrigin = url.origin === self.location.origin;
     // M3：非 shell 快取鍵含查詢字串（origin+pathname+search），
     // ?v=／?x 變體各自一鍵，不再 ignoreSearch 互相覆寫；shell
     // 維持 ignoreSearch 命中原子安裝的整包快取。
@@ -209,6 +212,32 @@ self.addEventListener('fetch', event => {
       return true;
     };
     const ownCache = await caches.open(CACHE_NAME);
+    // v396 低2：非 shell query 變體快取上限——超過上限刪最舊
+    // 非 shell 鍵（shell/圖示保留），異常參數灌入不無限膨脹
+    const NON_SHELL_CACHE_MAX = 60;
+    const pruneNonShellCache = async () => {
+      try {
+        if (!ownCache.keys) return;
+        const reqs = await ownCache.keys();
+        const shellPaths = ['/', '/index.html', '/i18n.js',
+          '/manifest.json', '/icon.svg', '/icon-192.png',
+          '/icon-512.png'];
+        const nonShell = reqs.filter(r => {
+          try {
+            const u = new URL(typeof r === 'string' ? r : r.url);
+            const rel = u.pathname.startsWith(scopePath)
+              ? '/' + u.pathname.slice(scopePath.length)
+              : u.pathname;
+            return shellPaths.indexOf(rel) === -1;
+          } catch (e) { return false; }
+        });
+        while (nonShell.length > NON_SHELL_CACHE_MAX) {
+          const old = nonShell.shift();
+          await ownCache.delete(
+            typeof old === 'string' ? old : old.url);
+        }
+      } catch (e) { /* 修剪失敗不影響回應 */ }
+    };
     let cached = null;
     if (isShell) {
       cached = await ownCache.match(event.request,
@@ -234,7 +263,14 @@ self.addEventListener('fetch', event => {
           if (await isCacheableNonShell(response)) {
             try {
               await ownCache.put(exactKey, response.clone());
+              await pruneNonShellCache();
             } catch (e) { /* 回填失敗保留舊快取 */ }
+          } else if (response && response.ok &&
+              response.redirected) {
+            // v396 低2：合法 redirect（最終路徑不同）代表頁面
+            // 已搬家，舊快取不得永遠供應舊頁——刪除舊鍵，
+            // 下次造訪走網路跟隨 redirect 取得新頁
+            try { await ownCache.delete(exactKey); } catch (e) {}
           }
         }).catch(() => {});
       if (event.waitUntil) event.waitUntil(revalidate);
@@ -261,6 +297,7 @@ self.addEventListener('fetch', event => {
           await isCacheableNonShell(response)) {
         try {
           await ownCache.put(exactKey, response.clone());
+          await pruneNonShellCache();
         } catch (e) { /* 快取寫入失敗不影響本次回應 */ }
       }
       return response;

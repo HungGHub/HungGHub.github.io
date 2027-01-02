@@ -1,15 +1,18 @@
 // 振馨畜牧場管理系統 — 六語介面文字（B-M9 自 index.html 拆分，v344）
 // 載入順序：index.html 主 script 之前；SW CORE_SHELL 快取本檔。
 // 六語鍵須對齊（zh-TW/vi/id/en/th/fil；鍵數口徑＝每語
-// Object.keys(I18N[lang]).length，v395 基準 1648 鍵/語
-// （v391 基準 1641 鍵；v392 新增 6 鍵：稽核標籤 5＋佇列版本提示），
+// Object.keys(I18N[lang]).length，v396 基準 1649 鍵/語
+// （v391 基準 1641 鍵；v392 新增 6 鍵：稽核標籤 5＋佇列版本
+// 提示，1641+6=1647；v394 新增 statsLargeHint 1 鍵，1647+1
+// =1648；v396 新增 errTooManyDecimals 蛋價小數位提示 1 鍵，
+// 1648+1=1649），
 // 新增鍵六語同步增加，smoke 以六語相等為準不寫死總數），
 // 專有名稱顯示原文、
 // 寫入資料一律繁體中文（顯示語言與儲存資料分離）。
 'use strict';
 // v392：語言檔版號須與 index.html APP_VERSION 一致；
 // 不一致代表新舊混版（SW 快取），前端自動重載（有上限）並擋寫入
-window.I18N_VERSION = 'v395';
+window.I18N_VERSION = 'v396';
 window.I18N = {
   'zh-TW': {bannerOverflow:"另有 {n} 則提示已合併顯示",reloadUnsavedConfirm:"你有未儲存的編輯，重新載入將遺失這些內容。確定要重新載入嗎？取消可先儲存再更新。",queueExpiredManual:"此待送出資料已超過 7 天，未自動送出。取消刪除＝確認仍要送出；確定刪除＝捨棄此筆。",dayRolloverUnsaved:"已跨日（台北時間 {date}）：畫面資料已更新，但你有未儲存的編輯，已保留未覆寫；儲存前請確認日期欄位是否正確",dayRolloverDone:"已跨日（台北時間 {date}），資料與預設日期已更新",appErrorTitle:"系統載入發生錯誤",appErrorHint:"請按下方按鈕重新載入；若仍無法使用，請稍後再試",appErrorReload:"重新載入",versionMismatchWriteBlocked:"版本不一致（前端／語言檔／後端不同版），已暫停儲存以免寫錯資料；請重新整理更新後再操作",queueCorruptWarning:"待送出佇列資料損壞，已保留備份且未自動刪除；請聯絡管理者協助，不要清除瀏覽器資料",queueLegacyClaim:"有 {n} 筆未綁定帳號的舊待送出資料。確定將它們綁定為目前帳號並查看嗎？取消則不顯示、不送出。",usageSnapshotOldPeriod:"用量快照屬於上一帳期，數字可能未重置；已自動更新一次，仍異常請按手動更新",updateReloadLimit:"新版更新重載次數已達上限，請點按此提示手動重新整理",appUpdatedReady:"系統已更新至新版",checksFiltersToggle:"篩選條件",checksOverdueBadge:"逾期未兌現",checksDueTodayBadge:"今天到期",checksAllHistoryNote:"目前顯示全部歷史支票",checksMonthAllYearsNote:"未選年份時，月份篩選包含所有年份的同月份",applyUsernameHint:"帳號 3–20 個英文字母、數字或底線",accountSearch:"搜尋帳號",accountSearchPlaceholder:"輸入帳號或顯示名稱",accountListTruncated:"帳號清單已達顯示上限，部分帳號未顯示，請用搜尋縮小範圍",accountListCount:"顯示 {shown} / {total} 個帳號",accountAppliedAt:"申請／建立時間",accountPermSummary:"已開放權限 {n} 項",permEnabledCount:"已開放 {n} 項權限",permParentNote:"大項與子項都要開放才能使用；只開子項不會生效",permOrphanWarning:"注意：有子項已開但大項未開，該子項目前不能使用",permUnsavedLeave:"權限或帳號資料尚未儲存，確定離開？",disableAccountLabel:"停用帳號",valBankTransfer:"轉帳",
     actDeleteFeed: "飼料刪除", actDeleteExpense: "雜項支出刪除", actDeleteIncome: "雜項收入刪除", feedMonthPaidLocked: "該月已付款・不可刪除", feedSettledLocked: "已結清・不可刪除", miscCheckSettledLocked: "支票已兌現/退票・不可刪除", miscHrLocked: "人事已結算・不可刪除", miscEggArchivedLocked: "蛋款已封存・不可刪除", miscFeedPaidLocked: "飼料已付款・不可刪除", errFeedMonthPaidLocked: "該月飼料已付款，飼料紀錄已鎖定不可刪除；如需刪除，請先處理該月付款紀錄", errFeedSettledLocked: "本筆飼料已結清，紀錄已鎖定不可刪除", errMiscCheckSettledLocked: "支票已兌現或已退票，雜項紀錄已鎖定不可刪除", errMiscHrLocked: "人事薪資自動寫入的雜項已結算，不可刪除；如需更正，請至財務／人事處理薪資結算", errMiscEggArchivedLocked: "該週蛋款已封存結算，蛋款扣除雜項已鎖定不可刪除；如需刪除，請先作廢該週結算", errMiscFeedPaidLocked: "該月飼料已付款，飼料款扣除雜項已鎖定不可刪除；如需刪除，請先處理該月飼料付款紀錄", confirmDeleteFeed: "確定刪除這筆飼料？刪除後無法復原，特配紀錄將一併刪除，飼料統計與總覽金額將重新計算", confirmDeleteExpense: "確定刪除這筆雜項支出？刪除後無法復原，支票紀錄將一併刪除，統計與總覽金額將重新計算", confirmDeleteIncome: "確定刪除這筆雜項收入？刪除後無法復原，支票紀錄將一併刪除，統計與總覽金額將重新計算", feedDeleted: "飼料已刪除（{date}，${amount}），統計與總覽已重新計算", expenseDeleted: "雜項支出已刪除（{date}，${amount}），統計與總覽已重新計算", incomeDeleted: "雜項收入已刪除（{date}，${amount}），統計與總覽已重新計算", recordDeletedDocQueued: "紀錄已刪除；單據儲存檔刪除失敗 {n} 張，已排入系統自動重試刪除", recordDeletedDocFailed: "紀錄已刪除；單據儲存檔刪除失敗 {n} 張且未能排入重試，請通知管理者檢查儲存空間",
@@ -61,7 +64,7 @@ window.I18N = {
     sessionExpired: '登入已逾時，請重新登入', loginFailed: '帳號或密碼錯誤',
     loading: '載入中…', noPermissionAny: '此帳號尚未開放任何功能，請聯絡管理者。',
     lossExceeds: '第{house}棟損耗 {loss} 隻，超過在養隻數 {remaining} 隻，請確認',
-    futureDate: '填報日期不能晚於今天', invalidNumber: '數字格式不正確，請檢查',
+    futureDate: '填報日期不能晚於今天', invalidNumber: '數字格式不正確，請檢查', errTooManyDecimals: '{field}最多 {n} 位小數，請檢查',
     eggChangeWarn: '今天產蛋合計 {today} 箱，跟昨天 {yesterday} 箱差了 {pct}%，確定數字沒填錯嗎？',
     tabReport: '填報', tabStats: '產蛋', overview: '總覽', alerts: '異常提醒',
     trend: '產蛋趨勢', trendBoxes: '產蛋箱數', layingRate: '產蛋率', houseCompare: '各棟比較', monthly: '月度彙總',
@@ -561,7 +564,7 @@ window.I18N = {
     loginFailed: 'Sai tài khoản hoặc mật khẩu', loading: 'Đang tải…', noPermissionAny: 'Tài khoản chưa được mở chức năng nào. Vui lòng liên hệ quản trị viên.',
     lossExceeds: 'Chuồng {house}: hao hụt {loss} con, vượt quá số gà hiện có {remaining} con',
     futureDate: 'Ngày báo cáo không được sau hôm nay',
-    invalidNumber: 'Số không hợp lệ, vui lòng kiểm tra',
+    invalidNumber: 'Số không hợp lệ, vui lòng kiểm tra', errTooManyDecimals: '{field} tối đa {n} chữ số thập phân, vui lòng kiểm tra',
     eggChangeWarn: 'Tổng trứng hôm nay {today} thùng, chênh {pct}% so với hôm qua {yesterday} thùng. Số liệu đúng không?',
     tabReport: 'Báo cáo ngày', tabStats: 'Trứng', overview: 'Tổng quan', alerts: 'Cảnh báo',
     trend: 'Xu hướng trứng', trendBoxes: 'Số thùng trứng', layingRate: 'Tỷ lệ đẻ', houseCompare: 'So sánh chuồng', monthly: 'Tổng hợp tháng',
@@ -1062,7 +1065,7 @@ window.I18N = {
     loginFailed: 'Akun atau kata sandi salah', loading: 'Memuat…', noPermissionAny: 'Akun ini belum diberi akses. Hubungi admin.',
     lossExceeds: 'Kandang {house}: kematian {loss} ekor melebihi jumlah ayam {remaining} ekor',
     futureDate: 'Tanggal laporan tidak boleh melebihi hari ini',
-    invalidNumber: 'Angka tidak valid, periksa kembali',
+    invalidNumber: 'Angka tidak valid, periksa kembali', errTooManyDecimals: '{field} maksimal {n} angka desimal, periksa kembali',
     eggChangeWarn: 'Total telur hari ini {today} kotak, beda {pct}% dari kemarin {yesterday} kotak. Sudah benar?',
     tabReport: 'Laporan Harian', tabStats: 'Telur', overview: 'Ringkasan', alerts: 'Peringatan',
     trend: 'Tren Telur', trendBoxes: 'Kotak Telur', layingRate: 'Tingkat Bertelur', houseCompare: 'Perbandingan Kandang', monthly: 'Rekap Bulanan',
@@ -1563,7 +1566,7 @@ window.I18N = {
     loginFailed: 'Wrong username or password', loading: 'Loading…', noPermissionAny: 'This account has no permissions yet. Please contact the admin.',
     lossExceeds: 'House {house}: loss of {loss} exceeds birds on hand ({remaining})',
     futureDate: 'Report date cannot be in the future',
-    invalidNumber: 'Invalid number, please check',
+    invalidNumber: 'Invalid number, please check', errTooManyDecimals: '{field} allows at most {n} decimal place(s), please check',
     eggChangeWarn: 'Today\'s total is {today} boxes, {pct}% different from yesterday\'s {yesterday}. Are the numbers correct?',
     tabReport: 'Daily Report', tabStats: 'Eggs', overview: 'Overview', alerts: 'Alerts',
     trend: 'Egg Trend', trendBoxes: 'Egg Boxes', layingRate: 'Laying Rate', houseCompare: 'House Comparison', monthly: 'Monthly Summary',
@@ -2063,7 +2066,7 @@ window.I18N = {
     loginFailed: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', loading: 'กำลังโหลด…', noPermissionAny: 'บัญชีนี้ยังไม่มีสิทธิ์ กรุณาติดต่อผู้ดูแลระบบ',
     lossExceeds: 'โรงเรือน {house}: สูญเสีย {loss} ตัว เกินจำนวนไก่คงเหลือ {remaining} ตัว',
     futureDate: 'วันที่รายงานต้องไม่เกินวันนี้',
-    invalidNumber: 'ตัวเลขไม่ถูกต้อง โปรดตรวจสอบ',
+    invalidNumber: 'ตัวเลขไม่ถูกต้อง โปรดตรวจสอบ', errTooManyDecimals: '{field} มีทศนิยมได้สูงสุด {n} ตำแหน่ง โปรดตรวจสอบ',
     eggChangeWarn: 'ไข่รวมวันนี้ {today} กล่อง ต่างจากเมื่อวาน {yesterday} กล่อง {pct}% ตัวเลขถูกต้องหรือไม่?',
     tabReport: 'รายงานประจำวัน', tabStats: 'ไข่', overview: 'ภาพรวม', alerts: 'แจ้งเตือน',
     trend: 'แนวโน้มไข่', trendBoxes: 'จำนวนลังไข่', layingRate: 'อัตราการไข่', houseCompare: 'เปรียบเทียบโรงเรือน', monthly: 'สรุปรายเดือน',
@@ -2564,7 +2567,7 @@ window.I18N = {
     loginFailed: 'Mali ang username o password', loading: 'Naglo-load…', noPermissionAny: 'Wala pang permission ang account na ito. Makipag-ugnayan sa admin.',
     lossExceeds: 'Kulungan {house}: ang pagkamatay na {loss} ay lumampas sa bilang ng manok ({remaining})',
     futureDate: 'Hindi maaaring lumampas sa ngayon ang petsa ng ulat',
-    invalidNumber: 'Hindi wastong numero, pakisuri',
+    invalidNumber: 'Hindi wastong numero, pakisuri', errTooManyDecimals: '{field} hanggang {n} decimal place lamang, pakisuri',
     eggChangeWarn: 'Kabuuan ngayon {today} kahon, {pct}% ang pagkakaiba sa kahapon na {yesterday}. Tama ba ang mga numero?',
     tabReport: 'Araw-araw na Ulat', tabStats: 'Itlog', overview: 'Buod', alerts: 'Mga Alerto',
     trend: 'Trend ng Itlog', trendBoxes: 'Kahon ng Itlog', layingRate: "Bilis ng pangingitlog", houseCompare: 'Paghahambing ng Kulungan', monthly: 'Buwanang Buod',

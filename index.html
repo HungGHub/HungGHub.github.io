@@ -3029,8 +3029,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v395';
-const EXPECTED_API_BUILD = '2027-01-02-worker-v102-full-fix';
+const APP_VERSION = 'v396';
+const EXPECTED_API_BUILD = '2027-01-02-worker-v103-full-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -3038,9 +3038,10 @@ let apiBuildSeen = '';
 const I18N = window.I18N || { 'zh-TW': {} };
 // v391 高2：i18n 載入失敗（檔案缺失/損壞/鍵數異常）視同混版
 // 擋寫入，靜態繁中文字保留不被鍵名覆寫（見 applyI18n 守衛）。
-const I18N_OK = !!(window.I18N && window.I18N['zh-TW'] &&
-  Object.keys(window.I18N['zh-TW']).length > 500 &&
-  window.I18N_VERSION);
+const I18N_OK = !!(window.I18N && window.I18N_VERSION &&
+  ['zh-TW', 'vi', 'id', 'en', 'th', 'fil'].every(l =>
+    window.I18N[l] && typeof window.I18N[l] === 'object' &&
+    Object.keys(window.I18N[l]).length > 500));
 // v390 高1/高3/中13：台北日期口徑（與伺服器一致，不用裝置本地
 // 日期）；Intl 不可用時退回 UTC+8 固定偏移（台灣無夏令時間）
 function taipeiParts(date) {
@@ -3124,18 +3125,36 @@ function zxSectionKeyOf(el) {
   if (!el) return 'form';
   const host = el.closest && el.closest(
     '[data-zx-form], section.card, .card, section[id], div[id]');
+  let key = 'form';
   if (host) {
     if (host.dataset && host.dataset.zxForm) {
-      return host.dataset.zxForm;
+      key = host.dataset.zxForm;
+    } else if (host.id) key = host.id;
+    else {
+      // 無 id 卡片：用最近祖先 id（如 subSales）區分分區，
+      // 避免所有表單都撞 'form' 互相誤清未儲存標記
+      const anc = host.parentElement && host.parentElement.closest &&
+        host.parentElement.closest('div[id], section[id]');
+      key = anc ? anc.id : 'form';
     }
-    if (host.id) return host.id;
-    // 無 id 卡片：用最近祖先 id（如 subSales）區分分區，
-    // 避免所有表單都撞 'form' 互相誤清未儲存標記
-    const anc = host.parentElement && host.parentElement.closest &&
-      host.parentElement.closest('div[id], section[id]');
-    return anc ? anc.id : 'form';
+  } else key = el.id || 'form';
+  // v396 中1：雜項收入/支出共用同一 DOM 表單但草稿獨立保留，
+  // dirty 分區須帶模式後綴，存一邊不得清掉另一邊未儲存標記；
+  // 編輯檢視以編輯類型後綴（expense/income）同理區分。
+  if (key === 'subExpense' || key === 'expenseCheckFields' ||
+      key === 'miscDocMount') {
+    return key + '@' +
+      (typeof expenseMode === 'string' ? expenseMode : 'expense');
   }
-  return el.id || 'form';
+  if (key === 'expenseEditView' || key === 'efCheckFields') {
+    const kind = (typeof editingRecord !== 'undefined' &&
+      editingRecord &&
+      (editingRecord.type === 'income' ||
+       editingRecord.type === 'expense'))
+      ? editingRecord.type : 'expense';
+    return key + '@' + kind;
+  }
+  return key;
 }
 let zxLastTaipeiDate = taipeiTodayStr();
 let zxPendingDayRollover = '';
@@ -3542,18 +3561,17 @@ const ZX_I18N_FALLBACK = {
 // 譯文是刻意留白、不得以 || 回退繁中；六語皆缺鍵時 t() 回鍵名
 // 供動態文字辨識，applyI18n 則保留 HTML 靜態繁中不覆寫。
 function zxI18nHas(key) {
-  return !!((I18N[lang] &&
-      Object.prototype.hasOwnProperty.call(I18N[lang], key)) ||
-    (I18N['zh-TW'] &&
-      Object.prototype.hasOwnProperty.call(I18N['zh-TW'], key)));
+  // v396 低5：非字串譯文（檔案損壞成物件/數字）視同缺鍵，
+  // 不回傳原值顯示 [object Object]；空字串仍是刻意留白。
+  return !!((I18N[lang] && typeof I18N[lang][key] === 'string') ||
+    (I18N['zh-TW'] && typeof I18N['zh-TW'][key] === 'string'));
 }
 const t = (key, vars) => {
   let s;
-  if (I18N[lang] &&
-      Object.prototype.hasOwnProperty.call(I18N[lang], key)) {
+  if (I18N[lang] && typeof I18N[lang][key] === 'string') {
     s = I18N[lang][key];
   } else if (I18N['zh-TW'] &&
-      Object.prototype.hasOwnProperty.call(I18N['zh-TW'], key)) {
+      typeof I18N['zh-TW'][key] === 'string') {
     s = I18N['zh-TW'][key];
   } else if (!I18N_OK &&
       Object.prototype.hasOwnProperty.call(ZX_I18N_FALLBACK, key)) {
@@ -3622,7 +3640,7 @@ function errText(err) {
 }
 // 數字欄位負數/非整數明確擋下，不靜默轉 0（fields: [id, labelKey, integer?]）
 function validateNumberFields(fields) {
-  for (const [id, labelKey, integer] of fields) {
+  for (const [id, labelKey, integer, decimals] of fields) {
     const el = $(id);
     if (!el) continue;
     const raw = String(el.value == null ? '' : el.value).trim();
@@ -3640,6 +3658,16 @@ function validateNumberFields(fields) {
     }
     if (integer && !Number.isInteger(v)) {
       showBanner('error', t('integerNumber', { field: t(labelKey) }));
+      el.focus();
+      return false;
+    }
+    // v396 低4：小數位上限前端先擋（蛋價 1 位），訊息明示
+    // 最多幾位，不等後端拒絕才知（後端 kind 同步具體化）
+    if (decimals !== undefined &&
+        Math.abs(v * Math.pow(10, decimals) -
+          Math.round(v * Math.pow(10, decimals))) > 1e-6) {
+      showBanner('error', t('errTooManyDecimals',
+        { field: t(labelKey), n: decimals }));
       el.focus();
       return false;
     }
@@ -4103,7 +4131,7 @@ function enqueueBanner(item) {
   const dup = bannerQueue.some(q => q.kind === item.kind &&
     q.message === item.message &&
     (q.opts && q.opts.owner) === (item.opts && item.opts.owner));
-  if (dup) return;
+  if (dup) return 'dup';
   item._seq = ++bannerSeq;
   bannerQueue.push(item);
   bannerQueue.sort((a, b) =>
@@ -4118,7 +4146,11 @@ function enqueueBanner(item) {
       if (bannerQueue[i].kind !== 'error' &&
           bannerQueue[i].kind !== 'warn') { idx = i; break; }
     }
-    if (idx >= 0) { bannerQueue.splice(idx, 1); continue; }
+    if (idx >= 0) {
+      const removed = bannerQueue.splice(idx, 1)[0];
+      if (removed === item) return 'dropped';
+      continue;
+    }
     const dropped = bannerQueue.pop();
     const keep = bannerQueue[bannerQueue.length - 1];
     if (!keep._baseMessage) keep._baseMessage = keep.message;
@@ -4126,7 +4158,9 @@ function enqueueBanner(item) {
       (dropped._merged || 0);
     keep.message = keep._baseMessage + '（' +
       t('bannerOverflow', { n: keep._merged }) + '）';
+    if (dropped === item) return 'merged';
   }
+  return bannerQueue.includes(item) ? 'queued' : 'dropped';
 }
 function bannerPriority(kind, opts) {
   // v377 中3：錯誤最高優先。常駐新版提示/常駐警告不得蓋掉
@@ -4170,19 +4204,18 @@ function showBanner(kind, message, opts) {
   const showing = b.style.display === 'block' && bannerKind;
   if (showing && opts.owner === 'progress' &&
       bannerOwner !== 'progress') {
-    return; // 進度不蓋掉錯誤/結果提示
+    return 'dropped'; // 進度不蓋掉錯誤/結果提示
   }
   if (showing && bannerOwner !== 'progress' && prio < curPrio) {
     // v390 中12：低優先提示進佇列（多則保留、錯誤不被擠掉）
-    enqueueBanner({ kind: kind, message: message, opts: opts });
-    return;
+    // v396 低6：回傳佇列結果，呼叫端據此決定是否已提示
+    return enqueueBanner({ kind: kind, message: message, opts: opts });
   }
   if (showing && bannerOwner !== 'progress' &&
       prio === curPrio &&
       bannerOwner && opts.owner && bannerOwner !== opts.owner &&
       !opts.persistent) {
-    enqueueBanner({ kind: kind, message: message, opts: opts });
-    return;
+    return enqueueBanner({ kind: kind, message: message, opts: opts });
   }
   // v391 中：同優先錯誤取代顯示中錯誤時，原錯誤回佇列不遺失
   if (showing && bannerOwner !== 'progress' && !bannerIsUpdate &&
@@ -4226,6 +4259,7 @@ function showBanner(kind, message, opts) {
       showBanner('', '', { owner: myOwner });
     }, kind === 'error' ? 8000 : 4500);
   }
+  return 'shown';
 }
 // 新版提示只顯示一則（controllerchange 與 updatefound 兩路徑去重），
 // 常駐至點按重新整理為止
@@ -4560,10 +4594,8 @@ function zxDirtyKeysForAction(action, payload) {
       'hrAttendanceEntryBody'],
     savePayroll: ['hrPayrollList', 'hrPayrollBody', 'hrPayrollCard'],
     saveDiscount: ['discountBody', 'discountCard'],
-    correctDepositCheck: [/^chkCorrect-.+$/,
-      /^depositChecksBody-.+$/],
-    correctMiscCheck: [/^chkCorrect-.+$/],
-    correctFeedCheck: [/^chkCorrect-.+$/],
+    // v396 中2：支票更正每張各一份表單，依 payload.id 精確
+    // 只清該張（下方動態組裝），不得 regex 全清同類全部表單
     // 狀態下拉本身即時存檔且已排除 dirty；只認支票清單分區，
     // 絕不清 chkCorrect-* 更正表單未儲存
     updateCheckStatus: ['checksList', 'finChecksView'],
@@ -4582,10 +4614,16 @@ function zxDirtyKeysForAction(action, payload) {
     updateSale: ['saleEditView'],
     saveFeed: ['subFeed', 'specialFields', 'feedDocMount'],
     updateFeed: ['feedEditView', 'efSpecialFields'],
-    saveExpense: ['subExpense', 'expenseCheckFields', 'miscDocMount'],
-    updateExpense: ['expenseEditView', 'efCheckFields'],
-    saveIncome: ['subExpense', 'expenseCheckFields', 'miscDocMount'],
-    updateIncome: ['expenseEditView', 'efCheckFields'],
+    // v396 中1：雜項分區帶模式後綴（見 zxSectionKeyOf），
+    // 存收入不清支出草稿標記、反之亦然；編輯同理
+    saveExpense: ['subExpense@expense',
+      'expenseCheckFields@expense', 'miscDocMount@expense'],
+    updateExpense: ['expenseEditView@expense',
+      'efCheckFields@expense'],
+    saveIncome: ['subExpense@income',
+      'expenseCheckFields@income', 'miscDocMount@income'],
+    updateIncome: ['expenseEditView@income',
+      'efCheckFields@income'],
     savePrice: ['subPrice', 'priceEditView'],
     saveBatch: ['batchFormCard', 'batchFormBody', /^batchSec-.+$/],
     saveTransfer: ['transferCard', 'transferBody'],
@@ -4595,10 +4633,24 @@ function zxDirtyKeysForAction(action, payload) {
       'eggDepositSection'],
     adjustDeposit: ['depositSec-adjust'],
     transferDeposit: ['depositSec-adjust'],
-    saveWeeklySettlement: ['weeklySettlementCards', 'finSettleView',
-      /^settleWeekBody-.+$/],
+    // v396 中2：週結算依 payload.weekStart 精確只清該週
+    // （下方動態組裝），不清其他週未儲存
     saveFeedMonthPayment: ['feedMonthlyCards']
   };
+  // v396 中2：動態分區以 payload 識別碼精確到單筆/單週；
+  // 識別碼缺失時回 [] 不清任何分區（寧留標記不誤清他人）
+  if (action === 'correctDepositCheck' ||
+      action === 'correctMiscCheck' ||
+      action === 'correctFeedCheck') {
+    const cid = payload && payload.id != null
+      ? String(payload.id).replace(/[^A-Za-z0-9_-]/g, '-') : '';
+    map[action] = cid ? ['chkCorrect-' + cid] : [];
+  }
+  if (action === 'saveWeeklySettlement') {
+    const ws = payload && payload.weekStart
+      ? String(payload.weekStart).replace(/\//g, '-') : '';
+    map[action] = ws ? ['settleWeekBody-' + ws] : [];
+  }
   // saveParams 同 action 兩張卡（營運/天氣）依 payload 區分，
   // 存一張不清另一張未儲存；payload 未明示時才兩張都認
   if (action === 'saveParams') {
@@ -4763,6 +4815,15 @@ async function api(action, payload, opts) {
       // flush 才收斂（i18n 仍不一致時寫入仍擋、橫幅保留）
       if (!apiVersionMismatch && !versionWriteBlocked()) {
         clearBannerOwner('queue-version');
+        // v396 低6：版本恢復且佇列非空時主動 flush，不等
+        // 下次前景/online 觸發（橫幅已清但資料未送無提示）
+        try {
+          if (token && typeof flushQueue === 'function' &&
+              typeof loadQueue === 'function' &&
+              queueVisibleItems(loadQueue()).length > 0) {
+            setTimeout(() => { flushQueue(); }, 0);
+          }
+        } catch (e) {}
       }
     }
     if (WRITE_ACTIONS.has(action)) {
@@ -5093,6 +5154,9 @@ function zxStatsRowGuard(m, d) {
     if (Array.isArray(v)) rows += v.length;
   });
   if (rows >= ZX_STATS_ROW_GUARD || d.truncated) {
+    // v396 低6：橫幅若被佇列上限丟棄，不得標記已提示——
+    // 下次載入該模組仍須提示（內嵌 setTruncNote 仍在）。
+    // 先佔位防同輪重複，顯示結果為 dropped 時解除佔位。
     zxStatsGuardWarned[m] = true;
     // v394 低3：達門檻未截斷也提示一次（原只設 warned 不顯示，
     // 與註解不符）；截斷用截斷文案、大資料量用 statsLargeHint。
@@ -5100,10 +5164,14 @@ function zxStatsRowGuard(m, d) {
     // 一次且各頁已有 setTruncNote 內嵌提示，常駐 warn 會讓
     // 後續 ok 進佇列不顯示甚至被丟棄；計時自動清除（亦可
     // 點橫幅清除），owner 保留供同 owner 去重/清除。
-    setTimeout(() => showBanner('warn',
-      d.truncated ? t('truncatedHint', { n: fmt(rows) })
-        : t('statsLargeHint', { n: fmt(rows) }),
-      { owner: 'stats-truncated' }), 0);
+    setTimeout(() => {
+      const r = showBanner('warn',
+        d.truncated ? t('truncatedHint', { n: fmt(rows) })
+          : t('statsLargeHint', { n: fmt(rows) }),
+        { owner: 'stats-truncated' });
+      if (r === 'dropped' || r === 'merged')
+        delete zxStatsGuardWarned[m];
+    }, 0);
   }
 }
 function fetchModule(m) {
@@ -5680,7 +5748,7 @@ async function doSavePrice() {
   if (!requirePerm('entry', 'price')) return;
   if (!requireField('priceDate', 'priceDate')) return;
   if (!requireField('priceValue', 'eggPrice')) return;
-  if (!validateNumberFields([['priceValue', 'eggPrice']])) return;
+  if (!validateNumberFields([['priceValue', 'eggPrice', false, 1]])) return;
   const price = num('priceValue');
   if (price <= 0) { showBanner('error', t('priceRequired')); return; }
   if (!(await confirmFuturePriceDate($('priceDate').value))) return;
@@ -10932,6 +11000,7 @@ async function doSubmit() {
 // localizeValidation 優先以 kind 對照，FORBIDDEN 無 kind 才顯示無權限
 const VALIDATION_KEYS = {
   futureDate: 'futureDate', invalidNumber: 'invalidNumber',
+  tooManyDecimals: 'errTooManyDecimals',
   customerRequired: 'customerRequired', boxesRequired: 'boxesRequired',
   vendorRequired: 'vendorRequired', weightRequired: 'weightRequired',
   categoryRequired: 'categoryRequired', amountRequired: 'amountRequired',
@@ -11987,7 +12056,7 @@ async function submitRecordEdit() {
       ['efSpecialDeduction', 'specialDeduction']],
     expense: [['efAmount', 'expenseAmount']],
     income: [['efAmount', 'expenseAmount']],
-    price: [['efPrice', 'eggPrice']]
+    price: [['efPrice', 'eggPrice', false, 1]]
   }[type] || [];
   if (!validateNumberFields(editNumberFields)) return;
   const btn = document.querySelector('[data-edit-save]');
@@ -13268,7 +13337,10 @@ function renderEggDeposit() {
               ? '<button type="button" class="secondary block" ' +
                 'style="margin-top:6px" data-correct-check="' +
                 escapeHtml(c.id) + '">' + t('correctCheck') + '</button>' +
-                '<div class="hidden" data-correct-form="' +
+                '<div class="hidden" data-zx-form="chkCorrect-' +
+                escapeHtml(String(c.id)
+                  .replace(/[^A-Za-z0-9_-]/g, '-')) +
+                '" data-correct-form="' +
                 escapeHtml(c.id) + '">' +
                 '<div class="grid2 check-pair">' +
                 '<label class="field"><span>' + t('checkNo') + '</span>' +
@@ -22532,7 +22604,8 @@ function syncAriaStates() {
       btn.classList.contains('active') ? 'true' : 'false');
   });
 }
-syncAriaStates();
+try { syncAriaStates(); } catch (e) {}
+try {
 if (window.MutationObserver) {
   new MutationObserver(mutations => {
     const relevant = mutations.some(m =>
@@ -22544,9 +22617,11 @@ if (window.MutationObserver) {
     { subtree: true, childList: true, attributes: true,
       attributeFilter: ['class'] });
 }
+} catch (e) { /* v396 低9：頂層輔助失敗不拖垮啟動 */ }
 // B-M10：初始化包成 initApp()，於檔尾（全部 let/const/function
 // 定義之後）才呼叫，避免初始化同步路徑引用其後宣告造成 TDZ
 // v370：程式已開啟時點推播，SW 傳訊息進來立即查狀態並播放
+try {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', e => {
     if (e.data && e.data.type === 'zx-reminder-push') {
@@ -22558,7 +22633,72 @@ if ('serviceWorker' in navigator) {
     }
   });
 }
+} catch (e) {}
 // 空白頁（v338 教訓）；新增定義一律放在 initApp() 呼叫之前。
+// v396 低9：SW 註冊獨立成函式且只註冊一次——initApp 中段
+// 拋錯時外層 catch 仍呼叫本函式，更新機制不整段停擺
+let zxSwRegisterStarted = false;
+function zxRegisterServiceWorker() {
+  if (zxSwRegisterStarted) return;
+  zxSwRegisterStarted = true;
+if ('serviceWorker' in navigator) {
+  // 新版 SW 接管後提示重新整理（首次安裝不提示）
+  let swHadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!swHadController) { swHadController = true; return; }
+    // v390 中2：更新自動重載有上限（2 次）＋重載後提示；
+    // 達上限改常駐提示由使用者手動重新整理，不無限迴圈
+    // v391 高4：有未儲存編輯不自動重載，改常駐提示由使用者
+    // 確認（zxReloadGuarded）後重載，未儲存內容不遺失
+    if (zxSyncFormDirty()) {
+      showBanner('warn', t('reloadUnsavedConfirm'),
+        { persistent: true, reloadOnClick: true });
+      return;
+    }
+    try {
+      const k = 'swReloadCount-' + APP_VERSION;
+      const n = Number(sessionStorage.getItem(k) || 0);
+      if (n < 2) {
+        sessionStorage.setItem(k, String(n + 1));
+        sessionStorage.setItem('zx_update_reloaded', '1');
+        location.reload();
+        return;
+      }
+    } catch (e) {}
+    showBanner('warn', t('updateReloadLimit'),
+      { persistent: true, reloadOnClick: true });
+  });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg => {
+    // 主動檢查新版：啟動立即查一次，回前景/恢復連線再查，前景
+    // 停留每 15 分鐘查一次，PWA 長時間不關閉也不必等瀏覽器
+    // 導覽檢查（最長約 24 小時）；60 秒節流避免事件連發重複查
+    let lastSwCheckAt = 0;
+    const checkSwUpdate = () => {
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        showAppUpdateBanner();
+      }
+      if (document.hidden || navigator.onLine === false) return;
+      if (Date.now() - lastSwCheckAt < 60000) return;
+      lastSwCheckAt = Date.now();
+      reg.update().catch(() => {});
+    };
+    checkSwUpdate(); // 啟動立即檢查，不等回前景或定時
+    document.addEventListener('visibilitychange', checkSwUpdate);
+    window.addEventListener('pageshow', checkSwUpdate);
+    window.addEventListener('online', checkSwUpdate);
+    setInterval(checkSwUpdate, 15 * 60 * 1000);
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+          showAppUpdateBanner();
+        }
+      });
+    });
+  }).catch(() => {});
+}
+}
 function initApp() {
 // v390 高3：i18n 版號與 APP_VERSION 不一致＝新舊混版，
 // 自動重載最多 2 次（防迴圈）；仍不一致則擋寫入並提示
@@ -22578,7 +22718,11 @@ try {
   }
 } catch (e) {}
 syncRoleClass();
-applyI18n();
+// v396 低9：applyI18n 拋錯不得中斷後段（SW 註冊/登入顯示），
+// 隔離後繼續啟動，靜態繁中保留、錯誤邊界另行提示
+try { applyI18n(); } catch (e) {
+  try { console.error('applyI18n failed', e); } catch (e2) {}
+}
 if (i18nVersionMismatch) {
   showBanner('error', I18N_OK
     ? t('versionMismatchWriteBlocked')
@@ -22673,63 +22817,7 @@ try {
     if (hint) hint.classList.remove('hidden');
   }
 })();
-if ('serviceWorker' in navigator) {
-  // 新版 SW 接管後提示重新整理（首次安裝不提示）
-  let swHadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!swHadController) { swHadController = true; return; }
-    // v390 中2：更新自動重載有上限（2 次）＋重載後提示；
-    // 達上限改常駐提示由使用者手動重新整理，不無限迴圈
-    // v391 高4：有未儲存編輯不自動重載，改常駐提示由使用者
-    // 確認（zxReloadGuarded）後重載，未儲存內容不遺失
-    if (zxSyncFormDirty()) {
-      showBanner('warn', t('reloadUnsavedConfirm'),
-        { persistent: true, reloadOnClick: true });
-      return;
-    }
-    try {
-      const k = 'swReloadCount-' + APP_VERSION;
-      const n = Number(sessionStorage.getItem(k) || 0);
-      if (n < 2) {
-        sessionStorage.setItem(k, String(n + 1));
-        sessionStorage.setItem('zx_update_reloaded', '1');
-        location.reload();
-        return;
-      }
-    } catch (e) {}
-    showBanner('warn', t('updateReloadLimit'),
-      { persistent: true, reloadOnClick: true });
-  });
-  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg => {
-    // 主動檢查新版：啟動立即查一次，回前景/恢復連線再查，前景
-    // 停留每 15 分鐘查一次，PWA 長時間不關閉也不必等瀏覽器
-    // 導覽檢查（最長約 24 小時）；60 秒節流避免事件連發重複查
-    let lastSwCheckAt = 0;
-    const checkSwUpdate = () => {
-      if (reg.waiting && navigator.serviceWorker.controller) {
-        showAppUpdateBanner();
-      }
-      if (document.hidden || navigator.onLine === false) return;
-      if (Date.now() - lastSwCheckAt < 60000) return;
-      lastSwCheckAt = Date.now();
-      reg.update().catch(() => {});
-    };
-    checkSwUpdate(); // 啟動立即檢查，不等回前景或定時
-    document.addEventListener('visibilitychange', checkSwUpdate);
-    window.addEventListener('pageshow', checkSwUpdate);
-    window.addEventListener('online', checkSwUpdate);
-    setInterval(checkSwUpdate, 15 * 60 * 1000);
-    reg.addEventListener('updatefound', () => {
-      const nw = reg.installing;
-      if (!nw) return;
-      nw.addEventListener('statechange', () => {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-          showAppUpdateBanner();
-        }
-      });
-    });
-  }).catch(() => {});
-}
+zxRegisterServiceWorker();
 
 }
 
@@ -25251,6 +25339,8 @@ try {
 } catch (e) {
   if (window.__zxShowBootError) window.__zxShowBootError();
   try { showLogin(); } catch (e2) {}
+  // v396 低9：啟動中段失敗仍註冊 SW，更新通道不中斷
+  try { zxRegisterServiceWorker(); } catch (e3) {}
 }
 </script>
 <div id="rptPvOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rptPvTitle">
