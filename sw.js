@@ -4,7 +4,7 @@
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v396';
+const CACHE_NAME = 'zx-farm-v397';
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -211,11 +211,34 @@ self.addEventListener('fetch', event => {
       }
       return true;
     };
+    const isMovedOrFallback = async response => {
+      if (!response || !response.ok) return false;
+      if (response.redirected) return true;
+      try {
+        const finalUrl = new URL(response.url || url.href);
+        if (finalUrl.origin !== url.origin ||
+            finalUrl.pathname !== url.pathname) return true;
+      } catch (e) { return false; }
+      // rewrite fallback：非 shell .html 供應含 APP_VERSION
+      // 標記的 shell 錯頁
+      if (/\.html?$/i.test(url.pathname)) {
+        try {
+          const text = await response.clone().text();
+          if (/APP_VERSION\s*=\s*'v\d+'/.test(text)) return true;
+        } catch (e) {}
+      }
+      return false;
+    };
     const ownCache = await caches.open(CACHE_NAME);
     // v396 低2：非 shell query 變體快取上限——超過上限刪最舊
     // 非 shell 鍵（shell/圖示保留），異常參數灌入不無限膨脹
     const NON_SHELL_CACHE_MAX = 60;
-    const pruneNonShellCache = async () => {
+    // v397 低1：修剪序列化——並行 fetch 兩路同時修剪不互相
+    // 多刪；shell/圖示只認無 query 的正規鍵，icon-192.png?x=
+    // 等 query 變體一律計入非 shell 上限，不得繞過灌爆快取
+    let pruneChain = Promise.resolve();
+    const pruneNonShellCache = () => {
+      pruneChain = pruneChain.then(async () => {
       try {
         if (!ownCache.keys) return;
         const reqs = await ownCache.keys();
@@ -228,7 +251,8 @@ self.addEventListener('fetch', event => {
             const rel = u.pathname.startsWith(scopePath)
               ? '/' + u.pathname.slice(scopePath.length)
               : u.pathname;
-            return shellPaths.indexOf(rel) === -1;
+            return u.search !== '' ||
+              shellPaths.indexOf(rel) === -1;
           } catch (e) { return false; }
         });
         while (nonShell.length > NON_SHELL_CACHE_MAX) {
@@ -237,6 +261,8 @@ self.addEventListener('fetch', event => {
             typeof old === 'string' ? old : old.url);
         }
       } catch (e) { /* 修剪失敗不影響回應 */ }
+      }).catch(() => {});
+      return pruneChain;
     };
     let cached = null;
     if (isShell) {
@@ -266,10 +292,12 @@ self.addEventListener('fetch', event => {
               await pruneNonShellCache();
             } catch (e) { /* 回填失敗保留舊快取 */ }
           } else if (response && response.ok &&
-              response.redirected) {
-            // v396 低2：合法 redirect（最終路徑不同）代表頁面
-            // 已搬家，舊快取不得永遠供應舊頁——刪除舊鍵，
-            // 下次造訪走網路跟隨 redirect 取得新頁
+              await isMovedOrFallback(response)) {
+            // v396 低2＋v397 低2：redirect 搬家、rewrite 型
+            // fallback（200 無 redirect 但供應 shell 錯頁）、
+            // 最終路徑不同，皆代表舊快取已失效——刪除舊鍵，
+            // 下次造訪走網路取得新頁，不永遠供應舊頁。
+            // 暫時錯誤頁（非 ok）不刪，保留可用舊快取。
             try { await ownCache.delete(exactKey); } catch (e) {}
           }
         }).catch(() => {});
