@@ -3029,8 +3029,8 @@ function apiKey(base) {
 // 前後端版本對照：前端 APP_VERSION 與預期 Worker
 // build 一併改版；api() 收到回應 build 後顯示於版本列，不一致提示更新
 // （快取舊版/後端未同步時使用者看得出來，不靜默混版運作）。
-const APP_VERSION = 'v397';
-const EXPECTED_API_BUILD = '2027-01-02-worker-v104-full-fix';
+const APP_VERSION = 'v398';
+const EXPECTED_API_BUILD = '2027-01-02-worker-v105-full-fix';
 let apiBuildSeen = '';
 
 // B-M9：I18N 已拆至同目錄 i18n.js（主 script 前載入、SW 快取）；
@@ -3041,21 +3041,31 @@ const I18N = window.I18N || { 'zh-TW': {} };
 // v397 低5：I18N_OK 驗值型別——鍵齊但值全為數字/物件的損壞
 // 語言檔視同載入失敗（擋寫入＋靜態繁中），不得半繁中半鍵名
 // 還放行寫入。每語須 >500 鍵、字串值佔九成以上、核心鍵為字串。
-const I18N_OK = !!(window.I18N && window.I18N_VERSION &&
-  ['zh-TW', 'vi', 'id', 'en', 'th', 'fil'].every(l => {
-    const dict = window.I18N[l];
-    if (!dict || typeof dict !== 'object' ||
-        Array.isArray(dict)) return false;
-    const keys = Object.keys(dict);
-    if (keys.length <= 500) return false;
-    let strCount = 0;
-    keys.forEach(k => {
-      if (typeof dict[k] === 'string') strCount++;
-    });
-    return strCount >= keys.length * 0.9 &&
-      typeof dict.login === 'string' &&
-      typeof dict.appTitle === 'string';
-  }));
+// v398 低6：空字串值與一成非字串不得放行——字串且非空
+// 佔 99% 以上、核心鍵非空字串；window.I18N 為拋錯 getter
+// 時亦不中斷整段 script（v398 低10）
+const I18N_OK = (() => {
+  try {
+    return !!(window.I18N && window.I18N_VERSION &&
+      ['zh-TW', 'vi', 'id', 'en', 'th', 'fil'].every(l => {
+        const dict = window.I18N[l];
+        if (!dict || typeof dict !== 'object' ||
+            Array.isArray(dict)) return false;
+        const keys = Object.keys(dict);
+        if (keys.length <= 500) return false;
+        let okCount = 0;
+        keys.forEach(k => {
+          if (typeof dict[k] === 'string' &&
+              dict[k].trim() !== '') okCount++;
+        });
+        return okCount >= keys.length * 0.99 &&
+          typeof dict.login === 'string' &&
+          dict.login.trim() !== '' &&
+          typeof dict.appTitle === 'string' &&
+          dict.appTitle.trim() !== '';
+      }));
+  } catch (e) { return false; }
+})();
 // v390 高1/高3/中13：台北日期口徑（與伺服器一致，不用裝置本地
 // 日期）；Intl 不可用時退回 UTC+8 固定偏移（台灣無夏令時間）
 function taipeiParts(date) {
@@ -3120,7 +3130,18 @@ let apiVersionMismatch = false;
 // v397 中4：曾因版本不一致擋寫入/暫停佇列的持久標記——
 // i18n 收斂發生在 api 回應處理前（fetch 期間）時，狀態
 // 轉換捕捉不到，靠此標記在下一次成功回應時補 flush
-let zxVersionFlushPending = false;
+let zxVersionFlushPending = (() => {
+  try {
+    return localStorage.getItem('zxVersionFlushPending') === '1';
+  } catch (e) { return false; }
+})();
+function zxSetVersionFlushPending(v) {
+  zxVersionFlushPending = !!v;
+  try {
+    if (v) localStorage.setItem('zxVersionFlushPending', '1');
+    else localStorage.removeItem('zxVersionFlushPending');
+  } catch (e) {}
+}
 function versionWriteBlocked() {
   return i18nVersionMismatch || apiVersionMismatch;
 }
@@ -3145,8 +3166,12 @@ function zxEncodeIdPart(id) {
   return String(id == null ? '' : id).split('').map(ch => {
     if (/[A-Za-z0-9-]/.test(ch)) return ch;
     if (ch === '_') return '__';
-    return '_' + ch.charCodeAt(0).toString(16)
-      .toUpperCase().padStart(2, '0');
+    // v398 低12：碼位 >0xFF 用固定寬 _uXXXXXX，避免
+    // Ā->_100 與 \u0010+'0' 碰撞
+    const cp = ch.codePointAt(0);
+    return cp > 0xFF
+      ? '_u' + cp.toString(16).toUpperCase().padStart(6, '0')
+      : '_' + cp.toString(16).toUpperCase().padStart(2, '0');
   }).join('');
 }
 function zxSectionKeyOf(el) {
@@ -3711,8 +3736,9 @@ function validateNumberFields(fields) {
     if (decimals !== undefined &&
         Math.abs(v * Math.pow(10, decimals) -
           Math.round(v * Math.pow(10, decimals))) >
-          Math.max(1e-6,
-            Math.abs(v * Math.pow(10, decimals)) * 1e-12)) {
+          // v398 低5：容差設上限，極端量級不放寬小數位語意
+          Math.min(0.01, Math.max(1e-6,
+            Math.abs(v * Math.pow(10, decimals)) * 1e-12))) {
       showBanner('error', t('errTooManyDecimals',
         { field: t(labelKey), n: decimals }));
       el.focus();
@@ -4210,7 +4236,14 @@ function enqueueBanner(item) {
       (dropped._merged || 0);
     keep.message = keep._baseMessage + '（' +
       t('bannerOverflow', { n: keep._merged }) + '）';
-    if (dropped === item) return 'merged';
+    if (dropped === item) {
+      // v398 低7：merged 訊息附在保留項上；保留項若為會
+      // 計時消失的 ok，延長其顯示時間，避免使用者未注意
+      // 即消失且模組已標記不再提示
+      keep._mergedExtend = true;
+      if (keep.opts) keep.opts._mergedExtend = true;
+      return 'merged';
+    }
   }
   return bannerQueue.includes(item) ? 'queued' : 'dropped';
 }
@@ -4309,7 +4342,8 @@ function showBanner(kind, message, opts) {
       if (bannerOwner !== myOwner) return;
       bannerTimer = null;
       showBanner('', '', { owner: myOwner });
-    }, kind === 'error' ? 8000 : 4500);
+    }, kind === 'error' ? 8000
+      : (opts._mergedExtend ? 12000 : 4500));
   }
   return 'shown';
 }
@@ -4696,10 +4730,10 @@ function zxDirtyKeysForAction(action, payload) {
       action === 'correctFeedCheck') {
     const cid = payload && payload.id != null
       ? zxEncodeIdPart(payload.id) : '';
-    // 雙表面分區皆列（呼叫端帶 formKey 時以 formKey 精確為準）
-    map[action] = cid ? ['chkCorrect-' + cid + '@checks',
-      'chkCorrect-' + cid + '@deposit',
-      'chkCorrect-' + cid] : [];
+    // v398 低12：無 formKey 時不猜表面——雙表面皆列會一邊
+    // 存檔清另一邊 dirty 標記；呼叫端須帶 formKey 精確清除，
+    // 未帶者寧留標記（內容不遺失）不清任何分區
+    map[action] = [];
   }
   if (action === 'saveWeeklySettlement') {
     const ws = payload && payload.weekStart
@@ -4753,7 +4787,7 @@ async function api(action, payload, opts) {
   // v391 高2/高3：所有請求帶前端版號（後端寫入強制最低版，
   // 缺版本舊版攔截）與最後真人操作時刻（閒置期限只依此延長，
   // 背景刷新帶舊時刻不續命）。
-  if (versionWriteBlocked()) zxVersionFlushPending = true;
+  if (versionWriteBlocked()) zxSetVersionFlushPending(true);
   payload = Object.assign({}, payload, {
     clientVersion: APP_VERSION,
     userActivityAt: lastUserActivityAt || undefined
@@ -4875,7 +4909,7 @@ async function api(action, payload, opts) {
       }
     }
     if (wasVersionBlocked && !versionWriteBlocked()) {
-      zxVersionFlushPending = false;
+      zxSetVersionFlushPending(false);
       clearBannerOwner('queue-version');
       try {
         if (token) {
@@ -9631,7 +9665,7 @@ function queueVersionBlockedNotice(hasItems) {
     try { clearBannerOwner('queue-version'); } catch (e) {}
     return false;
   }
-  zxVersionFlushPending = true;
+  zxSetVersionFlushPending(true);
   showBanner('error', t('queueVersionMismatch'),
     { persistent: true, owner: 'queue-version' });
   return true;
@@ -13425,8 +13459,7 @@ function renderEggDeposit() {
                 'style="margin-top:6px" data-correct-check="' +
                 escapeHtml(c.id) + '">' + t('correctCheck') + '</button>' +
                 '<div class="hidden" data-zx-form="chkCorrect-' +
-                escapeHtml(String(c.id)
-                  .replace(/[^A-Za-z0-9_-]/g, '-')) +
+                escapeHtml(zxEncodeIdPart(c.id)) + '@deposit' +
                 '" data-correct-form="' +
                 escapeHtml(c.id) + '">' +
                 '<div class="grid2 check-pair">' +
@@ -15363,6 +15396,10 @@ const MISC_FORM_IDS = ['expenseDate', 'expenseCategory', 'expenseItem',
   'expenseStatus', 'expenseAmount', 'expenseCheckNo', 'expenseCheckDue',
   'expenseNote'];
 const miscFormState = { expense: null, income: null };
+// v398 中2：草稿槽世代計數——存檔收尾只清「送出當下那一
+// 代」草稿槽；存檔在途兩次切換新寫的草稿（世代已變）不刪
+const miscFormGen = { expense: 0, income: 0 };
+let miscSaveInFlight = false;
 let miscPendingRestore = null;
 // 目前表單已 build 完成的模式。context 載入中（尚未 build）時表單是
 // 清空狀態，快速切走不可把空白存成該模式草稿，否則之後 build 帶入的
@@ -15381,6 +15418,7 @@ function captureMiscForm(mode) {
     });
   }
   miscFormState[mode] = state;
+  miscFormGen[mode]++;
 }
 function clearMiscForm() {
   miscBuiltMode = null;
@@ -15490,8 +15528,18 @@ function miscDomSnapshot() {
   MISC_FORM_IDS.forEach(id => { if ($(id)) snap[id] = $(id).value; });
   return snap;
 }
-function clearMiscDomAfterSave(mode, snap) {
-  miscFormState[mode] = null;
+function clearMiscDomAfterSave(mode, snap, genAtSave) {
+  // v398 中2：世代未變才清草稿槽；在途新寫草稿保留
+  const slot = miscFormState[mode];
+  const slotSameAsSaved = slot && snap &&
+    ['expenseItem', 'expenseAmount', 'expenseNote',
+     'expenseVendor', 'expenseVendorOther'].every(id =>
+      String(slot[id] == null ? '' : slot[id]) ===
+        String(snap[id] == null ? '' : snap[id]));
+  if (genAtSave === undefined ||
+      miscFormGen[mode] === genAtSave || slotSameAsSaved) {
+    miscFormState[mode] = null;
+  }
   if (expenseMode !== mode) return; // 另一模式 DOM 草稿原樣保留
   const clearIfSame = (id, cleared) => {
     const el = $(id);
@@ -15502,13 +15550,15 @@ function clearMiscDomAfterSave(mode, snap) {
   clearIfSame('expenseItem', '');
   clearIfSame('expenseAmount', 0);
   clearIfSame('expenseNote', '');
-  const vendorSame = snap &&
+  const vendorSame = snap && $('expenseVendor') &&
+    $('expenseVendorOther') &&
     String($('expenseVendor').value) ===
       String(snap.expenseVendor) &&
     String($('expenseVendorOther').value) ===
       String(snap.expenseVendorOther);
   if (vendorSame) resetMiscVendor();
-  const checkSame = snap &&
+  const checkSame = snap && $('expenseCheckNo') &&
+    $('expenseCheckDue') &&
     String($('expenseCheckNo').value) ===
       String(snap.expenseCheckNo) &&
     String($('expenseCheckDue').value) ===
@@ -15516,6 +15566,12 @@ function clearMiscDomAfterSave(mode, snap) {
   if (checkSame) resetMiscCheck();
 }
 async function doSaveExpense() {
+  // v398 中2 附帶：雜項存檔進行中不並行第二筆（模式鈕
+  // 切換仍可填草稿，存檔鈕收尾不互踩）
+  if (miscSaveInFlight) {
+    showBanner('warn', t('processing'));
+    return;
+  }
   if (!requirePerm('entry', 'expense')) return;
   if (!requireField('expenseDate', 'expenseDate')) return;
   if (!$('expenseCategory').value) { showBanner('error', t('categoryRequired')); return; }
@@ -15547,6 +15603,8 @@ async function doSaveExpense() {
   payload.clientId = clientIdFor('saveExpense', payload);
   const savedMode = 'expense';
   const domSnap = miscDomSnapshot();
+  const genAtSave = miscFormGen[savedMode];
+  miscSaveInFlight = true;
   const btn = $('saveExpenseBtn');
   setBtnBusy(btn, true, 'processing');
   showBanner('', '');
@@ -15559,7 +15617,7 @@ async function doSaveExpense() {
       dispText(result.date || payload.date) + ' ' +
       dispText(result.category || payload.category) +
       ' $' + fmt(result.amount) + '）');
-    clearMiscDomAfterSave(savedMode, domSnap);
+    clearMiscDomAfterSave(savedMode, domSnap, genAtSave);
     expenseContext = null;
     markDirty('expense', 'sales'); // 雜項統計/總覽收支差/蛋款扣抵結算
     refreshStatsCaches().catch(() => {});
@@ -15578,6 +15636,7 @@ async function doSaveExpense() {
       showBanner('error', errText(err));
     }
   } finally {
+    miscSaveInFlight = false;
     setBtnBusy(btn, false);
   }
 }
@@ -15903,6 +15962,12 @@ function renderRecentList(list, emptyKey) {
 }
 
 async function doSaveIncome() {
+  // v398 中2 附帶：雜項存檔進行中不並行第二筆（模式鈕
+  // 切換仍可填草稿，存檔鈕收尾不互踩）
+  if (miscSaveInFlight) {
+    showBanner('warn', t('processing'));
+    return;
+  }
   if (!requirePerm('entry', 'expense')) return;
   if (!requireField('expenseDate', 'incomeDate')) return;
   if (!$('expenseCategory').value) { showBanner('error', t('categoryRequired')); return; }
@@ -15930,6 +15995,8 @@ async function doSaveIncome() {
   payload.clientId = clientIdFor('saveIncome', payload);
   const savedMode = 'income';
   const domSnap = miscDomSnapshot();
+  const genAtSave = miscFormGen[savedMode];
+  miscSaveInFlight = true;
   const btn = $('saveExpenseBtn');
   setBtnBusy(btn, true, 'processing');
   showBanner('', '');
@@ -15942,7 +16009,7 @@ async function doSaveIncome() {
       dispText(result.date || payload.date) + ' ' +
       dispText(result.category || payload.category) +
       ' $' + fmt(result.amount) + '）');
-    clearMiscDomAfterSave(savedMode, domSnap);
+    clearMiscDomAfterSave(savedMode, domSnap, genAtSave);
     incomeContext = null;
     markDirty('income'); // 雜項統計/總覽收支差
     refreshStatsCaches().catch(() => {});
@@ -15959,6 +16026,7 @@ async function doSaveIncome() {
       showBanner('error', errText(err));
     }
   } finally {
+    miscSaveInFlight = false;
     setBtnBusy(btn, false);
   }
 }
@@ -22760,6 +22828,7 @@ if ('serviceWorker' in navigator) {
 // v396 低9：SW 註冊獨立成函式且只註冊一次——initApp 中段
 // 拋錯時外層 catch 仍呼叫本函式，更新機制不整段停擺
 let zxSwRegisterStarted = false;
+let zxSwListenerAdded = false;
 function zxRegisterServiceWorker() {
   if (zxSwRegisterStarted) return;
   // v397 低9：同步拋錯（addEventListener 等）時重置旗標，
@@ -22769,6 +22838,8 @@ function zxRegisterServiceWorker() {
 if ('serviceWorker' in navigator) {
   // 新版 SW 接管後提示重新整理（首次安裝不提示）
   let swHadController = !!navigator.serviceWorker.controller;
+  if (!zxSwListenerAdded) {
+  zxSwListenerAdded = true;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!swHadController) { swHadController = true; return; }
     // v390 中2：更新自動重載有上限（2 次）＋重載後提示；
@@ -22793,6 +22864,7 @@ if ('serviceWorker' in navigator) {
     showBanner('warn', t('updateReloadLimit'),
       { persistent: true, reloadOnClick: true });
   });
+  }
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg => {
     // 主動檢查新版：啟動立即查一次，回前景/恢復連線再查，前景
     // 停留每 15 分鐘查一次，PWA 長時間不關閉也不必等瀏覽器
@@ -22821,7 +22893,10 @@ if ('serviceWorker' in navigator) {
         }
       });
     });
-  }).catch(() => {});
+  }).catch(() => {
+    // v398 低10：非同步 reject 重置旗標，本工作階段可重試
+    zxSwRegisterStarted = false;
+  });
 }
   } catch (e) { zxSwRegisterStarted = false; }
 }
@@ -22837,6 +22912,9 @@ try {
     // 啟動當下尚無未儲存編輯，可自動重載收斂混版（上限 2 次）；
     // 仍不一致則擋寫入並提示，不空白（靜態繁中保留）
     if (n < 2 && !zxSyncFormDirty()) {
+      // v398 低4：重載前持久標記待 flush，重載收斂後
+      // 啟動路徑補送雙佇列（原記憶體標記重載即失）
+      zxSetVersionFlushPending(true);
       sessionStorage.setItem(k, String(n + 1));
       // v397 低9：重載前先註冊 SW——reload 被瀏覽器擋下時
       // 更新通道仍在，不停擺整個工作階段
@@ -22886,7 +22964,16 @@ if (token) {
   }
   loadDocumentConfig(); // 已登入啟動：查一次單據設定並快取（v256）
   if (tabAllowed('report')) {
-    loadStatus(true).then(flushQueue).catch(err => {
+    loadStatus(true).then(async () => {
+      await flushQueue();
+      // v398 低4：版本/i18n 收斂重載後雙佇列皆補送
+      if (zxVersionFlushPending && !versionWriteBlocked()) {
+        zxSetVersionFlushPending(false);
+        if (typeof flushEntryQueue === 'function') {
+          await flushEntryQueue();
+        }
+      }
+    }).catch(err => {
       if (err.code === 'AUTH_REQUIRED') handleSessionExpired();
       else if (err.code === 'FORBIDDEN') {
         // 快取權限已過期（填報被收回）：刷新權限自動離開填報頁

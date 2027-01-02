@@ -4,7 +4,8 @@
 // 快取隔離：只清自有前綴 zx-farm-v*（含舊正式版 zx-farm-v216），
 // 不刪同 origin 的 neon-test 測試版 zx-farm-mirror-* 快取；
 // 讀寫亦只用自有 cache，不以 caches.match 跨快取命中測試版 shell。
-const CACHE_NAME = 'zx-farm-v397';
+const CACHE_NAME = 'zx-farm-v398';
+let pruneChain = Promise.resolve(); // v398 低3 模組級修剪序列化鏈
 const CACHE_PREFIX = 'zx-farm-v';
 // 自架 OCR（v346）實際供應鏈：repo 的 ocr/ 目錄只是資產母本
 // （來源／hash／授權紀錄），不是手機下載來源——GitHub Pages 上
@@ -206,7 +207,12 @@ self.addEventListener('fetch', event => {
       if (/\.html?$/i.test(url.pathname)) {
         try {
           const text = await response.clone().text();
-          if (/APP_VERSION\s*=\s*'v\d+'/.test(text)) return false;
+          const vm2 = /APP_VERSION\s*=\s*'(v\d+)'/.exec(text);
+          const cur2 = /zx-farm-(v\d+)/.exec(CACHE_NAME);
+          const shellLike2 = /id="banner"|id="loginView"|tabbar/
+            .test(text);
+          if (vm2 && (shellLike2 || !cur2 ||
+              vm2[1] !== cur2[1])) return false;
         } catch (e) { return false; }
       }
       return true;
@@ -219,12 +225,26 @@ self.addEventListener('fetch', event => {
         if (finalUrl.origin !== url.origin ||
             finalUrl.pathname !== url.pathname) return true;
       } catch (e) { return false; }
-      // rewrite fallback：非 shell .html 供應含 APP_VERSION
-      // 標記的 shell 錯頁
+      // rewrite fallback：非 shell .html 供應含不同版
+      // APP_VERSION 標記的 shell 錯頁（v398 低3：同版合法
+      // 頁面內文含標記字樣不刪快取）；非 .html 資源供應
+      // text/html 錯頁（如 icon.svg 回 shell）亦刪舊鍵
+      const ctype = (response.headers.get('content-type') || '')
+        .split(';')[0].trim().toLowerCase();
+      if (!/\.html?$/i.test(url.pathname) &&
+          ctype === 'text/html') return true;
       if (/\.html?$/i.test(url.pathname)) {
         try {
           const text = await response.clone().text();
-          if (/APP_VERSION\s*=\s*'v\d+'/.test(text)) return true;
+          const vm = /APP_VERSION\s*=\s*'(v\d+)'/.exec(text);
+          const cur = /zx-farm-(v\d+)/.exec(CACHE_NAME);
+          // 同版標記須伴隨 shell 結構才判錯頁，合法頁內文
+          // 提及標記字樣不刪快取
+          const shellLike = /id="banner"|id="loginView"|tabbar/
+            .test(text);
+          if (vm && shellLike) return true;
+          if (vm && cur && vm[1] !== cur[1]) return true;
+          if (vm && !cur) return true;
         } catch (e) {}
       }
       return false;
@@ -236,8 +256,9 @@ self.addEventListener('fetch', event => {
     // v397 低1：修剪序列化——並行 fetch 兩路同時修剪不互相
     // 多刪；shell/圖示只認無 query 的正規鍵，icon-192.png?x=
     // 等 query 變體一律計入非 shell 上限，不得繞過灌爆快取
-    let pruneChain = Promise.resolve();
     const pruneNonShellCache = () => {
+      // v398 低3：修剪鏈為模組級全域（見檔頭 pruneChain），
+      // 並行 fetch 事件共用同一鏈真序列化
       pruneChain = pruneChain.then(async () => {
       try {
         if (!ownCache.keys) return;
